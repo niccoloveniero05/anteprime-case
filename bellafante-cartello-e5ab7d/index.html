@@ -11,41 +11,41 @@
 <style id="pagina-stampa">@page { size: A4 landscape; margin: 0; }</style>
 <style>
   :root {
-    --bordo: #760214; --carta: #F8F0E6; --pietra: #EFE5D8; --ink: #171412; --grigio: #6F665D; --linea: #e4d9cb;
+    --bordo: #2D2E2E; --carta: #F1F0EA; --pietra: #E0DDCF; --ink: #111111; --grigio: #716969; --linea: #e3e1da;
     --serif: 'DM Serif Display', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; }
-  body { font-family: var(--sans); color: var(--ink); background: #f1ece6; display: flex; flex-direction: column; }
+  body { font-family: var(--sans); color: var(--ink); background: #eeede8; display: flex; flex-direction: column; }
 
   /* ---------- Barra in alto (come Documenti Google) ---------- */
   .barra { background: #fff; border-bottom: 1px solid var(--linea); position: sticky; top: 0; z-index: 5; }
   .barra-su { display: flex; align-items: center; gap: 14px; padding: 10px 16px 6px; }
   .barra-su h1 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 0; color: var(--bordo); white-space: nowrap; }
   .barra-su .spazio { flex: 1; }
-  .strumenti { display: flex; align-items: center; gap: 4px; padding: 6px 12px 8px; margin: 0 10px 8px; background: #f6f1eb; border-radius: 22px; overflow-x: auto; scrollbar-width: thin; }
+  .strumenti { display: flex; align-items: center; gap: 4px; padding: 6px 12px 8px; margin: 0 10px 8px; background: #f3f2ee; border-radius: 22px; overflow-x: auto; scrollbar-width: thin; }
   .strumenti select, .strumenti input[type=number] { font: 500 13px var(--sans); color: var(--ink); height: 32px; border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 0 6px; cursor: pointer; }
-  .strumenti select:hover, .strumenti input[type=number]:hover { border-color: #d9cdbd; background: #fff; }
+  .strumenti select:hover, .strumenti input[type=number]:hover { border-color: #d6d3cb; background: #fff; }
   .strumenti select:focus, .strumenti input:focus { outline: 2px solid var(--bordo); outline-offset: -1px; background: #fff; }
   #preset { max-width: 190px; font-weight: 600; }
   #font { width: 150px; }
   #elemento-sel { font-weight: 600; color: var(--bordo); }
-  .sep { width: 1px; height: 22px; background: #d9cdbd; margin: 0 6px; flex: none; }
+  .sep { width: 1px; height: 22px; background: #d6d3cb; margin: 0 6px; flex: none; }
   .tb { height: 32px; min-width: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 600 14px var(--sans); color: var(--ink); background: transparent; border: 0; border-radius: 6px; cursor: pointer; padding: 0 7px; flex: none; position: relative; }
-  .tb:hover { background: #ebe3d9; }
-  .tb.on { background: #f1d3c7; color: var(--bordo); }
+  .tb:hover { background: #e8e6e0; }
+  .tb.on { background: #dcd9cf; color: var(--ink); }
   .tb svg { width: 18px; height: 18px; }
   .tb .tacca { position: absolute; left: 7px; right: 7px; bottom: 4px; height: 3px; border-radius: 2px; }
-  .dim { display: inline-flex; align-items: center; border: 1px solid #d9cdbd; border-radius: 6px; background: #fff; flex: none; }
+  .dim { display: inline-flex; align-items: center; border: 1px solid #d6d3cb; border-radius: 6px; background: #fff; flex: none; }
   .dim .tb { min-width: 26px; height: 28px; border-radius: 0; }
-  .dim input { width: 46px !important; text-align: center; border: 0 !important; border-left: 1px solid #d9cdbd !important; border-right: 1px solid #d9cdbd !important; border-radius: 0 !important; height: 28px !important; -moz-appearance: textfield; }
+  .dim input { width: 46px !important; text-align: center; border: 0 !important; border-left: 1px solid #d6d3cb !important; border-right: 1px solid #d6d3cb !important; border-radius: 0 !important; height: 28px !important; -moz-appearance: textfield; }
   .dim input::-webkit-inner-spin-button { -webkit-appearance: none; }
-  .scelta { display: flex; border: 1px solid #d9cdbd; border-radius: 8px; overflow: hidden; flex: none; }
-  .scelta button { font: 600 13px var(--sans); padding: 7px 12px; border: 0; background: #fffdfa; color: var(--ink); cursor: pointer; }
-  .scelta button + button { border-left: 1px solid #d9cdbd; }
+  .scelta { display: flex; border: 1px solid #d6d3cb; border-radius: 8px; overflow: hidden; flex: none; }
+  .scelta button { font: 600 13px var(--sans); padding: 7px 12px; border: 0; background: #fcfcfa; color: var(--ink); cursor: pointer; }
+  .scelta button + button { border-left: 1px solid #d6d3cb; }
   .scelta button.attivo { background: var(--bordo); color: #fff; }
-  .btn { font: 600 14px var(--sans); padding: 9px 13px; border-radius: 10px; border: 1px solid #d9cdbd; background: #fffdfa; color: var(--ink); cursor: pointer; }
+  .btn { font: 600 14px var(--sans); padding: 9px 13px; border-radius: 10px; border: 1px solid #d6d3cb; background: #fcfcfa; color: var(--ink); cursor: pointer; }
   .btn:hover { border-color: var(--bordo); }
   .btn.pieno { background: var(--bordo); color: #fff; border-color: var(--bordo); }
   .btn.pieno:hover { filter: brightness(1.12); }
@@ -59,14 +59,14 @@
   /* ---------- Corpo: barra a sinistra + foglio ---------- */
   .corpo { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
   .campi { background: #fff; border-right: 1px solid var(--linea); overflow-y: auto; }
-  .blocco { padding: 16px 18px; border-bottom: 1px solid #eee3d6; }
+  .blocco { padding: 16px 18px; border-bottom: 1px solid #ebe9e3; }
   .blocco h2 { font: 700 12px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--bordo); margin: 0 0 12px; }
   .campo { margin-bottom: 12px; }
   .campo:last-child { margin-bottom: 0; }
   .campo label, .etichetta { display: block; font-size: 12px; font-weight: 600; letter-spacing: .03em; color: var(--grigio); margin-bottom: 5px; }
   .campo input[type=text], .campo textarea, .campo select {
     width: 100%; font: 500 14px/1.4 var(--sans); color: var(--ink); padding: 9px 11px;
-    border: 1px solid #d9cdbd; border-radius: 9px; background: #fffdfa;
+    border: 1px solid #d6d3cb; border-radius: 9px; background: #fcfcfa;
   }
   .campo textarea { min-height: 104px; resize: vertical; }
   .campo input:focus, .campo textarea:focus, .campo select:focus { outline: 2px solid var(--bordo); outline-offset: 0; border-color: transparent; }
@@ -77,13 +77,13 @@
   .cursore { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grigio); }
   .cursore input { flex: 1; accent-color: var(--bordo); }
   .colori { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .colori .tinta { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #d9cdbd; cursor: pointer; padding: 0; }
+  .colori .tinta { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #d6d3cb; cursor: pointer; padding: 0; }
   .colori .tinta.attivo { box-shadow: 0 0 0 2px var(--bordo); }
-  .colori input[type=color] { width: 32px; height: 28px; border: 1px solid #d9cdbd; border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; }
+  .colori input[type=color] { width: 32px; height: 28px; border: 1px solid #d6d3cb; border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; }
   .elenco { display: grid; gap: 8px; margin-top: 12px; }
   .elenco > * { min-width: 0; }
   .campi { overflow-x: hidden; }
-  .voce { display: flex; align-items: center; gap: 6px; padding: 7px; border: 1px solid var(--linea); border-radius: 12px; background: #fffdfa; min-width: 0; }
+  .voce { display: flex; align-items: center; gap: 6px; padding: 7px; border: 1px solid var(--linea); border-radius: 12px; background: #fcfcfa; min-width: 0; }
   .voce .btn.mini { padding: 5px 8px; flex: none; }
   .voce.aperta { border-color: var(--bordo); }
   .voce img, .voce .senza { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; background: var(--pietra); flex: none; }
@@ -130,7 +130,7 @@
   .foglio.logo-giu .piede .ind { display: none; }
   /* scritta selezionata (solo a schermo) */
   [data-el] { cursor: text; }
-  [data-el]:hover { outline: .4mm dashed rgba(118,2,20,.35); outline-offset: 1mm; }
+  [data-el]:hover { outline: .4mm dashed rgba(45,46,46,.35); outline-offset: 1mm; }
   [data-el].scelto { outline: .5mm solid #1a73e8; outline-offset: 1mm; }
 
   @media (max-width: 900px) {
@@ -349,19 +349,20 @@
     ['Oswald', "'Oswald', 'Arial Narrow', sans-serif"],
     ['Roboto Slab', "'Roboto Slab', Georgia, serif"]
   ];
-  var TINTE = ['#760214', '#9b1b30', '#171412', '#4a423c', '#6f665d', '#ffffff', '#f8f0e6', '#efe5d8', '#b08d57', '#1f3a5f'];
+  // Tavolozza da Coolors (ricerca «Grey»: Monochrome Chic, Silver Lining, Tranquil Earth, Soft Sand, Soft Earth Tones)
+  var TINTE = ['#111111', '#2d2e2e', '#474448', '#716969', '#a5a5a5', '#e0ddcf', '#f1f0ea', '#ffffff', '#73877b', '#9d8189', '#d5bdaf', '#546a7b'];
   var COLORI_EN = { A4: '#00803c', A3: '#139a43', A2: '#3fae49', A1: '#6cbd45', B: '#b5d334', C: '#e3d81e', D: '#f7b31a', E: '#ef7d1a', F: '#e2401f', G: '#c3161c' };
   var LIMITI = { tipo: [8, 40], zona: [4, 16], descr: [4, 14], prezzo: [6, 30], piede: [3, 10] };
 
   var STILI_BASE = {
     'Bellafante 2026': {
-      fascia: '#760214', cornice: '#760214', foglio: '#ffffff', piede: '#f8f0e6', logo: 'su',
+      fascia: '#2d2e2e', cornice: '#a5a5a5', foglio: '#ffffff', piede: '#f1f0ea', logo: 'su',
       testi: {
         tipo:   { font: 'DM Serif Display', size: 25, color: '#ffffff', bold: false, italic: false, upper: true, align: 'left' },
-        zona:   { font: 'Inter', size: 8.5, color: '#760214', bold: true, italic: false, upper: true, align: 'left' },
-        descr:  { font: 'DM Serif Display', size: 9.5, color: '#171412', bold: false, italic: true, upper: false, align: 'left' },
-        prezzo: { font: 'DM Serif Display', size: 17, color: '#760214', bold: false, italic: false, upper: false, align: 'left' },
-        piede:  { font: 'Inter', size: 7, color: '#171412', bold: true, italic: false, upper: false, align: 'left' }
+        zona:   { font: 'Inter', size: 8.5, color: '#73877b', bold: true, italic: false, upper: true, align: 'left' },
+        descr:  { font: 'DM Serif Display', size: 9.5, color: '#2d2e2e', bold: false, italic: true, upper: false, align: 'left' },
+        prezzo: { font: 'DM Serif Display', size: 17, color: '#2d2e2e', bold: false, italic: false, upper: false, align: 'left' },
+        piede:  { font: 'Inter', size: 7, color: '#2d2e2e', bold: true, italic: false, upper: false, align: 'left' }
       }
     },
     'Classico (come Publisher)': {
@@ -393,6 +394,8 @@
     var vecchio = leggi('cartello-bellafante-v1');
     S = { c: vecchio ? Object.assign(copia(VUOTO), vecchio) : copia(ESEMPIO), stile: copia(STILI_BASE['Bellafante 2026']), nomeStile: 'Bellafante 2026', formato: (vecchio && vecchio.formato) || 'A4', idArchivio: null };
   }
+  // Se il cartello usa uno stile di base, prende la sua versione aggiornata (es. i colori nuovi del 02/12)
+  if (S.nomeStile && STILI_BASE[S.nomeStile]) S.stile = copia(STILI_BASE[S.nomeStile]);
   var STILI_MIEI = leggi(K_STILI) || {};
   var elemento = 'descr';
 
