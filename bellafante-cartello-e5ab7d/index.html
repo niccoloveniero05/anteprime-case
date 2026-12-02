@@ -81,7 +81,10 @@
   .colori .tinta.attivo { box-shadow: 0 0 0 2px var(--bordo); }
   .colori input[type=color] { width: 32px; height: 28px; border: 1px solid #d9cdbd; border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; }
   .elenco { display: grid; gap: 8px; margin-top: 12px; }
-  .voce { display: flex; align-items: center; gap: 8px; padding: 7px; border: 1px solid var(--linea); border-radius: 12px; background: #fffdfa; }
+  .elenco > * { min-width: 0; }
+  .campi { overflow-x: hidden; }
+  .voce { display: flex; align-items: center; gap: 6px; padding: 7px; border: 1px solid var(--linea); border-radius: 12px; background: #fffdfa; min-width: 0; }
+  .voce .btn.mini { padding: 5px 8px; flex: none; }
   .voce.aperta { border-color: var(--bordo); }
   .voce img, .voce .senza { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; background: var(--pietra); flex: none; }
   .voce .testo { flex: 1; min-width: 0; }
