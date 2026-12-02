@@ -7,280 +7,520 @@
 <title>Cartello vetrina · Bellafante Immobiliare</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Oswald:wght@400;700&family=Roboto+Slab:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style id="pagina-stampa">@page { size: A4 landscape; margin: 0; }</style>
 <style>
   :root {
-    --bordo: #760214; --carta: #F8F0E6; --pietra: #EFE5D8; --ink: #171412; --grigio: #6F665D;
+    --bordo: #760214; --carta: #F8F0E6; --pietra: #EFE5D8; --ink: #171412; --grigio: #6F665D; --linea: #e4d9cb;
     --serif: 'DM Serif Display', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; }
-  body { font-family: var(--sans); color: var(--ink); background: var(--pietra); }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: var(--sans); color: var(--ink); background: #f1ece6; display: flex; flex-direction: column; }
 
-  /* ---------- Schermo: campi a sinistra, cartello a destra ---------- */
-  .app { display: grid; grid-template-columns: 380px 1fr; min-height: 100vh; }
-  .campi { background: #fff; padding: 22px 22px 40px; border-right: 1px solid #e4d9cb; }
-  .campi h1 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 0 0 2px; color: var(--bordo); }
-  .campi .sotto { font-size: 13px; color: var(--grigio); margin: 0 0 18px; line-height: 1.45; }
-  .campo { margin-bottom: 14px; }
-  .campo label, .etichetta { display: block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--grigio); margin-bottom: 6px; }
-  .campo input[type=text], .campo textarea, .campo select {
-    width: 100%; font: 500 15px/1.4 var(--sans); color: var(--ink); padding: 10px 12px;
-    border: 1px solid #d9cdbd; border-radius: 10px; background: #fffdfa;
-  }
-  .campo textarea { min-height: 110px; resize: vertical; }
-  .campo input:focus, .campo textarea:focus, .campo select:focus { outline: 2px solid var(--bordo); outline-offset: 0; border-color: transparent; }
-  .riga { display: flex; gap: 10px; }
-  .riga > * { flex: 1; }
-  .scelta { display: flex; border: 1px solid #d9cdbd; border-radius: 10px; overflow: hidden; }
-  .scelta button { flex: 1; font: 600 14px var(--sans); padding: 10px 0; border: 0; background: #fffdfa; color: var(--ink); cursor: pointer; }
+  /* ---------- Barra in alto (come Documenti Google) ---------- */
+  .barra { background: #fff; border-bottom: 1px solid var(--linea); position: sticky; top: 0; z-index: 5; }
+  .barra-su { display: flex; align-items: center; gap: 14px; padding: 10px 16px 6px; }
+  .barra-su h1 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 0; color: var(--bordo); white-space: nowrap; }
+  .barra-su .spazio { flex: 1; }
+  .strumenti { display: flex; align-items: center; gap: 4px; padding: 6px 12px 8px; margin: 0 10px 8px; background: #f6f1eb; border-radius: 22px; overflow-x: auto; scrollbar-width: thin; }
+  .strumenti select, .strumenti input[type=number] { font: 500 13px var(--sans); color: var(--ink); height: 32px; border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 0 6px; cursor: pointer; }
+  .strumenti select:hover, .strumenti input[type=number]:hover { border-color: #d9cdbd; background: #fff; }
+  .strumenti select:focus, .strumenti input:focus { outline: 2px solid var(--bordo); outline-offset: -1px; background: #fff; }
+  #preset { max-width: 190px; font-weight: 600; }
+  #font { width: 150px; }
+  #elemento-sel { font-weight: 600; color: var(--bordo); }
+  .sep { width: 1px; height: 22px; background: #d9cdbd; margin: 0 6px; flex: none; }
+  .tb { height: 32px; min-width: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: 600 14px var(--sans); color: var(--ink); background: transparent; border: 0; border-radius: 6px; cursor: pointer; padding: 0 7px; flex: none; position: relative; }
+  .tb:hover { background: #ebe3d9; }
+  .tb.on { background: #f1d3c7; color: var(--bordo); }
+  .tb svg { width: 18px; height: 18px; }
+  .tb .tacca { position: absolute; left: 7px; right: 7px; bottom: 4px; height: 3px; border-radius: 2px; }
+  .dim { display: inline-flex; align-items: center; border: 1px solid #d9cdbd; border-radius: 6px; background: #fff; flex: none; }
+  .dim .tb { min-width: 26px; height: 28px; border-radius: 0; }
+  .dim input { width: 46px !important; text-align: center; border: 0 !important; border-left: 1px solid #d9cdbd !important; border-right: 1px solid #d9cdbd !important; border-radius: 0 !important; height: 28px !important; -moz-appearance: textfield; }
+  .dim input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .scelta { display: flex; border: 1px solid #d9cdbd; border-radius: 8px; overflow: hidden; flex: none; }
+  .scelta button { font: 600 13px var(--sans); padding: 7px 12px; border: 0; background: #fffdfa; color: var(--ink); cursor: pointer; }
   .scelta button + button { border-left: 1px solid #d9cdbd; }
   .scelta button.attivo { background: var(--bordo); color: #fff; }
-  .nota { font-size: 12px; color: var(--grigio); margin-top: 6px; line-height: 1.4; }
-  .foto-pulsanti { display: flex; gap: 8px; }
-  .btn { font: 600 14px var(--sans); padding: 10px 14px; border-radius: 10px; border: 1px solid #d9cdbd; background: #fffdfa; color: var(--ink); cursor: pointer; }
+  .btn { font: 600 14px var(--sans); padding: 9px 13px; border-radius: 10px; border: 1px solid #d9cdbd; background: #fffdfa; color: var(--ink); cursor: pointer; }
   .btn:hover { border-color: var(--bordo); }
-  .btn.pieno { background: var(--bordo); color: #fff; border-color: var(--bordo); width: 100%; font-size: 16px; padding: 14px; }
+  .btn.pieno { background: var(--bordo); color: #fff; border-color: var(--bordo); }
   .btn.pieno:hover { filter: brightness(1.12); }
-  .cursore { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grigio); margin-top: 10px; }
-  .cursore input { flex: 1; accent-color: var(--bordo); }
-  .azioni { margin-top: 22px; display: grid; gap: 10px; }
-  .azioni .piccolo { background: none; border: 0; color: var(--grigio); font: 500 13px var(--sans); text-decoration: underline; cursor: pointer; padding: 4px; }
+  .btn.mini { padding: 6px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .45; cursor: default; }
 
-  .vista { padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .vista .dida { font-size: 13px; color: var(--grigio); }
-  .scala { position: relative; width: 100%; max-width: 1100px; }
-  .scala .dentro { transform-origin: top left; position: absolute; left: 0; top: 0; box-shadow: 0 18px 50px rgba(40,20,10,.18); }
+  .pop { position: fixed; z-index: 20; background: #fff; border: 1px solid var(--linea); border-radius: 14px; box-shadow: 0 14px 40px rgba(40,20,10,.18); padding: 14px; width: 300px; }
+  .pop .etichetta { margin-top: 10px; }
+  .pop .etichetta:first-child { margin-top: 0; }
+
+  /* ---------- Corpo: barra a sinistra + foglio ---------- */
+  .corpo { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
+  .campi { background: #fff; border-right: 1px solid var(--linea); overflow-y: auto; }
+  .blocco { padding: 16px 18px; border-bottom: 1px solid #eee3d6; }
+  .blocco h2 { font: 700 12px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--bordo); margin: 0 0 12px; }
+  .campo { margin-bottom: 12px; }
+  .campo:last-child { margin-bottom: 0; }
+  .campo label, .etichetta { display: block; font-size: 12px; font-weight: 600; letter-spacing: .03em; color: var(--grigio); margin-bottom: 5px; }
+  .campo input[type=text], .campo textarea, .campo select {
+    width: 100%; font: 500 14px/1.4 var(--sans); color: var(--ink); padding: 9px 11px;
+    border: 1px solid #d9cdbd; border-radius: 9px; background: #fffdfa;
+  }
+  .campo textarea { min-height: 104px; resize: vertical; }
+  .campo input:focus, .campo textarea:focus, .campo select:focus { outline: 2px solid var(--bordo); outline-offset: 0; border-color: transparent; }
+  .riga { display: flex; gap: 10px; align-items: flex-end; }
+  .riga > * { flex: 1; }
+  .nota { font-size: 12px; color: var(--grigio); margin-top: 5px; line-height: 1.4; }
+  .gruppo { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cursore { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--grigio); }
+  .cursore input { flex: 1; accent-color: var(--bordo); }
+  .colori { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .colori .tinta { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #d9cdbd; cursor: pointer; padding: 0; }
+  .colori .tinta.attivo { box-shadow: 0 0 0 2px var(--bordo); }
+  .colori input[type=color] { width: 32px; height: 28px; border: 1px solid #d9cdbd; border-radius: 8px; padding: 2px; background: #fff; cursor: pointer; }
+  .elenco { display: grid; gap: 8px; margin-top: 12px; }
+  .voce { display: flex; align-items: center; gap: 8px; padding: 7px; border: 1px solid var(--linea); border-radius: 12px; background: #fffdfa; }
+  .voce.aperta { border-color: var(--bordo); }
+  .voce img, .voce .senza { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; background: var(--pietra); flex: none; }
+  .voce .testo { flex: 1; min-width: 0; }
+  .voce .nome { font: 600 13px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .voce .data { font-size: 11px; color: var(--grigio); }
+  .vuoto { font-size: 13px; color: var(--grigio); }
+  .link { background: none; border: 0; color: var(--grigio); font: 500 13px var(--sans); text-decoration: underline; cursor: pointer; padding: 4px 0; }
+  .avviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; font: 500 14px var(--sans); padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; }
+  .avviso.vedi { opacity: 1; }
+
+  .vista { overflow: auto; padding: 32px 40px 48px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .vista .dida { font-size: 12px; color: var(--grigio); }
+  .scala { position: relative; width: 100%; max-width: 1150px; }
+  .scala .dentro { transform-origin: top left; position: absolute; left: 0; top: 0; box-shadow: 0 2px 6px rgba(40,20,10,.08), 0 18px 50px rgba(40,20,10,.14); }
 
   /* ---------- Il cartello (misure in mm, A4 orizzontale) ---------- */
   .foglio { width: 297mm; height: 210mm; background: #fff; position: relative; overflow: hidden; }
-  .fascia { position: absolute; left: 0; top: 0; right: 0; height: 36mm; background: var(--bordo); display: flex; align-items: center; justify-content: space-between; padding: 0 14mm; }
-  .tipo { font-family: var(--serif); color: #fff; font-size: 25mm; line-height: 1; letter-spacing: .02em; margin-top: 1mm; }
-  .fascia img { height: 21mm; }
+  .fascia { position: absolute; left: 0; top: 0; right: 0; height: 36mm; background: var(--bordo); display: flex; align-items: center; padding: 0 14mm; }
+  .tipo { flex: 1; line-height: 1; letter-spacing: .02em; margin-top: 1mm; white-space: nowrap; overflow: hidden; }
+  .foglio.logo-su .tipo { margin-right: 58mm; }
+  .foglio.logo-su .tipo.centro { margin-left: 58mm; }
+  .fascia .logo { height: 21mm; position: absolute; right: 14mm; top: 7.5mm; }
+  .foglio.logo-giu .fascia .logo { display: none; }
   .cornice { position: absolute; left: 12mm; top: 46mm; width: 152mm; height: 130mm; overflow: hidden; background: var(--pietra); outline: .6mm solid var(--bordo); outline-offset: 1.4mm; cursor: grab; touch-action: none; }
   .cornice.trascina { cursor: grabbing; }
   .cornice img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; pointer-events: none; }
   .vuota { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font: 500 5mm var(--sans); color: var(--grigio); padding: 10mm; }
   .colonna { position: absolute; left: 176mm; top: 44mm; width: 109mm; height: 134mm; display: flex; flex-direction: column; }
-  .zona { font: 700 8.5mm/1.1 var(--sans); color: var(--bordo); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 5mm; overflow-wrap: anywhere; }
+  .zona { margin: 0 0 5mm; line-height: 1.1; overflow-wrap: anywhere; }
   .descr { flex: 1; min-height: 0; overflow: hidden; }
-  .descr p { margin: 0; font-family: var(--serif); font-style: italic; color: var(--ink); line-height: 1.16; white-space: pre-line; overflow-wrap: anywhere; }
-  .prezzo { font-family: var(--serif); color: var(--bordo); font-size: 17mm; line-height: 1; margin: 5mm 0 0; white-space: nowrap; }
-  .prezzo small { font-size: 8mm; }
+  .descr p { margin: 0; line-height: 1.16; white-space: pre-line; overflow-wrap: anywhere; }
+  .prezzo { line-height: 1; margin: 5mm 0 0; white-space: nowrap; }
+  .prezzo small { font-size: .47em; }
   .energia { display: flex; align-items: center; gap: 3mm; margin-top: 5mm; font: 500 3.6mm/1.3 var(--sans); color: var(--grigio); }
+  .energia.centro { justify-content: center; }
+  .energia.destra { justify-content: flex-end; }
   .energia b { display: inline-flex; align-items: center; justify-content: center; min-width: 11mm; height: 9mm; padding: 0 2mm; border-radius: 1.5mm; color: #fff; font: 700 5mm var(--sans); }
-  .piede { position: absolute; left: 0; right: 0; bottom: 0; height: 22mm; display: flex; align-items: center; justify-content: space-between; padding: 0 14mm; border-top: .5mm solid var(--bordo); background: var(--carta); }
-  .piede .sito { font: 700 7mm var(--sans); color: var(--ink); letter-spacing: .01em; }
-  .piede .tel { font: 700 7mm var(--sans); color: var(--bordo); }
+  .piede { position: absolute; left: 0; right: 0; bottom: 0; height: 22mm; display: flex; align-items: center; justify-content: space-between; gap: 8mm; padding: 0 14mm; border-top: .5mm solid var(--bordo); background: var(--carta); }
+  .piede .contatti { display: flex; align-items: center; gap: 12mm; flex: 1; }
   .piede .ind { font: 500 4.2mm var(--sans); color: var(--grigio); text-align: right; }
+  .piede .logo { height: 15mm; display: none; }
+  .foglio.logo-giu .piede .logo { display: block; }
+  .foglio.logo-giu .piede .ind { display: none; }
+  /* scritta selezionata (solo a schermo) */
+  [data-el] { cursor: text; }
+  [data-el]:hover { outline: .4mm dashed rgba(118,2,20,.35); outline-offset: 1mm; }
+  [data-el].scelto { outline: .5mm solid #1a73e8; outline-offset: 1mm; }
 
-  @media (max-width: 860px) {
-    .app { grid-template-columns: 1fr; }
-    .campi { border-right: 0; border-bottom: 1px solid #e4d9cb; }
-    .vista { padding: 16px; order: -1; position: sticky; top: 0; z-index: 2; background: var(--pietra); }
+  @media (max-width: 900px) {
+    body { height: auto; }
+    .corpo { grid-template-columns: 1fr; }
+    .campi { border-right: 0; order: 2; overflow: visible; }
+    .vista { order: 1; padding: 16px; }
+    .barra-su h1 { font-size: 18px; }
   }
 
   /* ---------- Stampa: solo il cartello, a misura del foglio ---------- */
   @media print {
-    html, body { background: #fff; }
-    .campi, .vista .dida { display: none !important; }
-    .app { display: block; }
-    .vista { padding: 0; display: block; position: static; }
+    html, body { background: #fff; height: auto; display: block; }
+    .barra, .campi, .vista .dida, .avviso, .pop { display: none !important; }
+    .corpo { display: block; }
+    .vista { padding: 0; display: block; overflow: visible; }
     .scala { max-width: none; height: auto !important; }
     .scala .dentro { position: static; transform: none !important; box-shadow: none; }
     .foglio { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body.a3 .foglio { zoom: 1.4142; }
-    .cornice { cursor: default; }
+    [data-el], [data-el].scelto, [data-el]:hover { outline: none !important; }
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="campi">
+
+<header class="barra">
+  <div class="barra-su">
     <h1>Cartello vetrina</h1>
-    <p class="sotto">Scrivete i dati a sinistra: il cartello a destra si aggiorna da solo. Poi premete «Stampa». L'ultimo cartello resta salvato su questo computer.</p>
+    <span class="spazio"></span>
+    <div class="scelta" id="formato" title="Formato di stampa">
+      <button type="button" data-v="A4" class="attivo">A4</button>
+      <button type="button" data-v="A3">A3</button>
+    </div>
+    <button type="button" class="btn pieno" id="stampa">Stampa</button>
+  </div>
+  <div class="strumenti" role="toolbar" aria-label="Strumenti di stile">
+    <select id="preset" title="Stile salvato"></select>
+    <span class="sep"></span>
+    <select id="elemento-sel" title="Scritta da modificare (oppure cliccatela sul cartello)">
+      <option value="tipo">Fascia</option>
+      <option value="zona">Zona</option>
+      <option value="descr">Descrizione</option>
+      <option value="prezzo">Prezzo</option>
+      <option value="piede">Sito e telefono</option>
+    </select>
+    <span class="sep"></span>
+    <select id="font" title="Carattere"></select>
+    <span class="sep"></span>
+    <div class="dim" title="Dimensione (mm)">
+      <button type="button" class="tb" id="size-meno" aria-label="Più piccolo">−</button>
+      <input type="number" id="size-num" step="0.5" aria-label="Dimensione in millimetri">
+      <button type="button" class="tb" id="size-piu" aria-label="Più grande">+</button>
+    </div>
+    <span class="sep"></span>
+    <button type="button" class="tb" id="bold" title="Grassetto"><b>G</b></button>
+    <button type="button" class="tb" id="italic" title="Corsivo"><i style="font-family:Georgia,serif">C</i></button>
+    <button type="button" class="tb" id="maiuscolo" title="Tutto maiuscolo" style="font-size:12px">AA</button>
+    <button type="button" class="tb" id="colore-btn" title="Colore del testo" style="font-family:Georgia,serif;font-size:16px">A<span class="tacca" id="colore-tacca"></span></button>
+    <span class="sep"></span>
+    <button type="button" class="tb" data-al="left" title="Allinea a sinistra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+    <button type="button" class="tb" data-al="center" title="Centra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+    <button type="button" class="tb" data-al="right" title="Allinea a destra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+    <span class="sep"></span>
+    <button type="button" class="tb" id="colori-btn" title="Colori di fascia, cornice, sfondi e posizione del logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.1-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/></svg>
+      Colori e logo
+    </button>
+  </div>
+</header>
 
-    <div class="campo">
-      <span class="etichetta">Tipo</span>
-      <div class="scelta" id="tipo">
-        <button type="button" data-v="VENDE" class="attivo">VENDE</button>
-        <button type="button" data-v="AFFITTA">AFFITTA</button>
+<div class="pop" id="pop-colore" hidden>
+  <span class="etichetta">Colore del testo</span>
+  <div class="colori" id="colore-testo"></div>
+</div>
+<div class="pop" id="pop-colori" hidden>
+  <span class="etichetta">Fascia in alto</span><div class="colori" id="c-fascia"></div>
+  <span class="etichetta">Cornice della foto e linea del piede</span><div class="colori" id="c-cornice"></div>
+  <span class="etichetta">Sfondo del cartello</span><div class="colori" id="c-foglio"></div>
+  <span class="etichetta">Sfondo del piede</span><div class="colori" id="c-piede"></div>
+  <span class="etichetta">Logo</span>
+  <div class="scelta" id="logo-pos">
+    <button type="button" data-v="su">Nella fascia</button>
+    <button type="button" data-v="giu">In basso a destra</button>
+  </div>
+</div>
+
+<div class="corpo">
+  <aside class="campi">
+    <section class="blocco">
+      <h2>Testi del cartello</h2>
+      <div class="campo">
+        <span class="etichetta">Tipo</span>
+        <div class="scelta" id="tipo" style="display:flex">
+          <button type="button" data-v="VENDE" class="attivo" style="flex:1">VENDE</button>
+          <button type="button" data-v="AFFITTA" style="flex:1">AFFITTA</button>
+          <button type="button" data-v="altro" style="flex:1">Altro…</button>
+        </div>
+        <div class="campo" id="tipo-libero-box" hidden style="margin:8px 0 0"><input type="text" id="tipo-libero" placeholder="es. VENDUTO" maxlength="20"></div>
       </div>
-    </div>
-
-    <div class="campo">
-      <label for="zona">Zona</label>
-      <input type="text" id="zona" placeholder="es. Sacro Cuore" maxlength="40">
-    </div>
-
-    <div class="campo">
-      <label for="descr">Descrizione</label>
-      <textarea id="descr" placeholder="es. Adiacente al centro, in zona residenziale e panoramica, appartamento con giardino e garage."></textarea>
-      <div class="nota">Si va a capo con Invio. Se il testo è lungo, sul cartello si rimpicciolisce da solo.</div>
-    </div>
-
-    <div class="riga">
+      <div class="campo">
+        <label for="zona">Zona</label>
+        <input type="text" id="zona" placeholder="es. Sacro Cuore" maxlength="40">
+      </div>
+      <div class="campo">
+        <label for="descr">Descrizione</label>
+        <textarea id="descr" placeholder="es. Adiacente al centro, in zona residenziale e panoramica, appartamento con giardino e garage."></textarea>
+        <div class="nota">Si va a capo con Invio. Se il testo è troppo lungo, sul cartello si rimpicciolisce da solo.</div>
+      </div>
       <div class="campo">
         <label for="prezzo">Prezzo (€)</label>
-        <input type="text" id="prezzo" inputmode="numeric" placeholder="es. 415000">
+        <input type="text" id="prezzo" inputmode="numeric" placeholder="es. 415000 (o «Trattativa riservata»)">
       </div>
-    </div>
+      <div class="riga">
+        <div class="campo">
+          <label for="classe">Classe energetica</label>
+          <select id="classe">
+            <option value="">— non indicata —</option>
+            <option>A4</option><option>A3</option><option>A2</option><option>A1</option>
+            <option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option>
+            <option value="ril">In fase di rilascio</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="ipe">Indice (kWh/m² anno)</label>
+          <input type="text" id="ipe" inputmode="decimal" placeholder="facoltativo">
+        </div>
+      </div>
+    </section>
 
-    <div class="riga">
-      <div class="campo">
-        <label for="classe">Classe energetica</label>
-        <select id="classe">
-          <option value="">— non indicata —</option>
-          <option>A4</option><option>A3</option><option>A2</option><option>A1</option>
-          <option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option>
-          <option value="ril">In fase di rilascio</option>
-        </select>
-      </div>
-      <div class="campo">
-        <label for="ipe">Indice (facoltativo)</label>
-        <input type="text" id="ipe" inputmode="decimal" placeholder="es. 85,4">
-      </div>
-    </div>
-    <div class="nota" style="margin:-6px 0 14px">Indice di prestazione energetica in kWh/m² anno, come sull'APE.</div>
-
-    <div class="campo">
-      <span class="etichetta">Foto</span>
-      <div class="foto-pulsanti">
-        <button type="button" class="btn" id="scegli">Carica foto</button>
-        <button type="button" class="btn" id="centra">Rimetti al centro</button>
+    <section class="blocco">
+      <h2>Foto</h2>
+      <div class="gruppo">
+        <button type="button" class="btn mini" id="scegli">Carica foto</button>
+        <button type="button" class="btn mini" id="centra">Rimetti al centro</button>
       </div>
       <input type="file" id="file" accept="image/*" hidden>
-      <div class="cursore">Ingrandisci <input type="range" id="zoom" min="100" max="250" value="100"></div>
-      <div class="nota">Per spostare la foto trascinatela con il mouse (o col dito) dentro il riquadro.</div>
-    </div>
+      <div class="cursore" style="margin-top:10px">Ingrandisci <input type="range" id="zoom" min="100" max="250" value="100"></div>
+      <div class="nota">Per spostare la foto trascinatela dentro il riquadro sul cartello.</div>
+    </section>
 
-    <div class="campo">
-      <span class="etichetta">Formato di stampa</span>
-      <div class="scelta" id="formato">
-        <button type="button" data-v="A4" class="attivo">A4</button>
-        <button type="button" data-v="A3">A3</button>
+    <section class="blocco">
+      <h2>Stili salvati</h2>
+      <div class="nota" style="margin:0 0 10px">Lo stile si sceglie in alto a sinistra. Cambiate caratteri e colori con la barra in alto (cliccando su una scritta del cartello la selezionate), poi salvatelo per i prossimi cartelli.</div>
+      <div class="gruppo">
+        <button type="button" class="btn mini" id="preset-salva">Salva questo stile…</button>
+        <button type="button" class="btn mini" id="preset-elimina">Elimina stile</button>
       </div>
-      <div class="nota">Nella finestra di stampa scegliete lo stesso formato, orientamento orizzontale, margini «Nessuno» e spuntate «Grafica di sfondo». Per un PDF scegliete «Salva come PDF».</div>
-    </div>
+    </section>
 
-    <div class="azioni">
-      <button type="button" class="btn pieno" id="stampa">Stampa</button>
-      <button type="button" class="piccolo" id="nuovo">Svuota e fai un cartello nuovo</button>
-    </div>
+    <section class="blocco">
+      <h2>Archivio cartelli</h2>
+      <div class="gruppo">
+        <button type="button" class="btn mini pieno" id="arch-salva">Salva questo cartello</button>
+        <button type="button" class="btn mini" id="nuovo">Nuovo cartello</button>
+      </div>
+      <div class="elenco" id="arch-elenco"></div>
+      <div class="gruppo" style="margin-top:12px">
+        <button type="button" class="link" id="arch-esporta">Scarica copia di sicurezza</button>
+        <button type="button" class="link" id="arch-importa">Carica una copia</button>
+      </div>
+      <input type="file" id="arch-file" accept=".json,application/json" hidden>
+      <div class="nota">I cartelli restano su questo computer. La copia di sicurezza (un file) serve a non perderli o a portarli su un altro computer.</div>
+    </section>
+
+    <section class="blocco">
+      <div class="nota" style="margin:0">Stampa: nella finestra scegliete lo stesso formato (A4 o A3), orizzontale, margini «Nessuno» e spuntate «Grafica di sfondo». Per un PDF scegliete «Salva come PDF».</div>
+    </section>
   </aside>
 
-  <main class="vista">
+  <main class="vista" id="vista">
     <div class="scala" id="scala">
       <div class="dentro" id="dentro">
         <div class="foglio" id="foglio">
-          <div class="fascia"><div class="tipo" id="v-tipo">VENDE</div><img src="img/logo-bianco.png" alt="Bellafante Immobiliare"></div>
+          <div class="fascia" id="v-fascia"><div class="tipo" id="v-tipo" data-el="tipo">VENDE</div><img class="logo" id="logo-su" src="img/logo-bianco.png" alt="Bellafante Immobiliare"></div>
           <div class="cornice" id="cornice">
             <img id="v-foto" alt="" hidden>
             <div class="vuota" id="v-vuota">Premete «Carica foto» per mettere qui la foto della casa</div>
           </div>
           <div class="colonna">
-            <h2 class="zona" id="v-zona"></h2>
-            <div class="descr" id="v-descr-box"><p id="v-descr"></p></div>
-            <div class="prezzo" id="v-prezzo"></div>
+            <h2 class="zona" id="v-zona" data-el="zona"></h2>
+            <div class="descr" id="v-descr-box" data-el="descr"><p id="v-descr"></p></div>
+            <div class="prezzo" id="v-prezzo" data-el="prezzo"></div>
             <div class="energia" id="v-energia" hidden></div>
           </div>
-          <div class="piede">
-            <span class="sito">www.bellafante.it</span>
-            <span class="tel">Tel. 075 500 0179</span>
+          <div class="piede" id="v-piede">
+            <div class="contatti" data-el="piede"><span class="t-piede">www.bellafante.it</span><span class="t-piede">Tel. 075 500 0179</span></div>
             <span class="ind">Corso Cavour 23<br>Perugia</span>
+            <img class="logo" id="logo-giu" src="img/logo-nero.png" alt="Bellafante Immobiliare">
           </div>
         </div>
       </div>
     </div>
-    <div class="dida">Anteprima del cartello (A4 orizzontale)</div>
+    <div class="dida" id="dida">A4 orizzontale</div>
   </main>
 </div>
+<div class="avviso" id="avviso"></div>
 
 <script>
 (function () {
-  var CHIAVE = 'cartello-bellafante-v1';
-  var COLORI = { A4: '#00803c', A3: '#139a43', A2: '#3fae49', A1: '#6cbd45', B: '#b5d334', C: '#e3d81e', D: '#f7b31a', E: '#ef7d1a', F: '#e2401f', G: '#c3161c' };
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var copia = function (o) { return JSON.parse(JSON.stringify(o)); };
+
+  var FONT = [
+    ['DM Serif Display', "'DM Serif Display', Georgia, serif"],
+    ['Inter', "'Inter', Arial, sans-serif"],
+    ['Times New Roman', "'Times New Roman', Times, serif"],
+    ['Georgia', "Georgia, serif"],
+    ['Arial', "Arial, Helvetica, sans-serif"],
+    ['Playfair Display', "'Playfair Display', Georgia, serif"],
+    ['Libre Baskerville', "'Libre Baskerville', Georgia, serif"],
+    ['Lora', "'Lora', Georgia, serif"],
+    ['Cormorant Garamond', "'Cormorant Garamond', Georgia, serif"],
+    ['Montserrat', "'Montserrat', Arial, sans-serif"],
+    ['Oswald', "'Oswald', 'Arial Narrow', sans-serif"],
+    ['Roboto Slab', "'Roboto Slab', Georgia, serif"]
+  ];
+  var TINTE = ['#760214', '#9b1b30', '#171412', '#4a423c', '#6f665d', '#ffffff', '#f8f0e6', '#efe5d8', '#b08d57', '#1f3a5f'];
+  var COLORI_EN = { A4: '#00803c', A3: '#139a43', A2: '#3fae49', A1: '#6cbd45', B: '#b5d334', C: '#e3d81e', D: '#f7b31a', E: '#ef7d1a', F: '#e2401f', G: '#c3161c' };
+  var LIMITI = { tipo: [8, 40], zona: [4, 16], descr: [4, 14], prezzo: [6, 30], piede: [3, 10] };
+
+  var STILI_BASE = {
+    'Bellafante 2026': {
+      fascia: '#760214', cornice: '#760214', foglio: '#ffffff', piede: '#f8f0e6', logo: 'su',
+      testi: {
+        tipo:   { font: 'DM Serif Display', size: 25, color: '#ffffff', bold: false, italic: false, upper: true, align: 'left' },
+        zona:   { font: 'Inter', size: 8.5, color: '#760214', bold: true, italic: false, upper: true, align: 'left' },
+        descr:  { font: 'DM Serif Display', size: 9.5, color: '#171412', bold: false, italic: true, upper: false, align: 'left' },
+        prezzo: { font: 'DM Serif Display', size: 17, color: '#760214', bold: false, italic: false, upper: false, align: 'left' },
+        piede:  { font: 'Inter', size: 7, color: '#171412', bold: true, italic: false, upper: false, align: 'left' }
+      }
+    },
+    'Classico (come Publisher)': {
+      fascia: '#7a1430', cornice: '#7a1430', foglio: '#ffffff', piede: '#ffffff', logo: 'giu',
+      testi: {
+        tipo:   { font: 'Times New Roman', size: 27, color: '#ffffff', bold: true, italic: false, upper: true, align: 'center' },
+        zona:   { font: 'Oswald', size: 10, color: '#171412', bold: true, italic: false, upper: true, align: 'center' },
+        descr:  { font: 'Times New Roman', size: 9.5, color: '#171412', bold: true, italic: true, upper: false, align: 'center' },
+        prezzo: { font: 'Times New Roman', size: 15, color: '#7a1430', bold: true, italic: false, upper: false, align: 'center' },
+        piede:  { font: 'Times New Roman', size: 7, color: '#7a1430', bold: true, italic: false, upper: false, align: 'left' }
+      }
+    }
+  };
+
+  var VUOTO = { tipo: 'VENDE', zona: '', descr: '', prezzo: '', classe: '', ipe: '', foto: '', fx: 50, fy: 50, zoom: 100 };
   var ESEMPIO = {
     tipo: 'VENDE', zona: 'Sacro Cuore',
     descr: 'Adiacente al centro, in zona residenziale e panoramica, appartamento con giardino e garage.\nFiniture di alto livello.',
-    prezzo: '415000', classe: '', ipe: '', foto: 'img/esempio.jpg', fx: 50, fy: 50, zoom: 100, formato: 'A4'
+    prezzo: '415000', classe: '', ipe: '', foto: 'img/esempio.jpg', fx: 50, fy: 50, zoom: 100
   };
-  var $ = function (id) { return document.getElementById(id); };
-  var S = carica() || JSON.parse(JSON.stringify(ESEMPIO));
 
-  function carica() { try { return JSON.parse(localStorage.getItem(CHIAVE)); } catch (e) { return null; } }
-  function salva() {
-    try { localStorage.setItem(CHIAVE, JSON.stringify(S)); }
-    catch (e) { var f = S.foto; S.foto = ''; try { localStorage.setItem(CHIAVE, JSON.stringify(S)); } catch (e2) {} S.foto = f; }
+  /* ---------- Salvataggio: stato e stili in localStorage, archivio (con le foto) in IndexedDB ---------- */
+  var K_STATO = 'cartello-bellafante-v2', K_STILI = 'cartello-bellafante-stili';
+  function leggi(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function scrivi(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  var S = leggi(K_STATO);
+  if (!S || !S.c) {
+    var vecchio = leggi('cartello-bellafante-v1');
+    S = { c: vecchio ? Object.assign(copia(VUOTO), vecchio) : copia(ESEMPIO), stile: copia(STILI_BASE['Bellafante 2026']), nomeStile: 'Bellafante 2026', formato: (vecchio && vecchio.formato) || 'A4', idArchivio: null };
+  }
+  var STILI_MIEI = leggi(K_STILI) || {};
+  var elemento = 'descr';
+
+  function salvaStato() { if (!scrivi(K_STATO, S)) { var f = S.c.foto; S.c.foto = ''; scrivi(K_STATO, S); S.c.foto = f; } }
+
+  var db = null;
+  function apriDb() {
+    return new Promise(function (ok, ko) {
+      if (db) return ok(db);
+      var r = indexedDB.open('cartelli-bellafante', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('cartelli', { keyPath: 'id' }); };
+      r.onsuccess = function () { db = r.result; ok(db); };
+      r.onerror = function () { ko(r.error); };
+    });
+  }
+  function dbFai(modo, fn) {
+    return apriDb().then(function (d) {
+      return new Promise(function (ok, ko) {
+        var t = d.transaction('cartelli', modo), st = t.objectStore('cartelli'), res;
+        var req = fn(st); if (req) req.onsuccess = function () { res = req.result; };
+        t.oncomplete = function () { ok(res); }; t.onerror = function () { ko(t.error); };
+      });
+    });
   }
 
+  /* ---------- Disegno del cartello ---------- */
+  function famiglia(nome) { for (var i = 0; i < FONT.length; i++) if (FONT[i][0] === nome) return FONT[i][1]; return nome; }
+  function applicaTesto(el, t) {
+    el.style.fontFamily = famiglia(t.font);
+    el.style.fontSize = t.size + 'mm';
+    el.style.color = t.color;
+    el.style.fontWeight = t.bold ? '700' : '400';
+    el.style.fontStyle = t.italic ? 'italic' : 'normal';
+    el.style.textTransform = t.upper ? 'uppercase' : 'none';
+    el.style.textAlign = t.align;
+  }
   function prezzoTesto(v) {
     v = String(v || '').trim();
     if (!v) return '';
     var cifre = v.replace(/[€\s.]/g, '').replace(',', '.');
-    if (/^\d+(\.\d+)?$/.test(cifre)) {
-      var n = Math.round(parseFloat(cifre));
-      return '€ ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    }
+    if (/^\d+(\.\d+)?$/.test(cifre)) return '€ ' + Math.round(parseFloat(cifre)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     return v;
   }
-
-  function adattaDescr() {
-    var box = $('v-descr-box'), p = $('v-descr');
-    var mm = 9.5;
-    p.style.fontSize = mm + 'mm';
-    while (p.scrollHeight > box.clientHeight + 1 && mm > 3.5) { mm -= 0.25; p.style.fontSize = mm + 'mm'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function scuro(hex) {
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); if (!m) return false;
+    return (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) < 150;
+  }
+  function riduciFinche(el, troppo, min) {
+    var mm = parseFloat(el.style.fontSize);
+    while (troppo() && mm > min) { mm -= 0.25; el.style.fontSize = mm + 'mm'; }
   }
 
   function disegna() {
-    $('v-tipo').textContent = S.tipo;
-    $('v-zona').textContent = S.zona;
-    $('v-descr').textContent = S.descr;
-    var pz = prezzoTesto(S.prezzo);
-    $('v-prezzo').innerHTML = pz ? esc(pz) + (S.tipo === 'AFFITTA' && /^€/.test(pz) ? ' <small>/ mese</small>' : '') : '';
+    var c = S.c, st = S.stile, T = st.testi, f = $('foglio');
+    f.classList.toggle('logo-giu', st.logo === 'giu');
+    f.classList.toggle('logo-su', st.logo !== 'giu');
+
+    var tipo = $('v-tipo');
+    tipo.textContent = c.tipo || ''; applicaTesto(tipo, T.tipo);
+    tipo.classList.toggle('centro', T.tipo.align === 'center');
+    riduciFinche(tipo, function () { return tipo.scrollWidth > tipo.clientWidth + 1; }, 6);
+    var zona = $('v-zona'); zona.textContent = c.zona; applicaTesto(zona, T.zona);
+    var d = $('v-descr'); d.textContent = c.descr; applicaTesto(d, T.descr);
+    var pz = prezzoTesto(c.prezzo), pe = $('v-prezzo');
+    pe.innerHTML = pz ? esc(pz) + (c.tipo === 'AFFITTA' && /^€/.test(pz) ? ' <small>/ mese</small>' : '') : '';
+    applicaTesto(pe, T.prezzo);
+    riduciFinche(pe, function () { return pe.scrollWidth > pe.clientWidth + 1; }, 5);
+    [].forEach.call(document.querySelectorAll('.t-piede'), function (el) { applicaTesto(el, T.piede); });
+    $('v-piede').querySelector('.contatti').style.justifyContent = { left: 'flex-start', center: 'center', right: 'flex-end' }[T.piede.align];
+
     var en = $('v-energia');
-    if (S.classe) {
-      var t = S.classe === 'ril' ? 'Classe energetica: <span>in fase di rilascio</span>'
-        : '<b style="background:' + COLORI[S.classe] + '">' + S.classe + '</b><span>Classe energetica' + (S.ipe ? '<br>IPE ' + esc(S.ipe) + ' kWh/m² anno' : '') + '</span>';
-      en.innerHTML = t; en.hidden = false;
+    if (c.classe) {
+      en.innerHTML = c.classe === 'ril' ? '<span>Classe energetica: in fase di rilascio</span>'
+        : '<b style="background:' + COLORI_EN[c.classe] + '">' + c.classe + '</b><span>Classe energetica' + (c.ipe ? '<br>IPE ' + esc(c.ipe) + ' kWh/m² anno' : '') + '</span>';
+      en.hidden = false;
+      en.className = 'energia' + (T.prezzo.align === 'center' ? ' centro' : T.prezzo.align === 'right' ? ' destra' : '');
     } else { en.hidden = true; en.innerHTML = ''; }
+
+    f.style.background = st.foglio;
+    $('v-fascia').style.background = st.fascia;
+    $('cornice').style.outlineColor = st.cornice;
+    $('v-piede').style.background = st.piede;
+    $('v-piede').style.borderTopColor = st.cornice;
+    $('logo-su').src = scuro(st.fascia) ? 'img/logo-bianco.png' : 'img/logo-nero.png';
+    $('logo-giu').src = scuro(st.piede) ? 'img/logo-bianco.png' : 'img/logo-nero.png';
+
     var img = $('v-foto');
-    if (S.foto) {
-      if (img.getAttribute('src') !== S.foto) img.src = S.foto;
+    if (c.foto) {
+      if (img.getAttribute('src') !== c.foto) img.src = c.foto;
       img.hidden = false; $('v-vuota').hidden = true;
-      img.style.objectPosition = S.fx + '% ' + S.fy + '%';
-      img.style.transformOrigin = S.fx + '% ' + S.fy + '%';
-      img.style.transform = 'scale(' + (S.zoom / 100) + ')';
+      img.style.objectPosition = c.fx + '% ' + c.fy + '%';
+      img.style.transformOrigin = c.fx + '% ' + c.fy + '%';
+      img.style.transform = 'scale(' + (c.zoom / 100) + ')';
     } else { img.hidden = true; img.removeAttribute('src'); $('v-vuota').hidden = false; }
+
     document.body.classList.toggle('a3', S.formato === 'A3');
     $('pagina-stampa').textContent = '@page { size: ' + S.formato + ' landscape; margin: 0; }';
-    document.querySelector('.vista .dida').textContent = 'Anteprima del cartello (' + S.formato + ' orizzontale)';
-    attiva('tipo', S.tipo); attiva('formato', S.formato);
-    adattaDescr();
+    $('dida').textContent = S.formato + ' orizzontale · cliccate una scritta per cambiarne carattere e colore';
+    var box = $('v-descr-box');
+    d.style.fontSize = T.descr.size + 'mm';
+    riduciFinche(d, function () { return d.scrollHeight > box.clientHeight + 1; }, 3);
+    [].forEach.call(document.querySelectorAll('[data-el]'), function (el) { el.classList.toggle('scelto', el.dataset.el === elemento); });
   }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- Barra di sinistra: testi e foto ---------- */
   function attiva(id, v) { [].forEach.call($(id).querySelectorAll('button'), function (b) { b.classList.toggle('attivo', b.dataset.v === v); }); }
-
-  function riempiCampi() {
-    $('zona').value = S.zona; $('descr').value = S.descr; $('prezzo').value = S.prezzo;
-    $('classe').value = S.classe; $('ipe').value = S.ipe; $('zoom').value = S.zoom;
+  function riempiContenuto() {
+    var c = S.c, libero = c.tipo !== 'VENDE' && c.tipo !== 'AFFITTA';
+    attiva('tipo', libero ? 'altro' : c.tipo);
+    $('tipo-libero-box').hidden = !libero; $('tipo-libero').value = libero ? c.tipo : '';
+    $('zona').value = c.zona; $('descr').value = c.descr; $('prezzo').value = c.prezzo;
+    $('classe').value = c.classe; $('ipe').value = c.ipe; $('zoom').value = c.zoom;
+    attiva('formato', S.formato);
   }
+  function cambia() { disegna(); salvaStato(); }
 
-  // Campi di testo
   ['zona', 'descr', 'prezzo', 'ipe'].forEach(function (id) {
-    $(id).addEventListener('input', function () { S[id] = this.value; disegna(); salva(); });
+    $(id).addEventListener('input', function () { S.c[id] = this.value; cambia(); });
+    $(id).addEventListener('focus', function () { if (id !== 'ipe') scegliElemento(id); });
   });
-  $('classe').addEventListener('change', function () { S.classe = this.value; disegna(); salva(); });
-  [['tipo', 'tipo'], ['formato', 'formato']].forEach(function (c) {
-    $(c[0]).addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      S[c[1]] = b.dataset.v; disegna(); salva();
-    });
+  $('classe').addEventListener('change', function () { S.c.classe = this.value; cambia(); });
+  $('tipo').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.v === 'altro') { $('tipo-libero-box').hidden = false; S.c.tipo = $('tipo-libero').value || 'VENDUTO'; $('tipo-libero').value = S.c.tipo; $('tipo-libero').focus(); }
+    else { $('tipo-libero-box').hidden = true; S.c.tipo = b.dataset.v; }
+    attiva('tipo', b.dataset.v); scegliElemento('tipo'); cambia();
   });
+  $('tipo-libero').addEventListener('input', function () { S.c.tipo = this.value; cambia(); });
+  $('formato').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.formato = b.dataset.v; attiva('formato', S.formato); cambia(); });
 
-  // Foto: carica, rimpicciolisce (per salvarla nel browser), sposta, ingrandisce
   $('scegli').addEventListener('click', function () { $('file').click(); });
   $('file').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
@@ -288,56 +528,200 @@
     r.onload = function () {
       var im = new Image();
       im.onload = function () {
-        var max = 2000, k = Math.min(1, max / Math.max(im.width, im.height));
-        var c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        S.foto = c.toDataURL('image/jpeg', 0.86); S.fx = 50; S.fy = 50; S.zoom = 100; $('zoom').value = 100;
-        disegna(); salva();
+        var k = Math.min(1, 2000 / Math.max(im.width, im.height));
+        var cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        S.c.foto = cv.toDataURL('image/jpeg', 0.86); S.c.fx = 50; S.c.fy = 50; S.c.zoom = 100; $('zoom').value = 100;
+        cambia();
       };
       im.src = r.result;
     };
-    r.readAsDataURL(f);
-    this.value = '';
+    r.readAsDataURL(f); this.value = '';
   });
-  $('centra').addEventListener('click', function () { S.fx = 50; S.fy = 50; S.zoom = 100; $('zoom').value = 100; disegna(); salva(); });
-  $('zoom').addEventListener('input', function () { S.zoom = +this.value; disegna(); salva(); });
+  $('centra').addEventListener('click', function () { S.c.fx = 50; S.c.fy = 50; S.c.zoom = 100; $('zoom').value = 100; cambia(); });
+  $('zoom').addEventListener('input', function () { S.c.zoom = +this.value; cambia(); });
 
   var cornice = $('cornice'), presa = null;
   cornice.addEventListener('pointerdown', function (e) {
-    if (!S.foto) { $('file').click(); return; }
-    presa = { x: e.clientX, y: e.clientY, fx: S.fx, fy: S.fy };
+    if (!S.c.foto) { $('file').click(); return; }
+    presa = { x: e.clientX, y: e.clientY, fx: S.c.fx, fy: S.c.fy };
     cornice.setPointerCapture(e.pointerId); cornice.classList.add('trascina');
   });
   cornice.addEventListener('pointermove', function (e) {
     if (!presa) return;
     var r = cornice.getBoundingClientRect();
-    S.fx = Math.max(0, Math.min(100, presa.fx - (e.clientX - presa.x) / r.width * 100));
-    S.fy = Math.max(0, Math.min(100, presa.fy - (e.clientY - presa.y) / r.height * 100));
+    S.c.fx = Math.max(0, Math.min(100, presa.fx - (e.clientX - presa.x) / r.width * 100));
+    S.c.fy = Math.max(0, Math.min(100, presa.fy - (e.clientY - presa.y) / r.height * 100));
     disegna();
   });
-  function lascia() { if (presa) { presa = null; cornice.classList.remove('trascina'); salva(); } }
+  function lascia() { if (presa) { presa = null; cornice.classList.remove('trascina'); salvaStato(); } }
   cornice.addEventListener('pointerup', lascia);
   cornice.addEventListener('pointercancel', lascia);
 
-  $('stampa').addEventListener('click', function () { window.print(); });
-  $('nuovo').addEventListener('click', function () {
-    if (!confirm('Svuotare il cartello e iniziarne uno nuovo?')) return;
-    S = { tipo: 'VENDE', zona: '', descr: '', prezzo: '', classe: '', ipe: '', foto: '', fx: 50, fy: 50, zoom: 100, formato: S.formato };
-    riempiCampi(); disegna(); salva();
+  /* ---------- Barra in alto: stile della scritta scelta ---------- */
+  $('font').innerHTML = FONT.map(function (f) { return '<option style="font-family:' + f[1].replace(/"/g, '') + '">' + f[0] + '</option>'; }).join('');
+  function tst() { return S.stile.testi[elemento]; }
+  function scegliElemento(el) { if (!S.stile.testi[el]) return; elemento = el; riempiStrumenti(); disegna(); }
+  function segnaModificato() { S.nomeStile = ''; cambia(); riempiStrumenti(); }
+
+  function tavolozza(id, valore, quando) {
+    var box = $(id);
+    box.innerHTML = TINTE.map(function (t) { return '<button type="button" class="tinta' + (t.toLowerCase() === String(valore).toLowerCase() ? ' attivo' : '') + '" data-c="' + t + '" style="background:' + t + '" title="' + t + '"></button>'; }).join('')
+      + '<input type="color" value="' + valore + '" title="Altro colore">';
+    box.onclick = function (e) { var b = e.target.closest('.tinta'); if (b) quando(b.dataset.c); };
+    box.querySelector('input').oninput = function () { quando(this.value); };
+  }
+  function riempiStrumenti() {
+    var t = tst(), lim = LIMITI[elemento];
+    $('elemento-sel').value = elemento;
+    $('font').value = t.font;
+    $('size-num').min = lim[0]; $('size-num').max = lim[1]; $('size-num').value = t.size;
+    $('bold').classList.toggle('on', t.bold); $('italic').classList.toggle('on', t.italic); $('maiuscolo').classList.toggle('on', t.upper);
+    $('colore-tacca').style.background = t.color;
+    [].forEach.call(document.querySelectorAll('[data-al]'), function (b) { b.classList.toggle('on', b.dataset.al === t.align); });
+    tavolozza('colore-testo', t.color, function (c) { tst().color = c; segnaModificato(); });
+    tavolozza('c-fascia', S.stile.fascia, function (c) { S.stile.fascia = c; segnaModificato(); });
+    tavolozza('c-cornice', S.stile.cornice, function (c) { S.stile.cornice = c; segnaModificato(); });
+    tavolozza('c-foglio', S.stile.foglio, function (c) { S.stile.foglio = c; segnaModificato(); });
+    tavolozza('c-piede', S.stile.piede, function (c) { S.stile.piede = c; segnaModificato(); });
+    attiva('logo-pos', S.stile.logo);
+    riempiPreset();
+  }
+
+  $('elemento-sel').addEventListener('change', function () { scegliElemento(this.value); });
+  $('foglio').addEventListener('click', function (e) { var el = e.target.closest('[data-el]'); if (el) scegliElemento(el.dataset.el); });
+  $('font').addEventListener('change', function () { tst().font = this.value; segnaModificato(); });
+  function impostaSize(v) { var lim = LIMITI[elemento]; v = Math.max(lim[0], Math.min(lim[1], Math.round(v * 2) / 2)); tst().size = v; segnaModificato(); }
+  $('size-num').addEventListener('change', function () { impostaSize(parseFloat(String(this.value).replace(',', '.')) || tst().size); });
+  $('size-meno').addEventListener('click', function () { impostaSize(tst().size - 0.5); });
+  $('size-piu').addEventListener('click', function () { impostaSize(tst().size + 0.5); });
+  ['bold', 'italic'].forEach(function (k) { $(k).addEventListener('click', function () { tst()[k] = !tst()[k]; segnaModificato(); }); });
+  $('maiuscolo').addEventListener('click', function () { tst().upper = !tst().upper; segnaModificato(); });
+  [].forEach.call(document.querySelectorAll('[data-al]'), function (b) { b.addEventListener('click', function () { tst().align = b.dataset.al; segnaModificato(); }); });
+  $('logo-pos').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.stile.logo = b.dataset.v; segnaModificato(); });
+
+  // finestrelle dei colori
+  function apriPop(pop, btn) {
+    var aperto = !pop.hidden;
+    chiudiPop();
+    if (aperto) return;
+    pop.hidden = false;
+    var r = btn.getBoundingClientRect();
+    pop.style.top = (r.bottom + 6) + 'px';
+    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + 'px';
+  }
+  function chiudiPop() { $('pop-colore').hidden = true; $('pop-colori').hidden = true; }
+  $('colore-btn').addEventListener('click', function (e) { e.stopPropagation(); apriPop($('pop-colore'), this); });
+  $('colori-btn').addEventListener('click', function (e) { e.stopPropagation(); apriPop($('pop-colori'), this); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.pop')) chiudiPop(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') chiudiPop(); });
+
+  // stili salvati
+  function tuttiStili() { var o = {}; Object.keys(STILI_BASE).forEach(function (k) { o[k] = STILI_BASE[k]; }); Object.keys(STILI_MIEI).forEach(function (k) { o[k] = STILI_MIEI[k]; }); return o; }
+  function riempiPreset() {
+    var nomi = Object.keys(tuttiStili()), sel = $('preset');
+    sel.innerHTML = (S.nomeStile ? '' : '<option value="">Stile modificato (da salvare)</option>')
+      + nomi.map(function (n) { return '<option' + (n === S.nomeStile ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+    $('preset-elimina').disabled = !S.nomeStile || !!STILI_BASE[S.nomeStile];
+  }
+  $('preset').addEventListener('change', function () {
+    var s = tuttiStili()[this.value]; if (!s) return;
+    S.stile = copia(s); S.nomeStile = this.value; cambia(); riempiStrumenti();
+  });
+  $('preset-salva').addEventListener('click', function () {
+    var nome = (prompt('Nome dello stile (es. «Bordeaux centrato»):', S.nomeStile && !STILI_BASE[S.nomeStile] ? S.nomeStile : '') || '').trim();
+    if (!nome) return;
+    if (STILI_BASE[nome]) { avviso('Questo nome è già di uno stile di base: sceglietene un altro.'); return; }
+    STILI_MIEI[nome] = copia(S.stile); scrivi(K_STILI, STILI_MIEI); S.nomeStile = nome; salvaStato(); riempiPreset();
+    avviso('Stile «' + nome + '» salvato');
+  });
+  $('preset-elimina').addEventListener('click', function () {
+    var n = S.nomeStile; if (!n || STILI_BASE[n]) return;
+    if (!confirm('Eliminare lo stile «' + n + '»? I cartelli già salvati non cambiano.')) return;
+    delete STILI_MIEI[n]; scrivi(K_STILI, STILI_MIEI); S.nomeStile = ''; salvaStato(); riempiPreset();
   });
 
-  // Anteprima a misura dello schermo
+  /* ---------- Archivio ---------- */
+  function nomeCartello(c) { var p = prezzoTesto(c.prezzo); return [c.tipo, c.zona, p].filter(Boolean).join(' · ') || 'Cartello senza nome'; }
+  function mostraArchivio() {
+    dbFai('readonly', function (st) { return st.getAll(); }).then(function (lista) {
+      lista = (lista || []).sort(function (a, b) { return b.quando - a.quando; });
+      var box = $('arch-elenco');
+      if (!lista.length) { box.innerHTML = '<div class="vuoto">Nessun cartello salvato.</div>'; return; }
+      box.innerHTML = lista.map(function (v) {
+        var data = new Date(v.quando).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
+        return '<div class="voce' + (v.id === S.idArchivio ? ' aperta' : '') + '" data-id="' + v.id + '">' + (v.c.foto ? '<img src="' + v.c.foto + '" alt="">' : '<div class="senza"></div>')
+          + '<div class="testo"><div class="nome">' + esc(v.nome) + '</div><div class="data">' + data + (v.id === S.idArchivio ? ' · aperto ora' : '') + '</div></div>'
+          + '<button type="button" class="btn mini" data-a="apri">Apri</button><button type="button" class="btn mini" data-a="elimina" title="Elimina" aria-label="Elimina">✕</button></div>';
+      }).join('');
+    }).catch(function () { $('arch-elenco').innerHTML = '<div class="vuoto">Questo browser non permette di salvare i cartelli (forse è in modalità anonima).</div>'; });
+  }
+  $('arch-salva').addEventListener('click', function () {
+    var aggiorna = S.idArchivio && confirm('Aggiornare il cartello già salvato?\n\nOK = aggiorna quello · Annulla = salva come nuovo');
+    var id = aggiorna ? S.idArchivio : 'c' + Date.now();
+    var voce = { id: id, nome: nomeCartello(S.c), quando: Date.now(), c: copia(S.c), stile: copia(S.stile), nomeStile: S.nomeStile, formato: S.formato };
+    dbFai('readwrite', function (st) { return st.put(voce); }).then(function () {
+      S.idArchivio = id; salvaStato(); mostraArchivio(); avviso('Cartello salvato');
+    }).catch(function () { avviso('Non sono riuscito a salvarlo: spazio pieno o browser in modalità anonima.'); });
+  });
+  $('arch-elenco').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var id = b.closest('.voce').dataset.id;
+    if (b.dataset.a === 'apri') {
+      dbFai('readonly', function (st) { return st.get(id); }).then(function (v) {
+        if (!v) return;
+        S.c = Object.assign(copia(VUOTO), v.c); S.stile = v.stile; S.nomeStile = v.nomeStile || ''; S.formato = v.formato || 'A4'; S.idArchivio = v.id;
+        salvaStato(); riempiContenuto(); riempiStrumenti(); disegna(); mostraArchivio(); avviso('Aperto: ' + v.nome);
+      });
+    } else if (b.dataset.a === 'elimina') {
+      if (!confirm('Eliminare questo cartello dall\'archivio? Non si può recuperare, a meno di una copia di sicurezza.')) return;
+      dbFai('readwrite', function (st) { return st.delete(id); }).then(function () { if (S.idArchivio === id) { S.idArchivio = null; salvaStato(); } mostraArchivio(); });
+    }
+  });
+  $('nuovo').addEventListener('click', function () {
+    if (!confirm('Iniziare un cartello nuovo? Testi e foto si svuotano, lo stile resta quello di adesso. (Se non l\'avete salvato, quello di adesso si perde.)')) return;
+    S.c = copia(VUOTO); S.idArchivio = null; riempiContenuto(); cambia(); mostraArchivio();
+  });
+  $('arch-esporta').addEventListener('click', function () {
+    dbFai('readonly', function (st) { return st.getAll(); }).then(function (lista) {
+      var dati = { tipo: 'cartelli-bellafante', versione: 1, creato: new Date().toISOString(), cartelli: lista || [], stili: STILI_MIEI };
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(dati)], { type: 'application/json' }));
+      a.download = 'cartelli-bellafante-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  });
+  $('arch-importa').addEventListener('click', function () { $('arch-file').click(); });
+  $('arch-file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var dati; try { dati = JSON.parse(r.result); } catch (e) { dati = null; }
+      if (!dati || dati.tipo !== 'cartelli-bellafante') { avviso('Questo file non è una copia dei cartelli.'); return; }
+      Object.keys(dati.stili || {}).forEach(function (k) { if (!STILI_BASE[k]) STILI_MIEI[k] = dati.stili[k]; });
+      scrivi(K_STILI, STILI_MIEI);
+      dbFai('readwrite', function (st) { (dati.cartelli || []).forEach(function (v) { st.put(v); }); }).then(function () {
+        mostraArchivio(); riempiPreset(); avviso('Caricati ' + (dati.cartelli || []).length + ' cartelli');
+      });
+    };
+    r.readAsText(f); this.value = '';
+  });
+
+  /* ---------- Stampa, avvisi, misura dell'anteprima ---------- */
+  $('stampa').addEventListener('click', function () { chiudiPop(); window.print(); });
+  var tAvviso;
+  function avviso(t) { var a = $('avviso'); a.textContent = t; a.classList.add('vedi'); clearTimeout(tAvviso); tAvviso = setTimeout(function () { a.classList.remove('vedi'); }, 2600); }
   function adattaVista() {
     var scala = $('scala'), dentro = $('dentro'), foglio = $('foglio');
-    var w = foglio.offsetWidth, h = foglio.offsetHeight, k = scala.clientWidth / w;
+    var k = scala.clientWidth / foglio.offsetWidth;
     dentro.style.transform = 'scale(' + k + ')';
-    scala.style.height = (h * k) + 'px';
+    scala.style.height = (foglio.offsetHeight * k) + 'px';
   }
   window.addEventListener('resize', adattaVista);
-  window.addEventListener('beforeprint', function () { adattaDescr(); });
+  window.addEventListener('beforeprint', function () { disegna(); });
 
-  riempiCampi(); disegna(); adattaVista();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { adattaDescr(); adattaVista(); });
+  riempiContenuto(); riempiStrumenti(); disegna(); adattaVista(); mostraArchivio();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { disegna(); adattaVista(); });
 })();
 </script>
 </body>
