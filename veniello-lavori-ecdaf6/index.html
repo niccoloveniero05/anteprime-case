@@ -1575,6 +1575,13 @@ sup.ast{font-size:.7em;line-height:0;color:var(--rec)}
  .lv-card{flex-basis:calc((min(100vw,var(--max)) - 2 * 16px) / 3);padding:32px 30px 30px}
  .lv-titolo{font-size:38px}
  .lv-nota{padding:0 max(var(--lato),calc((100vw - var(--max))/2))}
+ /* parte poco più a destra dei partner (rientro di 48px), non dalla colonna del titolo */
+ #lavori .lv-rail{--lv-l:calc(max(0px,(100vw - var(--max) - 2 * var(--lato)) / 2) + var(--lato) + 48px);padding-left:var(--lv-l);scroll-padding-left:var(--lv-l)}
+ .lv-nota{padding-left:calc(max(0px,(100vw - var(--max) - 2 * var(--lato)) / 2) + var(--lato) + 48px)}
+}
+@media(min-width:1400px){
+ #lavori .lv-rail{--lv-l:calc(var(--lato) + 48px)}
+ .lv-nota{padding-left:calc(var(--lato) + 48px)}
 }
 @media (prefers-reduced-motion:reduce){.lv-card,.lv-va{transition:none}.lv-card:hover{transform:none}}
 </style>
@@ -1594,7 +1601,7 @@ sup.ast{font-size:.7em;line-height:0;color:var(--rec)}
 <header class="testata" id="testata">
   <div class="testata-in">
     <a class="marchio" id="marchio-testata" href="#inizio" aria-label="Veniello Studio, torna all’inizio"><span class="vv" aria-hidden="true">V</span><span aria-hidden="true">eniello</span><i class="pl" aria-hidden="true"></i><span aria-hidden="true">studio</span></a>
-    <nav aria-label="Menu principale"><a href="#come">Come funziona</a><a href="#servizi">Servizi</a><a href="#progetti">Progetti</a><a href="#lavori">Lavori</a><a href="#abbonamenti">Abbonamenti</a><a href="#domande">Domande</a></nav>
+    <nav aria-label="Menu principale"><a href="#come">Come funziona</a><a href="#servizi">Servizi</a><a href="#progetti">Partner</a><a href="#lavori">Lavori</a><a href="#abbonamenti">Abbonamenti</a><a href="#domande">Domande</a></nav>
     <a class="pill pill-piccola" id="testata-scrivi" href="https://wa.me/393520338377?text=Ciao%2C%20vorrei%20informazioni%20per%20la%20mia%20attivit%C3%A0" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-wa"/></svg>Scrivici</a>
   </div>
 </header>
@@ -1868,7 +1875,7 @@ new IntersectionObserver(function(e,o){if(e[0].isIntersecting){g.classList.add('
 </div></section>
 
 <section id="progetti" style="padding-left:0;padding-right:0">
- <div class="in rh" style="padding:0 20px"><h2>I nostri progetti.</h2><div class="fr"><button type="button" aria-label="Progetti precedenti" data-d="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" aria-label="Progetti successivi" data-d="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
+ <div class="in rh" style="padding:0 20px"><h2>I nostri partner.</h2><div class="fr"><button type="button" aria-label="Partner precedenti" data-d="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" aria-label="Partner successivi" data-d="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
  <div class="rail">
   <a class="pj card" href="https://jueclub.it" target="_blank" rel="noopener" data-anima><div class="pjimg card-fondo"><img class="pj-foto" src="img/jue-bancone.jpg" alt="Il bancone del Jué Club" loading="lazy"></div><div class="card-nome"><h3>Jué Club</h3></div><div class="card-piede"><p class="card-lavori">Sito &amp; Gestione Social</p><p class="card-luogo">Montecatini Terme</p></div></a>
   <a class="pj card" href="https://www.instagram.com/azianoparfums.com/" target="_blank" rel="noopener" aria-label="Aziano Parfums"><div class="pjimg card-fondo azi"><svg viewBox="0 0 30 38" aria-hidden="true"><rect x="10" y="1" width="10" height="7" fill="#c9a46a"/><rect x="1.5" y="10.5" width="27" height="26" rx="2" fill="none" stroke="#c9a46a"/><path d="M8.6 31 15 15.5 21.4 31M11 25.6h8" fill="none" stroke="#f1eadf" stroke-width="1.2"/></svg><div><div class="azb">AZIANO</div><div class="azs">PARFUMS</div></div></div><div class="card-nome"><h3>Aziano Parfums</h3></div><div class="card-piede"><p class="card-lavori">E-commerce</p><p class="card-luogo">Stati Uniti</p></div></a>
