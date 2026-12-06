@@ -59,6 +59,12 @@ img{display:block;max-width:100%}
 .did b{font-weight:600}
 .did .hash{color:#e0f1ff}
 .did .nb{display:block;margin-top:14px;padding:10px 12px;border-left:3px solid #760214;background:#141414;color:#cfcfcf;font-size:13px;white-space:normal}
+.testi{padding:4px 14px 70px;user-select:text;-webkit-user-select:text}
+.testi .tt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a8a8a8;margin:0 0 10px}
+.testi .ts{border:1px solid #2a2a2a;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:15px;line-height:1.45;white-space:pre-line;color:#eaeaea;user-select:text;-webkit-user-select:text}
+.testi .ts i{display:block;font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a8a8a;margin-bottom:6px;user-select:none;-webkit-user-select:none}
+.testi .ts.on{border-color:#760214;background:#1a0b0d}
+.did{user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -94,6 +100,7 @@ img{display:block;max-width:100%}
     </div>
     <div class="pal" id="pal"></div>
     <div class="did" id="did"></div>
+    <div class="testi" id="testi"></div>
   </div>
 </div>
 
@@ -113,6 +120,7 @@ var POST = [
     hash: '#perugia #vendocasa #agenziaimmobiliare',
     nb: 'Martedì 15/12 alle 13:00 · Instagram, Facebook e TikTok. Da controllare: i 5 passi devono corrispondere a come lavorate davvero.' },
 ];
+var TESTI = {"d1": ["COME LAVORIAMO\nCome vendiamo\nla tua casa.\nDalla valutazione al rogito, in 5 passi.\nValutazione\nPreparazione\nPresentazione\nVisite\nRogito", "COME LAVORIAMO\n01\nLa valutazione\nVeniamo a vedere la casa e ti diamo un prezzo motivato, con le vendite vere della zona. Gratis e senza impegno.", "COME LAVORIAMO\n02\nLa preparazione\nControlliamo i documenti prima di partire: planimetria, conformità, attestato energetico. Così non ci sono sorprese dopo la proposta.", "COME LAVORIAMO\n03\nLa presentazione\nFoto curate, un annuncio che racconta la casa, il nostro sito, i portali e i social. Per alcune case, anche un video.", "COME LAVORIAMO\n04\nVisite e\ntrattativa\nAccompagniamo chi è davvero interessato e ti seguiamo nella trattativa, fino alla proposta firmata.", "COME LAVORIAMO\n05\nIl rogito\nTi seguiamo fino al notaio, con l’aiuto tecnico, legale e per il mutuo. Poi si consegnano le chiavi.", "VUOI VENDERE CASA?\nIl primo passo\nè gratis.\nVALUTAZIONE\nScrivi questa parola su WhatsApp: veniamo a vedere la casa e ti diciamo quanto vale."], "d2": ["VENDERE CASA · DICEMBRE\nVuoi vendere\na gennaio?\nInizia adesso.\n5 cose da fare a dicembre.\nDicembre\n→ gennaio", "LE 5 COSE · 1\nTre cose\nda fare subito.\n01\nFatti fare la valutazione\nIl prezzo giusto è la base di tutto il resto. Da noi è gratis.\n02\nControlla i documenti\nPlanimetria, conformità, attestato energetico: meglio scoprire adesso se manca qualcosa.\n03\nSistema i piccoli difetti\nUna lampadina, un rubinetto che gocciola, una parete da imbiancare. In foto si vede tutto.", "LE 5 COSE · 2\nE due\nprima delle foto.\n04\nFai spazio\nMeno oggetti, stanze più grandi. Le feste sono il momento giusto per fare ordine.\n05\nScegli la luce giusta\nD’inverno la luce dura poco: le foto si fanno nelle ore centrali, con tutte le luci accese.", "PERCHÉ GENNAIO\nA gennaio\nsi riparte.\nDopo le feste in tanti tornano a cercare casa. Chi è già pronto, con il prezzo giusto, i documenti in ordine e belle foto, si fa trovare per primo.", "VUOI VENDERE CASA?\nCominciamo\ndal prezzo giusto.\nVALUTAZIONE\nScrivi questa parola su WhatsApp: valutazione gratuita e senza impegno."], "d3": ["PRO E CONTRO\nVendere casa\na Natale.\nConviene?\nPRO\nCONTRO\nSCORRI →", "I PRO\nSì, perché…\n+\nChi cerca a dicembre fa sul serio\nChi visita case sotto le feste di solito ha già deciso di comprare.\n+\nMeno case in concorrenza\nMolti aspettano gennaio per mettere in vendita: la tua si nota di più.\n+\nPiù tempo per le visite\nCon le ferie, chi lavora può venire a vederla con calma.", "I CONTRO\nMa attenzione…\n−\nLe feste di mezzo\nTra Natale e l’Epifania le visite rallentano.\n−\nUffici più lenti\nBanche e notai vanno a ritmo ridotto: mutui e rogiti spesso slittano a gennaio.\n−\nLa casa addobbata\nBella da vivere, ma in foto e durante le visite distrae.", "IL NOSTRO CONSIGLIO\nConviene,\nse arrivi pronto.\nUsa dicembre per la valutazione, i documenti e le foto. Così la casa è online quando a gennaio le ricerche ripartono. O anche prima, se hai fretta di vendere.", "VUOI VENDERE CASA?\nÈ il momento\ngiusto per te?\nParliamone.\nVALUTAZIONE\nScrivi questa parola su WhatsApp: ti diciamo quanto vale e quando conviene metterla in vendita."]};
 var CAR = '<svg class="car" viewBox="0 0 24 24" fill="#fff"><path d="M19 2H9a3 3 0 0 0-3 3v1H5a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1h1a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3zm-3 17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1zm4-4a1 1 0 0 1-1 1h-1V9a3 3 0 0 0-3-3H8V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1z"/></svg>';
 var g = document.getElementById('griglia');
 var html = '';
@@ -131,6 +139,9 @@ function apri(k) {
   for (var i = 1; i <= att.n; i++) { s += '<img src="img/' + att.id + '-' + i + '.jpg" alt="">'; d += '<i></i>'; }
   sc.innerHTML = s; pal.innerHTML = d;
   did.innerHTML = '<b>immobiliarebellafante</b> ' + att.did.replace(/</g, '&lt;') + '<span class="hash">' + att.hash + '</span>' + (att.nb ? '<span class="nb">' + att.nb + '</span>' : '');
+  var tx = '<div class="tt">Testi delle slide · si possono selezionare e copiare</div>';
+  (TESTI[att.id] || []).forEach(function (t, i) { tx += '<div class="ts" data-i="' + i + '"><i>Slide ' + (i + 1) + '/' + att.n + '</i>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>'; });
+  document.getElementById('testi').innerHTML = tx;
   vis.classList.add('on'); document.body.style.overflow = 'hidden';
   sc.scrollLeft = 0; segna();
 }
@@ -138,6 +149,7 @@ function segna() {
   var i = Math.round(sc.scrollLeft / sc.clientWidth);
   cnt.textContent = (i + 1) + '/' + att.n;
   [].forEach.call(pal.children, function (el, j) { el.className = j === i ? 'on' : ''; });
+  [].forEach.call(document.querySelectorAll('#testi .ts'), function (el, j) { el.className = j === i ? 'ts on' : 'ts'; });
 }
 sc.addEventListener('scroll', function () { window.requestAnimationFrame(segna); });
 g.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) apri(+b.dataset.k); });
