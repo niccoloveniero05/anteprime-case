@@ -4297,15 +4297,11 @@ document.querySelectorAll(".fr button").forEach(function(b){b.addEventListener("
    Ogni scorrimento automatico si ferma appena il dito (o la rotellina) tocca la fila: niente scatti contro chi scorre. */
 (function(){var sez=document.getElementById('lavori');if(!sez)return;var r=sez.querySelector('.lv-rail'),tocco=matchMedia('(hover:none)'),giro=0,auto=false,tSnap=0;
 function aperto(){return sez.querySelector('.lv-gruppo.aperto')}
-/* riaccende l'aggancio delle schede a fila ferma; prima porta la fila sulla scheda più vicina, altrimenti il browser
-   tornerebbe di colpo alla scheda agganciata prima dell'apertura (salto visto il 06/12) */
-function snapDopo(){clearTimeout(tSnap);tSnap=setTimeout(function(){if(aperto()||!r.style.scrollSnapType)return;r.style.scrollSnapType='';
-if(getComputedStyle(r).scrollSnapType.indexOf('none')===0)return;
-var cs=getComputedStyle(r),rl=r.getBoundingClientRect().left+(parseFloat(cs.scrollPaddingLeft)||parseFloat(cs.paddingLeft)||0),bd=null;
-[].slice.call(r.querySelectorAll('.lv-card')).forEach(function(c){if(getComputedStyle(c).scrollSnapAlign.indexOf('start')<0)return;var d=c.getBoundingClientRect().left-rl;if(bd===null||Math.abs(d)<Math.abs(bd))bd=d});
-if(bd!==null&&Math.abs(bd)>1)r.scrollTo({left:r.scrollLeft+bd,behavior:'smooth'})},300)}
+/* al telefono l'aggancio delle schede resta sempre acceso: spegnerlo e riaccenderlo faceva tornare il browser di colpo
+   alla scheda agganciata prima (salto visto il 06/12). Si spegne solo al computer, dove comunque non c'è */
+function snapDopo(){clearTimeout(tSnap);tSnap=setTimeout(function(){if(!aperto()&&r.style.scrollSnapType)r.style.scrollSnapType=''},300)}
 function ferma(){giro++;auto=false}
-function mostra(g){var id=++giro;auto=true;clearTimeout(tSnap);r.style.scrollSnapType='none';var t0=performance.now(),c=g.querySelectorAll('.lv-card');
+function mostra(g){if(tocco.matches)return;var id=++giro;auto=true;clearTimeout(tSnap);r.style.scrollSnapType='none';var t0=performance.now(),c=g.querySelectorAll('.lv-card');
 (function passo(){if(id!==giro)return;var cs=getComputedStyle(r),rr=r.getBoundingClientRect(),fine=Math.min(rr.right,document.documentElement.clientWidth)-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lato')||40),inizio=rr.left+parseFloat(cs.paddingLeft),troppo=c[c.length-1].getBoundingClientRect().right-fine,spazio=g.getBoundingClientRect().left-inizio;
 if(troppo>0.5&&spazio>0.5)r.scrollLeft+=Math.min(troppo,spazio);if(performance.now()-t0<1400)requestAnimationFrame(passo);else auto=false})()}
 function chiudi(){var aperti=[].slice.call(sez.querySelectorAll('.lv-gruppo.aperto'));if(!aperti.length)return;ferma();
@@ -4318,7 +4314,8 @@ if(anc){var pos=function(){return anc.getBoundingClientRect().left+r.scrollLeft}
 snapDopo()}
 function controlla(){if(auto)return;var g=aperto();if(!g)return;var c=g.querySelectorAll('.lv-card'),rr=r.getBoundingClientRect(),cx=rr.left+rr.width/2;
 if(cx<c[0].getBoundingClientRect().left||cx>c[c.length-1].getBoundingClientRect().right)chiudi()}
-r.addEventListener('scroll',function(){controlla();if(!aperto())snapDopo()},{passive:true});
+/* il controllo di chiusura scatta a fila ferma (150 ms senza scorrimento), non mentre il dito sta scorrendo */
+var tCtl=0;r.addEventListener('scroll',function(){clearTimeout(tCtl);tCtl=setTimeout(controlla,150);if(!aperto())snapDopo()},{passive:true});
 ['touchstart','pointerdown','wheel'].forEach(function(e){r.addEventListener(e,ferma,{passive:true})});
 sez.querySelectorAll('.lv-gruppo').forEach(function(g){
  g.addEventListener('mouseenter',function(){if(matchMedia('(hover:hover)').matches)mostra(g)});
