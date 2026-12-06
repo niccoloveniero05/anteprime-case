@@ -1594,9 +1594,9 @@ sup.ast{font-size:.7em;line-height:0;color:var(--rec)}
 .lv-gruppo > .lv-card{z-index:calc(10 - var(--k));box-shadow:14px 0 26px -12px rgba(0,0,0,.55);transition:margin-left 1.1s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.16,1,.3,1),box-shadow 1.1s ease}
 .lv-gruppo > .lv-card + .lv-card{margin-left:calc(var(--lv-peek) - var(--lv-w));scroll-snap-align:none}
 .lv-gruppo > .lv-card + .lv-card .lv-va{opacity:0}
-.lv-gruppo.aperto > .lv-card + .lv-card,.lv-gruppo:focus-within > .lv-card + .lv-card{margin-left:var(--lv-gap);scroll-snap-align:start}
-.lv-gruppo.aperto > .lv-card,.lv-gruppo:focus-within > .lv-card{box-shadow:none}
-.lv-gruppo.aperto > .lv-card + .lv-card .lv-va,.lv-gruppo:focus-within > .lv-card + .lv-card .lv-va{opacity:.55}
+.lv-gruppo.aperto > .lv-card + .lv-card,.lv-gruppo:has(.lv-card:focus-visible) > .lv-card + .lv-card{margin-left:var(--lv-gap);scroll-snap-align:start}
+.lv-gruppo.aperto > .lv-card,.lv-gruppo:has(.lv-card:focus-visible) > .lv-card{box-shadow:none}
+.lv-gruppo.aperto > .lv-card + .lv-card .lv-va,.lv-gruppo:has(.lv-card:focus-visible) > .lv-card + .lv-card .lv-va{opacity:.55}
 @media (hover:hover){
  .lv-gruppo:hover > .lv-card + .lv-card{margin-left:var(--lv-gap)}
  .lv-gruppo:hover > .lv-card{box-shadow:none}
@@ -1959,7 +1959,7 @@ new IntersectionObserver(function(e,o){if(e[0].isIntersecting){g.classList.add('
   <a class="lv-card lv-c3" href="#lavori" target="_blank" rel="noopener" aria-label="Pagina di prova G, Prova: Scheda di prova 8: un video singolo. Si apre su YouTube"><span class="lv-va"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></span><p class="lv-titolo">Scheda di prova 8: un video singolo.</p><span class="lv-piede"><span class="lv-logo" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></span><span class="lv-riga"></span><span class="lv-testo"><b>Pagina di prova G</b><span>Prova</span></span></span></a>
  </div>
  <p class="lv-nota">I pannelli riportano ai link pubblici sulle rispettive pagine social degli&nbsp;utenti.</p>
- <p class="lv-ver" style="margin:6px 0 0;padding:0 var(--lato);text-align:right;font:400 10px/1 var(--sans);color:var(--av3);opacity:.5">versione di prova 82</p>
+ <p class="lv-ver" style="margin:6px 0 0;padding:0 var(--lato);text-align:right;font:400 10px/1 var(--sans);color:var(--av3);opacity:.5">versione di prova 83</p>
 </section>
 
 <section class="pr7" id="abbonamenti"><div class="in" style="text-align:center">
@@ -4315,7 +4315,7 @@ r.addEventListener('scroll',function(){controlla();if(!aperto())snapDopo()},{pas
 sez.querySelectorAll('.lv-gruppo').forEach(function(g){
  g.addEventListener('mouseenter',function(){if(matchMedia('(hover:hover)').matches)mostra(g)});
  g.addEventListener('mouseleave',function(){ferma();snapDopo()});
- g.addEventListener('focusin',function(){mostra(g)});
+ g.addEventListener('focusin',function(ev){if(ev.target.matches(':focus-visible'))mostra(g)});
  g.addEventListener('click',function(ev){if(tocco.matches&&!g.classList.contains('aperto')){ev.preventDefault();g.classList.add('aperto');mostra(g);sorveglia()}})});
 /* mentre un mazzetto è aperto il controllo gira a ogni fotogramma: su iPhone, nello scorrimento per inerzia, l'evento di scorrimento può arrivare tardi */
 function sorveglia(){if(!aperto())return;controlla();requestAnimationFrame(sorveglia)}
