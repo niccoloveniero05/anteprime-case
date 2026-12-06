@@ -4282,20 +4282,33 @@ document.querySelectorAll(".fr button").forEach(function(b){b.addEventListener("
 </script>
 <script>
 /* Frecce di «I nostri lavori» + larghezza della barra di scorrimento, per avere le schede grandi come i partner */
-/* quando un mazzetto si apre, la fila scorre quel tanto che basta per vederlo tutto */
-(function(){var r=document.querySelector('#lavori .lv-rail');if(!r)return;function mostra(g){r.style.scrollSnapType='none';var t0=performance.now();var c=g.querySelectorAll('.lv-card');(function passo(){var cs=getComputedStyle(r),rr=r.getBoundingClientRect(),fine=Math.min(rr.right,document.documentElement.clientWidth)-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lato')||40),inizio=rr.left+parseFloat(cs.paddingLeft),troppo=c[c.length-1].getBoundingClientRect().right-fine,spazio=g.getBoundingClientRect().left-inizio;if(troppo>0.5&&spazio>0.5)r.scrollLeft+=Math.min(troppo,spazio);if(performance.now()-t0<1400)requestAnimationFrame(passo)})()}document.querySelectorAll('#lavori .lv-gruppo').forEach(function(g){g.addEventListener('mouseenter',function(){if(matchMedia('(hover:hover)').matches)mostra(g)});g.addEventListener('mouseleave',function(){r.style.scrollSnapType=''});g.addEventListener('focusin',function(){mostra(g)});g.addEventListener('lv-apri',function(){mostra(g)})})})();
-/* al telefono: primo tocco apre il mazzetto; si richiude da solo quando il centro dello schermo esce dalle sue schede
-   (scorrendo oltre l'ultima o prima della prima), tenendo ferma la scheda che si sta guardando; anche un tocco fuori lo richiude */
-(function(){var sez=document.getElementById('lavori');if(!sez)return;var r=sez.querySelector('.lv-rail'),tocco=matchMedia('(hover:none)'),fermo=0;
-function chiudi(){var aperti=[].slice.call(sez.querySelectorAll('.lv-gruppo.aperto'));if(!aperti.length)return;
+/* MAZZETTI: al computer si aprono passandoci sopra e la fila scorre per mostrarli tutti; al telefono il primo tocco apre
+   e si richiudono da soli quando il centro dello schermo esce dalle loro schede (o con un tocco fuori).
+   Ogni scorrimento automatico si ferma appena il dito (o la rotellina) tocca la fila: niente scatti contro chi scorre. */
+(function(){var sez=document.getElementById('lavori');if(!sez)return;var r=sez.querySelector('.lv-rail'),tocco=matchMedia('(hover:none)'),giro=0,auto=false,tSnap=0;
+function aperto(){return sez.querySelector('.lv-gruppo.aperto')}
+function snapDopo(){clearTimeout(tSnap);tSnap=setTimeout(function(){if(!aperto())r.style.scrollSnapType=''},300)}
+function ferma(){giro++;auto=false}
+function mostra(g){var id=++giro;auto=true;clearTimeout(tSnap);r.style.scrollSnapType='none';var t0=performance.now(),c=g.querySelectorAll('.lv-card');
+(function passo(){if(id!==giro)return;var cs=getComputedStyle(r),rr=r.getBoundingClientRect(),fine=Math.min(rr.right,document.documentElement.clientWidth)-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lato')||40),inizio=rr.left+parseFloat(cs.paddingLeft),troppo=c[c.length-1].getBoundingClientRect().right-fine,spazio=g.getBoundingClientRect().left-inizio;
+if(troppo>0.5&&spazio>0.5)r.scrollLeft+=Math.min(troppo,spazio);if(performance.now()-t0<1400)requestAnimationFrame(passo);else auto=false})()}
+function chiudi(){var aperti=[].slice.call(sez.querySelectorAll('.lv-gruppo.aperto'));if(!aperti.length)return;ferma();
 var rr=r.getBoundingClientRect(),cx=rr.left+rr.width/2,anc=null,best=1e9;
 [].slice.call(r.querySelectorAll('.lv-card')).forEach(function(c){if(c.closest('.lv-gruppo.aperto'))return;var b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-cx);if(d<best){best=d;anc=c}});
-var x0=anc?anc.getBoundingClientRect().left:0;r.style.scrollSnapType='none';aperti.forEach(function(x){x.classList.remove('aperto')});
-var t0=performance.now();(function passo(){if(anc){var d=anc.getBoundingClientRect().left-x0;if(Math.abs(d)>.5)r.scrollLeft+=d}if(performance.now()-t0<1300)requestAnimationFrame(passo);else r.style.scrollSnapType=''})()}
-function controlla(){if(performance.now()<fermo)return;var g=sez.querySelector('.lv-gruppo.aperto');if(!g)return;var c=g.querySelectorAll('.lv-card'),rr=r.getBoundingClientRect(),cx=rr.left+rr.width/2;
+aperti.forEach(function(x){x.classList.remove('aperto')});
+/* tiene ferma la scheda guardata solo contro lo spostamento dovuto alla chiusura, non contro lo scorrimento del dito */
+if(anc){var pos=function(){return anc.getBoundingClientRect().left+r.scrollLeft},x0=pos(),t0=performance.now();
+(function passo(){var x=pos(),d=x-x0;if(Math.abs(d)>.5)r.scrollLeft+=d;x0=x;if(performance.now()-t0<1300)requestAnimationFrame(passo)})()}
+snapDopo()}
+function controlla(){if(auto)return;var g=aperto();if(!g)return;var c=g.querySelectorAll('.lv-card'),rr=r.getBoundingClientRect(),cx=rr.left+rr.width/2;
 if(cx<c[0].getBoundingClientRect().left||cx>c[c.length-1].getBoundingClientRect().right)chiudi()}
-r.addEventListener('scroll',controlla,{passive:true});
-sez.querySelectorAll('.lv-gruppo').forEach(function(g){g.addEventListener('click',function(ev){if(tocco.matches&&!g.classList.contains('aperto')){ev.preventDefault();chiudi();g.classList.add('aperto');fermo=performance.now()+1600;g.dispatchEvent(new Event('lv-apri'))}})});
+r.addEventListener('scroll',function(){controlla();if(!aperto())snapDopo()},{passive:true});
+['touchstart','pointerdown','wheel'].forEach(function(e){r.addEventListener(e,ferma,{passive:true})});
+sez.querySelectorAll('.lv-gruppo').forEach(function(g){
+ g.addEventListener('mouseenter',function(){if(matchMedia('(hover:hover)').matches)mostra(g)});
+ g.addEventListener('mouseleave',function(){ferma();snapDopo()});
+ g.addEventListener('focusin',function(){mostra(g)});
+ g.addEventListener('click',function(ev){if(tocco.matches&&!g.classList.contains('aperto')){ev.preventDefault();chiudi();g.classList.add('aperto');mostra(g)}})});
 document.addEventListener('click',function(ev){if(!ev.target.closest('#lavori .lv-gruppo'))chiudi()})})();
 (function(){function sb(){document.documentElement.style.setProperty('--sb',(innerWidth-document.documentElement.clientWidth)+'px')}sb();addEventListener('resize',sb)})();
 document.querySelectorAll("#lavori .lv-fr button").forEach(function(b){b.addEventListener("click",function(){var r=document.querySelector("#lavori .lv-rail"),c=r.querySelector(".lv-card"),g=parseFloat(getComputedStyle(r).columnGap)||16;r.scrollBy({left:(+b.dataset.d)*((c?c.offsetWidth:360)+g),behavior:"smooth"})})});
