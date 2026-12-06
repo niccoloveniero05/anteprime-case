@@ -4297,7 +4297,13 @@ document.querySelectorAll(".fr button").forEach(function(b){b.addEventListener("
    Ogni scorrimento automatico si ferma appena il dito (o la rotellina) tocca la fila: niente scatti contro chi scorre. */
 (function(){var sez=document.getElementById('lavori');if(!sez)return;var r=sez.querySelector('.lv-rail'),tocco=matchMedia('(hover:none)'),giro=0,auto=false,tSnap=0;
 function aperto(){return sez.querySelector('.lv-gruppo.aperto')}
-function snapDopo(){clearTimeout(tSnap);tSnap=setTimeout(function(){if(!aperto())r.style.scrollSnapType=''},300)}
+/* riaccende l'aggancio delle schede a fila ferma; prima porta la fila sulla scheda più vicina, altrimenti il browser
+   tornerebbe di colpo alla scheda agganciata prima dell'apertura (salto visto il 06/12) */
+function snapDopo(){clearTimeout(tSnap);tSnap=setTimeout(function(){if(aperto()||!r.style.scrollSnapType)return;r.style.scrollSnapType='';
+if(getComputedStyle(r).scrollSnapType.indexOf('none')===0)return;
+var cs=getComputedStyle(r),rl=r.getBoundingClientRect().left+(parseFloat(cs.scrollPaddingLeft)||parseFloat(cs.paddingLeft)||0),bd=null;
+[].slice.call(r.querySelectorAll('.lv-card')).forEach(function(c){if(getComputedStyle(c).scrollSnapAlign.indexOf('start')<0)return;var d=c.getBoundingClientRect().left-rl;if(bd===null||Math.abs(d)<Math.abs(bd))bd=d});
+if(bd!==null&&Math.abs(bd)>1)r.scrollTo({left:r.scrollLeft+bd,behavior:'smooth'})},300)}
 function ferma(){giro++;auto=false}
 function mostra(g){var id=++giro;auto=true;clearTimeout(tSnap);r.style.scrollSnapType='none';var t0=performance.now(),c=g.querySelectorAll('.lv-card');
 (function passo(){if(id!==giro)return;var cs=getComputedStyle(r),rr=r.getBoundingClientRect(),fine=Math.min(rr.right,document.documentElement.clientWidth)-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lato')||40),inizio=rr.left+parseFloat(cs.paddingLeft),troppo=c[c.length-1].getBoundingClientRect().right-fine,spazio=g.getBoundingClientRect().left-inizio;
