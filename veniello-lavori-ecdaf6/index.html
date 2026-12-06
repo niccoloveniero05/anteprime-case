@@ -1603,25 +1603,25 @@ sup.ast{font-size:.7em;line-height:0;color:var(--rec)}
 </style>
 <meta name="robots" content="noindex,nofollow">
 <style>
-/* COME SI PARTE a scalini (modello Vooban): --p va da 0 a 1 mentre la riga sale nello schermo */
-.st{list-style:none;margin:40px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;--off:18px;--min:72%}
-.st-r{--p:0;--e:calc(1 - (1 - var(--p)) * (1 - var(--p)) * (1 - var(--p)));display:flex;flex-direction:column;gap:4px;margin-left:auto;
- width:calc(var(--min) + (100% - var(--min) - var(--k) * var(--off)) * var(--e));will-change:width}
-.st-n,.st-c{background:#1C1B15;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(245,244,239,.06)}
-.st-n{display:flex;align-items:center;padding:10px 22px;min-height:150px;overflow:hidden}
-.st-n span{font:200 128px/1 'Inter',var(--sans);letter-spacing:-.06em;color:var(--rec);font-variant-numeric:tabular-nums;white-space:nowrap}
-.st-c{padding:22px 22px 26px}
-.st-l{margin:0;font:400 11px/1.4 'Geist Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--rec)}
-.st-c h3{margin:14px 0 0;font:450 clamp(24px,7vw,28px)/1.15 var(--serif);letter-spacing:-.012em;color:var(--av)}
-.st-p{margin:12px 0 0;font-size:16px;line-height:1.55;color:var(--av2);max-width:30em;text-wrap:pretty}
+/* COME SI PARTE: schede Veniello che si allargano verso sinistra mentre si scorre (--p da 0 a 1), poi scalino leggero */
+.pr{overflow-x:hidden;overflow-x:clip}
+.st{list-style:none;margin:40px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.st-r{--p:0;--e:calc(1 - (1 - var(--p)) * (1 - var(--p)) * (1 - var(--p)));position:relative;margin-left:calc(var(--k) * 10px);width:calc(100% - var(--k) * 10px);
+ display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:10px;align-items:center;padding:22px 20px 24px;border-radius:14px;
+ background:linear-gradient(180deg,#1A1912 0%,#13120C 100%);box-shadow:inset 0 0 0 1px rgba(245,244,239,.085);
+ transform:translateX(calc((1 - var(--e)) * 22%));will-change:transform}
+.st-n{font:400 44px/.9 'Unica One',var(--sans);letter-spacing:-.01em;color:var(--av)}
+.st-r h3{margin:0;font:450 clamp(22px,6.6vw,26px)/1.15 var(--serif);letter-spacing:-.012em;color:var(--av)}
+.st-r p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.55;color:var(--av2);text-wrap:pretty}
 @media (min-width:900px){
- .st{margin-top:64px;--off:120px;--min:66%}
- .st-r{flex-direction:row}
- .st-n{flex:1 1 auto;min-height:300px;padding:0 40px}
- .st-n span{font-size:clamp(150px,15vw,216px)}
- .st-c{flex:0 0 400px;padding:30px 36px 34px;display:flex;flex-direction:column}
- .st-c h3{margin-top:20px;font-size:30px}
- .st-p{margin-top:16px}
+ .st{margin-top:56px;gap:12px;
+  --w0:min(100%,max(76%,860px));--off:max(0px,min(56px,(100% - 860px) / 2))}
+ .st-r{margin-left:auto;transform:none;will-change:width;
+  width:calc(var(--w0) + (100% - var(--w0) - var(--k) * var(--off)) * var(--e));
+  grid-template-columns:56px minmax(0,1fr) 320px;column-gap:32px;padding:30px 36px}
+ .st-n{font-size:56px}
+ .st-r h3{font-size:30px;white-space:nowrap}
+ .st-r p{grid-column:auto;line-height:1.6}
 }
 @media (prefers-reduced-motion:reduce){.st-r{--p:1!important}}
 </style>
@@ -1691,9 +1691,9 @@ sup.ast{font-size:.7em;line-height:0;color:var(--rec)}
   <h2 class="pr-t" id="t-pr">Come si <em>parte</em><i aria-hidden="true"></i></h2>
   <p class="pr-s">Tre passi, uguali per tutti i&nbsp;servizi.</p>
   <ol class="st" id="st">
-   <li class="st-r" style="--k:0"><div class="st-n" aria-hidden="true"><span>01</span></div><div class="st-c"><p class="st-l">Passo 1</p><h3>Ci contatti</h3><p class="st-p">Per WhatsApp o telefono, e ci racconti la tua attività in 2&nbsp;minuti.</p></div></li>
-   <li class="st-r" style="--k:1"><div class="st-n" aria-hidden="true"><span>02</span></div><div class="st-c"><p class="st-l">Passo 2</p><h3>Capiamo cosa ti serve</h3><p class="st-p">Insieme decidiamo come&nbsp;partire.</p></div></li>
-   <li class="st-r" style="--k:2"><div class="st-n" aria-hidden="true"><span>03</span></div><div class="st-c"><p class="st-l">Passo 3</p><h3>Scegli</h3><p class="st-p">Un abbonamento o un servizio. Al resto pensiamo&nbsp;noi.</p></div></li>
+   <li class="st-r" style="--k:0"><span class="st-n">1</span><h3>Ci contatti</h3><p>Per WhatsApp o telefono, e ci racconti la tua attività in 2&nbsp;minuti.</p></li>
+   <li class="st-r" style="--k:1"><span class="st-n">2</span><h3>Capiamo cosa ti serve</h3><p>Insieme decidiamo come&nbsp;partire.</p></li>
+   <li class="st-r" style="--k:2"><span class="st-n">3</span><h3>Scegli</h3><p>Un abbonamento o un servizio. Al resto pensiamo&nbsp;noi.</p></li>
   </ol>
  </div>
 </section>
@@ -4279,7 +4279,7 @@ document.querySelectorAll(".fr button").forEach(function(b){b.addEventListener("
 document.querySelectorAll("#lavori .lv-fr button").forEach(function(b){b.addEventListener("click",function(){var r=document.querySelector("#lavori .lv-rail"),c=r.querySelector(".lv-card"),g=parseFloat(getComputedStyle(r).columnGap)||16;r.scrollBy({left:(+b.dataset.d)*((c?c.offsetWidth:360)+g),behavior:"smooth"})})});
 </script>
 <script>
-/* COME SI PARTE: allarga le righe a scalini mentre si scorre, con un piccolo inseguimento per renderle morbide */
+/* COME SI PARTE: allarga le schede mentre si scorre, con un piccolo inseguimento per renderle morbide */
 (function(){var r=[].slice.call(document.querySelectorAll('#st .st-r'));if(!r.length)return;
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){r.forEach(function(x){x.style.setProperty('--p',1)});return}
 var cur=r.map(function(){return 0}),on=false;
