@@ -1567,21 +1567,19 @@ sup.ast{font-size:.7em;line-height:0;color:var(--rec)}
 .lv-testo{display:flex;flex-direction:column;gap:3px;min-width:0}
 .lv-testo b{font:500 16px/1.25 var(--sans);color:var(--lv-t)}
 .lv-testo span{font:400 15px/1.3 var(--sans);color:rgba(20,19,13,.6)}
-.lv-nota{margin:18px auto 0;padding:0 var(--lato);max-width:calc(var(--max) + 2 * var(--lato));font:400 13px/1.5 var(--sans);color:var(--av3)}
+.lv-nota{margin:18px 0 0;padding:0 var(--lato);text-align:right;font:400 13px/1.5 var(--sans);color:var(--av3)}
 @media(min-width:900px){
  #lavori .lv-rh{max-width:var(--max);margin:0 auto}
  #lavori .lv-fr{display:flex}
  #lavori .lv-rail{gap:16px;padding:40px max(var(--lato),calc((100vw - var(--max))/2)) 6px;scroll-padding-left:max(var(--lato),calc((100vw - var(--max))/2))}
  .lv-card{flex-basis:calc((min(100vw,var(--max)) - 2 * 16px) / 3);padding:32px 30px 30px}
  .lv-titolo{font-size:38px}
- .lv-nota{padding:0 max(var(--lato),calc((100vw - var(--max))/2))}
+ .lv-nota{white-space:nowrap}
  /* parte poco più a destra dei partner (rientro di 48px), non dalla colonna del titolo */
  #lavori .lv-rail{--lv-l:calc(max(0px,(100vw - var(--max) - 2 * var(--lato)) / 2) + var(--lato) + 48px);padding-left:var(--lv-l);scroll-padding-left:var(--lv-l)}
- .lv-nota{padding-left:calc(max(0px,(100vw - var(--max) - 2 * var(--lato)) / 2) + var(--lato) + 48px)}
 }
 @media(min-width:1400px){
  #lavori .lv-rail{--lv-l:calc(var(--lato) + 48px)}
- .lv-nota{padding-left:calc(var(--lato) + 48px)}
 }
 @media (prefers-reduced-motion:reduce){.lv-card,.lv-va{transition:none}.lv-card:hover{transform:none}}
 </style>
@@ -1899,7 +1897,7 @@ new IntersectionObserver(function(e,o){if(e[0].isIntersecting){g.classList.add('
   <a class="lv-card lv-c2" href="https://www.tiktok.com/@immobiliarebellafante/video/7715163271774440743" target="_blank" rel="noopener" aria-label="Dal cancello fino a dentro casa. Bellafante Immobiliare, Video IA. Si apre su TikTok"><span class="lv-va"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></span><p class="lv-titolo">Dal cancello fino a dentro casa.</p><span class="lv-piede"><span class="lv-logo" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></span><span class="lv-riga"></span><span class="lv-testo"><b>Bellafante Immobiliare</b><span>Video IA</span></span></span></a>
   <a class="lv-card lv-c3" href="https://www.facebook.com/reel/1500714938632848/" target="_blank" rel="noopener" aria-label="Dal cancello fino a dentro casa. Bellafante Immobiliare, Video IA. Si apre su Facebook"><span class="lv-va"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></span><p class="lv-titolo">Dal cancello fino a dentro casa.</p><span class="lv-piede"><span class="lv-logo" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.49h-2.8V24C19.62 23.1 24 18.1 24 12.07"/></svg></span><span class="lv-riga"></span><span class="lv-testo"><b>Bellafante Immobiliare</b><span>Video IA</span></span></span></a>
  </div>
- <p class="lv-nota">I video restano sui profili di chi li ha pubblicati: si aprono su Instagram, TikTok o&nbsp;Facebook.</p>
+ <p class="lv-nota">I pannelli riportano ai link pubblici sulle rispettive pagine social degli&nbsp;utenti.</p>
 </section>
 
 <section class="pr7" id="abbonamenti"><div class="in" style="text-align:center">
