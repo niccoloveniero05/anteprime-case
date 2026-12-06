@@ -1630,12 +1630,14 @@ sup.ast{font-size:.7em;line-height:0;color:var(--rec)}
   --w0:min(100%,max(76%,860px));--off:max(0px,min(56px,(100% - 860px) / 2))}
  .st-r{margin-left:auto;margin-right:0;transform:none;will-change:width;
   width:calc(var(--w0) + (100% - var(--w0) - var(--k) * var(--off)) * var(--e));
-  grid-template-columns:56px minmax(0,1fr) 320px;column-gap:32px;padding:30px 36px}
+  grid-template-columns:56px minmax(0,1fr) 320px;column-gap:32px;padding:44px 36px}
  .st-r::before{border-radius:14px;-webkit-mask-image:none;mask-image:none}
  .st-n{font-size:56px}
  .st-r h3{font-size:30px;white-space:nowrap}
  .st-r p{grid-column:auto;line-height:1.6}
 }
+/* al computer (Luca, 06/12): blocchi un po' più lunghi, sporgono di 36px ai lati così il numero resta in riga col titolo */
+@media (min-width:1240px){.st{margin-left:-36px;margin-right:-36px;gap:14px}}
 @media (prefers-reduced-motion:reduce){.st-r{--p:1!important}}
 </style>
 </head>
