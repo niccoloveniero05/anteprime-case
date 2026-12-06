@@ -1589,6 +1589,7 @@ sup.ast{font-size:.7em;line-height:0;color:var(--rec)}
  .lv-titolo{font-size:25px}
  .lv-va{top:16px;right:14px}
 }
+.lv-gruppo.lv-subito > .lv-card{transition:none!important}
 /* MAZZETTO: schede della stessa pagina una sotto l'altra; passandoci sopra si aprono */
 .lv-gruppo{display:flex;flex:0 0 auto;position:relative}
 .lv-gruppo > .lv-card{z-index:calc(10 - var(--k));box-shadow:14px 0 26px -12px rgba(0,0,0,.55);transition:margin-left 1.1s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.16,1,.3,1),box-shadow 1.1s ease}
@@ -4304,13 +4305,19 @@ function ferma(){giro++;auto=false}
 function mostra(g){if(tocco.matches)return;var id=++giro;auto=true;clearTimeout(tSnap);r.style.scrollSnapType='none';var t0=performance.now(),c=g.querySelectorAll('.lv-card');
 (function passo(){if(id!==giro)return;var cs=getComputedStyle(r),rr=r.getBoundingClientRect(),fine=Math.min(rr.right,document.documentElement.clientWidth)-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lato')||40),inizio=rr.left+parseFloat(cs.paddingLeft),troppo=c[c.length-1].getBoundingClientRect().right-fine,spazio=g.getBoundingClientRect().left-inizio;
 if(troppo>0.5&&spazio>0.5)r.scrollLeft+=Math.min(troppo,spazio);if(performance.now()-t0<1400)requestAnimationFrame(passo);else auto=false})()}
+/* chiusura: se il mazzetto è già alle spalle (a sinistra), si chiude all'istante senza animazione e nello stesso
+   fotogramma la fila torna dov'era, così non si vede niente muoversi (sull'iPhone l'animazione lasciava uno spazio vuoto
+   e poi uno scatto, video di L del 06/12); se il mazzetto è davanti (a destra) si chiude animato, non sposta ciò che si guarda */
+function dietro(g){var c=g.querySelectorAll('.lv-card'),rr=r.getBoundingClientRect();return c[c.length-1].getBoundingClientRect().right<rr.left+rr.width/2}
 function chiudi(){var aperti=[].slice.call(sez.querySelectorAll('.lv-gruppo.aperto'));if(!aperti.length)return;ferma();
-var rr=r.getBoundingClientRect(),cx=rr.left+rr.width/2,anc=null,best=1e9;
+var subito=aperti.some(dietro);
+if(subito){var rr=r.getBoundingClientRect(),cx=rr.left+rr.width/2,anc=null,best=1e9;
 [].slice.call(r.querySelectorAll('.lv-card')).forEach(function(c){if(c.closest('.lv-gruppo.aperto'))return;var b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-cx);if(d<best){best=d;anc=c}});
-aperti.forEach(function(x){x.classList.remove('aperto')});
-/* tiene ferma la scheda guardata solo contro lo spostamento dovuto alla chiusura, non contro lo scorrimento del dito */
-if(anc){var pos=function(){return anc.getBoundingClientRect().left+r.scrollLeft},x0=pos(),t0=performance.now();
-(function passo(){var x=pos(),d=x-x0;if(Math.abs(d)>.5)r.scrollLeft+=d;x0=x;if(performance.now()-t0<1300)requestAnimationFrame(passo)})()}
+var x0=anc?anc.getBoundingClientRect().left:0;
+aperti.forEach(function(x){x.classList.add('lv-subito');x.classList.remove('aperto')});void r.offsetWidth;
+if(anc){var d=anc.getBoundingClientRect().left-x0;if(Math.abs(d)>.5)r.scrollLeft+=d}
+requestAnimationFrame(function(){requestAnimationFrame(function(){aperti.forEach(function(x){x.classList.remove('lv-subito')})})})}
+else aperti.forEach(function(x){x.classList.remove('aperto')});
 snapDopo()}
 function controlla(){if(auto)return;var g=aperto();if(!g)return;var c=g.querySelectorAll('.lv-card'),rr=r.getBoundingClientRect(),cx=rr.left+rr.width/2;
 if(cx<c[0].getBoundingClientRect().left||cx>c[c.length-1].getBoundingClientRect().right)chiudi()}
