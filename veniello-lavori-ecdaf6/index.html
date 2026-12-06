@@ -1547,6 +1547,8 @@ sup.ast{font-size:.7em;line-height:0;color:var(--rec)}
 #lavori .lv-fr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #lavori .lv-rail{display:flex;gap:var(--lv-gap);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 var(--lato);padding:28px var(--lato) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #lavori .lv-rail::-webkit-scrollbar{display:none}
+/* iPhone e iPad (Safari): niente aggancio delle schede, la fila scorre libera; con l aggancio Safari dava vuoto e scatto dopo i mazzetti (06/12) */
+#lavori.lv-ios .lv-rail{scroll-snap-type:none!important}
 #lavori .lv-rail::after{content:"";flex:0 0 1px}
 .lv-card{position:relative;flex:0 0 var(--lv-w);aspect-ratio:4/5;scroll-snap-align:start;border-radius:14px;padding:22px 20px 20px;display:flex;flex-direction:column;justify-content:space-between;color:var(--lv-t);text-decoration:none;overflow:hidden;isolation:isolate;transition:transform .35s cubic-bezier(.16,1,.3,1)}
 .lv-card:hover{transform:translateY(-3px)}
@@ -1959,7 +1961,7 @@ new IntersectionObserver(function(e,o){if(e[0].isIntersecting){g.classList.add('
   <a class="lv-card lv-c3" href="#lavori" target="_blank" rel="noopener" aria-label="Pagina di prova G, Prova: Scheda di prova 8: un video singolo. Si apre su YouTube"><span class="lv-va"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></span><p class="lv-titolo">Scheda di prova 8: un video singolo.</p><span class="lv-piede"><span class="lv-logo" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></span><span class="lv-riga"></span><span class="lv-testo"><b>Pagina di prova G</b><span>Prova</span></span></span></a>
  </div>
  <p class="lv-nota">I pannelli riportano ai link pubblici sulle rispettive pagine social degli&nbsp;utenti.</p>
- <p class="lv-ver" style="margin:6px 0 0;padding:0 var(--lato);text-align:right;font:400 10px/1 var(--sans);color:var(--av3);opacity:.5">versione di prova 83</p>
+ <p class="lv-ver" style="margin:6px 0 0;padding:0 var(--lato);text-align:right;font:400 10px/1 var(--sans);color:var(--av3);opacity:.5">versione di prova 84</p>
 </section>
 
 <section class="pr7" id="abbonamenti"><div class="in" style="text-align:center">
@@ -4296,7 +4298,7 @@ document.querySelectorAll(".fr button").forEach(function(b){b.addEventListener("
 /* MAZZETTI: al computer si aprono passandoci sopra e la fila scorre per mostrarli tutti; al telefono il primo tocco apre
    e si richiudono da soli solo tornando verso sinistra, quando la loro seconda scheda esce dallo schermo a destra.
    Ogni scorrimento automatico si ferma appena il dito (o la rotellina) tocca la fila: niente scatti contro chi scorre. */
-(function(){var sez=document.getElementById('lavori');if(!sez)return;var r=sez.querySelector('.lv-rail'),tocco=matchMedia('(hover:none)'),giro=0,auto=false,tSnap=0;
+(function(){var sez=document.getElementById('lavori');if(!sez)return;if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))sez.classList.add('lv-ios');var r=sez.querySelector('.lv-rail'),tocco=matchMedia('(hover:none)'),giro=0,auto=false,tSnap=0;
 function aperto(){return sez.querySelector('.lv-gruppo.aperto')}
 /* al telefono l'aggancio delle schede resta sempre acceso: spegnerlo e riaccenderlo faceva tornare il browser di colpo
    alla scheda agganciata prima (salto visto il 06/12). Si spegne solo al computer, dove comunque non c'è */
