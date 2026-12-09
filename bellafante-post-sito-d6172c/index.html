@@ -145,14 +145,14 @@ document.getElementById('testi').innerHTML = tx;
   for (var i = 1; i <= n; i++) { s += '<img src="img/' + pre + '-' + i + '.jpg" alt="">'; d += '<i></i>'; }
   sc.innerHTML = s; pal.innerHTML = d;
   function segna() {
-    var i = Math.round(sc.scrollLeft / sc.clientWidth);
+    var i = sc.clientWidth ? Math.round(sc.scrollLeft / sc.clientWidth) : 0;
     if (cnt) cnt.textContent = (i + 1) + '/' + n;
     [].forEach.call(pal.children, function (el, j) { el.className = j === i ? 'on' : ''; });
   }
   sc.addEventListener('scroll', function () { requestAnimationFrame(segna); });
   c.querySelector('.sx').onclick = function () { sc.scrollBy({ left: -sc.clientWidth, behavior: 'smooth' }); };
   c.querySelector('.dx').onclick = function () { sc.scrollBy({ left: sc.clientWidth, behavior: 'smooth' }); };
-  segna();
+  segna(); window.addEventListener('load', segna); c.segna = segna;
 });
 [].forEach.call(document.querySelectorAll('.schede button'), function (b) {
   b.onclick = function () {
@@ -160,6 +160,7 @@ document.getElementById('testi').innerHTML = tx;
     [].forEach.call(document.querySelectorAll('.vista'), function (v) { v.classList.toggle('on', v.id === 'v-' + b.dataset.v); });
     document.body.style.background = b.dataset.v === 'fb' ? '#f0f2f5' : '#000';
     window.scrollTo(0, 0);
+    [].forEach.call(document.querySelectorAll('.car'), function (c) { c.segna && c.segna(); });
   };
 });
 </script>
