@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bellafante · post del sito (12/12)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;background:#000;color:#f5f5f5}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+.col{max-width:470px;margin:0 auto;min-height:100vh}
+.nota{background:#760214;color:#fff;font-weight:600;font-size:12px;line-height:1.35;padding:9px 14px;text-align:center}
+.schede{position:sticky;top:0;z-index:20;display:flex;background:#111;border-bottom:1px solid #262626}
+.schede button{flex:1;padding:12px 0;font-weight:600;font-size:13px;color:#8a8a8a;border-bottom:2px solid transparent}
+.schede button.on{color:#fff;border-color:#fff}
+.vista{display:none}.vista.on{display:block}
+/* carosello comune */
+.car{position:relative}
+.scorri{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.scorri::-webkit-scrollbar{display:none}
+.scorri img{flex:none;width:100%;object-fit:cover;scroll-snap-align:start}
+.cnt{position:absolute;right:12px;top:12px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600;border-radius:12px;padding:4px 9px}
+.freccia{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.88);color:#000;font-size:17px;font-weight:700;display:none;align-items:center;justify-content:center}
+@media (hover:hover){.freccia{display:flex}}
+.freccia.sx{left:10px}.freccia.dx{right:10px}
+.pal{display:flex;justify-content:center;gap:4px;padding:10px 0 4px}
+.pal i{width:6px;height:6px;border-radius:50%;background:#555}
+.pal i.on{background:#0095f6}
+/* instagram */
+.ig .hd{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.mini{width:32px;height:32px;border-radius:50%;overflow:hidden;border:1px solid #262626;flex:none}
+.ig .hd b{font-size:14px;font-weight:600;flex:1}
+.ig .scorri img{aspect-ratio:4/5}
+.az{display:flex;gap:16px;padding:8px 14px 0;font-size:22px}
+.did{padding:8px 14px 10px;font-size:14px;line-height:1.45;white-space:pre-line;user-select:text;-webkit-user-select:text}
+.did b{font-weight:600}.did .hash{color:#e0f1ff}
+.nb{margin:12px 14px 0;padding:10px 12px;border-left:3px solid #760214;background:#141414;color:#cfcfcf;font-size:13px;line-height:1.45}
+.testi{padding:16px 14px 70px;user-select:text;-webkit-user-select:text}
+.testi .tt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a8a8a8;margin:0 0 10px}
+.testi .ts{border:1px solid #2a2a2a;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:15px;line-height:1.45;white-space:pre-line;color:#eaeaea}
+.testi .ts i{display:block;font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a8a8a;margin-bottom:6px;user-select:none}
+/* facebook */
+.fbv{background:#f0f2f5;color:#050505;min-height:100vh;padding:10px 0 60px}
+.fbc{background:#fff;margin:0 auto;max-width:470px;border-radius:0}
+.fbh{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.fbh .mini{width:40px;height:40px;border-color:#ddd}
+.fbh b{display:block;font-size:15px;font-weight:600}
+.fbh span{font-size:13px;color:#65676b}
+.fbt{padding:2px 14px 12px;font-size:15px;line-height:1.38;white-space:pre-line;user-select:text}
+.fbt a{color:#0064d1;text-decoration:none}
+.fbv .scorri{gap:0;background:#fff}
+.fbv .scorri img{aspect-ratio:1/1}
+.fbv .pal i{background:#ccd0d5}.fbv .pal i.on{background:#0866ff}
+.fbr{display:flex;justify-content:space-between;padding:8px 14px;color:#65676b;font-size:13px;border-bottom:1px solid #e4e6eb;margin:0 14px;padding-left:0;padding-right:0}
+.fba{display:flex;justify-content:space-around;padding:6px 0 10px;color:#65676b;font-weight:600;font-size:14px}
+.fbv .nb{background:#fff;color:#444;border-left-color:#760214;margin:12px auto 0;max-width:470px}
+/* storia */
+.stv{padding:14px 0 60px}
+.st{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#222}
+.st>img{width:100%;height:100%;object-fit:cover}
+.st .barre{position:absolute;left:8px;right:8px;top:8px;height:3px;border-radius:2px;background:rgba(255,255,255,.9)}
+.st .sh{position:absolute;left:12px;top:20px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.st .sh .mini{width:30px;height:30px}
+.st .sh span{font-weight:400;opacity:.8}
+.adesivo{position:absolute;left:50%;top:40.5%;transform:translate(-50%,-50%) rotate(-2deg);display:flex;align-items:center;gap:7px;background:#fff;border-radius:10px;padding:9px 14px 9px 11px;color:#3897f0;font-weight:700;font-size:16px;letter-spacing:.03em;box-shadow:0 4px 14px rgba(0,0,0,.25);text-decoration:none}
+.adesivo svg{width:18px;height:18px}
+.st .giu{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center}
+.st .giu span{flex:1;border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:9px 14px;color:#fff;font-size:13px}
+</style>
+</head>
+<body>
+<div class="col">
+  <div class="nota">Bellafante · post «Il nostro sito è nuovo» · sabato 12/12 · bozza da approvare</div>
+  <div class="schede"><button class="on" data-v="ig">Instagram</button><button data-v="fb">Facebook</button><button data-v="st">Storia</button></div>
+
+  <!-- INSTAGRAM -->
+  <div class="vista ig on" id="v-ig">
+    <div class="hd"><div class="mini"><img src="img/profilo.jpg" alt=""></div><b>immobiliarebellafante</b><span>⋯</span></div>
+    <div class="car" data-n="5" data-pre="ig">
+      <div class="scorri"></div><div class="cnt"></div>
+      <button class="freccia sx" aria-label="Indietro">‹</button><button class="freccia dx" aria-label="Avanti">›</button>
+    </div>
+    <div class="pal"></div>
+    <div class="az">♡ <span>💬</span> <span>➤</span></div>
+    <div class="did"><b>immobiliarebellafante</b> Il nostro sito è nuovo 🏡
+Le case in vendita, la valutazione gratuita e i consigli per chi vende: tutto in un posto.
+Il link è nella bio, oppure cerca www.bellafante.it
+<span class="hash">#perugia #bellafanteimmobiliare #casainvendita</span></div>
+    <div class="nb">Sabato 12/12 alle 13:00 · Instagram (4:5) e TikTok (scheda «Foto»). Su Instagram il link nella descrizione non si può toccare: per questo «link in bio» (il link «Sito Bellafante» c'è già).<br><br><b>Su TikTok</b> il link in bio non c'è: lì la descrizione diventa «Cerca www.bellafante.it» e l'ultima slide dice comunque «Il link è nella bio». Proposta: su TikTok non lo pubblichiamo, oppure rifaccio l'ultima slide solo per TikTok.</div>
+    <div class="testi" id="testi"></div>
+  </div>
+
+  <!-- FACEBOOK -->
+  <div class="vista fbv" id="v-fb">
+    <div class="fbc">
+      <div class="fbh"><div class="mini"><img src="img/profilo.jpg" alt=""></div><div><b>Immobiliare Bellafante</b><span>12 dicembre alle 13:00 · 🌐</span></div></div>
+      <div class="fbt">Il nostro sito è nuovo 🏡
+Le case in vendita, la valutazione gratuita e i consigli per chi vende: tutto in un posto.
+👉 <a href="https://www.bellafante.it/" target="_blank" rel="noopener">www.bellafante.it</a>
+Vuoi sapere quanto vale casa tua? <a href="https://www.bellafante.it/valutiamo-il-tuo-immobile/" target="_blank" rel="noopener">bellafante.it/valutiamo-il-tuo-immobile</a>
+#perugia #bellafanteimmobiliare</div>
+      <div class="car" data-n="5" data-pre="fb">
+        <div class="scorri"></div>
+        <button class="freccia sx" aria-label="Indietro">‹</button><button class="freccia dx" aria-label="Avanti">›</button>
+      </div>
+      <div class="pal"></div>
+      <div class="fbr"><span>👍 Mi piace</span><span>Commenti · Condivisioni</span></div>
+      <div class="fba"><span>Mi piace</span><span>Commenta</span><span>Condividi</span></div>
+    </div>
+    <div class="nb">Sabato 12/12 alle 13:00 · Facebook, slide quadrate senza numero. Qui i link nel testo si possono toccare: uno porta al sito, l'altro dritto alla pagina della valutazione (provali).</div>
+  </div>
+
+  <!-- STORIA -->
+  <div class="vista stv" id="v-st">
+    <div class="st">
+      <img src="img/storia.jpg" alt="">
+      <div class="barre"></div>
+      <div class="sh"><div class="mini"><img src="img/profilo.jpg" alt=""></div>immobiliarebellafante <span>2 h</span></div>
+      <a class="adesivo" href="https://www.bellafante.it/valutiamo-il-tuo-immobile/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="#3897f0" stroke-width="2.6" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>BELLAFANTE.IT</a>
+      <div class="giu"><span>Invia messaggio</span>♡ ➤</div>
+    </div>
+    <div class="nb">Storia Instagram, sabato 12/12 verso le 18:00. L'adesivo «Link» si mette dall'app di Instagram (non è nell'immagine) e porta alla pagina «Valutiamo il tuo immobile». In questa anteprima si può toccare. È l'unico modo per avere un link che si tocca su Instagram.</div>
+  </div>
+</div>
+
+<script>
+var TESTI = [
+ "IL NOSTRO SITO\nIl nostro sito\nè nuovo.\nLe case in vendita, la valutazione gratuita e i nostri consigli. Tutto in un posto.\nwww.bellafante.it\nSCORRI →",
+ "LE NOSTRE CASE\nTutte le nostre case,\nin un posto.\nFoto, prezzo e dati di ogni casa in vendita. Cerchi per zona, dal centro storico alla provincia, e la trovi sulla mappa.",
+ "VUOI VENDERE?\nQuanto vale\ncasa tua?\nCompili il modulo in pochi minuti: un nostro agente ti richiama e, se serve, viene a vedere la casa. Gratis e senza impegno.",
+ "I NOSTRI CONSIGLI\nPrima di vendere,\nleggi qui.\nGuide brevi e pratiche: i documenti da preparare, agenzia o fai da te, come scegliere il quartiere giusto.",
+ "TI ASPETTIAMO\nVieni a trovarci\nonline.\nwww.bellafante.it\nIl link è nella bio.\nPreferisci scriverci? Su WhatsApp basta una parola: VALUTAZIONE.\nCorso Cavour 23, Perugia · 075 500 0179",
+ "STORIA\nIL NOSTRO SITO È NUOVO\nQuanto vale\ncasa tua?\nScoprilo sul nostro sito: valutazione gratuita e senza impegno.\n[adesivo Link → bellafante.it]"
+];
+var tx = '<div class="tt">Testi delle slide · si possono selezionare e copiare</div>';
+TESTI.forEach(function (t, i) { tx += '<div class="ts"><i>' + (i < 5 ? 'Slide ' + (i + 1) + '/5' : 'Storia') + '</i>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>'; });
+document.getElementById('testi').innerHTML = tx;
+
+[].forEach.call(document.querySelectorAll('.car'), function (c) {
+  var n = +c.dataset.n, pre = c.dataset.pre, sc = c.querySelector('.scorri'), cnt = c.querySelector('.cnt'), pal = c.nextElementSibling;
+  var s = '', d = '';
+  for (var i = 1; i <= n; i++) { s += '<img src="img/' + pre + '-' + i + '.jpg" alt="">'; d += '<i></i>'; }
+  sc.innerHTML = s; pal.innerHTML = d;
+  function segna() {
+    var i = Math.round(sc.scrollLeft / sc.clientWidth);
+    if (cnt) cnt.textContent = (i + 1) + '/' + n;
+    [].forEach.call(pal.children, function (el, j) { el.className = j === i ? 'on' : ''; });
+  }
+  sc.addEventListener('scroll', function () { requestAnimationFrame(segna); });
+  c.querySelector('.sx').onclick = function () { sc.scrollBy({ left: -sc.clientWidth, behavior: 'smooth' }); };
+  c.querySelector('.dx').onclick = function () { sc.scrollBy({ left: sc.clientWidth, behavior: 'smooth' }); };
+  segna();
+});
+[].forEach.call(document.querySelectorAll('.schede button'), function (b) {
+  b.onclick = function () {
+    [].forEach.call(document.querySelectorAll('.schede button'), function (x) { x.classList.toggle('on', x === b); });
+    [].forEach.call(document.querySelectorAll('.vista'), function (v) { v.classList.toggle('on', v.id === 'v-' + b.dataset.v); });
+    document.body.style.background = b.dataset.v === 'fb' ? '#f0f2f5' : '#000';
+    window.scrollTo(0, 0);
+  };
+});
+</script>
+</body>
+</html>
