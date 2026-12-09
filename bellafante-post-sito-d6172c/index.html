@@ -127,35 +127,7 @@ Vuoi sapere quanto vale casa tua? <a href="https://www.bellafante.it/valutiamo-i
 </div>
 
 <script>
-var TESTI = ["IL NOSTRO SITO
-Il nostro sito
-cambia look.
-Tutto in un unico posto.
-www.bellafante.it
-SCORRI →", "LE NOSTRE CASE
-Tutto il nostro
-catalogo.
-Puoi filtrare le case per zona, dal centro storico alla provincia. Poi le trovi tutte sulla mappa.", "VUOI VENDERE?
-Vuoi conoscere
-il valore
-della tua casa?
-Compili il modulo in pochi minuti: un nostro agente ti richiama e, se serve, viene a vedere la casa. Gratis e senza impegno.", "I NOSTRI CONSIGLI
-Una guida
-step by step.
-Guide brevi e pratiche: i documenti da preparare, agenzia o fai da te, come scegliere il quartiere giusto. Così sei informato.", "TI ASPETTIAMO
-Vieni a trovarci
-online.
-www.bellafante.it
-↑
-Il link è
-nella bio.
-Preferisci scriverci? Su WhatsApp basta una parola: VALUTAZIONE.
-Corso Cavour 23, Perugia · 075 500 0179", "STORIA
-IL NOSTRO SITO CAMBIA LOOK
-Quanto vale
-casa tua?
-Scoprilo sul nostro sito: valutazione gratuita e senza impegno.
-[adesivo Link → bellafante.it]"];
+var TESTI = ["IL NOSTRO SITO\nIl nostro sito\ncambia look.\nTutto in un unico posto.\nwww.bellafante.it\nSCORRI →", "LE NOSTRE CASE\nTutto il nostro\ncatalogo.\nPuoi filtrare le case per zona, dal centro storico alla provincia. Poi le trovi tutte sulla mappa.", "VUOI VENDERE?\nVuoi conoscere\nil valore\ndella tua casa?\nCompili il modulo in pochi minuti: un nostro agente ti richiama e, se serve, viene a vedere la casa. Gratis e senza impegno.", "I NOSTRI CONSIGLI\nUna guida\nstep by step.\nGuide brevi e pratiche: i documenti da preparare, agenzia o fai da te, come scegliere il quartiere giusto. Così sei informato.", "TI ASPETTIAMO\nVieni a trovarci\nonline.\nwww.bellafante.it\n↑\nIl link è\nnella bio.\nPreferisci scriverci? Su WhatsApp basta una parola: VALUTAZIONE.\nCorso Cavour 23, Perugia · 075 500 0179", "STORIA\nIL NOSTRO SITO CAMBIA LOOK\nQuanto vale\ncasa tua?\nScoprilo sul nostro sito: valutazione gratuita e senza impegno.\n[adesivo Link → bellafante.it]"];
 var tx = '<div class="tt">Testi delle slide · si possono selezionare e copiare</div>';
 TESTI.forEach(function (t, i) { tx += '<div class="ts"><i>' + (i < 5 ? 'Slide ' + (i + 1) + '/5' : 'Storia') + '</i>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>'; });
 document.getElementById('testi').innerHTML = tx;
