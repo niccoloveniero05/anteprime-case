@@ -69,12 +69,25 @@ img{display:block;max-width:100%}
 .adesivo svg{width:18px;height:18px}
 .st .giu{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center}
 .st .giu span{flex:1;border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:9px 14px;color:#fff;font-size:13px}
+/* tiktok */
+.ttv{padding:0 0 60px}
+.tt{position:relative;max-width:470px;margin:0 auto;aspect-ratio:9/16;background:#000;overflow:hidden}
+.tt .car{position:absolute;left:0;right:0;top:50%;transform:translateY(-55%)}
+.tt .scorri img{aspect-ratio:4/5}
+.tt .pal{position:absolute;left:0;right:0;top:78%}
+.tt .lato{position:absolute;right:10px;bottom:120px;display:flex;flex-direction:column;gap:18px;align-items:center;font-size:24px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.tt .lato small{display:block;font-size:11px;text-align:center}
+.tt .giu{position:absolute;left:12px;right:70px;bottom:18px;font-size:14px;line-height:1.4;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tt .giu b{display:block;font-size:15px;margin-bottom:4px}
+.tt .top{position:absolute;left:0;right:0;top:12px;text-align:center;font-weight:600;font-size:15px}
+.tt .top span{opacity:.6;margin-right:14px}
+.ttv .nb{margin-top:14px}
 </style>
 </head>
 <body>
 <div class="col">
   <div class="nota">Bellafante · post «Il nostro sito cambia look» · sabato 12/12 · bozza da approvare</div>
-  <div class="schede"><button class="on" data-v="ig">Instagram</button><button data-v="fb">Facebook</button><button data-v="st">Storia</button></div>
+  <div class="schede"><button class="on" data-v="ig">Instagram</button><button data-v="fb">Facebook</button><button data-v="st">Storia</button><button data-v="tt">TikTok</button></div>
 
   <!-- INSTAGRAM -->
   <div class="vista ig on" id="v-ig">
@@ -87,9 +100,9 @@ img{display:block;max-width:100%}
     <div class="az">♡ <span>💬</span> <span>➤</span></div>
     <div class="did"><b>immobiliarebellafante</b> Il nostro sito cambia look 🏡
 Le case in vendita, la valutazione gratuita e i consigli per chi vende: tutto in un unico posto.
-Il link è nella bio, oppure cerca www.bellafante.it
+Il link è nella bio 👆
 <span class="hash">#perugia #bellafanteimmobiliare #casainvendita</span></div>
-    <div class="nb">Sabato 12/12 alle 13:00 · Instagram (4:5) e TikTok (scheda «Foto»). Su Instagram il link nella descrizione non si può toccare: per questo «link in bio» (il link «Sito Bellafante» c'è già).<br><br><b>Su TikTok</b> il link in bio non c'è: lì la descrizione diventa «Cerca www.bellafante.it» e l'ultima slide dice comunque «Il link è nella bio». Proposta: su TikTok non lo pubblichiamo, oppure rifaccio l'ultima slide solo per TikTok.</div>
+    <div class="nb">Sabato 12/12 alle 13:00 · Instagram (4:5). Il link nella descrizione non si può toccare: per questo «link in bio» (il link «Sito Bellafante» c'è già). TikTok ha la sua ultima slide: vedi la scheda TikTok.</div>
     <div class="testi" id="testi"></div>
   </div>
 
@@ -123,6 +136,20 @@ Vuoi sapere quanto vale casa tua? <a href="https://www.bellafante.it/valutiamo-i
       <div class="giu"><span>Invia messaggio</span>♡ ➤</div>
     </div>
     <div class="nb">Storia Instagram, sabato 12/12 verso le 18:00. L'adesivo «Link» si mette dall'app di Instagram (non è nell'immagine) e porta alla pagina «Valutiamo il tuo immobile». In questa anteprima si può toccare. È l'unico modo per avere un link che si tocca su Instagram.</div>
+  </div>
+  <!-- TIKTOK -->
+  <div class="vista ttv" id="v-tt">
+    <div class="tt">
+      <div class="top"><span>Seguiti</span>Per te</div>
+      <div class="car" data-n="5" data-pre="tt">
+        <div class="scorri"></div><div class="cnt"></div>
+        <button class="freccia sx" aria-label="Indietro">‹</button><button class="freccia dx" aria-label="Avanti">›</button>
+      </div>
+      <div class="pal"></div>
+      <div class="lato"><div>♥<small>Mi piace</small></div><div>💬<small>0</small></div><div>🔖<small>0</small></div><div>➦<small>Condividi</small></div></div>
+      <div class="giu"><b>Bellafante Immobiliare</b>Il nostro sito cambia look 🏡 Le case in vendita, la valutazione gratuita e i consigli per chi vende: tutto in un unico posto. Cerca www.bellafante.it #perugia #bellafanteimmobiliare #casainvendita<br>📍 Perugia</div>
+    </div>
+    <div class="nb">TikTok, sabato 12/12 alle 13:00, scheda «Foto». Le slide 1-4 sono le stesse di Instagram; la 5 è fatta apposta: al posto di «Il link è nella bio» dice «Scrivilo nel browser», perché su TikTok il link in bio non c'è.</div>
   </div>
 </div>
 
