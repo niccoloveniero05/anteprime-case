@@ -4402,7 +4402,8 @@ function mappaCliente(a) {
   const rigaPasso = (t, sub = false) => h('button', { type: 'button', class: 'cl-voce passo' + (sub ? ' sub' : '') + (t.chi === 'C' ? ' cliente' : ''), onclick: () => apriCompito(t, ridisegna) },
     h('span', { class: 'cl-quando' }, quando(t) ? giornoCrono(quando(t)) : '—'),
     puntoCrono('fatta'),
-    h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)), dett(t), h('span', { class: 'cl-meta' }, chiLha(t))));
+    // Luca 10/12 sera: chi se ne è occupato sta sotto il titolo, sopra la nota
+    h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)), chiLha(t) ? h('span', { class: 'cl-meta' }, chiLha(t)) : null, dett(t)));
   const rigaObiettivo = (v) => {
     const { t, passi } = v.o;
     const n = passi.length;
@@ -4410,8 +4411,8 @@ function mappaCliente(a) {
       h('button', { type: 'button', class: 'cl-voce obiettivo' + (t.fatto ? ' raggiunto' : ' in-corso'), onclick: () => apriCompito(t, ridisegna) },
         h('span', { class: 'cl-quando' }, v.data ? giornoCrono(v.data) : '—'),
         puntoCrono('obiettivo'),
-        h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)), dett(t),
-          h('span', { class: 'cl-meta' }, `${t.fatto ? 'Obiettivo raggiunto' : 'Obiettivo in corso'} · ${n} ${n === 1 ? 'passo fatto' : 'passi fatti'}`))),
+        h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)),
+          h('span', { class: 'cl-meta' }, `${t.fatto ? 'Obiettivo raggiunto' : 'Obiettivo in corso'} · ${n} ${n === 1 ? 'passo fatto' : 'passi fatti'}`), dett(t))),
       ...passi.map((x) => rigaPasso(x, true)),
     ];
   };
