@@ -3872,6 +3872,58 @@ const clienteCambiato = () => moduliCambiati() || [...document.querySelectorAll(
 // ogni campo ricorda il valore di partenza (come svModulo)
 const conInizio = (el) => { for (const i of el.querySelectorAll('input, textarea, select')) i.dataset.inizio = valoreCampo(i); return el; };
 // ridisegno = true: la scheda si ridisegna dopo un salvataggio (niente domanda, sul computer resta dov'era)
+// «Elimina cliente» (Luca 10/12, scelta 1), nel modulo Modifica dei dati del cliente: per sempre solo chi non ha mai comprato
+// niente (con i servizi, le task e l'area cliente; i file restano su Drive). Chi ha comprato o ha soldi registrati si archivia:
+// i servizi vanno negli Archiviati e le task aperte in Archiviate, i soldi restano nei Conti. Il server ricontrolla tutto,
+// anche le spese del cliente (che non tutti vedono): se risponde 409 si propone di archiviare.
+const NON_COMPRATO = ['', 'Niente', 'Rifiutato'];
+const haComprato = (c) => !NON_COMPRATO.includes(c.acquistato || '') || lista(c, 'incassi').length > 0 || !!c.mesi_pagati || !!c.fattura || c.pagamento === 'Pagato';
+const eVeniello = (a) => (a?.nome || '').trim().toLowerCase() === 'veniello studio';
+const quanti = (n, uno, tanti) => (n === 1 ? `1 ${uno}` : `${n} ${tanti}`);
+async function eliminaCliente(a) {
+  if (!a?.id || eVeniello(a)) return;
+  const servizi = serviziDi(a, true);
+  // le spese collegate al cliente (commissioni) contano come soldi: se l'app le ha già, niente doppia domanda
+  if (servizi.some(haComprato) || (S.spese || []).some((s) => s.azienda_id === a.id)) return archiviaCliente(a);
+  const task = (S.compiti || []).filter((t) => t.azienda_id === a.id).length;
+  const cosa = [servizi.length ? quanti(servizi.length, 'servizio', 'servizi') : '', task ? quanti(task, 'task', 'task') : '',
+    a.area_attiva ? 'l’area cliente (i file restano su Drive)' : ''].filter(Boolean);
+  const elenco = cosa.length > 1 ? `${cosa.slice(0, -1).join(', ')} e ${cosa[cosa.length - 1]}` : cosa[0];
+  if (!confirm(`Eliminare per sempre «${a.nome}»?\n\n${elenco ? `Spariscono anche ${elenco}. ` : ''}Non si può annullare.`)) return;
+  try {
+    await api('/aziende/' + a.id, { method: 'DELETE', body: JSON.stringify({ conferma: a.nome }) });
+  } catch (e) {
+    if (e.stato === 409) return archiviaCliente(a); // ha spese registrate: le vede solo il server
+    if (!(e instanceof Silenzioso)) avviso(e.message, true);
+    return;
+  }
+  vibra();
+  chiudiFoglio(true);
+  avviso('Cliente eliminato');
+  await carica();
+}
+
+async function archiviaCliente(a) {
+  const servizi = serviziDi(a, true).filter((c) => !c.archiviato);
+  const task = (S.compiti || []).filter((t) => t.azienda_id === a.id && !t.fatto && !t.archiviato);
+  if (!servizi.length && !task.length) { avviso('È già archiviato: è negli Archiviati della versione completa'); return; }
+  if (!confirm(`«${a.nome}» ha comprato o ha soldi registrati: non si elimina, per non cancellare i suoi soldi dai Conti.\n\n`
+    + `Archiviarlo? Sparisce dai clienti${task.length ? ' e le sue task aperte vanno in Archiviate' : ''}; i soldi restano nei Conti. `
+    + 'Si ripristina dagli Archiviati della versione completa.')) return;
+  try {
+    for (const c of servizi) Object.assign(c, await api('/clienti/' + c.id, { method: 'PUT', body: JSON.stringify({ archiviato: 1 }) }));
+    for (const t of task) await salvaCompito(t, { archiviato: true });
+  } catch (e) {
+    if (!(e instanceof Silenzioso)) avviso(e.message, true);
+    await carica();
+    return;
+  }
+  vibra();
+  chiudiFoglio(true);
+  avviso('Cliente archiviato');
+  await carica();
+}
+
 function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = false) {
   if (!a) return;
   if (!lite() && !ridisegno && foglioAperto() && foglioCambiato() && !confirm('Ci sono modifiche non salvate. Chiudere senza salvare?')) return;
@@ -3973,7 +4025,10 @@ function schedaCliente(a, servizi) {
     };
     modulo.replaceChildren(...campi.map(([k, etichetta]) => h('label', { class: 'lite-campo' }, h('span', null, etichetta), input[k])),
       h('div', { class: 'lite-azioni' }, h('button', { type: 'button', class: 'pulsante-primo', onclick: salva }, tipo === 'cliente' ? 'Salva' : 'Aggiungi servizio'),
-        h('button', { type: 'button', class: 'pulsante-quieto', onclick: () => { modulo.hidden = true; } }, 'Annulla')));
+        h('button', { type: 'button', class: 'pulsante-quieto', onclick: () => { modulo.hidden = true; } }, 'Annulla')),
+      // «Elimina cliente» (Luca 10/12): rosso e sottolineato, a destra sotto «Salva»; «Veniello Studio» non ce l'ha
+      ...(tipo === 'cliente' && !eVeniello(a) ? [h('div', { class: 'cl-elimina-riga' },
+        h('button', { type: 'button', class: 'cl-elimina', onclick: () => eliminaCliente(a) }, 'Elimina cliente'))] : []));
     // computer: i campi ricordano il valore di partenza (testo non salvato) e Invio salva (nelle note Ctrl+Invio), come i moduli
     // della scheda del servizio (piano PC 2, passi 7 e 8)
     if (!lite()) {

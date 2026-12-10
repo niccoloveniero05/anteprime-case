@@ -1375,6 +1375,12 @@ a.cl-riga:active{background:var(--sopra)}
 .cl-fondo{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:30px;padding-top:10px;border-top:1px solid var(--linea)}
 .cl-area-spenta span{color:var(--crema);font-weight:600}
 .cl-archivia{min-height:44px;padding:10px 12px;background:none;border:0;color:#ff8090;font:inherit;font-size:14px;cursor:pointer}
+/* «Elimina cliente» (Luca 10/12): a destra sotto «Salva» del modulo Modifica, rosso delle azioni distruttive (come
+   «Archivia il servizio») e sottolineato come «Modifica» */
+.cl-elimina-riga{display:flex;justify-content:flex-end;margin-top:6px}
+.cl-elimina{min-height:44px;padding:10px 2px;background:none;border:0;color:#ff8090;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;
+  text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,#ff8090 60%,transparent)}
+body:not(.lite) .cl-elimina:hover{filter:brightness(1.25)}
 /* pagamenti: riga a due piani, swipe come in Da fare */
 .cl-riga.pag-riga{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
 .pag-riga .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}

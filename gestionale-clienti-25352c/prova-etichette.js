@@ -104,7 +104,12 @@
     ['.tabella-soldi [data-gruppo="soldi-saldati"]', '12c', 'Gruppo «Saldati» (chiuso la prima volta)'],
     ['.tabella-soldi [data-gruppo="soldi-noncomprati"]', '12d', 'Gruppo «Non comprati»: preventivi e rifiutati (chiuso la prima volta)'],
     ['.tabella-soldi td.s-cliente', '12e', 'Colonna Cliente: sotto il nome, in grigio, tipo e servizio'],
-    ['.tabella-soldi td.s-pag', '12f', 'Colonna Pagamento (icone come prima)']
+    ['.tabella-soldi td.s-pag', '12f', 'Colonna Pagamento (icone come prima)'],
+
+    // ritocchi del 10/12 pomeriggio e sera
+    ['.lite-aggiungi-cercato', '5b', 'Telefono: «+ Aggiungi «nome» come nuovo cliente» (compare cercando un nome che nessun cliente ha)'],
+    ['#lite-foglio .cl-modulo-sez:not([hidden])', '13', 'Scheda del cliente: il modulo aperto da «Modifica» (o da «+ Aggiungi servizio»)'],
+    ['#lite-foglio .cl-elimina', '13a', '«Elimina cliente»: per sempre solo chi non ha mai comprato niente; chi ha comprato si archivia']
   ];
 
   var ATTESA_LENTA = 150;     /* ogni quanto si ricontrolla se un elemento è nascosto (ms) */

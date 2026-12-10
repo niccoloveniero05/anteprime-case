@@ -104,6 +104,22 @@
       if (pezzi[2] === 'area') return json({ ...a, calendario: [] });
       if (pezzi[2] === 'calendario') return json({ id: prossimoId++, ...corpo(opt) }, 201);
       if (metodo === 'PUT') { Object.assign(a, corpo(opt), { aggiornato: ora() }); return json(a); }
+      // «Elimina cliente» (10/12): come il server vero, per sempre solo chi non ha mai comprato niente; gli altri 409 (l'app
+      // propone di archiviarli)
+      if (metodo === 'DELETE') {
+        if (corpo(opt).conferma !== a.nome) return json({ errore: 'Conferma con il nome del cliente' }, 400);
+        if (a.nome.trim().toLowerCase() === 'veniello studio') return json({ errore: '«Veniello Studio» non si elimina' }, 403);
+        const suoi = clienti.filter((c) => c.azienda_id === id);
+        const pieno = (v) => { if (Array.isArray(v)) return v.length > 0; try { const x = JSON.parse(v || '[]'); return Array.isArray(x) ? x.length > 0 : !!x; } catch { return !!v; } };
+        const soldi = suoi.some((c) => !['', 'Niente', 'Rifiutato'].includes(c.acquistato || '') || pieno(c.incassi) || c.mesi_pagati || c.fattura || c.pagamento === 'Pagato')
+          || spese.some((s) => s.azienda_id === id);
+        if (soldi) return json({ errore: 'Ha comprato o ha soldi registrati: si archivia, non si elimina', comprato: true }, 409);
+        const togli = (arr, f) => { for (let k = arr.length - 1; k >= 0; k--) if (f(arr[k])) arr.splice(k, 1); };
+        togli(clienti, (c) => c.azienda_id === id);
+        togli(compiti, (t) => t.azienda_id === id);
+        togli(aziende, (x) => x.id === id);
+        return json({ ok: true, servizi: suoi.length });
+      }
       return json(a);
     }
     if (pezzi[0] === 'clienti') {
