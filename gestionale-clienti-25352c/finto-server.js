@@ -71,7 +71,7 @@
     [23, 2, 'Raccogliere le foto dell’officina', -1, 'L', { fatto: 1, fatto_quando: fa(-1), fatto_da: 'L' }],
     [24, 2, 'Chiamare per il logo', -5, 'G', { fatto: 1, fatto_quando: fa(-5), fatto_da: 'G', testo: 'Il logo arriva in PDF dal tipografo' }],
     [25, 2, 'Mandare il preventivo', -12, 'L', { fatto: 1, fatto_quando: fa(-12), fatto_da: 'L' }],
-    [26, 2, 'Rivedere i testi con il cliente', 0, 'N', { fatto: 1, fatto_quando: fa(0), fatto_da: 'N', testo: 'Tolta la frase sui prezzi, resta il numero di telefono in chiusura' }],
+    [26, 2, 'Rivedere i testi con il cliente', 0, 'N', { fatto: 1, fatto_quando: fa(0), fatto_da: 'N', testo: 'Chiamata di mezz’ora con il titolare. Tolta la frase sui prezzi: preferisce che i clienti chiamino per un preventivo.\nIl finale resta con il numero dell’officina e l’indirizzo, scritti grandi.\nDa cambiare anche la musica: vuole qualcosa di meno allegro, più «da garage».\nLa voce resta quella provvisoria finché non sceglie tra le due proposte.' }],
     [27, 2, 'Aggiornare il listino', 0, 'L', { fatto: 1, fatto_quando: fa(0), fatto_da: 'Claude', visto: 0 }],
   ].map(([id, az, titolo, g, chi, altro]) => ({ ...baseTask, id, azienda_id: az, titolo, data: g == null ? '' : giorno(g), chi, ...altro }));
 

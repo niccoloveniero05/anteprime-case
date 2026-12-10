@@ -110,8 +110,9 @@
     ['.lite-aggiungi-cercato', '5b', 'Telefono: «+ Aggiungi «nome» come nuovo cliente» (compare cercando un nome che nessun cliente ha)'],
     ['#lite-foglio .cl-modulo-sez:not([hidden])', '13', 'Scheda del cliente: il modulo aperto da «Modifica» (o da «+ Aggiungi servizio»)'],
     ['#lite-foglio .cl-elimina', '13a', '«Elimina cliente»: per sempre solo chi non ha mai comprato niente; chi ha comprato si archivia'],
-    ['.cl-mappa', '14', 'Scheda del cliente › Mappa: i passi fatti, a mesi; titoli a 16 px (prova sull’Officina Bertelli)'],
-    ['.cl-mappa .cl-voce.giorno', '14a', 'Un giorno passato, chiuso: i titoli (prima gli obiettivi, i primi due e «+N») e quanti passi; la freccia apre e chiude. Oggi resta aperto']
+    ['.cl-roadmap', '14', 'Scheda del cliente › Roadmap: in alto quello che arriva (era la Cronologia), sotto i passi fatti (era la Mappa); titoli a 16 px (prova sull’Officina Bertelli)'],
+    ['.cl-mappa .cl-voce.giorno', '14a', 'Un giorno passato, chiuso: i titoli (prima gli obiettivi, i primi due e «+N») e quanti passi; la freccia apre e chiude. Oggi resta aperto'],
+    ['.cl-roadmap .cl-altro:not([hidden])', '14b', '«… Mostra altro»: la nota lunga è tagliata a 3 righe con l’ultima sfumata; un tocco la apre tutta']
   ];
 
   var ATTESA_LENTA = 150;     /* ogni quanto si ricontrolla se un elemento è nascosto (ms) */

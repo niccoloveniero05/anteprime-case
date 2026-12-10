@@ -1820,7 +1820,7 @@ function disegnaTabella() {
           ? h('div', { class: 'sotto con-link' + segno(c, 'servizio') }, seguito ? null : h('span', { class: 'sotto-servizio' }, nomeServizio(c)), apriLink(c.link, 'link-sito', linkCorto(c.link)))
           : seguito ? null : h('div', { class: 'sotto' + segno(c, 'servizio') }, nomeServizio(c))),
       // la prima riga del cliente apre la sua Cronologia (piano PC 2, passo 8); una riga con la sola consegna apre il servizio
-      h('td', { class: 'c-passo' + (!seguito || consegna ? ' modificabile' : ''), onclick: !seguito ? () => (a.id ? apriCliente(a, 'cronologia') : apriServizio(c)) : consegna ? () => apriServizio(c) : null,
+      h('td', { class: 'c-passo' + (!seguito || consegna ? ' modificabile' : ''), onclick: !seguito ? () => (a.id ? apriCliente(a, 'roadmap') : apriServizio(c)) : consegna ? () => apriServizio(c) : null,
         title: !seguito ? (a.id ? 'Cronologia del cliente' : 'Apri il servizio') : consegna ? 'Apri il servizio' : null }, cellaPasso(c, !seguito)),
       h('td', { class: 'c-msg modificabile', onclick: (e) => rapido(c, 'msg', e.currentTarget), title: 'Ultimo messaggio: tocca per cambiarlo' }, cellaMsg(c)),
       h('td', { class: 'c-stato modificabile', onclick: (e) => rapido(c, 'stato', e.currentTarget), title: 'Cambia stato' },
@@ -3930,12 +3930,15 @@ function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = 
   const y = ridisegno && !lite() && foglioAperto() ? $('#lite-foglio').scrollTop : null;
   foglioCambiato = () => !lite() && clienteCambiato();
   if (!a.id) linguetta = 'scheda';
+  // Luca 10/12 sera: «Mappa» si chiama «Roadmap» e prende dentro la Cronologia («va tolta oppure cambiata di nome»): in alto
+  // quello che arriva (la Cronologia di prima), sotto i passi fatti (la Mappa di prima). Le linguette vecchie portano lì.
+  if (linguetta === 'cronologia' || linguetta === 'mappa') linguetta = 'roadmap';
   L.linguettaCliente = linguetta;
   const servizi = serviziDi(a);
   servizi.forEach(vistaDaClaude);
   const linguette = a.id ? h('div', { class: 'lite-segmenti cl-linguette', role: 'tablist', 'aria-label': 'Scheda del cliente' },
-    // Mappa (Luca 09/12, PIANO-mappa-e-notion.md): i passi fatti, per obiettivo e per mese
-    [['scheda', 'Scheda'], ['cronologia', 'Cronologia'], ['mappa', 'Mappa']].map(([k, nome]) => h('button', { type: 'button', role: 'tab', class: linguetta === k ? 'scelto' : '', 'aria-selected': String(linguetta === k),
+    // Roadmap (Luca 10/12 sera; prima Cronologia e Mappa, PIANO-mappa-e-notion.md): quello che arriva e i passi fatti
+    [['scheda', 'Scheda'], ['roadmap', 'Roadmap']].map(([k, nome]) => h('button', { type: 'button', role: 'tab', class: linguetta === k ? 'scelto' : '', 'aria-selected': String(linguetta === k),
       onclick: () => { if (linguetta !== k) apriCliente(a, k); } }, nome))) : null;
   // foglio alto quasi tutto lo schermo (Luca 05/12: «la farei più grande e più ordinata»)
   // Luca 09/12 (Clienti come Da fare): la testata della task aperta, cioè ← in alto a sinistra al posto della ×, poi il nome
@@ -3943,7 +3946,7 @@ function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = 
   mostraFoglio(h('div', { class: 'cl-foglio cl-scheda' },
     testaScheda(null, a.nome, a.persona),
     linguette,
-    ...(linguetta === 'cronologia' ? [cronologiaCliente(a)] : linguetta === 'mappa' ? [mappaCliente(a)] : schedaCliente(a, servizi))));
+    ...(linguetta === 'roadmap' ? [h('div', { class: 'cl-roadmap' }, cronologiaCliente(a), mappaCliente(a))] : schedaCliente(a, servizi))));
   if (y != null) $('#lite-foglio').scrollTop = y;
 }
 
@@ -4346,12 +4349,8 @@ function cronologiaCliente(a) {
           : h('div', { class: 'cl-aggiungi-righe' },
             h('button', { type: 'button', class: 'cl-aggiungi-voce', onclick: () => apriVeloce({ aziendaId: a.id, ridisegna: disegna }) }, '+ Aggiungi task'),
             h('button', { type: 'button', class: 'cl-aggiungi-voce', onclick: () => { aggiunta = 'evento'; disegna(); } }, '+ Aggiungi evento')),
-      // Luca 09/12 (PIANO-mappa-e-notion.md, passo 3): la Cronologia guarda solo avanti; quello che è stato fatto (task
-      // completate, eventi passati, anteprime mandate) sta nella Mappa, con tutto lo storico. Al posto di «Completato» una riga.
-      h('div', { class: 'cl-gruppo cl-a-mappa' },
-        h('button', { type: 'button', class: 'cl-riga', onclick: () => apriCliente(a, 'mappa') },
-          h('span', { class: 'cl-riga-nome' }, 'Passi fatti'),
-          h('span', { class: 'cl-riga-valore' }, 'Mappa', h('i', { class: 'cl-freccia' }, '›')))),
+      // la Cronologia guarda solo avanti; quello che è stato fatto sta subito sotto, nella stessa linguetta Roadmap (Luca
+      // 10/12 sera: tolta la riga «Passi fatti · Mappa ›», che portava alla linguetta Mappa)
     ].filter(Boolean));
   };
   disegna();
@@ -4391,7 +4390,33 @@ function mappaCliente(a) {
   };
   const quando = (t) => (t.fatto_quando ? giornoLocale(t.fatto_quando) : '') || t.data || '';
   const chiLha = (t) => { const l = t.fatto_da || t.chi; return l ? CHI_COMPITO[l] || l : ''; };
-  const dett = (t) => { const d = dettagliDi(t).replace(/\s+/g, ' ').trim(); return d ? h('span', { class: 'cl-dett' }, d) : null; };
+  // note lunghe (Luca 10/12 sera, «come faceva Claude»): tagliate a 3 righe con l'ultima sfumata e «… Mostra altro»; un
+  // tocco le apre tutte («Mostra meno» le richiude). Il pulsante c'è solo se la nota supera le 3 righe: si misura dopo il
+  // disegno (`misuraNote`). Sta dentro la riga, che è un pulsante: per questo è uno span con role e ferma il tocco.
+  const noteAperte = new Set();
+  const dett = (t) => {
+    const d = dettagliDi(t).trim();
+    if (!d) return null;
+    const aperta = noteAperte.has(t.id);
+    const testo = h('span', { class: 'cl-dett' + (aperta ? ' aperta lunga' : '') }, d);
+    const cambia = (e) => {
+      e.stopPropagation();
+      const ora = !noteAperte.has(t.id);
+      if (ora) noteAperte.add(t.id); else noteAperte.delete(t.id);
+      testo.classList.toggle('aperta', ora);
+      e.currentTarget.textContent = ora ? 'Mostra meno' : '… Mostra altro';
+    };
+    const altro = h('span', { class: 'cl-altro', role: 'button', tabindex: '0', hidden: !aperta, onclick: cambia,
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cambia(e); } } }, aperta ? 'Mostra meno' : '… Mostra altro');
+    return [testo, altro];
+  };
+  const misuraNote = () => {
+    for (const n of box.querySelectorAll('.cl-dett:not(.aperta)')) {
+      const lunga = n.scrollHeight > n.clientHeight + 2;
+      n.classList.toggle('lunga', lunga);
+      if (n.nextElementSibling?.classList.contains('cl-altro')) n.nextElementSibling.hidden = !lunga;
+    }
+  };
   const nomeMese = (m) => {
     if (!m) return 'Senza data';
     const [y, mm] = m.split('-').map(Number);
@@ -4457,8 +4482,8 @@ function mappaCliente(a) {
   const disegna = () => {
     if (!a.mappaLetta) {
       box.replaceChildren(errore
-        ? h('p', { class: 'cl-vuoto' }, 'Mappa non caricata. ', h('button', { type: 'button', class: 'cl-riprova', onclick: () => { leggi(); disegna(); } }, 'Riprova'))
-        : h('p', { class: 'cl-vuoto' }, 'Carico la mappa…'));
+        ? h('p', { class: 'cl-vuoto' }, 'Passi fatti non caricati. ', h('button', { type: 'button', class: 'cl-riprova', onclick: () => { leggi(); disegna(); } }, 'Riprova'))
+        : h('p', { class: 'cl-vuoto' }, 'Carico i passi fatti…'));
       return;
     }
     // le task lette dal server, con quelle della pagina al posto delle copie (stesso stato ovunque) e quelle completate dopo
@@ -4518,6 +4543,7 @@ function mappaCliente(a) {
       voci.length ? null : h('p', { class: 'cl-vuoto' }, 'Ancora niente. Qui finiscono le task completate, gli eventi passati e le anteprime mandate.'),
       ...mesi.flatMap((b) => [h('div', { class: 'cl-oggi cl-mese' }, h('span', null, nomeMese(b.m))), h('div', { class: 'cl-linea' }, perGiorni(b.voci))]),
     ].filter(Boolean));
+    requestAnimationFrame(misuraNote);
   };
   disegna();
   leggi();
