@@ -2009,6 +2009,8 @@ body.lite-clienti #lite-pagina .lite-servizio-nome{color:var(--g2)}
 .cl-arrivo-testa{align-items:center;margin:6px 2px 4px}
 .cl-arrivo-testa .cl-titolo{margin:0}
 .cl-arrivo-testa .cmp-menu-tasto .cmp-icona-p svg{stroke-width:2.2}
+/* «Elimina» nel pannello rapido dell'evento (modifica), rosso tenue come «Elimina cliente» */
+.cmp-v-elimina{padding:8px 10px;margin-right:2px;background:none;border:0;color:#ff8090;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 /* testo delle sottotask nella scheda di una task (Luca 10/12 sera): al massimo 2 righe, sotto il titolo */
 .cmp-task-dett{margin:2px 0 6px;font-size:13.5px;line-height:1.4;color:var(--g2);white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .cl-mappa .cl-voce.giorno{grid-template-columns:58px 16px minmax(0,1fr) auto}

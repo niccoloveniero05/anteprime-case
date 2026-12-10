@@ -478,6 +478,8 @@ const ICONE_PICCOLE = {
   valigetta: '<rect x="3.5" y="7.5" width="17" height="11.5" rx="2.2"/><path d="M9 7.5V6a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 6v1.5"/><path d="M3.5 12.5h17"/>',
   // «+» della Roadmap (Luca 10/12 sera): apre il menu con task ed evento
   piu: '<path d="M12 5v14M5 12h14"/>',
+  // giorno dell'evento nel pannello rapido (lo stesso calendario della linea del tempo)
+  calendario: '<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',
 };
 function iconaPiccola(k, piena = false) {
   const s = h('span', { class: 'cmp-icona-p ' + k + (piena ? ' piena' : ''), 'aria-hidden': 'true' });
@@ -928,6 +930,91 @@ function apriVeloce({ t = null, aziendaId = null, padreId = null, ridisegna = ()
   posiziona();
   aggiorna();
   cresci();
+  titolo.focus();
+  return true;
+}
+// Evento nel pannello rapido (Luca 10/12 sera, sulla foto del modulo vecchio: «qui ci sono ancora i vecchi menu»): come le
+// task, sopra la descrizione, sotto le etichette (cliente, giorno, ora) e la barra con il calendario e «Salva»; modificando
+// c'è anche «Elimina». Si apre dal «+» della Roadmap (Nuovo evento) e toccando un evento della Roadmap. Il giorno serve.
+function apriEventoVeloce({ e = null, cid = null, nomeCliente = '', ridisegna = () => {} } = {}) {
+  chiudiVeloce();
+  const vv = window.visualViewport;
+  let data = e?.data || '';
+  let ora = e?.ora || '';
+  const titolo = h('input', { type: 'text', class: 'cmp-v-titolo', maxlength: '160', autocomplete: 'off', value: e?.titolo || '',
+    placeholder: e ? 'Descrizione' : 'Nuovo evento', 'aria-label': 'Descrizione dell’evento' });
+  const giorno = h('input', { type: 'date', class: 'cmp-v-data', value: data, tabindex: '-1', 'aria-hidden': 'true' });
+  const orario = h('input', { type: 'time', class: 'cmp-v-data', value: ora, tabindex: '-1', 'aria-hidden': 'true' });
+  const scegli = (x) => { try { x.showPicker(); } catch { x.focus(); x.click(); } };
+  const etichette = h('div', { class: 'cmp-v-etichette' });
+  const salvaBtn = h('button', { type: 'button', class: 'cmp-v-salva' }, 'Salva');
+  const pronto = () => !!titolo.value.trim();
+  const aggiorna = () => {
+    salvaBtn.classList.toggle('pronto', pronto());
+    const chip = (testo, togli) => h('span', { class: 'cmp-v-chip' }, testo, togli ? h('button', { type: 'button', 'aria-label': 'Togli', onclick: togli }, '×') : null);
+    etichette.replaceChildren(...[
+      nomeCliente ? chip(nomeCliente) : null,
+      data ? chip(testoScadenza(data) + (ora ? `, ${ora}` : ''), () => { data = ''; ora = ''; giorno.value = ''; orario.value = ''; aggiorna(); })
+        : h('button', { type: 'button', class: 'cmp-v-chip cmp-v-chip-ora', onclick: () => scegli(giorno) }, '+ Giorno'),
+      data && !ora ? h('button', { type: 'button', class: 'cmp-v-chip cmp-v-chip-ora', onclick: () => scegli(orario) }, '+ Ora') : null,
+    ].filter(Boolean));
+    etichette.hidden = !etichette.children.length;
+  };
+  giorno.addEventListener('change', () => { data = giorno.value; if (!data) { ora = ''; orario.value = ''; } aggiorna(); });
+  orario.addEventListener('change', () => { ora = orario.value; aggiorna(); });
+  let inCorso = false;
+  const salva = async () => {
+    if (inCorso || !pronto()) return;
+    if (!data) { avviso('Scegli il giorno', true); scegli(giorno); return; }
+    if (!e && !cid) { avviso('Questo cliente non ha servizi a cui legare l’evento', true); return; }
+    inCorso = true;
+    try {
+      const m = { data, ora: ora || '', titolo: titolo.value.trim() };
+      if (e) Object.assign(e, await api('/eventi/' + e.id, { method: 'PUT', body: JSON.stringify(m) }));
+      else S.eventi.push(await api('/eventi', { method: 'POST', body: JSON.stringify({ ...m, cliente_id: cid, tipo: 'altro' }) }));
+      vibra();
+      aggiornaPallinoAgenda();
+      chiudiVeloce();
+      ridisegna();
+    } catch (err) { if (!(err instanceof Silenzioso)) avviso(err.message, true); } finally { inCorso = false; }
+  };
+  const elimina = async () => {
+    if (!e || !confirm(`Eliminare l’evento «${e.titolo}»?`)) return;
+    try {
+      await api('/eventi/' + e.id, { method: 'DELETE', body: '{}' });
+      S.eventi = S.eventi.filter((x) => x !== e);
+      aggiornaPallinoAgenda();
+      chiudiVeloce();
+      ridisegna();
+    } catch (err) { if (!(err instanceof Silenzioso)) avviso(err.message, true); }
+  };
+  salvaBtn.addEventListener('click', salva);
+  titolo.addEventListener('input', aggiorna);
+  titolo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); salva(); } });
+  const pannello = h('div', { class: 'cmp-veloce', role: 'dialog', 'aria-label': e ? 'Modifica l’evento' : 'Nuovo evento' },
+    titolo, etichette,
+    h('div', { class: 'cmp-v-barra' },
+      h('button', { type: 'button', class: 'cmp-v-icona', title: 'Giorno e ora', 'aria-label': 'Giorno e ora', onclick: () => scegli(giorno) }, iconaPiccola('calendario')),
+      giorno, orario, h('span', { class: 'cmp-v-spazio' }),
+      e ? h('button', { type: 'button', class: 'cmp-v-elimina', onclick: elimina }, 'Elimina') : null,
+      salvaBtn));
+  const velo = h('div', { class: 'cmp-v-velo', onclick: () => chiudiVeloce() });
+  const posiziona = () => { if (vv) pannello.style.bottom = `${Math.max(0, window.innerHeight - (vv.height + vv.offsetTop))}px`; };
+  const tasti = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); chiudiVeloce(); } };
+  document.addEventListener('keydown', tasti, true);
+  const chiudiQuesto = () => {
+    pannello.remove(); velo.remove();
+    document.removeEventListener('keydown', tasti, true);
+    vv?.removeEventListener('resize', posiziona); vv?.removeEventListener('scroll', posiziona);
+    chiudiVeloce = () => {};
+    chiudiStrato(chiudiQuesto);
+  };
+  chiudiVeloce = chiudiQuesto;
+  document.body.append(velo, pannello);
+  apriStrato(chiudiQuesto);
+  vv?.addEventListener('resize', posiziona); vv?.addEventListener('scroll', posiziona);
+  posiziona();
+  aggiorna();
   titolo.focus();
   return true;
 }
@@ -4207,50 +4294,7 @@ function cronologiaCliente(a) {
     api(`/aziende/${a.id}/area`).then((d) => { a.calendarioLetto = d.calendario || []; calendario = a.calendarioLetto; if (box.isConnected) disegna(); }).catch(() => {});
   }
   let aggiunta = null; // modulo aperto in cima: «task» o «evento»
-  const moduloEvento = (e, chiudi) => {
-    const d = h('input', { type: 'date', value: e?.data || '', 'aria-label': 'Data' });
-    const t = h('input', { type: 'text', value: e?.titolo || '', maxlength: '160', placeholder: 'Es. partenza 2ª campagna pubblicitaria', 'aria-label': 'Descrizione' });
-    let inCorso = false; // Invio e clic insieme non creano due eventi (passo 8)
-    const salva = async () => {
-      if (inCorso) return;
-      if (!d.value) { avviso('Scegli la data', true); return; }
-      if (!t.value.trim()) { avviso('Inserisci la descrizione', true); t.focus(); return; }
-      inCorso = true;
-      try {
-        if (e) Object.assign(e, await api('/eventi/' + e.id, { method: 'PUT', body: JSON.stringify({ data: d.value, titolo: t.value.trim() }) }));
-        else {
-          const cid = (serviziDi(a)[0] || tutti[0])?.id;
-          if (!cid) { avviso('Questo cliente non ha servizi a cui legare l’evento', true); return; }
-          S.eventi.push(await api('/eventi', { method: 'POST', body: JSON.stringify({ data: d.value, titolo: t.value.trim(), cliente_id: cid, tipo: 'altro' }) }));
-        }
-        vibra();
-        aggiornaPallinoAgenda();
-        chiudi();
-      } catch (err) { if (!(err instanceof Silenzioso)) avviso(err.message, true); } finally { inCorso = false; }
-    };
-    const togli = async () => {
-      if (!confirm(`Eliminare l’evento «${e.titolo}»?`)) return;
-      try {
-        await api('/eventi/' + e.id, { method: 'DELETE', body: '{}' });
-        S.eventi = S.eventi.filter((x) => x !== e);
-        aggiornaPallinoAgenda();
-        chiudi();
-      } catch (err) { if (!(err instanceof Silenzioso)) avviso(err.message, true); }
-    };
-    t.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') salva(); });
-    // computer (passo 8): Invio salva anche dalla data
-    if (!lite()) d.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); salva(); } });
-    if (!e) setTimeout(() => t.focus(), 30);
-    const modulo = h('div', { class: 'cmp-modulo cl-modulo' },
-      h('label', { class: 'lite-campo' }, h('span', null, 'Descrizione'), t),
-      h('label', { class: 'lite-campo' }, h('span', null, 'Data'), d),
-      h('div', { class: 'cmp-modulo-azioni' },
-        h('button', { type: 'button', class: 'pulsante-primo', onclick: salva }, e ? 'Salva' : 'Aggiungi evento'),
-        h('button', { type: 'button', class: 'pulsante-quieto', onclick: chiudi }, 'Annulla'),
-        e ? h('button', { type: 'button', class: 'pulsante-quieto cmp-togli', onclick: togli }, 'Elimina') : null));
-    // computer: i campi ricordano il valore di partenza, così Esc, × e clic fuori chiedono prima di perdere il testo
-    return lite() ? modulo : conInizio(modulo);
-  };
+  // (10/12 sera) il modulo vecchio dell’evento non c’è più: nuovo e modifica nel pannello rapido, apriEventoVeloce
   // Luca 05/12 (scelte 8C, 10B, 12A, 13B, 14A): le task aperte stanno in gruppi, la principale e sotto, rientrate, le sue
   // subtask (il gruppo va alla data più urgente); in «In arrivo» prima le scadute, poi la riga OGGI, poi il resto; sulle task
   // lo stesso swipe di Da fare; al posto del pallino, icone piccole per eventi, consegne, date del cliente e anteprime
@@ -4299,7 +4343,7 @@ function cronologiaCliente(a) {
       } else if (v.k === 'evento') {
         testo = v.e.titolo + (v.e.ora ? ` · ${v.e.ora}` : '');
         meta = 'evento';
-        tocco = (ev) => ev.currentTarget.replaceWith(moduloEvento(v.e, disegna));
+        tocco = () => apriEventoVeloce({ e: v.e, nomeCliente: a.nome, ridisegna: disegna });
       } else if (v.k === 'calendario') {
         testo = v.r.testo;
         meta = 'nel calendario del cliente';
@@ -4350,10 +4394,10 @@ function cronologiaCliente(a) {
       // «In arrivo» con il menu Nuova task · Nuovo evento; il modulo dell'evento si apre subito sotto
       h('div', { class: 'cl-sez-testa cl-arrivo-testa' },
         h('h3', { class: 'lite-f-titoletto cl-titolo' }, `In arrivo · ${quante(arrivo)}`),
-        menuAzioni([['Nuova task', () => apriVeloce({ aziendaId: a.id, ridisegna: disegna })], ['Nuovo evento', () => { aggiunta = 'evento'; disegna(); }]],
+        menuAzioni([['Nuova task', () => apriVeloce({ aziendaId: a.id, ridisegna: disegna })],
+          ['Nuovo evento', () => apriEventoVeloce({ cid: (serviziDi(a)[0] || tutti[0])?.id, nomeCliente: a.nome, ridisegna: disegna })]],
           { icona: 'piu', titolo: 'Aggiungi una task o un evento' })),
-      aggiunta === 'task' ? (lite() ? moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }) : conInizio(moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta })))
-        : aggiunta === 'evento' ? moduloEvento(null, chiudiAggiunta) : null,
+      aggiunta === 'task' ? (lite() ? moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }) : conInizio(moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }))) : null,
       scadute.length ? h('div', { class: 'cl-linea' }, righe(scadute)) : null,
       h('div', { class: 'cl-oggi' }, h('span', null, oggiTesto)),
       prossime.length ? h('div', { class: 'cl-linea' }, righe(prossime)) : (scadute.length ? null : h('p', { class: 'cl-vuoto' }, 'Niente in programma.')),
