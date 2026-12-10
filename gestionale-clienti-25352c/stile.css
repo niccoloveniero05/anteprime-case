@@ -1,0 +1,2086 @@
+/* 06/12 (Luca): colori, caratteri e pulsante pieno del sito veniellostudio.it; restano del gestionale le grandezze,
+   il crema per azioni e scelte e l'arancione #ff6a14 di Claude (eccezione voluta: stanca meno l'occhio). */
+@font-face{font-family:'Inter';src:url(fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(fonts/GeistMono-400.woff2) format('woff2');font-weight:100 900;font-display:swap}
+/* Palette (27/11): nero (base); crema Biscotti = azioni e scelte; rosso tenue = allarmi; arancione #FF6A14 = SOLO dati cambiati da Claude e messaggi trovati da Claude */
+:root{
+  color-scheme:dark;
+  --sfondo:#100F09;--carta:#1A1913;--carta2:#22211A;--sopra:#2A2921;
+  --inchiostro:#F5F4EF;--tenue:rgba(245,244,239,.62);--linea:rgba(245,244,239,.085);--linea-forte:rgba(245,244,239,.16);
+  --crema:#d9cbb2;--risalto:#d9cbb2;--accento:#d9cbb2;--accento-testo:#F5F4EF;--su-accento:#100F09;--pieno:#ECEBE5;--accento-velo:rgba(217,203,178,.10);
+  --claude:#ff6a14;--claude-testo:#ff8a45;--claude-velo:rgba(255,106,20,.14);--claude-tenue:rgba(255,138,69,.55);
+  --allarme:#ff4f63;--allarme-velo:rgba(255,79,99,.10);
+  --pericolo:#ff7a6e;--pericolo-velo:rgba(255,122,110,.12);--raggio:12px;--ombra:-10px 0 40px rgba(0,0,0,.5);
+  --grigio-s:#2A2921;--grigio-t:#cfc6b6;
+  --blu-s:#17263a;--blu-t:#9cc2f2;
+  --arancio-s:rgba(255,106,20,.16);--arancio-t:#ff9a5c;
+  --giallo-s:#352a10;--giallo-t:#f1cb73;
+  --verde-s:#13301c;--verde-t:#8ed6a3;
+  --verde2-s:#1c2a20;--verde2-t:#afcab4;
+  --rosso-s:#3a1714;--rosso-t:#ff8f85;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sfondo);color:var(--inchiostro);font:15px/1.5 'Inter',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default} /* 06/12: come l'area clienti */
+[hidden]{display:none!important}
+::selection{background:var(--accento);color:var(--su-accento)}
+
+.testata{position:sticky;top:0;z-index:5;background:var(--sfondo);border-bottom:1px solid var(--linea)}
+.testata-dentro{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.marchio{font-weight:800;letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.marchio::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accento)}
+.menu{display:flex;gap:2px}
+.voce{border:0;background:none;padding:6px 12px;border-radius:8px;color:var(--tenue)}
+.voce:hover{background:var(--carta2);color:var(--inchiostro)}
+.voce.attiva{background:var(--carta2);color:var(--inchiostro);font-weight:600;box-shadow:inset 0 -2px 0 var(--accento)}
+.spazio{flex:1}
+.pulsante-primo,.pulsante-quieto{border-radius:5px;padding:7px 16px;border:1px solid transparent;white-space:nowrap}
+.pulsante-primo{background:var(--pieno);color:var(--su-accento);font-weight:600}
+.pulsante-primo:hover{background:#fff}
+.pulsante-quieto{background:transparent;border-color:var(--linea-forte);color:var(--inchiostro)}
+.pulsante-quieto:hover{background:var(--carta2)}
+.tema{border:1px solid var(--linea-forte);background:transparent;border-radius:6px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:var(--risalto);font-size:16px;line-height:1}
+.tema:hover{background:var(--carta2)}
+:focus-visible{outline:2px solid var(--accento);outline-offset:2px}
+
+.pagina{max-width:1100px;margin:0 auto;padding:20px}
+.metriche{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.metrica{background:var(--carta);border:1px solid var(--linea);border-radius:var(--raggio);padding:12px 14px;text-align:left;color:inherit;font:inherit}
+button.metrica{cursor:pointer}
+button.metrica:hover{border-color:var(--linea-forte)}
+.metrica span{display:block;font-size:13px;color:var(--tenue)}
+.metrica b{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--risalto)}
+.metrica.allerta{border-color:var(--allarme);background:var(--allarme-velo)}
+.metrica.allerta b{color:var(--allarme)}
+
+.barra{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.contenitore-filtri{position:relative;flex:1;display:flex}
+.apri-filtri{border:1px solid var(--linea-forte);background:var(--carta);border-radius:5px;padding:7px 14px;font-size:14px;color:var(--inchiostro);display:flex;gap:8px;align-items:center;cursor:pointer}
+.apri-filtri::after{content:"\25BE";font-size:11px;color:var(--tenue)}
+.apri-filtri[aria-expanded="true"]{border-color:var(--crema)}
+.apri-filtri.con-filtri{border-color:var(--accento)}
+.filtri-scelti{color:var(--accento-testo);font-weight:600}
+.filtri{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:var(--carta);border:1px solid var(--linea-forte);border-radius:var(--raggio);padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.35);min-width:360px;flex-direction:column;gap:14px}
+.filtri.aperti{display:flex}
+.gruppo-filtri{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.titolo-filtri{width:100%;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--tenue);margin-bottom:2px}
+.filtro{border:1px solid var(--linea-forte);background:transparent;border-radius:5px;padding:5px 12px;font-size:14px;color:var(--inchiostro)}
+.filtro:hover{background:var(--carta2)}
+.filtro.attivo{background:var(--crema);border-color:var(--crema);color:var(--su-accento);font-weight:600}
+.filtro small{opacity:.6;margin-left:5px}
+.cerca{border:1px solid var(--linea-forte);border-radius:5px;padding:7px 14px;width:240px;background:var(--carta)}
+.cerca::placeholder{color:var(--tenue)}
+
+.scheda-tabella{background:var(--carta);border:1px solid var(--linea);border-radius:var(--raggio);overflow:hidden}
+.tabella{width:100%;border-collapse:collapse;table-layout:fixed}
+.tabella th{text-align:left;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);padding:10px 14px;border-bottom:1px solid var(--linea)}
+.tabella td{padding:11px 14px;border-bottom:1px solid var(--linea);vertical-align:middle;overflow:hidden}
+.tabella tbody tr{transition:background .12s}
+.tabella tbody tr:hover{background:var(--carta2)}
+.tabella tbody tr:hover .nome{color:var(--accento-testo)}
+.tabella tbody tr:last-child td{border-bottom:0}
+.c-cliente{width:33%}.c-chi{width:64px}.c-stato{width:18%}.c-azione{width:29%}.c-msg{width:15%}
+.lettere{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--tenue);border:1px solid var(--linea-forte);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.s-cliente{width:27%}.s-tipo{width:17%}.s-pag{width:20%}.s-num{width:12%;text-align:right!important;font-variant-numeric:tabular-nums}
+td.c-valore{text-align:right;font-variant-numeric:tabular-nums;color:var(--risalto)}
+.nome{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sotto{font-size:13px;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tardi{color:var(--allarme);font-weight:600}
+.tardi::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--allarme);margin-right:6px;vertical-align:1px}
+.piccolo{font-size:12px;color:var(--tenue)}
+.vuoto{padding:28px;text-align:center;color:var(--tenue);margin:0}
+
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:5px;white-space:nowrap}
+.chip.grigio{background:var(--grigio-s);color:var(--grigio-t)}
+.chip.blu{background:var(--blu-s);color:var(--blu-t)}
+.chip.arancio{background:var(--arancio-s);color:var(--arancio-t)}
+.chip.giallo{background:var(--giallo-s);color:var(--giallo-t)}
+.chip.verde{background:var(--verde-s);color:var(--verde-t)}
+.chip.verde2{background:var(--verde2-s);color:var(--verde2-t)}
+.chip.rosso{background:var(--rosso-s);color:var(--rosso-t)}
+.chi{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--crema);color:var(--su-accento);font-size:12px;font-weight:700;margin-right:3px}
+
+.chiudi{position:relative;border:0;background:none;font-size:22px;line-height:1;color:var(--tenue);padding:4px 8px;border-radius:8px}
+.chiudi::after{content:"";position:absolute;inset:-7px}  /* 30 + 14 = 44 px (06/12) */
+.chiudi:hover{background:var(--carta2);color:var(--inchiostro)}
+.campo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.campo>label{font-size:13px;color:var(--tenue)}
+.campo input[type=text],.campo input[type=url],.campo input[type=number],.campo input[type=date],.campo select,.campo textarea{border:1px solid var(--linea-forte);border-radius:8px;padding:7px 10px;background:var(--carta2);width:100%;min-width:0;color:var(--inchiostro)}
+.campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--accento);outline:none;box-shadow:0 0 0 3px var(--accento-velo)}
+.campo textarea{min-height:130px;resize:vertical;line-height:1.45}
+.azioni{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+
+.avviso{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--crema);color:var(--su-accento);padding:9px 16px;border-radius:5px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.avviso.visibile{opacity:1;transform:translate(-50%,0)}
+.avviso.errore{background:var(--pericolo);color:var(--su-accento)}
+
+.stat-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.blocco{background:var(--carta);border:1px solid var(--linea);border-radius:var(--raggio);padding:16px}
+.blocco.largo{grid-column:1/-1}
+.blocco h2{font-size:15px;font-weight:700;margin:0 0 2px}
+.blocco .nota{font-size:13px;color:var(--tenue);margin:0 0 12px}
+.riga-barra{display:grid;grid-template-columns:minmax(0,170px) 1fr auto;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.riga-barra .et{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.riga-barra .pista{height:8px;background:var(--sopra);border-radius:4px;overflow:hidden}
+.riga-barra .pista i{display:block;height:100%;background:#2b7caa;border-radius:4px}
+.riga-barra.prima .pista i{background:#2b7caa}
+.riga-barra .val{font-variant-numeric:tabular-nums;color:var(--tenue);min-width:64px;text-align:right}
+.mini{width:100%;border-collapse:collapse;font-size:14px}
+.mini th{font-weight:500;font-size:13px;color:var(--tenue);text-align:right;padding:4px 0}
+.mini th:first-child,.mini td:first-child{text-align:left}
+.mini td{padding:6px 0;border-top:1px solid var(--linea);text-align:right;font-variant-numeric:tabular-nums}
+.numeri{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.numeri div{background:var(--carta2);border-radius:8px;padding:10px 12px}
+.numeri span{display:block;font-size:13px;color:var(--tenue)}
+.numeri b{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--risalto)}
+.numeri div:first-child b{color:var(--inchiostro)}
+
+@media (max-width:760px){
+  .c-msg,.s-tipo,.c-scad{display:none}
+  .c-cliente{width:40%}.c-stato{width:24%}.c-azione{width:26%}
+  .s-cliente{width:40%}.s-num{width:20%}
+  .chip{white-space:normal;line-height:1.25;padding:3px 8px}
+  .tabella td,.tabella th{padding-left:10px;padding-right:10px}
+  .cerca{width:100%}
+  .stat-griglia{grid-template-columns:1fr}
+  .numeri{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .testata-dentro{flex-wrap:wrap;gap:8px}
+  .contenitore-filtri{flex-basis:100%}
+  .apri-filtri{display:none}
+  .filtri,.filtri.aperti{display:flex;position:static;z-index:auto;flex-direction:column;gap:8px;background:none;border:0;padding:0;box-shadow:none;min-width:0}
+  .titolo-filtri{display:none}
+  .c-chi{width:46px}
+}
+@media (prefers-reduced-motion:reduce){.avviso,.tabella tbody tr{transition:none}}
+
+.azione-testo{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tardi-testo{color:var(--allarme);font-weight:600}
+.prossima-riga{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pulsante-piccolo{border:1px solid var(--accento);background:var(--accento);color:var(--su-accento);border-radius:5px;padding:3px 12px;font-size:13px;font-weight:600}
+.sezione-testa{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.sezione-testa h3{font-size:14px;font-weight:700;margin:0}
+.togli{border:0;background:none;color:var(--tenue);font-size:18px;line-height:1;padding:0 4px;border-radius:5px;cursor:pointer}
+.togli:hover{background:var(--pericolo-velo);color:var(--pericolo)}
+.mese{border:1px solid var(--linea-forte);background:transparent;border-radius:5px;padding:5px 10px;font-size:13px;color:var(--tenue)}
+.mese.corrente{border-color:var(--crema);color:var(--inchiostro)}
+.mese.pagato{background:var(--verde-s);border-color:transparent;color:var(--verde-t);font-weight:600}
+.mese:not(.pagato).corrente{border-color:var(--allarme);color:var(--allarme)}
+
+/* grafici delle statistiche */
+.torta-riga{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.torta{width:150px;height:150px;border-radius:50%;flex:none;display:grid;place-items:center}
+.torta .buco{width:96px;height:96px;border-radius:50%;background:var(--carta);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.torta .buco b{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--risalto);line-height:1.1}
+.torta .buco span{font-size:12px;color:var(--tenue)}
+.legenda{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1;min-width:180px;font-size:14px}
+.legenda li{display:grid;grid-template-columns:12px 1fr auto 40px;gap:8px;align-items:center}
+.legenda i{width:12px;height:12px;border-radius:3px}
+.legenda b{font-variant-numeric:tabular-nums}
+.legenda small{color:var(--tenue);text-align:right;font-variant-numeric:tabular-nums}
+.legenda.in-riga{flex-direction:row;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+.legenda.in-riga li{grid-template-columns:12px auto}
+.colonne{display:flex;gap:18px;align-items:stretch}
+.gruppo-col{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.barre-col{display:flex;gap:6px;align-items:flex-end;height:150px;border-bottom:1px solid var(--linea-forte);padding:0 6px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;max-width:48px}
+.col span{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--risalto)}
+.col i{width:100%;border-radius:4px 4px 0 0}
+.nome-col{text-align:center;font-size:14px;font-weight:600}
+.icona-filtri{display:inline-flex;color:var(--inchiostro)}
+.apri-filtri.con-filtri .icona-filtri{color:var(--accento-testo)}
+.ordina{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+.ordina:hover{color:var(--inchiostro)}
+.ordina:focus-visible{outline:2px solid var(--accento);outline-offset:3px;border-radius:3px}
+.ordina.attivo{color:var(--accento-testo)}
+.ordina.attivo::after{content:attr(data-segno);font-size:11px;font-weight:700;letter-spacing:0}
+/* scheda larga su PC: resta solo una striscia a sinistra per chiuderla toccando fuori */
+.titolo-piu{display:flex;align-items:center;gap:10px}
+/* accesso */
+.pulsante-io{width:34px;height:34px;padding:0;border-radius:8px;border:1px solid var(--linea-forte);background:var(--carta2);color:var(--inchiostro);font-weight:700;cursor:pointer}
+.pulsante-io:hover{border-color:var(--accento)}
+body.con-porta{overflow:hidden}
+.porta{position:fixed;inset:0;z-index:50;background:var(--sfondo);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.porta[hidden]{display:none}
+.porta-carta{width:100%;max-width:420px;background:var(--carta);border:1px solid var(--linea);border-radius:var(--raggio);padding:26px;display:flex;flex-direction:column;gap:14px}
+.porta-carta h1{margin:0;font-size:22px}
+.porta-carta .piccolo{margin:0;line-height:1.45}
+.porta-carta .campo input{border:1px solid var(--linea-forte);border-radius:8px;padding:10px 12px;background:var(--carta2);width:100%;color:var(--inchiostro);font-size:16px}
+.porta-carta .campo input:focus{border-color:var(--accento);outline:none;box-shadow:0 0 0 3px var(--accento-velo)}
+.porta-carta>.pulsante-primo{padding:11px;font-size:15px}
+.scelta-persona{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.scelta-persona .persona{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--linea-forte);border-radius:8px;background:var(--carta2);color:var(--inchiostro);cursor:pointer;font:inherit;text-align:left}
+.scelta-persona .persona b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;background:var(--sopra);font-size:12px}
+.scelta-persona .persona.attiva{border-color:var(--accento);background:var(--accento-velo)}
+.scelta-persona .persona.attiva b{background:var(--accento);color:var(--su-accento)}
+.scelta-persona .persona:focus-visible{outline:2px solid var(--accento);outline-offset:2px}
+.porta-errore{margin:0;color:var(--pericolo);font-size:14px}
+.porta-errore:empty{display:none}
+.porta-pulsanti{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.porta-pulsanti .spazio{flex:1}
+/* dati cambiati da Claude e non ancora controllati */
+.claude{text-decoration:underline;text-decoration-color:var(--claude-tenue);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.nome.claude,.azione-testo.claude{font-weight:600}
+.chip.claude{text-decoration:underline;text-decoration-color:var(--claude-tenue);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.campo input.claude,.campo select.claude,.campo textarea.claude{border-color:var(--claude-tenue)!important;text-decoration:none}
+.avviso-claude{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 4px;padding:9px 12px;border:1px solid var(--claude);background:var(--claude-velo);border-radius:8px;font-size:13px;color:var(--inchiostro)}
+.avviso-claude b{color:var(--claude-testo)}
+.pulsante-piccolo.claude{background:var(--claude);border-color:var(--claude);color:var(--su-accento)!important}
+/* stati (Luca 27/11): tinte diverse dentro ogni gruppo.
+   Tocca a noi: viola (Preventivo da mandare), celeste (Contatto), blu (In lavorazione).
+   Tocca al cliente: giallo (In attesa del cliente), senape (Preventivo mandato).
+   Anteprima / prova: rosa, a parte. Terminato: verde, verde acqua, grigio. Niente arancione (è di Claude). */
+.chip.noi1{background:rgba(167,112,255,.24);color:#d6bfff;box-shadow:inset 0 0 0 1px rgba(167,112,255,.55)}
+.chip.noi2{background:rgba(64,190,235,.18);color:#9fe0f7}
+.chip.noi3{background:rgba(70,120,235,.24);color:var(--blu-t)}
+.chip.cli1{background:rgba(245,205,70,.20);color:var(--giallo-t);box-shadow:inset 0 0 0 1px rgba(245,205,70,.45)}
+.chip.cli3{background:rgba(190,160,70,.16);color:#d0b56c}
+.chip.antep{background:rgba(236,110,170,.20);color:#f5aecf}
+.chip.fine1{background:rgba(80,190,110,.20);color:var(--verde-t)}
+.chip.fine2{background:rgba(70,170,160,.16);color:#8fd0c6}
+.chip.fine3{background:#1d1c1b;color:#8a8378;box-shadow:inset 0 0 0 1px #34322f}
+.chip.mini{display:inline-block;width:10px;height:10px;padding:0;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:none;background:currentColor!important}
+@media (max-width:760px){.stati-singoli{display:none!important}}
+.avviso-wa{margin:0 0 12px;padding:9px 12px;border:1px solid var(--allarme);background:var(--allarme-velo);color:var(--inchiostro);border-radius:8px;font-size:14px}
+.avviso-wa[hidden]{display:none}
+/* spese: cifre in rosso chiaro con il meno */
+.spesa{color:var(--rosso-t)!important}
+.aggiungi-spesa{display:grid;grid-template-columns:140px 1fr 200px 130px;gap:6px;margin:10px 0 12px}
+.aggiungi-spesa input,.aggiungi-spesa select{border:1px solid var(--linea-forte);border-radius:8px;padding:7px 10px;background:var(--carta2);color:var(--inchiostro);min-width:0}
+.aggiungi-spesa input:focus,.aggiungi-spesa select:focus{border-color:var(--accento);outline:none}
+.spese-tabella td,.spese-tabella th{padding:8px 10px}
+.spese-tabella .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+@media (min-width:761px){.numeri{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.aggiungi-spesa{grid-template-columns:1fr 1fr}.aggiungi-spesa>:nth-child(2){grid-column:1/-1}.spese-tabella th:nth-child(3),.spese-tabella td:nth-child(3){display:none}}
+.spese-tabella{table-layout:auto;width:100%}.spese-tabella td:nth-child(2){width:45%}
+.da-incassare{color:var(--inchiostro);font-weight:700}
+/* icone della barra in alto (stesso tratto per tutte) */
+.icona{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.voce{display:inline-flex;align-items:center;gap:7px}
+.voce .icona{width:18px;height:18px}
+.pulsante-icona{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--linea-forte);border-radius:8px;background:transparent;color:var(--inchiostro);cursor:pointer}
+.pulsante-icona:hover{background:var(--carta2)}
+.pulsante-icona:focus-visible{outline:2px solid var(--accento);outline-offset:2px}
+@media (max-width:760px){.voce:not(.attiva) .voce-testo{display:none}.voce{padding:6px 10px}}
+/* barra in alto: numero «da rispondere» e menu al centro */
+.conta-rispondere{min-width:30px;height:30px;padding:0 8px;border-radius:15px;border:1px solid var(--allarme);background:var(--allarme-velo);color:var(--allarme);font-weight:800;font-size:14px;cursor:pointer}
+.conta-rispondere:hover,.conta-rispondere.attivo{background:var(--allarme);color:var(--su-accento)}
+@media (min-width:900px){.testata-dentro{position:relative}.menu{position:absolute;left:50%;transform:translateX(-50%)}}
+/* tabella */
+.c-cliente{cursor:pointer}
+.c-cliente:hover .nome{text-decoration:underline;text-underline-offset:3px}
+.punto-scadenza{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--allarme);margin-right:7px;vertical-align:1px}
+td.modificabile{cursor:pointer;border-radius:6px}
+td.modificabile:hover{background:rgba(230,217,194,.05);box-shadow:inset 0 0 0 1px var(--linea-forte)}
+.msg-noi{color:var(--blu-t);font-weight:600}
+.msg-cliente{color:var(--giallo-t);font-weight:600}
+/* modifica veloce */
+.rapido{position:fixed;z-index:40;background:var(--carta);border:1px solid var(--linea-forte);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:12px;min-width:240px;max-width:min(420px,calc(100vw - 16px))}
+.rapido-testa{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.rapido-testa .piccolo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rapido-gruppi{display:flex;flex-direction:column;gap:8px}
+.rapido-sotto{font-size:12px;color:var(--tenue);margin:2px 0 5px}
+.rapido-scelte{display:flex;flex-wrap:wrap;gap:6px}
+.rapido .chip{border:0;cursor:pointer;font:inherit;font-size:13px}
+.rapido .chip.scelto{outline:2px solid var(--inchiostro);outline-offset:1px}
+.rapido-persona,.rapido-da{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--linea-forte);border-radius:8px;background:var(--carta2);color:var(--inchiostro);font:inherit;font-size:14px;cursor:pointer}
+.rapido-persona b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:var(--sopra);font-size:12px}
+.rapido-persona.scelto{border-color:var(--crema);background:var(--accento-velo)}
+.rapido-persona.scelto b{background:var(--crema);color:var(--su-accento)}
+.rapido-da.scelto{border-color:currentColor;background:rgba(255,255,255,.04)}
+.rapido-modulo{display:flex;flex-direction:column;gap:8px}
+.rapido-riga{display:flex;gap:6px;flex-wrap:wrap}
+.rapido input,.rapido select{border:1px solid var(--linea-forte);border-radius:8px;padding:7px 10px;background:var(--carta2);color:var(--inchiostro);min-width:0;font-size:15px}
+.rapido input[type=text]{width:100%}
+.rapido input:focus,.rapido select:focus{border-color:var(--crema);outline:none}
+.ordina .icona{width:17px;height:17px;vertical-align:-3px}
+.spiega-filtro{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--allarme);background:var(--carta);border-radius:0 8px 8px 0;font-size:14px;color:var(--tenue);line-height:1.45}
+/* filtri in colonne (da computer): titolo in evidenza, riga, opzioni una sotto l'altra */
+@media (min-width:761px){
+  .filtri{flex-direction:row;align-items:flex-start;gap:0;padding:16px 6px;min-width:0;width:max-content;max-width:calc(100vw - 40px)}
+  .filtri .gruppo-filtri{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:2px;padding:0 12px;min-width:180px;border-left:1px solid var(--linea)}
+  .filtri .gruppo-filtri:first-child{border-left:0}
+  .filtri .titolo-filtri{color:var(--crema);font-weight:700;letter-spacing:.08em;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--linea-forte)}
+  .filtri .filtro{display:flex;align-items:center;width:100%;text-align:left;border-color:transparent;padding:6px 10px;white-space:nowrap}
+  .filtri .filtro small{margin-left:auto;padding-left:14px}
+  .filtri .filtro.attivo{border-color:var(--crema)}
+}
+/* Finanza: due numeri piccoli a destra della barra */
+.barra-soldi{margin-top:4px;margin-bottom:0;align-items:center}
+.numeri-piccoli{display:flex;gap:8px;margin-left:auto}
+.numeri-piccoli div{background:var(--carta);border:1px solid var(--linea);border-radius:8px;padding:6px 12px;display:flex;flex-direction:column;min-width:150px}
+.numeri-piccoli span{font-size:12px;color:var(--tenue)}
+.numeri-piccoli b{font-size:16px;font-weight:800;color:var(--inchiostro)}
+@media (min-width:761px){.numeri.numeri-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rapido-colonna{flex-direction:column;align-items:stretch}
+.rapido-colonna .rapido-persona{justify-content:flex-start}
+.intestazione{font:inherit}
+/* Soldi e agenda: eventi, stato del pagamento, numerino sulla voce */
+.voce{position:relative}
+.pallino-voce{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--allarme);color:var(--su-accento);font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.eventi{margin-bottom:14px}
+.ev-gruppo{margin-top:10px}
+.ev-titolo{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--tenue);margin-bottom:4px}
+.ev-ritardo .ev-titolo{color:var(--allarme)}
+.ev-oggi .ev-titolo{color:var(--crema)}
+.eventi ul{list-style:none;margin:0;padding:0}
+.evento{display:grid;grid-template-columns:110px 110px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--linea)}
+.evento:last-child{border-bottom:0}
+.ev-quando{font-weight:700;font-variant-numeric:tabular-nums}
+.ev-quando small{margin-left:6px;font-weight:600;color:var(--tenue)}
+.ev-ritardo .ev-quando{color:var(--allarme)}
+.ev-tipo{font-size:12px;padding:2px 8px;border-radius:5px;justify-self:start;background:var(--carta2);color:var(--tenue)}
+.ev-rinnovo{background:rgba(70,170,160,.16);color:#8fd0c6}
+.ev-appuntamento{background:rgba(64,190,235,.16);color:#9fe0f7}
+.ev-pagamento{background:rgba(245,205,70,.15);color:var(--giallo-t)}
+.ev-testo{min-width:0}
+.ev-cliente{all:unset;cursor:pointer;margin-left:8px;color:var(--tenue);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.ev-cliente:hover{color:var(--inchiostro)}
+.ev-azioni{display:flex;gap:6px;align-items:center}
+.ev-fatto{width:28px;height:28px;border-radius:6px;border:1px solid var(--linea-forte);background:var(--carta2);color:var(--inchiostro);cursor:pointer}
+.ev-fatto:hover{border-color:var(--verde-t);color:var(--verde-t)}
+.ev-nota{margin-top:10px}
+.pag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:5px;white-space:nowrap}
+.pag-ok{background:rgba(80,190,110,.16);color:var(--verde-t)}
+.pag-no{background:rgba(255,79,99,.14);color:var(--allarme)}
+.pag-presto{background:rgba(245,205,70,.15);color:var(--giallo-t)}
+.pag-neutro{color:var(--tenue)}
+@media (max-width:760px){.evento{grid-template-columns:90px 1fr auto}.ev-tipo{display:none}}
+.spese-sotto{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--tenue);margin:14px 0 6px}
+.spese-azioni{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.piccolo-pulsante{padding:3px 10px;font-size:13px}
+.spesa-disdetta td{opacity:.5}
+.ev-spesa{background:rgba(255,79,99,.12);color:var(--rosso-t)}
+@media (max-width:760px){.s-pag{width:30%}}
+/* visite del sito */
+.stat-griglia .largo{grid-column:1/-1}
+.visite-totali,.visite-numeri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.visite-totali div,.visite-numeri div{background:var(--carta2);border-radius:8px;padding:10px 12px}
+.visite-totali span,.visite-numeri span{display:block;font-size:13px;color:var(--tenue)}
+.visite-totali b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.visite-totali div:first-child{background:var(--accento-velo);border:1px solid var(--linea-forte)}
+.visite-settimana{margin-top:14px}
+.visite-numeri b{font-size:20px;font-weight:800;display:flex;align-items:baseline;gap:8px}
+.delta{font-size:14px;font-weight:800}
+.delta.su{color:var(--verde-t)}
+.delta.giu{color:var(--allarme)}
+.delta.pari{color:var(--tenue)}
+@media (max-width:760px){.visite-totali,.visite-numeri{grid-template-columns:1fr}}
+.stat-sezione{margin-bottom:26px}
+.stat-sezione+.stat-sezione{border-top:1px solid var(--linea);padding-top:18px}
+.stat-titolo{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--crema);font-weight:700}
+/* mini scheda della prossima azione */
+.riga-archiviati{margin-top:12px;display:flex;justify-content:flex-start}
+.link-archiviati{all:unset;cursor:pointer;font-size:13px;color:var(--tenue);text-decoration:underline;text-underline-offset:3px}
+.link-archiviati:hover{color:var(--inchiostro)}
+.ripristina{margin-left:10px;padding:2px 10px;border-radius:5px;border:1px solid var(--crema);background:var(--crema);color:var(--su-accento);font-size:12px;font-weight:600;cursor:pointer;vertical-align:1px}
+.pulsante-fatta{width:34px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--verde-t);border-radius:6px;background:rgba(142,214,163,.12);color:var(--verde-t);cursor:pointer}
+.pulsante-fatta:hover{background:var(--verde-t);color:var(--su-accento)}
+.pulsante-fatta .icona{stroke-width:2.2}
+.margini{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+/* controllo del 27/11: ritocchi */
+.riga-archiviati{justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.conteggio{font-size:13px;color:var(--tenue)}
+.link-archiviati:focus-visible,.ev-cliente:focus-visible{outline:2px solid var(--accento);outline-offset:3px;border-radius:3px}
+.date-rapide{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.date-rapide .filtro{padding:3px 10px;font-size:13px}
+/* Gestione in linguette */
+.gestione-testa{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.linguette{display:flex;gap:4px;background:var(--carta);border:1px solid var(--linea);border-radius:10px;padding:4px}
+.linguetta{border:0;background:none;color:var(--tenue);padding:7px 14px;border-radius:7px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.linguetta:hover{color:var(--inchiostro)}
+.linguetta.attiva{background:var(--carta2);color:var(--inchiostro);font-weight:600;box-shadow:inset 0 0 0 1px var(--linea-forte)}
+.pallino-voce.in-linea{position:static}
+.numeri-mese{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-bottom:12px}
+.margine-su{color:var(--verde-t)!important}
+.previsione td,.previsione th{text-align:left}
+.ev-modifica{all:unset;cursor:pointer}
+.ev-modifica:hover{text-decoration:underline;text-underline-offset:3px}
+.ev-modifica:focus-visible{outline:2px solid var(--accento);outline-offset:2px;border-radius:3px}
+@media (max-width:760px){.numeri-mese{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* contesto dei messaggi WhatsApp (28/11): piccola chat, cliente a sinistra in giallo, noi a destra in blu */
+.msg-contesto{display:flex;flex-direction:column;gap:6px}
+.msg-contesto-titolo{font-size:12px;color:var(--tenue);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.msg-contesto-titolo span{opacity:.75}
+.msg-bolla{max-width:78%;padding:7px 11px;border-radius:12px;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.msg-bolla.cliente{align-self:flex-start;background:rgba(245,205,70,.10);border:1px solid rgba(245,205,70,.28);border-bottom-left-radius:4px}
+.msg-bolla.noi{align-self:flex-end;background:rgba(70,120,235,.16);border:1px solid rgba(70,120,235,.35);border-bottom-right-radius:4px}
+.msg-bolla-testa{font-size:11.5px;color:var(--tenue)}
+.msg-bolla.cliente .msg-bolla-testa{color:var(--giallo-t)}
+.msg-bolla.noi .msg-bolla-testa{color:var(--blu-t)}
+@media (max-width:760px){.msg-bolla{max-width:92%}}
+
+/* ---------- versione telefono «lite» (28/11): sguardo veloce + menu ☰ ---------- */
+.lite-testa,.lite-pagina,.lite-menu,.lite-velo,.lite-foglio{display:none}
+body.lite>.testata,body.lite>main.pagina{display:none}
+body.lite.lite-stat>main.pagina{display:block}
+body.lite>main.pagina>#vista-clienti,body.lite>main.pagina>#vista-soldi{display:none!important}
+body.lite.lite-stat>.lite-pagina{display:none!important}
+body.lite .lite-testa{display:flex;position:sticky;top:0;z-index:6;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(16,15,9,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--linea)}
+.lite-titolo{flex:1;margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.lite-tasto{position:relative;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--linea-forte);border-radius:12px;background:var(--carta);color:var(--inchiostro);flex:none}
+.lite-tasto .icona{width:22px;height:22px}
+.lite-punto{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--allarme);box-shadow:0 0 0 2px var(--carta)}
+body.lite .lite-pagina{display:block;padding:14px 12px calc(28px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+body.lite.lite-stat>main.pagina{padding-top:12px}
+/* menu */
+body.lite .lite-menu{display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:var(--carta);border-right:1px solid var(--linea-forte);z-index:12;padding:max(16px,env(safe-area-inset-top)) 12px 16px;gap:2px;transform:translateX(-104%);transition:transform .22s cubic-bezier(.2,.7,.2,1);overflow-y:auto;visibility:hidden}
+body.lite.lite-menu-aperto .lite-menu{transform:none;visibility:visible}
+body.lite .lite-velo{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:11;opacity:0;pointer-events:none;transition:opacity .2s}
+body.lite.lite-menu-aperto .lite-velo,body.lite.foglio-aperto .lite-velo{opacity:1;pointer-events:auto}
+.lite-menu-testa{padding:6px 12px 14px;display:flex;flex-direction:column;gap:2px}
+.lite-menu-testa b{font-size:17px}
+.lite-voce{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:13px 12px;border-radius:10px;border:0;background:transparent;color:var(--inchiostro);font-size:17px;font-weight:600}
+.lite-voce.attiva{background:var(--accento-velo)}
+.lite-voce.piccola{font-size:15px;font-weight:500;color:var(--tenue);padding:11px 12px}
+.lite-conta{min-width:24px;padding:1px 8px;border-radius:999px;background:var(--allarme);color:var(--su-accento);font-size:13px;font-weight:800;text-align:center}
+.lite-conta.arancio{background:var(--claude)}
+.lite-menu hr{border:0;border-top:1px solid var(--linea);margin:10px 4px;width:calc(100% - 8px)}
+/* pagine */
+.lite-oggi-testa{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.lite-data{margin:0;font-size:15px;font-weight:600;color:var(--tenue)}
+.lite-segmenti{display:flex;border:1px solid var(--linea-forte);border-radius:9px;overflow:hidden;flex:none}
+.lite-segmenti button{border:0;background:transparent;color:var(--tenue);padding:7px 11px;font-size:13px}
+.lite-segmenti button.scelto{background:var(--accento);color:var(--su-accento);font-weight:700}
+.lite-cerca{flex:1;min-width:0;width:auto!important;font-size:16px}
+.lite-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.lite-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--linea);background:var(--carta);color:var(--inchiostro);min-width:0}
+.lite-tile b{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lite-tile span{font-size:13px;color:var(--tenue)}
+.lite-tile.giallo b{color:var(--giallo-t)}.lite-tile.rosso b{color:var(--allarme)}.lite-tile.arancio b{color:var(--claude-testo)}
+.lite-sezione{margin:0 0 22px}
+.lite-sezione h2{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--tenue);margin:0 0 9px}
+.lite-lista{display:flex;flex-direction:column;gap:8px}
+.lite-vuoto{margin:0;padding:14px;border:1px dashed var(--linea-forte);border-radius:12px;color:var(--tenue);font-size:14px}
+.lite-nota{font-size:13px;color:var(--tenue);margin:10px 2px 0}
+.lite-altri{margin-top:8px;width:100%;padding:11px;border-radius:10px;border:1px solid var(--linea-forte);background:transparent;color:var(--inchiostro);font-size:14px}
+.lite-carta{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--linea);background:var(--carta);color:var(--inchiostro)}
+.lite-carta:active,.lite-tile:active{background:var(--carta2)}
+.lite-carta.ritardo{box-shadow:inset 3px 0 0 var(--allarme)}
+.lite-carta.oggi{box-shadow:inset 3px 0 0 var(--giallo-t)}
+.lite-carta-riga{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lite-nome{font-size:15.5px;font-weight:700;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.lite-carta .chip{flex:none;font-size:12px;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.lite-azione{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lite-azione.vuota{color:var(--tenue);font-style:italic}
+.lite-sotto{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12.5px;color:var(--tenue)}
+.lite-carta.ritardo .lite-quando{color:var(--allarme);font-weight:700}
+.lite-carta.oggi .lite-quando{color:var(--giallo-t);font-weight:700}
+.lite-risp{color:var(--giallo-t)}
+.lite-nuovo{color:var(--claude-testo)}
+.lite-importo{font-size:15.5px;white-space:nowrap}
+.lite-evento{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:10px 14px;border-radius:12px;background:var(--carta);border:1px solid var(--linea);font-size:14px;line-height:1.4}
+.lite-ev-data{color:var(--tenue);font-size:13px;white-space:pre-line}
+.lite-evento.ritardo .lite-ev-data{color:var(--allarme);font-weight:700}
+.lite-evento.oggi .lite-ev-data{color:var(--giallo-t);font-weight:700}
+.lite-ev-testo{min-width:0;overflow-wrap:anywhere}
+.lite-ev-cliente{display:block;margin-top:3px;padding:0;border:0;background:none;color:var(--tenue);text-decoration:underline;text-underline-offset:3px;font-size:13px;text-align:left}
+.lite-filtri{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 10px;padding:0 12px 4px;scrollbar-width:none}
+.lite-filtri::-webkit-scrollbar{display:none}
+.lite-filtri .filtro{flex:none;border-radius:999px;padding:7px 13px}
+.lite-filtri .filtro.scelto{background:var(--accento);color:var(--su-accento);border-color:var(--accento);font-weight:700}
+.lite-conta-clienti{margin:0 2px 8px;font-size:13px;color:var(--tenue)}
+body.lite .numeri-mese{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* foglio del cliente */
+body.lite .lite-foglio{display:block;position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;background:var(--carta);border-top:1px solid var(--linea-forte);border-radius:18px 18px 0 0;z-index:12;padding:8px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(104%);transition:transform .24s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+body.lite.foglio-aperto .lite-foglio{transform:none;visibility:visible}
+.lite-maniglia{width:40px;height:4px;border-radius:2px;background:var(--linea-forte);margin:2px auto 12px}
+.lite-f-testa{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lite-f-testa h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
+.lite-f-sotto{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0 12px;font-size:13.5px;color:var(--tenue)}
+.lite-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.lite-info div{background:var(--carta2);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.lite-info span{font-size:12px;color:var(--tenue)}
+.lite-info b{font-size:13.5px;font-weight:600;line-height:1.35}
+.lite-note{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;width:100%;text-align:left;border:0;font-size:14px;line-height:1.45;color:var(--inchiostro);background:var(--carta2);border-radius:10px;padding:10px 12px;white-space:pre-wrap;margin-bottom:14px}
+.lite-note.aperte{display:block;-webkit-line-clamp:unset}
+.lite-modifica{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--linea);padding-top:14px}
+.lite-campo{display:flex;flex-direction:column;gap:6px}
+.lite-campo>span{font-size:12.5px;color:var(--tenue);font-weight:600}
+.lite-modifica select,.lite-modifica input,.lite-modifica textarea{width:100%;min-width:0;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--linea-forte);background:var(--carta2);color:var(--inchiostro)}
+.lite-modifica textarea{resize:vertical;line-height:1.4}
+.lite-modifica textarea.claude{border-color:var(--claude-tenue)}
+.lite-riga{display:flex;gap:8px}
+.lite-riga>*{flex:1}
+.lite-lettere{display:flex;gap:3px;flex-wrap:wrap;flex:none}
+.lite-lettera{width:44px;height:44px;border-radius:50%;border:1px solid var(--linea-forte);background:transparent;color:var(--inchiostro);font-weight:700;font-size:15px}
+.lite-lettera.scelta{background:var(--accento);color:var(--su-accento);border-color:var(--accento)}
+.lite-date{display:flex;gap:6px}
+.lite-date button{flex:1;padding:9px 0;border-radius:9px;border:1px solid var(--linea-forte);background:transparent;color:var(--inchiostro);font-size:13.5px}
+.lite-azioni{display:flex;gap:8px}
+.lite-azioni .pulsante-primo{flex:1;padding:13px;font-size:16px;border-radius:10px}
+.lite-azioni .pulsante-quieto{padding:13px 14px;border-radius:10px;display:inline-flex;align-items:center;gap:6px}
+.lite-largo{width:100%;padding:12px;border-radius:10px;font-size:15px}
+.lite-link{align-self:center;background:none;border:0;color:var(--tenue);text-decoration:underline;text-underline-offset:3px;padding:8px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.lite-menu,.lite-foglio,.lite-velo{transition:none}}
+@media (max-width:760px){.stat-griglia{grid-template-columns:minmax(0,1fr)!important}.numeri>div{min-width:0}.numeri b{overflow-wrap:anywhere}.colonne{min-width:0;overflow-x:auto}}
+
+
+/* lettere di chi ci lavora in alto a destra nelle carte del telefono (28/11) */
+.lite-destra{flex:none;display:flex;align-items:center;gap:6px;max-width:58%}
+.lite-destra .chip{max-width:none;min-width:0}
+.lite-lettera-tonda{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;border:1px solid var(--linea-forte);color:var(--tenue)}
+
+
+/* colonna Prodotto (29/11): solo da computer */
+.c-cliente{width:30%}.c-prod{width:8%}.c-stato{width:17%}.c-azione{width:27%}.c-msg{width:13%}
+.c-prod{vertical-align:middle}
+.prod{display:inline-block;min-width:24px;text-align:center;font-size:12px;font-weight:700;padding:2px 6px;border-radius:5px;margin:2px 4px 2px 0;white-space:nowrap}
+@media (max-width:760px){.c-prod{display:none}.c-cliente{width:40%}.c-stato{width:24%}.c-azione{width:26%}}
+/* tipi di lavoro senza colori (Luca 07/12): tutti grigi, si legge il nome */
+.prod-s,.prod-lp,.prod-va,.prod-vr,.prod-v,.prod-so,.prod-gg,.prod-rn,.prod-al{background:var(--grigio-s);color:var(--grigio-t)}
+
+/* filtro escluso (29/11): «\ Terminati» = tutti tranne i terminati */
+.filtro.escluso{background:var(--allarme-velo)!important;color:var(--inchiostro)!important;border-color:rgba(255,79,99,.55)!important;text-decoration:line-through;text-decoration-color:rgba(255,79,99,.7)}
+.filtro.escluso small{text-decoration:none}
+.segno-escluso{color:var(--allarme);font-weight:800;text-decoration:none;display:inline-block;margin-right:2px}
+
+/* due torte affiancate (Instagram, 29/11) */
+.torte-due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:6px}
+.torta-titolo{font-size:13px;font-weight:600;color:var(--tenue);margin:0 0 8px}
+@media (max-width:760px){.torte-due{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- app (29/11): testata grande, barra in basso, gesti, notifiche ---------- */
+body.lite{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;touch-action:manipulation}
+html:has(body.lite){overscroll-behavior-y:none}
+body.lite .lite-testa{align-items:flex-end;gap:12px;padding:12px 16px 10px;padding-top:max(12px,env(safe-area-inset-top));background:rgba(16,15,9,.88);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+.lite-testa-testo{flex:1;min-width:0}
+body.lite .lite-titolo{font-size:28px;font-weight:800;letter-spacing:-.03em;margin:0;line-height:1.1}
+.lite-sottotitolo{margin:3px 0 0;font-size:13.5px;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lite-io{width:40px;height:40px;border-radius:50%;border:1px solid var(--linea-forte);background:var(--carta2);color:var(--inchiostro);font-weight:800;font-size:16px;flex:none;display:grid;place-items:center;margin-bottom:2px}
+.lite-io:active{transform:scale(.94)}
+/* barra in basso */
+.lite-tab{display:none}
+body.lite .lite-tab{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(22,21,15,.94);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--linea);padding:5px 4px calc(6px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+body.lite.con-porta .lite-tab{transform:translateY(110%)}
+.lite-tab-voce{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 3px;border:0;background:none;color:var(--tenue);font-size:10.5px;font-weight:600;letter-spacing:.01em;min-width:0}
+.lite-tab-icona{display:grid;place-items:center;width:54px;height:30px;border-radius:15px;transition:background .18s,transform .12s}
+.lite-tab-icona .icona{width:23px;height:23px}
+.lite-tab-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lite-tab-voce.attiva{color:var(--inchiostro)}
+.lite-tab-voce.attiva .lite-tab-icona{background:var(--accento-velo)}
+.lite-tab-voce.attiva .icona{stroke-width:2.1}
+.lite-tab-voce:active .lite-tab-icona{transform:scale(.9)}
+.lite-tab-conta{position:absolute;top:1px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:10.5px;font-weight:800;display:grid;place-items:center;color:var(--su-accento);box-shadow:0 0 0 2px rgb(22,21,15)}
+.lite-tab-conta.rosso{background:var(--allarme)}
+.lite-tab-conta.arancio{background:var(--claude)}
+/* spazio per la barra e avvisi sopra di lei */
+body.lite .lite-pagina{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body.lite.lite-stat>main.pagina{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body.lite .avviso{bottom:calc(80px + env(safe-area-inset-bottom))}
+/* tira giù per aggiornare */
+.lite-ricarica{display:none}
+body.lite .lite-ricarica{display:grid;place-items:center;position:fixed;top:calc(env(safe-area-inset-top) + 78px);left:50%;transform:translate(-50%,0);opacity:0;width:38px;height:38px;border-radius:50%;background:var(--carta2);border:1px solid var(--linea-forte);color:var(--tenue);z-index:7;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+body.lite .lite-ricarica.pronta{color:var(--accento);border-color:var(--accento)}
+body.lite .lite-ricarica.gira{opacity:1!important;transform:translate(-50%,24px)!important;color:var(--accento)}
+body.lite .lite-ricarica.gira .icona{animation:giraRicarica .8s linear infinite}
+@keyframes giraRicarica{to{transform:rotate(360deg)}}
+/* invito a installare / attivare le notifiche */
+.lite-invito{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 8px 12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(230,217,194,.14),rgba(230,217,194,.05));border:1px solid rgba(230,217,194,.25);font-size:14px;line-height:1.4;cursor:pointer}
+.lite-invito span{flex:1}
+.lite-invito-x{border:0;background:none;color:var(--tenue);font-size:22px;width:36px;height:36px;flex:none}
+/* foglio account */
+.lite-acc-io{display:flex;align-items:center;gap:12px;min-width:0}
+.lite-acc-io h2{margin:0;font-size:19px;font-weight:800}
+.lite-acc-lettera{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accento);color:var(--su-accento);font-weight:800;font-size:20px;flex:none}
+.lite-acc-blocco{border-top:1px solid var(--linea);padding:14px 0 4px;margin-top:14px}
+.lite-acc-blocco h3{margin:0 0 10px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--tenue)}
+.lite-acc-blocco .lite-nota{margin:0 0 10px}
+.lite-acc-scelte{display:flex;flex-direction:column;gap:8px}
+.lite-acc-blocco>.lite-largo+.lite-largo{margin-top:8px}
+.lite-acc-ok{margin:0 0 10px;color:#8ed6a3;font-weight:600;font-size:14px}
+/* cambio sezione */
+@keyframes entraDestra{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes entraSinistra{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.entra-destra{animation:entraDestra .22s cubic-bezier(.2,.7,.2,1)}
+.entra-sinistra{animation:entraSinistra .22s cubic-bezier(.2,.7,.2,1)}
+/* tocchi */
+body.lite .lite-carta,body.lite .lite-tile{transition:transform .12s,background .12s}
+body.lite .lite-carta:active,body.lite .lite-tile:active{transform:scale(.985)}
+body.lite .lite-foglio{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.entra-destra,.entra-sinistra{animation:none}body.lite .lite-tab{transition:none}}
+.lite-lettera-tonda{padding:0;line-height:1;flex:none}
+
+/* Oggi (29/11): tre riquadri in riga, persona/città sotto il nome nel foglio */
+.lite-tiles.tre{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lite-tiles.tre .lite-tile{padding:11px 12px}
+.lite-tiles.tre .lite-tile b{font-size:23px}
+.lite-tiles.tre .lite-tile span{font-size:12px;line-height:1.25}
+.lite-f-persona{margin:3px 0 0;font-size:14px;color:var(--tenue)}
+
+/* Oggi versione C (29/11): tre schede in alto */
+.oggi-schede{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--carta);border:1px solid var(--linea);border-radius:14px;padding:5px;margin:0 0 4px}
+.oggi-scheda{border:0;background:none;border-radius:10px;padding:9px 4px 8px;text-align:center;color:var(--inchiostro);display:flex;flex-direction:column;align-items:center;gap:1px;transition:background .15s}
+.oggi-scheda b{font-size:23px;font-weight:800;line-height:1.1;color:var(--tenue)}
+.oggi-scheda b.rosso{color:var(--allarme)}.oggi-scheda b.giallo{color:var(--giallo-t)}.oggi-scheda b.arancio{color:var(--claude-testo)}
+.oggi-scheda span{font-size:12px;color:var(--tenue);white-space:nowrap}
+.oggi-scheda.on{background:var(--carta2);box-shadow:0 0 0 1px var(--linea-forte)}
+.oggi-scheda.on span{color:var(--inchiostro);font-weight:600}
+.oggi-scheda:active{transform:scale(.97)}
+.lite-msg-ora{font-size:12.5px;color:var(--claude-testo)}
+.lite-bolla{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--claude);color:var(--su-accento);font-weight:800;font-size:12px;display:grid;place-items:center}
+.lite-msg-ultimo{font-size:13.5px;color:var(--tenue);line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Messaggi in versione C (29/11): cliente che si apre lì sotto */
+.lite-carta.scritto{gap:0}
+.lite-scritto-testa{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
+.lite-msg-ora.letto{color:var(--tenue)}
+.lite-carta.aperta{border-color:var(--linea-forte)}
+.lite-scritto-dentro{margin-top:10px;padding-top:12px;border-top:1px solid var(--linea);display:flex;flex-direction:column;gap:12px}
+.lite-msg-elenco{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.lite-msg-elenco li{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.4}
+.lite-msg-quando{font-size:12px;color:var(--tenue)}
+.lite-scritto-dentro .lite-azioni .pulsante-primo,.lite-scritto-dentro .lite-azioni .pulsante-quieto{padding:11px 12px;font-size:15px}
+body.lite .lite-tab{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+
+/* clienti con più servizi (29/11) */
+.lite-nome-blocco{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lite-servizio{font-size:12.5px;color:var(--tenue);font-weight:500;line-height:1.3}
+.lite-servizi{display:flex;flex-direction:column;gap:6px;margin:2px 0 2px;padding:8px 10px;border-radius:10px;background:var(--carta2)}
+.lite-servizio-riga{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+.lite-servizio-nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lite-f-titoletto{margin:14px 0 8px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--tenue)}
+.lite-carta.lite-serv .lite-nome{font-size:14.5px}
+.lite-cliente-azioni{margin-top:12px}
+.lite-cliente-azioni .pulsante-quieto{flex:1;padding:12px;border-radius:10px}
+.lite-indietro{position:relative;border:0;background:none;color:var(--tenue);font-size:14px;padding:2px 0 10px;text-align:left}
+.lite-indietro::after{content:"";position:absolute;inset:-6px -4px}  /* 33 + 12 = 45 px (06/12) */
+
+/* computer: servizi dello stesso cliente insieme (29/11) */
+.tabella tr.seguito td{border-top-color:transparent}
+.tabella tr.seguito .c-cliente{padding-left:26px}
+.nome-seguito{font-weight:500;color:var(--tenue);font-size:14px}
+.conta-servizi{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--accento-velo);color:var(--inchiostro);vertical-align:1px}
+
+/* Messaggi: tre sezioni sempre visibili, barra colorata per importanza (29/11) */
+.msg-sez{scroll-margin-top:calc(env(safe-area-inset-top) + 92px)}
+.msg-sez .lite-carta{box-shadow:none}
+.msg-sez.rosso .lite-carta{box-shadow:inset 3px 0 0 var(--allarme)}
+.msg-sez.giallo .lite-carta{box-shadow:inset 3px 0 0 var(--giallo-t)}
+.msg-sez.arancio .lite-carta{box-shadow:inset 3px 0 0 var(--claude)}
+.msg-sez.rosso>h2{color:var(--allarme)}.msg-sez.giallo>h2{color:var(--giallo-t)}.msg-sez.arancio>h2{color:var(--claude-testo)}
+.msg-sez .lite-vuoto{padding:10px 14px;font-size:13.5px}
+@keyframes lampeggiaSez{0%{background:rgba(230,217,194,.08)}100%{background:transparent}}
+.msg-sez.lampeggia{animation:lampeggiaSez 1s ease-out;border-radius:12px}
+
+/* Messaggi: titoli delle sezioni bianchi attenuati, in minuscolo; il colore sta nella barra (Luca 29/11) */
+.msg-sez>h2,.msg-sez.rosso>h2,.msg-sez.giallo>h2,.msg-sez.arancio>h2,.msg-sez.neutro>h2{color:rgba(243,236,223,.78);text-transform:none;letter-spacing:-.005em;font-size:15.5px;font-weight:700;margin:22px 2px 10px}
+.msg-sez.neutro>h2{color:rgba(243,236,223,.55)}
+.oggi-scheda.on{background:var(--carta2);box-shadow:0 0 0 1px var(--accento)}
+
+/* scorri a sinistra per segnare letto (29/11) */
+.scorri{position:relative;border-radius:14px;overflow:hidden;transition:max-height .22s ease,opacity .22s ease}
+.scorri-sotto{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#1d3a28;color:#8ed6a3;font-weight:700;font-size:15px;border-radius:14px;transition:background .15s}
+.scorri-sotto.pronto{background:#23704a;color:#fff}
+.scorri>.lite-carta{position:relative;transition:transform .2s cubic-bezier(.2,.7,.2,1);touch-action:pan-y}
+.scorri.via{max-height:0;opacity:0;margin:0}
+.lite-lista>.scorri{margin:0}
+
+/* Letti: scorri per rimettere tra i nuovi (29/11) */
+.scorri-sotto.rimetti{background:#3a2716;color:#f2b27c}
+.scorri-sotto.rimetti.pronto{background:#b45f24;color:#fff}
+
+/* scheda del servizio sul telefono, rifatta (Luca 29/11) */
+.lite-info small{font-size:12px;color:var(--tenue);line-height:1.3}
+.lite-info b.pag-testo{background:none;padding:0}
+.lite-info b.pag-ok{color:var(--verde-t)}.lite-info b.pag-no{color:var(--allarme)}.lite-info b.pag-presto{color:var(--giallo-t)}.lite-info b.pag-neutro{color:var(--inchiostro)}
+.lite-info-azione{align-self:flex-start;margin-top:2px;padding:0;border:0;background:none;color:var(--tenue);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.lite-breve{background:var(--carta2);border-radius:10px;padding:10px 12px 11px;margin-bottom:14px}
+.lite-breve h3,.lite-prossima-testa h3{margin:0 0 6px;font-size:12.5px;font-weight:600;color:var(--tenue)}
+.lite-breve ul{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:4px}
+.lite-breve li{font-size:14.5px;line-height:1.4;color:var(--inchiostro)}
+.lite-breve .lite-note{background:none;padding:0;margin:6px 0 0;color:var(--tenue);font-size:13.5px}
+.lite-prossima-testa{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.lite-prossima-testa h3{margin:0;font-size:15px;color:var(--inchiostro)}
+.lite-fatta{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--linea-forte);background:transparent;color:var(--inchiostro);font-size:14px;font-weight:600}
+.lite-entro input{flex:2}
+.lite-domani{flex:1;border-radius:10px;border:1px solid var(--linea-forte);background:transparent;color:var(--inchiostro);font-size:15px}
+.lite-salva{padding:14px;font-size:16px;margin-top:4px}
+
+/* data e chi la fa sulla stessa riga (Luca 29/11) */
+.lite-entro{gap:10px}
+.lite-entro>.lite-campo{flex:1;min-width:0}
+.lite-breve{padding:12px 14px 13px}
+.lite-breve ul{gap:6px}
+/* «Entro» stretto: basta la data (Luca 29/11) */
+.lite-entro>.lite-campo:first-child{flex:0 0 auto;width:148px}
+.lite-entro>.lite-campo:first-child input{padding-left:10px;padding-right:8px}
+
+/* ===== Piano schede, passo 1 (29/11): righe calme. Nome + una frase + una cosa a destra; rosso solo per il ritardo ===== */
+body.lite .lite-carta{padding:13px 15px;gap:6px;box-shadow:none}
+body.lite .lite-carta.ritardo,body.lite .lite-carta.oggi,body.lite .msg-sez .lite-carta{box-shadow:none}
+body.lite .lite-nome{font-size:16px;font-weight:700;line-height:1.3}
+body.lite .lite-servizio{font-size:13.5px}
+.lite-frase{font-size:14.5px;line-height:1.42;color:color-mix(in srgb,var(--inchiostro) 76%,transparent);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lite-frase.vuota{color:var(--tenue);font-style:italic}
+.lite-frase .lite-quando{color:var(--inchiostro);font-weight:600}
+.lite-frase .lite-quando.ritardo,.lite-importo.ritardo{color:var(--allarme);font-weight:700}
+.lite-frase .claude{color:inherit}
+.lite-chi{font-weight:700;color:var(--inchiostro)}
+.lite-stato{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:48%;font-size:13.5px;line-height:1.3;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:2px}
+.lite-stato i{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--tenue);box-sizing:border-box}
+.lite-stato.noi i{background:var(--inchiostro);border-color:var(--inchiostro)}
+.lite-stato.fine i{opacity:.45;background:var(--tenue)}
+.lite-stato.claude{color:var(--tenue)}
+.lite-quanti{flex:none;font-size:13.5px;color:var(--tenue);padding-top:2px}
+.lite-servizio-riga .lite-stato{max-width:55%;padding-top:0}
+body.lite .lite-importo{font-size:16px}
+/* un colore = un significato: il giallo «oggi / da rispondere» diventa testo normale */
+.lite-evento.oggi .lite-ev-data{color:var(--inchiostro)}
+.oggi-scheda b.giallo,.oggi-scheda b.arancio{color:var(--inchiostro)}
+.lite-bolla{background:var(--accento);color:var(--su-accento)}
+.lite-msg-ora{color:var(--inchiostro);font-weight:600}
+.lite-msg-ora.letto{color:var(--tenue);font-weight:400}
+.lite-msg-ultimo{font-size:14.5px;color:color-mix(in srgb,var(--inchiostro) 76%,transparent)}
+
+/* ritocchi del passo 1 (Luca 29/11) */
+body.lite .claude{text-decoration-color:var(--claude)}
+/* pallino pieno colorato: blu = stiamo facendo noi, giallo = aspettiamo il cliente (anche la prova), grigio = finito */
+.lite-stato i{width:9px;height:9px;border:0;background:var(--tenue);opacity:.5}
+.lite-stato.noi i{background:#6f9bff;opacity:1}
+.lite-stato.cliente i,.lite-stato.anteprima i{background:var(--giallo-t);opacity:1}
+.lite-stato.fine i{background:var(--tenue);opacity:.4}
+/* sezione vuota: solo il titolo, più spento, col numero */
+.msg-sez.vuota>h2{color:var(--tenue);font-weight:600;margin-bottom:4px}
+
+/* nome · tipo di lavoro (Luca 29/11) */
+.lite-nome-riga{min-width:0;line-height:1.3}
+.lite-tipo{font-size:15px;font-weight:500;color:var(--tenue)}
+.lite-tipo{white-space:nowrap}
+
+/* scheda del telefono: pagamento con icone minime, cosa ha scritto, consegna, anteprima (Luca 29/11) */
+.icona-pag{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1.5px;margin-right:5px}
+.lite-info b.pag-valore{font-size:15px;font-weight:600;color:var(--inchiostro);line-height:1.35}
+.lite-info b.pag-valore.grigio{color:var(--tenue);font-weight:500}
+.pag-pezzo{white-space:nowrap}
+.pag-pezzo.ritardo{color:var(--allarme)}
+.pag-q{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;font-size:8.5px;font-weight:800;line-height:1;margin-right:5px;vertical-align:-1.5px}
+.lite-ha-scritto{margin:-2px 0 12px;padding:0 2px;font-size:14px;line-height:1.42;color:color-mix(in srgb,var(--inchiostro) 78%,transparent);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lite-ha-scritto span{color:var(--tenue)}
+.lite-consegna,.lite-ant{font-size:13.5px;color:var(--tenue)}
+.lite-consegna.ritardo{color:var(--allarme);font-weight:600}
+
+/* barra: il numero di Novità è crema (non letti), quello di Da fare rosso (piano schede, passo 2) */
+.lite-tab-conta.nuovo{background:var(--accento);color:var(--su-accento)}
+
+/* ultimi messaggi veri nella scheda: Vs = Veniello Studio, C. = cliente (Luca 29/11) */
+.lite-ultimi{margin:0 0 14px;padding:0 2px}
+.lite-ultimi h3{margin:0 0 6px;font-size:12.5px;font-weight:600;color:var(--tenue)}
+.lite-ultimi ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.lite-ultimi li{font-size:14px;line-height:1.42;color:color-mix(in srgb,var(--inchiostro) 82%,transparent);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lite-ultimi b{font-weight:800;margin-right:6px;color:var(--inchiostro)}
+.lite-ultimi b.cl{color:var(--accento)}
+.lite-ultimi .quando{color:var(--tenue);font-size:12.5px;margin-right:6px}
+
+/* ===== Regole generali G1-G6 (Luca 30/11: «porta tutto a come li abbiamo usati nel Da fare») =====
+   Titoli di sezione 15,5 grassetto, normali (niente MAIUSCOLO) · nome 16 grassetto · testo 14,5 · dettagli 13,5 grigi.
+   Spazi: 22 sopra ogni titolo e 10 sotto, 8 tra le carte, carte 13×15 con angoli da 12. Rosso solo per il ritardo. */
+body.lite .lite-sezione:not(.msg-sez)>h2,body.lite .lite-f-titoletto,body.lite .lite-acc-blocco h3,body.lite .stat-titolo,body.lite .lite-breve h3,body.lite .lite-ultimi h3,body.lite .lite-prossima-testa h3{
+  color:color-mix(in srgb,var(--inchiostro) 78%,transparent);text-transform:none;letter-spacing:-.005em;font-size:15.5px;font-weight:700}
+body.lite .lite-sezione:not(.msg-sez)>h2,body.lite .lite-f-titoletto,body.lite .stat-titolo{margin:22px 2px 10px}
+body.lite .lite-sezione.vuota:not(.msg-sez)>h2{color:var(--tenue);font-weight:600;margin-bottom:4px}
+body.lite .lite-acc-blocco h3{margin:0 0 10px}
+body.lite .lite-breve h3,body.lite .lite-ultimi h3{margin:0 0 8px}
+body.lite .lite-prossima-testa h3{margin:0}
+/* dettagli: 13,5 grigio */
+body.lite .lite-campo>span,body.lite .lite-info span,body.lite .lite-info small,body.lite .lite-conta-clienti,body.lite .lite-nota,body.lite .numeri span,body.lite .blocco .nota,body.lite .torta-titolo,body.lite .lite-ev-data,body.lite .lite-segmenti button,body.lite .torta .buco span,body.lite .lite-ultimi .quando{font-size:13.5px}
+body.lite .lite-campo>span{font-weight:500}
+/* testo: 14,5 */
+body.lite .lite-info b,body.lite .lite-info b.pag-valore,body.lite .lite-ultimi li,body.lite .lite-ha-scritto,body.lite .lite-note,body.lite .lite-evento,body.lite .lite-vuoto,body.lite .lite-f-persona,body.lite .legenda,body.lite .riga-barra,body.lite .lite-filtri .filtro,body.lite .lite-altri,body.lite .lite-link{font-size:14.5px}
+/* nomi: 16 grassetto, anche i servizi nella scheda del cliente e i riquadri delle Statistiche */
+body.lite .lite-carta.lite-serv .lite-nome,body.lite .blocco h2{font-size:16px;font-weight:700}
+/* sulla scheda completa i campi a 16: sotto i 16 l'iPhone ingrandisce la pagina quando li tocchi */
+/* spazi e riquadri come le carte di Da fare */
+body.lite .lite-evento{padding:13px 15px;gap:12px}
+body.lite .numeri-mese{gap:8px}
+body.lite .numeri-mese>div{background:var(--carta);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}
+body.lite .numeri-mese b{color:var(--inchiostro)}
+body.lite .lite-vuoto{border-style:solid;border-color:var(--linea);background:var(--carta);padding:13px 15px}
+/* carte grigie di attesa finché non arrivano i dati */
+.lite-attesa{display:flex;flex-direction:column;gap:8px}
+.lite-attesa i{display:block;animation:attesaLite 1.1s ease-in-out infinite alternate}
+.lite-attesa-titolo{width:44%;height:14px;border-radius:7px;background:var(--carta2);margin:22px 2px 6px}
+.lite-attesa-carta{display:flex;flex-direction:column;gap:10px;padding:15px;border-radius:12px;border:1px solid var(--linea);background:var(--carta)}
+.lite-attesa-carta i{height:11px;border-radius:6px;background:var(--carta2)}
+.lite-attesa-carta .a1{width:52%;height:14px}
+.lite-attesa-carta .a2{width:84%}
+@keyframes attesaLite{from{opacity:.5}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lite-attesa i{animation:none}}
+
+/* «Tutti / Solo miei» nelle preferenze dell'account; il primo titolo della pagina più vicino alla testata (Luca 30/11) */
+.lite-acc-blocco .lite-segmenti{display:flex;width:100%}
+body.lite .lite-acc-blocco .lite-segmenti button{flex:1;padding:11px 8px;font-size:15px}
+body.lite .lite-pagina>.lite-sezione:first-child>h2,body.lite .lite-pagina>.lite-attesa:first-child>.lite-attesa-titolo:first-child{margin-top:8px}
+/* stato nella scheda del servizio: puntino + testo, come nelle liste */
+.lite-f-sotto .lite-stato{max-width:none;padding-top:0;font-size:13.5px}
+
+/* ===== Scheda completa sul telefono in stile Linear (Luca 30/11, passo 1): ‹ nome ⋯ e tre schede ===== */
+
+/* Panoramica compatta (Luca 30/11): campi a coppie, «Chi ci lavora» a tendina con le caselle, prossima azione su due righe */
+/* prossima azione: riquadro normale, due righe; in ritardo solo la data è rossa */
+/* «Acquistato» a tendina con le caselle: l'elenco si apre allineato a destra (la casella sta a destra) */
+
+/* scheda Soldi del telefono (Luca 30/11): tre numeri in cima, barra di quanto è pagato, spiegazioni sotto i campi */
+/* nella scheda Soldi i totali stanno già in cima: accanto ai titoli non si ripetono */
+
+/* pagina «Transazioni» del telefono (Luca 30/11) */
+body.lite .numeri-mese>.tocca{cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.lite .numeri-mese>.tocca:active{background:var(--linea)}
+.lite-trans-mese{margin-top:4px;font-size:14px;color:var(--tenue);background:transparent;border:0;padding:0;font-family:inherit}
+.lite-trans-seg{width:100%;margin:14px 0 6px}
+.lite-trans-seg button{flex:1;padding:10px 4px;font-size:14px}
+.lite-trans-tot{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 12px}
+.lite-trans-tot span{font-size:13.5px;font-weight:600;color:var(--tenue)}
+.lite-trans-tot b{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lite-trans-tot b.entr,.lite-trans-i.entr{color:var(--verde-t)}
+.lite-trans-titoletto{margin:18px 2px 4px;font-size:15px;font-weight:700}
+.lite-trans{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 2px;border:0;border-bottom:1px solid var(--linea);background:transparent;color:var(--inchiostro)}
+.lite-trans-n{min-width:0;flex:1}
+.lite-trans-n b{display:block;font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lite-trans-n span{display:block;font-size:13px;color:var(--tenue);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lite-trans-i{font-weight:700;font-size:15.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lite-trans-lista{padding-bottom:24px}
+#lite-foglio .lite-cerca{width:100%!important;margin-top:4px}
+
+/* «Transazioni»: impaginata come l'esempio di Luca (30/11) — fondo nero, grigi neutri, righe senza filetti, ricerca in basso */
+body.lite .lite-foglio.trans{background:var(--sfondo);border-top-color:var(--carta);height:92vh;padding-bottom:0}
+.lite-foglio.trans .lite-f-testa h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:6px 0 0}
+.lite-trans-sotto{margin:2px 0 0;font-size:14px;color:var(--tenue)}
+.lite-foglio.trans .chiudi{color:var(--tenue)}
+.lite-foglio.trans .lite-trans-titoletto{margin:30px 2px 6px;font-size:18px;font-weight:700;color:var(--inchiostro)}
+.lite-foglio.trans .lite-trans-titoletto:first-child{margin-top:22px}
+.lite-foglio.trans .lite-trans{border:0;padding:10px 2px;gap:12px}
+.lite-trans-ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--carta);color:var(--tenue);display:grid;place-items:center;font-size:14px;font-weight:700}
+.lite-foglio.trans .lite-trans-n b{color:var(--inchiostro);font-size:16px}
+.lite-foglio.trans .lite-trans-n span{color:var(--tenue);font-size:14px;margin-top:3px}
+.lite-foglio.trans .lite-trans-i{color:var(--inchiostro);font-size:16px}
+.lite-foglio.trans .lite-trans-i.entr{color:var(--verde-t)}
+.lite-foglio.trans .lite-vuoto{color:var(--tenue)}
+.lite-foglio.trans .lite-trans-lista{padding-bottom:12px}
+.lite-trans-basso{position:sticky;bottom:0;margin:0 -16px;padding:18px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--sfondo) 72%,rgba(16,15,9,0))}
+.lite-trans-barra{display:flex;gap:10px}
+.lite-trans-barra .lite-cerca{flex:1;min-width:0;height:50px;border-radius:25px;border:0;background:var(--carta);color:var(--inchiostro);padding:0 20px;margin:0}
+.lite-trans-barra .lite-cerca::placeholder{color:var(--tenue)}
+.lite-trans-filtro{position:relative;flex:none;width:50px;height:50px;border-radius:25px;border:0;background:var(--carta);color:var(--tenue);display:grid;place-items:center}
+.lite-trans-punto{position:absolute;top:11px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--verde-t)}
+.lite-trans-pannello{background:var(--carta);border-radius:16px;padding:12px;margin-bottom:10px}
+.lite-trans-pannello .lite-trans-seg{margin:0 0 10px;background:var(--sfondo);border-color:var(--linea-forte)}
+.lite-trans-pannello .lite-trans-mese{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0;padding:10px 12px;font-size:15px;color:var(--inchiostro);background:var(--sfondo);border:1px solid var(--linea-forte);border-radius:10px;text-align:left}
+.lite-trans-mese::after{content:'';width:8px;height:8px;border-right:2px solid var(--tenue);border-bottom:2px solid var(--tenue);transform:rotate(45deg) translateY(-2px);flex:none}
+.lite-trans-mese[aria-expanded=true]::after{transform:rotate(-135deg) translateY(-2px)}
+.lite-trans-mesi{margin-top:6px;max-height:220px;overflow-y:auto;border:1px solid var(--linea-forte);border-radius:10px;background:var(--sfondo)}
+.lite-trans-mesi button{display:block;width:100%;border:0;background:transparent;color:var(--inchiostro);padding:11px 12px;font-size:15px;text-align:left}
+.lite-trans-mesi button+button{border-top:1px solid var(--linea-forte)}
+.lite-trans-mesi button.scelto{color:var(--su-accento);background:var(--accento);font-weight:700}
+#lite-foglio .lite-cerca{width:auto!important;margin-top:0}
+body.lite .lite-foglio.trans{display:flex;flex-direction:column}
+.lite-foglio.trans>*{flex:none}
+.lite-foglio.trans>.lite-trans-basso{margin-top:auto}
+/* icone delle transazioni (Luca 30/11): tratto grigio chiaro nel cerchio scuro, loghi veri a tutto cerchio */
+.lite-trans-ic svg{width:20px;height:20px;color:var(--inchiostro)}
+.lite-trans-ic.va svg{width:24px;height:24px}
+.lite-trans-ic.logo{overflow:hidden;background:transparent}
+.lite-trans-ic.logo img{width:100%;height:100%;object-fit:cover;display:block}
+/* simboli dei piani di abbonamento (lastra, scala, sfera), più grandi delle icone a tratto */
+.lite-trans-ic.piano svg{width:24px;height:24px}
+
+/* ===== Regole generali anche sul computer (Luca 01/12, piano versione PC, passo 1) =====
+   Come sul telefono (G1-G6): titoli normali e non MAIUSCOLI · nome 15,5 grassetto · testo 14,5 · dettagli 13,5 grigi ·
+   più spazio · colori solo con un significato · righe grigie di attesa. Solo sul computer: il telefono non cambia. */
+body:not(.lite) .tabella th{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:600;padding:12px 16px}
+body:not(.lite) .titolo-filtri{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700;color:color-mix(in srgb,var(--inchiostro) 78%,transparent)}
+body:not(.lite) .ev-titolo,body:not(.lite) .spese-sotto,body:not(.lite) .stat-titolo{
+  text-transform:none;letter-spacing:-.005em;font-size:15.5px;font-weight:700;color:color-mix(in srgb,var(--inchiostro) 78%,transparent)}
+body:not(.lite) .ev-titolo{font-size:14.5px;margin:6px 0 6px}
+body:not(.lite) .stat-titolo{margin:26px 2px 12px}
+body:not(.lite) .stat-titolo:first-child{margin-top:4px}
+body:not(.lite) .spese-sotto{margin:22px 0 10px}
+/* nomi, testo, dettagli */
+body:not(.lite) .tabella .nome{font-size:15.5px;font-weight:700}
+body:not(.lite) .azione-testo{font-size:14.5px}
+body:not(.lite) .sotto,body:not(.lite) .piccolo,body:not(.lite) .campo>label,body:not(.lite) .numeri span,body:not(.lite) .numeri-piccoli span,body:not(.lite) .blocco .nota{font-size:13.5px}
+body:not(.lite) .blocco h2{font-size:16px}
+body:not(.lite) .sezione-testa h3{font-size:15.5px;color:color-mix(in srgb,var(--inchiostro) 78%,transparent)}
+/* spazi */
+body:not(.lite) .pagina{padding:24px 24px 40px}
+body:not(.lite) .tabella td{padding:13px 16px}
+body:not(.lite) .blocco{padding:18px 20px}
+body:not(.lite) .stat-griglia{gap:16px}
+body:not(.lite) .numeri-mese{gap:10px}
+body:not(.lite) .numeri-mese>div{background:var(--carta);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}
+body:not(.lite) .numeri-mese b{color:var(--inchiostro)}
+/* colori: le spese e le differenze positive non sono più rosse o verdi; il rosso resta per le perdite e i ritardi */
+body:not(.lite) .numeri-piccoli b{color:var(--inchiostro)}
+/* righe grigie di attesa finché non arrivano i dati */
+.attesa-riga td{padding:16px!important}
+.attesa-dentro{display:flex;flex-direction:column;gap:9px}
+.attesa-riga i{display:block;height:11px;border-radius:6px;background:var(--carta2);animation:attesaLite 1.1s ease-in-out infinite alternate}
+.attesa-riga .a1{width:34%;height:14px}
+.attesa-riga .a2{width:62%}
+@media (prefers-reduced-motion:reduce){.attesa-riga i{animation:none}}
+
+/* ---------- Menu laterale del computer (Luca 01/12, piano versione PC, passo 2) ----------
+   Come la barra dell'app Claude: sezioni in alto, Impostazioni e Account in fondo, tasto per aprirlo e chiuderlo.
+   Chiuso resta una striscia di icone. Schermo largo: sposta la pagina. Schermo stretto: sta sopra la pagina. */
+.laterale{display:none}
+body:not(.lite){--lat:236px;padding-left:var(--lat);transition:padding-left .2s cubic-bezier(.2,.7,.2,1)}
+body:not(.lite).menu-chiuso{--lat:60px}
+@media (max-width:1200px){body:not(.lite){padding-left:60px}}
+body:not(.lite) .laterale{display:flex;flex-direction:column;gap:2px;position:fixed;top:0;left:0;bottom:0;width:var(--lat);z-index:7;background:var(--carta);border-right:1px solid var(--linea);padding:10px 10px 12px;transition:width .2s cubic-bezier(.2,.7,.2,1)}
+@media (max-width:1200px){body:not(.lite):not(.menu-chiuso) .laterale{box-shadow:14px 0 44px rgba(0,0,0,.45)}}
+.lat-testa{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 0 0 10px;margin-bottom:10px}
+.lat-marchio{font-size:16px;overflow:hidden}
+.lat-interruttore{width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:9px;color:var(--tenue)}
+.lat-interruttore:hover{background:var(--carta2);color:var(--inchiostro)}
+body.menu-chiuso .lat-marchio{display:none}
+body.menu-chiuso .lat-testa{justify-content:center;padding:0}
+.laterale .menu{position:static;transform:none;display:flex;flex-direction:column;gap:2px}
+.laterale .voce{display:flex;align-items:center;gap:11px;width:100%;height:40px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--tenue);font-size:14.5px;font-weight:500;text-align:left;white-space:nowrap;box-shadow:none;position:relative}
+.laterale .voce[hidden]{display:none}
+.laterale .voce:hover{background:var(--carta2);color:var(--inchiostro)}
+.laterale .voce.attiva{background:var(--sopra);color:var(--inchiostro);font-weight:600;box-shadow:none}
+.laterale .voce .icona{width:19px;height:19px}
+.laterale .voce-testo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block}
+body:not(.menu-chiuso) .laterale .voce .voce-testo{display:block}
+.laterale .pallino-voce{position:static;margin-left:auto;box-shadow:none}
+body.menu-chiuso .laterale{padding:10px 8px 12px}
+body.menu-chiuso .laterale .voce{justify-content:center;padding:0;gap:0}
+body.menu-chiuso .laterale .voce-testo{display:none}
+body.menu-chiuso .laterale .pallino-voce{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;font-size:10px}
+.lat-fondo{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--linea);padding-top:8px}
+.laterale .lat-account{height:auto;min-height:46px;padding:6px 8px}
+.lat-lettera{width:28px;height:28px;flex:none;border-radius:50%;background:var(--crema);color:var(--su-accento);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.lat-account-testo b,.lat-account-testo small{display:block;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.lat-account-testo b{color:var(--inchiostro);font-size:14px;font-weight:600}
+.lat-account-testo small{color:var(--tenue);font-size:12px;font-weight:400}
+.lat-account-testo small{white-space:normal} /* 06/12: «Cambia password o disconnetti» va a capo invece di essere tagliata */
+/* testata della pagina: titolo della sezione a sinistra, azioni a destra */
+body:not(.lite) .testata-dentro{padding:14px 24px}
+.testata-titolo{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+@media (prefers-reduced-motion:reduce){body:not(.lite),body:not(.lite) .laterale{transition:none}}
+
+/* Sito o pagina che gestiamo (Luca 02/12): campo nella scheda con «apri» a destra, freccina accanto al nome nella tabella */
+.link-sito .icona{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sotto.con-link{display:flex;align-items:center;gap:10px}
+.sotto.con-link .sotto-servizio{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.link-sito{flex:0 1 auto;display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;color:var(--accento-testo);font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link-sito:hover,.link-sito:focus-visible{text-decoration:underline;text-underline-offset:3px}
+body.lite .lite-f-link{margin-top:6px;max-width:100%}
+
+/* Area cliente (02/12): riquadro sopra la pagina, computer e telefono. Avviso (z 20) resta sotto: si usa 60/61 per stare sopra al foglio del telefono. */
+.area-velo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px}
+.area-pannello{background:var(--carta);border:1px solid var(--linea-forte);border-radius:var(--raggio);width:min(640px,100%);padding:20px 22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.area-testa{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.area-testa h2{margin:2px 0 0;font-size:20px}
+.area-testa .piccolo{color:var(--tenue);font-size:13px}
+.area-testa .chiudi{font-size:26px;line-height:1;background:none;border:0;color:var(--tenue);cursor:pointer;padding:0 4px}
+.area-sezione{border-top:1px solid var(--linea);padding-top:16px;margin-top:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.area-sezione h3{margin:0;font-size:15.5px}
+.area-interruttore{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600}
+.area-interruttore input{width:18px;height:18px;accent-color:var(--crema)}
+.area-interruttore small{color:var(--tenue);font-weight:400}
+.area-campo{display:flex;flex-direction:column;gap:4px;width:100%}
+.area-campo span{color:var(--tenue);font-size:13px}
+.area-pannello input[type=email],.area-pannello input[type=text],.area-pannello input[type=date]{background:var(--carta2);border:1px solid var(--linea-forte);border-radius:6px;color:var(--inchiostro);padding:8px 10px;font:inherit;font-size:15px}
+.area-campo input{width:100%;box-sizing:border-box}
+.area-nota{margin:0;color:var(--tenue);font-size:13px}
+.area-nomi{display:flex;gap:10px;width:100%;margin-top:6px}
+.area-nomi .area-campo{flex:1;min-width:0}
+body.lite .area-nomi{flex-direction:column}
+.area-lista{display:flex;flex-direction:column;width:100%}
+.area-riga{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border-bottom:1px solid var(--linea)}
+.area-riga.passata{opacity:.5}
+.area-data{width:64px;flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.area-data small{display:block;color:var(--tenue);font-weight:400;font-size:12px}
+.area-testo{flex:1;min-width:0;overflow-wrap:anywhere}
+.area-icona{background:none;border:0;color:var(--tenue);cursor:pointer;font-size:17px;padding:4px 6px;border-radius:5px}
+.area-icona:hover{color:var(--inchiostro);background:var(--carta2)}
+.area-nuova,.area-modifica{border-bottom:0;flex-wrap:wrap}
+.area-nuova input[type=text],.area-modifica input[type=text]{flex:1;min-width:180px}
+.area-vuoto{color:var(--tenue);margin:4px 0}
+body.lite .area-velo{padding:0;align-items:flex-end}
+body.lite .area-pannello{border-radius:16px 16px 0 0;max-height:92vh;overflow:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.area-link{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px}
+.area-campo-titolo{color:var(--tenue);font-size:13px}
+.area-url{display:block;background:var(--carta2);border:1px solid var(--linea);border-radius:6px;padding:8px 10px;font-size:12.5px;overflow-wrap:anywhere;user-select:all}
+.area-azioni{display:flex;gap:8px;flex-wrap:wrap}
+
+.msg-riass-riga{margin:0;font-size:15px;line-height:1.5;color:var(--inchiostro);overflow-wrap:anywhere}
+
+/* Telefono, carta aperta di Novità (Luca 03/12): Riassunto con una riga «Vs:» e una «C:», al massimo 3 righe ciascuna,
+   poi la Cronologia della chat, separata da una linea. */
+.lite-riass{display:flex;flex-direction:column;gap:6px}
+.lite-riass-riga{font-size:14.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lite-riass-quando{color:var(--tenue);font-size:13px}
+.lite-scritto-dentro>.msg-contesto,.lite-scritto-dentro>.lite-riass+.piccolo{padding-top:12px;border-top:1px solid var(--linea)}
+.lite-riass-riga.tutta{display:block;-webkit-line-clamp:unset;overflow:visible}
+
+/* ---------- Soldi sul computer (Luca 03/12, piano versione PC, passo 3) ----------
+   Caselle del mese che si cliccano (aprono Transazioni già filtrata), Transazioni come la lista del telefono,
+   Pagamento con le icone (rosso solo per i ritardi). */
+body:not(.lite) .numeri-mese>.tocca{cursor:pointer;transition:background .15s,border-color .15s}
+body:not(.lite) .numeri-mese>.tocca:hover{background:var(--carta2);border-color:var(--linea-forte)}
+body:not(.lite) .numeri-mese>.tocca:focus-visible{outline:2px solid var(--accento);outline-offset:2px}
+.trans-pc{max-width:880px}
+.trans-testa{align-items:center}
+.trans-testa .titolo-piu{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.trans-mese{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--linea-forte);background:var(--carta2);color:var(--inchiostro);border-radius:9px;padding:6px 12px;font-size:14px;font-family:inherit;cursor:pointer}
+.trans-mese[hidden]{display:none}
+.trans-mese::after{content:'';width:7px;height:7px;border-right:2px solid var(--tenue);border-bottom:2px solid var(--tenue);transform:rotate(45deg) translateY(-2px);flex:none}
+.trans-mese:hover{border-color:var(--tenue)}
+.trans-mesi{display:flex;flex-direction:column;flex-wrap:nowrap;max-height:320px;overflow-y:auto;min-width:200px}
+.trans-mesi>button{width:100%;text-align:left;flex:none}
+.trans-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px;flex-wrap:wrap}
+.trans-seg button{padding:8px 16px;font-size:13.5px;cursor:pointer}
+.trans-cerca{width:280px;max-width:100%;margin:0}
+.trans-totali{margin:12px 2px 0;font-size:13.5px;color:var(--tenue)}
+.trans-totali:empty{display:none}
+.trans-totali b{color:var(--inchiostro);font-weight:700;font-variant-numeric:tabular-nums}
+.trans-totali b.spesa{color:var(--allarme)}
+.trans-titoletto{margin:24px 2px 6px;font-size:15.5px;font-weight:700;color:color-mix(in srgb,var(--inchiostro) 78%,transparent)}
+.trans-lista{padding-bottom:4px}
+.trans-riga{display:flex;align-items:center;gap:14px;width:calc(100% + 20px);margin:0 -10px;padding:9px 10px;border:0;border-radius:10px;background:transparent;color:var(--inchiostro);text-align:left;font:inherit}
+.trans-tocca{cursor:pointer}
+.trans-tocca:hover{background:var(--carta2)}
+.trans-n{min-width:0;flex:1;display:flex;flex-direction:column}
+.trans-n b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trans-n span{font-size:13.5px;color:var(--tenue);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trans-i{font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trans-i.entr{color:var(--verde-t)}
+.trans-i.ritardo{color:var(--allarme)}
+.trans-vuoto{color:var(--tenue);font-size:14px;margin:8px 2px}
+/* Pagamento nella tabella: icona + frase, niente etichette colorate */
+.pag-pc{display:inline-flex;align-items:flex-start;font-size:14px;line-height:1.35;color:var(--inchiostro)}
+.pag-pc .icona-pag,.pag-pc .pag-q{margin-top:2px;margin-right:7px;width:14px;height:14px}
+.pag-pc.grigio{color:var(--tenue)}
+.pag-pc.ritardo{color:var(--allarme)}
+.da-incassare.ritardo{color:var(--allarme)}
+
+/* Cose da fare (Luca 05/12, gestionale/PIANO-da-fare.md): una carta per cliente, si allarga toccandola;
+   swipe a sinistra = Archivia / Completata (sul computer i due pulsanti compaiono passando sopra la riga) */
+.cmp-pagina{display:flex;flex-direction:column;gap:18px}
+.cmp-gruppo{display:flex;flex-direction:column;gap:7px}
+.cmp-nome{align-self:flex-start;background:none;border:0;padding:0 2px;color:var(--inchiostro);font:inherit;font-size:16px;font-weight:700;text-align:left}
+.cmp-lista{display:flex;flex-direction:column;border:1px solid var(--linea);border-radius:12px;background:var(--carta);overflow:hidden}
+.cmp-lista>*+*{border-top:1px solid var(--linea)}
+.cmp-scorri{position:relative;overflow:hidden}
+.cmp-dietro{position:absolute;top:0;right:0;bottom:0;display:flex}
+.cmp-az{flex:1;border:0;border-radius:0;font:inherit;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer}
+.cmp-az.archivia{background:#5b5853}
+.cmp-az.completata{background:#2e8b4f}
+.cmp-riga{position:relative;z-index:1;display:flex;align-items:center;gap:11px;width:100%;padding:9px 13px 9px 10px;min-height:52px;background:var(--carta);border:0;border-radius:0;color:var(--inchiostro);font:inherit;text-align:left;cursor:pointer;transition:transform .22s cubic-bezier(.2,.7,.2,1);touch-action:pan-y}
+.cmp-cerchio{flex:none;min-width:30px;height:30px;padding:0 7px;border-radius:15px;border:1.5px solid var(--linea-forte);display:inline-flex;align-items:center;justify-content:center;gap:1px;color:var(--tenue);font-size:12.5px;font-weight:700}
+.cmp-cerchio b{font-weight:700}
+.cmp-cerchio b.prima{color:var(--inchiostro)}
+.cmp-riga.mia .cmp-cerchio{border-color:var(--inchiostro)}
+.cmp-testo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cmp-frase{display:flex;align-items:baseline;gap:7px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.cmp-riga.dopo .cmp-frase{color:var(--tenue)}
+.cmp-altre{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tenue)}
+.cmp-claude{flex:none;width:7px;height:7px;border-radius:50%;background:var(--claude);transform:translateY(-2px)}
+.cmp-altre .cmp-claude{transform:none}
+.cmp-data{flex:none;font-size:12.5px;color:var(--tenue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp-data.ritardo{color:var(--allarme);font-weight:600}
+.cmp-riga.fatta{cursor:pointer}
+.cmp-riga.fatta .cmp-frase{text-decoration:line-through;color:var(--tenue)}
+.cmp-riga.fatta .cmp-cerchio{border-color:var(--linea)}
+.cmp-riga.fatta .cmp-cerchio b.prima{color:var(--tenue)}
+.cmp-pc-az{display:none;flex:none;gap:6px}
+.cmp-pc-az button{padding:5px 9px;border-radius:8px;border:1px solid var(--linea-forte);background:transparent;color:var(--tenue);font:inherit;font-size:12.5px;cursor:pointer}
+.cmp-pc-az button.si{color:var(--inchiostro)}
+.cmp-pc-az button:hover{border-color:var(--inchiostro);color:var(--inchiostro)}
+/* passando col mouse compaiono le icone e la data resta (piano PC 2, passo 6b: prima la data spariva) */
+@media (hover:hover){.cmp-riga:hover .cmp-pc-az,.cmp-riga:focus-within .cmp-pc-az{display:flex}}
+.cmp-piede{display:flex;justify-content:space-between;align-items:center}
+.cmp-aggiungi{background:none;border:0;padding:12px 13px 12px 51px;text-align:left;color:var(--tenue);font:inherit;font-size:14px;cursor:pointer}
+.cmp-aggiungi:hover,.cmp-riduci:hover{color:var(--inchiostro)}
+.cmp-riduci{background:none;border:0;padding:12px 13px;color:var(--tenue);font:inherit;font-size:13.5px;cursor:pointer}
+.cmp-modulo{display:flex;flex-direction:column;gap:9px;padding:12px 13px;background:var(--carta2)}
+.cmp-pc>.cmp-modulo,.cmp-posto>.cmp-modulo{border:1px solid var(--linea);border-radius:12px;margin-bottom:16px}
+.lite-foglio>.cmp-modulo{background:transparent;padding:4px 0 0}
+.cmp-modulo textarea,.cmp-modulo select,.cmp-modulo input{width:100%;font-size:16px}
+.cmp-modulo-riga{display:flex;gap:8px}
+.cmp-modulo-riga>.lite-campo{flex:1;min-width:0}
+.cmp-modulo-azioni{display:flex;gap:8px}
+.cmp-modulo-azioni .pulsante-primo{flex:1;padding:11px;border-radius:10px;font-size:15px}
+.cmp-modulo-azioni .pulsante-quieto{padding:11px 13px;border-radius:10px}
+.cmp-togli{color:var(--allarme)!important}
+.cmp-annulla{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;gap:16px;padding:11px 12px 11px 16px;border-radius:12px;background:var(--sopra);border:1px solid var(--linea-forte);color:var(--inchiostro);font-size:14.5px;box-shadow:0 8px 30px rgba(0,0,0,.45);white-space:nowrap}
+body:not(.lite) .cmp-annulla{bottom:28px}
+.cmp-annulla button{background:none;border:0;color:var(--crema);font:inherit;font-weight:700;padding:4px 6px;cursor:pointer}
+/* «+» al centro della testata del telefono, solo in Da fare (Luca 05/12) */
+.lite-piu{display:none}
+body.lite .lite-piu:not([hidden]){display:grid;place-items:center;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:44px;height:40px;border-radius:12px;border:1px solid var(--linea-forte);background:var(--carta2);color:var(--inchiostro);padding:0}
+body.lite .lite-piu .icona{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+/* computer: sezione «Da fare» nel menu laterale */
+.cmp-pc{max-width:760px;margin:8px auto 40px;display:flex;flex-direction:column}
+/* dentro le schede (telefono e computer) */
+.lite-foglio .cmp-lista,.rapido .cmp-lista{margin-top:4px}
+.rapido .cmp-lista{min-width:340px;max-width:440px}
+/* Regola dell'arancione (Luca 03/12, messa il 05/12): il testo scritto da Claude è normale, niente sottolineati né bordi arancioni;
+   resta solo il pallino «aggiornata da Claude» accanto al nome, che sparisce quando si apre la scheda. */
+.claude,.chip.claude,body.lite .claude{text-decoration:none!important}
+.nome.claude,.azione-testo.claude{font-weight:inherit}
+.campo input.claude,.campo select.claude,.campo textarea.claude,.lite-modifica textarea.claude{border-color:var(--linea-forte)!important}
+.pallino-claude{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--claude);margin-left:7px;vertical-align:2px}
+/* Righe del cliente (chi = C, Luca 05/12): C gialla, il colore di «tocca al cliente» */
+.cmp-cerchio b.c{color:var(--giallo-t)!important}
+.cmp-cerchio.cliente,.cmp-riga.cliente .cmp-cerchio{border-color:var(--giallo-t)}
+.cmp-riga.cliente .cmp-frase{color:var(--giallo-t)}
+/* «+ Aggiungi» tutto a destra (Luca 05/12) */
+.cmp-piede .cmp-aggiungi{margin-left:auto;padding:12px 14px;text-align:right}
+.cmp-piede .cmp-riduci{padding-left:51px}
+/* swipe a tre: Modifica · Archivia · Completata (Luca 05/12); «Riduci» non c'è più: si tocca la carta */
+.cmp-az.modifica{background:#3b4a63}
+.cmp-az{font-size:13px}
+.cmp-lista.aperta .cmp-piede{cursor:pointer}
+/* sotto la prima riga, la riga dopo in corto: «+ N preparare le foto…» (Luca 05/12) */
+.cmp-altre{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-altre .cmp-claude{display:inline-block;margin-right:5px;vertical-align:1px}
+.cmp-altre b{font-weight:700;color:var(--inchiostro)}
+.cmp-altre b.c{color:var(--giallo-t)}
+/* swipe a destra = Modifica, a sinistra (Luca 05/12) */
+.cmp-dietro.sinistra{left:0;right:auto}
+/* icone al posto delle parole nelle azioni delle righe (Luca 05/12) */
+.cmp-az{display:grid;place-items:center;padding:0}
+.cmp-az .icona{width:22px;height:22px;stroke-width:1.9;color:#fff}
+.cmp-az.completata .icona{stroke-width:2.1}
+.cmp-az.rifai{background:#3b4a63}
+.cmp-icona{display:inline-grid;place-items:center}
+.cmp-pc-az button{width:32px;height:30px;padding:0;display:inline-grid;place-items:center}
+.cmp-pc-az .icona{width:17px;height:17px}
+/* Sezioni «Completate» e «Archiviate» in fondo a Da fare, chiuse di base (Luca 05/12) */
+.cmp-chiuse{margin-top:22px;display:flex;flex-direction:column;gap:8px}
+.cmp-chiuse+.cmp-chiuse{margin-top:6px}
+.cmp-chiuse-testa{display:flex;align-items:center;gap:8px;align-self:flex-start;background:none;border:0;padding:6px 2px;color:var(--tenue);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.cmp-chiuse-testa:hover{color:var(--inchiostro)}
+.cmp-freccia{display:inline-block;font-size:18px;line-height:1;transition:transform .18s}
+.cmp-chiuse.aperta .cmp-freccia{transform:rotate(90deg)}
+.cmp-chiuse-vuoto{margin:0;padding:4px 2px;color:var(--tenue);font-size:14px}
+.cmp-cerchio .cmp-icona .icona{width:15px;height:15px;stroke-width:1.8}
+.cmp-chi{font-weight:700}
+.cmp-chi.c{color:var(--giallo-t)}
+.cmp-riga.archiviata .cmp-frase{text-decoration:none}
+/* Foglio «Nuova cosa da fare» alto mezzo schermo, campi e pulsanti più grandi e distanti (Luca 05/12) */
+.cmp-foglio{min-height:52vh;display:flex;flex-direction:column}
+.cmp-modulo.grande{flex:1;gap:16px;padding:8px 0 4px;background:transparent}
+.cmp-modulo.grande select,.cmp-modulo.grande input{min-height:48px;border-radius:10px}
+.cmp-modulo.grande textarea{min-height:112px;border-radius:10px}
+.cmp-modulo.grande .cmp-modulo-riga{gap:14px}
+.cmp-modulo.grande .cmp-modulo-azioni{margin-top:auto;padding-top:22px;gap:12px}
+.cmp-modulo.grande .cmp-modulo-azioni .pulsante-primo,.cmp-modulo.grande .cmp-modulo-azioni .pulsante-quieto{padding:15px 16px;font-size:16px;border-radius:12px}
+/* più carte dello stesso cliente (task principali), una sotto l'altra */
+.cmp-gruppo>.cmp-lista+.cmp-lista{margin-top:2px}
+/* scadenza di oggi più in vista (Luca 05/12: «scad. 05/12») */
+.cmp-data.oggi{color:var(--inchiostro);font-weight:600}
+/* Da fare: testata del cliente = nome · persona, a destra il tipo di lavoro (Luca 05/12) */
+.cmp-testa-cliente{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.cmp-testa-cliente .cmp-nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:auto}
+.cmp-persona{font-weight:500;color:var(--tenue)}
+.cmp-tipi{flex:none;font-size:12.5px;color:var(--tenue);white-space:nowrap}
+
+/* Scheda del cliente sul telefono: linguette Scheda · Cronologia (Luca 05/12) */
+.cl-linguette{display:flex;width:100%;margin:2px 0 14px}
+.cl-linguette button{flex:1}
+/* 06/12: zona toccabile 34 + 10 = 44 px; senza «overflow:hidden» la zona non viene tagliata, gli angoli li tondeggiano i pulsanti */
+.lite-segmenti.cl-linguette{overflow:visible}
+.cl-linguette button{position:relative}
+.cl-linguette button:first-child{border-radius:8px 0 0 8px}.cl-linguette button:last-child{border-radius:0 8px 8px 0}
+.cl-linguette button::after{content:"";position:absolute;inset:-5px 0}
+.cl-info{grid-template-columns:1fr 1fr}
+.cl-info-vai{display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--carta2);border:0;border-radius:10px;padding:9px 11px;text-align:left;color:var(--inchiostro);font:inherit;cursor:pointer}
+.cl-info-vai span{font-size:12px;color:var(--tenue)}
+.cl-info-vai b{font-size:13.5px;font-weight:600;line-height:1.35}
+.cl-info-vai b.ritardo{color:var(--allarme)}
+/* Cronologia: linea del tempo */
+.cl-crono{display:flex;flex-direction:column}
+.cl-crono-azioni{display:flex;gap:10px;margin-bottom:12px}
+.cl-crono-azioni .pulsante-quieto{flex:1;padding:12px;border-radius:12px;font-size:15px}
+.cl-crono-azioni .pulsante-quieto.scelto{border-color:var(--inchiostro)}
+.cl-crono>.cmp-modulo{border:1px solid var(--linea);border-radius:12px;margin-bottom:12px}
+.cl-titolo{margin-top:6px}
+.cl-linea{display:flex;flex-direction:column}
+.cl-voce{position:relative;display:grid;grid-template-columns:58px 16px minmax(0,1fr);column-gap:8px;align-items:start;width:100%;padding:9px 0;background:none;border:0;border-radius:0;color:var(--inchiostro);font:inherit;text-align:left}
+button.cl-voce{cursor:pointer}
+button.cl-voce:active{background:var(--carta2)}
+.cl-quando{font-size:12.5px;color:var(--tenue);font-variant-numeric:tabular-nums;padding-top:2px;text-align:right}
+.cl-punto{position:relative;align-self:stretch}
+.cl-punto::before{content:"";position:absolute;left:50%;top:-9px;bottom:-9px;width:1px;background:var(--linea-forte);transform:translateX(-50%)}
+.cl-linea>.cl-voce:first-child .cl-punto::before{top:12px}
+.cl-linea>.cl-voce:last-child .cl-punto::before{bottom:calc(100% - 12px)}
+.cl-punto::after{content:"";position:absolute;left:50%;top:6px;width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:var(--sfondo);border:1.5px solid var(--inchiostro)}
+.cl-voce.evento .cl-punto::after{background:var(--crema);border-color:var(--crema)}
+.cl-voce.calendario .cl-punto::after{background:var(--blu-t);border-color:var(--blu-t)}
+.cl-voce.consegna .cl-punto::after{border-radius:2px;border-color:var(--inchiostro)}
+.cl-voce.cliente .cl-punto::after{border-color:var(--giallo-t)}
+.cl-voce.ritardo .cl-punto::after{border-color:var(--allarme)}
+.cl-voce.ritardo .cl-quando{color:var(--allarme);font-weight:600}
+.cl-linea.passato .cl-punto::after{background:var(--linea-forte);border-color:var(--linea-forte)}
+.cl-linea.passato .cl-testo{color:var(--tenue)}
+.cl-voce.fatta .cl-testo{text-decoration:line-through;text-decoration-color:var(--linea-forte)}
+.cl-cosa{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cl-testo{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.cl-chi{display:inline-block;margin-right:6px;font-weight:700}
+.cl-chi.c,.cl-voce.cliente .cl-testo{color:var(--giallo-t)}
+.cl-linea.passato .cl-voce.cliente .cl-testo{color:var(--tenue)}
+.cl-meta{font-size:12.5px;color:var(--tenue)}
+.cl-oggi{display:flex;align-items:center;gap:10px;margin:16px 0 8px;color:var(--inchiostro);font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.cl-oggi::before,.cl-oggi::after{content:"";flex:1;height:1px;background:var(--inchiostro);opacity:.35}
+.cl-vuoto{margin:2px 0 6px;color:var(--tenue);font-size:14px}
+/* testata del cliente in Da fare: a destra la persona, tagliata se è lunga (Luca 05/12) */
+.cmp-tipi{max-width:42%;overflow:hidden;text-overflow:ellipsis}
+/* Da fare (Luca 05/12): lavori piccoli accanto al nome, niente a destra, clienti più distanziati */
+.cmp-lavori{margin-left:8px;font-size:12.5px;font-weight:500;color:var(--tenue);letter-spacing:0}
+.cmp-pagina{gap:30px}
+.cmp-gruppo{gap:9px}
+/* Scheda del cliente più grande e ordinata (Luca 05/12): foglio quasi a tutto schermo, dati in elenchi a righe */
+.cl-foglio{min-height:84vh;display:flex;flex-direction:column}
+.cl-linguette{margin:6px 0 6px}
+.cl-sez-testa{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 8px}
+.cl-sez-testa .lite-f-titoletto{margin:0}
+.cl-sez-azione{background:none;border:0;padding:4px 2px;color:var(--crema);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.cl-gruppo{display:flex;flex-direction:column;background:var(--carta2);border-radius:14px;overflow:hidden}
+.cl-riga{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:12px 15px;background:none;border:0;border-radius:0;color:var(--inchiostro);font:inherit;font-size:15.5px;text-align:left}
+.cl-gruppo>.cl-riga+.cl-riga{border-top:1px solid var(--linea)}
+button.cl-riga{cursor:pointer}
+button.cl-riga:active{background:var(--sopra)}
+.cl-riga-nome{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cl-riga-valore{flex:none;max-width:60%;display:flex;align-items:center;gap:8px;color:var(--tenue);font-size:14.5px;text-align:right;overflow:hidden}
+.cl-riga.ritardo .cl-riga-valore{color:var(--allarme);font-weight:600}
+.cl-freccia{font-style:normal;font-size:20px;line-height:1;color:var(--tenue)}
+/* «+ Aggiungi servizio» (Luca 05/12): fuori dalla casella, al centro, senza bordo né sfondo */
+.cl-aggiungi{display:block;width:100%;min-height:48px;margin-top:6px;padding:12px;background:none;border:0;color:var(--crema);font:inherit;font-size:15.5px;font-weight:600;text-align:center;cursor:pointer}
+.cl-aggiungi:active{opacity:.6}
+/* stato del servizio intero: prima «In lavoro» veniva tagliato a «In lavo» */
+.cl-riga-valore .lite-stato{max-width:none;overflow:visible;padding-top:0;font-size:14px}
+/* «Niente da fare» = solo una spunta grigia (Luca 05/12) */
+.lite-frase.vuota{font-style:normal;line-height:1}
+.lite-frase.vuota .icona-pag{width:17px;height:17px;margin:0;stroke-width:1.9;vertical-align:0}
+
+/* ===== Ritocchi di «Da fare» scelti da Luca il 05/12 sera (immagini A/B/C, PIANO-da-fare.md) ===== */
+/* «+ Nuova» in basso a destra come Gmail (Luca 05/12, al posto del «+ Nuova» in alto): sopra la barra, crema;
+   scorrendo in giù resta solo il «+», scorrendo in su torna la scritta */
+.lite-piu-testo{display:none}
+body.lite .lite-piu:not([hidden]){position:fixed;left:auto;right:16px;top:auto;bottom:calc(78px + env(safe-area-inset-bottom));transform:none;z-index:9;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;min-width:56px;width:auto;padding:0 20px 0 16px;border-radius:18px;border:0;background:var(--crema);color:var(--su-accento);font:inherit;font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+body.lite .lite-piu .icona{width:22px;height:22px;stroke-width:2.4}
+body.lite .lite-piu .lite-piu-testo{display:inline}
+body.lite .lite-piu.stretto{padding:0}
+body.lite .lite-piu.stretto .lite-piu-testo{display:none}
+body.lite .lite-piu:active{transform:scale(.96)}
+body.lite.foglio-aperto .lite-piu,body.lite.con-porta .lite-piu{display:none!important}
+/* l'ultima carta e le sezioni in fondo non finiscono sotto il pulsante; «Annulla» compare sopra il pulsante */
+body.lite .lite-pagina{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+body.lite .cmp-annulla{bottom:calc(146px + env(safe-area-inset-bottom))}
+/* «Tutte / Mie» accanto alla lettera in alto (Luca 05/12, solo in Da fare) */
+.lite-miei{display:none}
+body.lite .lite-miei:not([hidden]){display:flex;flex:none;padding:3px;border-radius:20px;background:var(--carta2);margin-bottom:2px}
+body.lite .lite-miei button{border:0;background:none;min-height:34px;padding:0 13px;border-radius:17px;font:inherit;font-size:13.5px;font-weight:700;color:var(--tenue);cursor:pointer}
+body.lite .lite-miei button.scelto{background:var(--inchiostro);color:var(--su-accento)}
+/* 2B: scadenza a parole fino a 3 giorni (senza pastiglia: tolta da Luca il 05/12) */
+/* 3C: righe del cliente con la frase grigia; la pillola resta gialla */
+.cmp-riga.cliente .cmp-frase{color:var(--tenue)}
+/* 4B: pillole delle lettere tutte larghe uguali, così i testi partono dallo stesso punto */
+.cmp-cerchio{min-width:46px}
+/* 6A: riga del nome del cliente alta 44 px, tutta toccabile, con la freccia */
+body.lite .cmp-testa-cliente{min-height:44px;align-items:center}
+body.lite .cmp-testa-cliente .cmp-nome{flex:1;min-height:44px;display:flex;align-items:center}
+body.lite .cmp-nome::after{content:'›';margin-left:8px;color:var(--tenue);font-weight:400;font-size:20px;line-height:1}
+body.lite .cmp-gruppo{gap:2px}
+body.lite .cmp-pagina{gap:20px}
+/* nomi lunghi: si accorciano prima i lavori («Sito + Vi…»), la freccia resta sempre in vista */
+body.lite .cmp-nome .cmp-lavori{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.lite .cmp-nome::after{flex:none}
+/* «Annulla» dopo Completata/Archivia: bersaglio comodo per il dito (44 px) */
+.cmp-annulla{padding:6px 6px 6px 16px}
+.cmp-annulla button{min-height:44px;padding:10px 14px}
+.cl-note{width:100%}
+.cl-modulo-sez:not([hidden]){margin-top:12px}
+
+/* Soldi sul telefono, «Da incassare» (Luca 05/12): orologio a sinistra della cifra; giallo = deve arrivare, rosso = in ritardo */
+.lite-importo{display:inline-flex;align-items:center}
+.lite-importo.attesa{color:var(--giallo-t);font-weight:700}
+.lite-importo .icona-pag,.lite-importo .pag-q{width:14px;height:14px;margin-right:6px;vertical-align:0}
+/* Cronologia come Da fare (Luca 05/12, scelta 3C): righe del cliente con la frase grigia, la C e il pallino restano gialli */
+.cl-voce.cliente .cl-testo{color:var(--tenue)}
+/* Cronologia, scelte di Luca 05/12 sera (8C, 10B, 12A, 13B, 14A) */
+/* 8C: «+ Aggiungi task / evento» in fondo a «In arrivo», senza casella, con più spazio sopra */
+.cl-aggiungi-righe{display:flex;justify-content:center;gap:30px;margin:30px 0 10px}
+.cl-aggiungi-voce{min-height:44px;padding:10px 4px;background:none;border:0;color:var(--crema);font:inherit;font-size:15.5px;font-weight:600;cursor:pointer}
+.cl-aggiungi-voce:active{opacity:.6}
+.cl-crono>.cmp-modulo{margin-top:22px}
+/* 10B: subtask rientrate sotto la loro task */
+.cl-voce.sub .cl-cosa{position:relative;padding-left:20px}
+.cl-voce.sub .cl-cosa::before{content:"↳";position:absolute;left:0;top:1px;color:var(--tenue);font-size:14px}
+/* la linea comincia e finisce al primo e all'ultimo pallino anche quando la riga è dentro lo swipe */
+.cl-linea>:first-child .cl-punto::before{top:12px}
+.cl-linea>:last-child .cl-punto::before{bottom:calc(100% - 12px)}
+/* 12A: swipe come in Da fare (la riga copre le caselle che stanno sotto) */
+.cl-linea .cmp-scorri>.cl-voce{background:var(--carta);touch-action:pan-y;transition:transform .22s cubic-bezier(.2,.7,.2,1);z-index:1}
+/* 14A: icone molto piccole al posto del pallino per eventi, consegne, date del cliente, anteprime e task completate */
+.cl-punto.ic::after{display:none}
+.cl-ic{position:absolute;left:50%;top:4px;width:12px;height:12px;padding:1px;box-sizing:content-box;transform:translateX(-50%);background:var(--carta);fill:none;stroke:var(--inchiostro);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.cl-voce.evento .cl-ic{stroke:var(--crema)}
+.cl-voce.calendario .cl-ic{stroke:var(--blu-t)}
+.cl-voce.ritardo .cl-ic{stroke:var(--allarme)}
+.cl-linea.passato .cl-ic{stroke:var(--tenue)}
+/* 13B: la riga OGGI sta tra le scadute e le prossime, dentro «In arrivo» */
+.cl-crono .cl-oggi{margin:12px 0 6px}
+/* Luca 05/12: i due «+ Aggiungi» un po' più verso i lati e una linea sottile sotto, prima di «Completato» */
+.cl-aggiungi-righe{justify-content:space-between;gap:12px;padding:0 26px 12px;margin-bottom:16px;border-bottom:1px solid var(--linea)}
+/* Luca 05/12: «Modifica» sottolineata, così si capisce che si tocca */
+.cl-sez-azione{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--crema) 60%,transparent);min-height:44px;padding:10px 2px}
+/* Dati del cliente, versione C di Luca (05/12): una riga ciascuno, ogni riga porta alla scheda completa nella parte giusta */
+a.cl-riga{text-decoration:none;color:var(--inchiostro)}
+a.cl-riga:active{background:var(--sopra)}
+.cl-esce{font-style:normal;font-size:15px}
+.cl-riga-valore .lite-importo{font-size:15px}
+.cl-punti{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:8px;padding:4px 4px 2px;background:none;border:0;color:var(--tenue);font:inherit;font-size:14.5px;line-height:1.4;text-align:left;cursor:pointer}
+.cl-area-spenta{display:block;margin:2px auto 0;min-height:44px;padding:12px;background:none;border:0;color:var(--tenue);font:inherit;font-size:14px;cursor:pointer}
+.cl-area-spenta span{color:var(--crema);font-weight:600}
+/* Luca 05/12: un trattino davanti a ogni appunto delle Note; la riga dell'area cliente sta subito sotto il riquadro */
+.cl-punti span::before{content:"- "}
+.cl-gruppo+.cl-area-spenta{margin-top:6px}
+
+/* ===== Scheda del servizio sul telefono (Luca 05/12 notte, PIANO-scheda-completa-2.md): copia della scheda del cliente ===== */
+/* righe che si allargano sotto con le scelte */
+.cl-gruppo>.cl-scelta{display:flex;flex-direction:column;gap:2px;padding:6px 10px 10px;background:color-mix(in srgb,var(--carta2) 70%,var(--sfondo));border-top:1px solid var(--linea)}
+.cl-gruppo>.cl-scelta[hidden]{display:none}
+.cl-gruppo>.cl-scelta+.cl-riga,.cl-gruppo>.cl-scelta+a.cl-riga{border-top:1px solid var(--linea)}
+.cl-gruppo>.cmp-scorri+.cmp-scorri,.cl-gruppo>.cl-riga+.cmp-scorri,.cl-gruppo>.cmp-scorri+.cl-riga{border-top:1px solid var(--linea)}
+.cl-riga[aria-expanded="true"] .cl-freccia{transform:rotate(90deg)}
+.cl-freccia{display:inline-block;transition:transform .15s}
+.cl-opzione{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 8px;background:none;border:0;border-radius:10px;color:var(--inchiostro);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.cl-opzione:active{background:var(--sopra)}
+.cl-opzione.scelto{font-weight:700}
+.cl-opzione i{font-style:normal;color:var(--crema);font-weight:700}
+.cl-opzione.da-task{font-weight:500;color:var(--tenue)}
+.cl-opzione.da-task i{color:var(--tenue)}
+.cl-opzione.togli{color:var(--pericolo)}
+.cl-scelta input[type="date"]{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--linea-forte);background:var(--carta2);color:var(--inchiostro)}
+/* testi e note */
+.cl-note-testo{margin:2px 4px 0;color:var(--tenue);font-size:14.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.cl-avviso{margin:0;font-size:12.5px;color:var(--tenue)}
+.cl-avviso::before{content:"! ";color:var(--allarme);font-weight:800}
+.cl-aiuto{font-size:12.5px;color:var(--tenue)}
+.cl-nota-sotto{margin:8px 4px 0;text-align:center;color:var(--tenue);font-size:13.5px}
+.cl-nota-sotto.sinistra{text-align:left}
+.cl-grigio{color:var(--tenue)}
+.cl-link-crema{align-self:flex-start;background:none;border:0;padding:6px 0;color:var(--crema);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cl-spunte{display:flex;flex-direction:column;gap:10px;font-size:15px}
+.cl-spunte label{display:flex;align-items:center;gap:10px}
+.lite-modifica .cl-spunte input{width:22px!important;height:22px;min-width:22px;padding:0;accent-color:var(--crema)}
+/* fondo della scheda: storico e archivia */
+.cl-fondo{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:30px;padding-top:10px;border-top:1px solid var(--linea)}
+.cl-area-spenta span{color:var(--crema);font-weight:600}
+.cl-archivia{min-height:44px;padding:10px 12px;background:none;border:0;color:#ff8090;font:inherit;font-size:14px;cursor:pointer}
+/* pagamenti: riga a due piani, swipe come in Da fare */
+.cl-riga.pag-riga{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.pag-riga .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.pag-riga .d{grid-column:1;font-size:12.5px;color:var(--tenue)}
+.pag-riga b{grid-row:1/3;grid-column:2;font-size:15.5px}
+.cl-gruppo .cmp-scorri>.cl-riga{position:relative;z-index:1;background:var(--carta2);transition:transform .22s cubic-bezier(.2,.7,.2,1);touch-action:pan-y;cursor:pointer}
+.cmp-az.togli{background:#8a2f3a}
+.cl-riga.mese .cl-freccia{display:none}
+/* storico modifiche */
+.st-testa{margin:22px 4px 8px;font-size:12.5px;font-weight:700;color:var(--tenue)}
+.cl-storico>.st-testa:first-child{margin-top:8px}
+/* Account nello stile delle schede (Luca 05/12 notte) */
+.cl-riga-valore .lite-acc-ok{margin:0;font-size:14.5px}
+.cl-foglio .lite-acc-io+.chiudi{align-self:flex-start}
+/* «Aggiungi» in Soldi: pagamento, spesa, evento (Luca 06/12, piano PIANO-piu-soldi.md) */
+.sm-foglio{min-height:60vh;display:flex;flex-direction:column}
+.sm-linguette{margin:14px 0 6px}
+.sm-linguette button{flex:1;padding:10px 8px;font-size:14.5px}
+.sm-pannello[hidden],.sm-azioni[hidden],.sm-suggeriti[hidden]{display:none!important}
+.sm-pannello .cl-sez-testa{margin:4px 2px 8px}
+.sm-cerca{width:100%!important;margin:0 0 10px;min-height:44px;border-radius:10px;font-size:16px;padding:10px 12px;background:var(--carta2)}
+.cl-riga.sm-no{opacity:.55}
+.cl-riga.sm-mese .cl-riga-nome{display:inline-flex;align-items:center;gap:10px}
+.sm-spunta{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--linea-forte);font-style:normal;font-size:13px;font-weight:800;color:var(--su-accento);background:var(--crema);border-color:var(--crema)}
+.sm-spunta.vuota{background:transparent;border-color:var(--linea-forte)}
+.sm-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sm-chip{border:1px solid var(--linea-forte);background:transparent;color:var(--inchiostro);border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
+.sm-chip.scelto{background:var(--accento);color:var(--su-accento);border-color:var(--accento);font-weight:700}
+.sm-chip.quieto{color:var(--tenue);font-size:13.5px;padding:7px 12px;min-height:36px}
+.sm-suggeriti{margin-top:-6px}
+.sm-ultimi{margin-top:0}
+.sm-dopo{margin:8px 2px 0}
+.sm-pannello .lite-f-titoletto,body.lite .sm-pannello .lite-f-titoletto{margin:0}
+.sm-pannello input:not([type=checkbox]),.sm-pannello select{width:100%;min-width:0;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--linea-forte);background:var(--carta2);color:var(--inchiostro);min-height:48px}
+.sm-pannello input:focus,.sm-pannello select:focus{outline:2px solid var(--crema);outline-offset:1px}
+.sm-pannello .cl-avviso{margin-top:-6px}
+.sm-ultimi{margin:-4px 2px 0;font-size:13.5px}
+/* revisione del «+»: avvisi e accesso sopra la finestra del computer; l'avviso con Annulla non esce dallo schermo */
+.avviso{z-index:90}
+.porta{z-index:95}
+.cmp-annulla{max-width:calc(100vw - 24px)}
+.cmp-annulla span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Lista Clienti (Luca 06/12): stato sotto il nome, a destra solo la prossima scadenza */
+.lite-scadenza{flex:none;font-size:14px;font-weight:600;color:var(--tenue);white-space:nowrap;padding-top:2px}
+.lite-scadenza.oggi{color:var(--inchiostro)}
+.lite-scadenza.ritardo{color:var(--allarme);font-weight:700}
+.lite-carta>.lite-stato{max-width:100%;padding-top:0}
+.solo-lettore{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* Statistiche (Luca 06/12): palette «Oceano» (le tinte sono in app.js, TINTA), Entrate mese per mese rifatto, commissioni */
+.nome-col .ent-resta{display:block;margin-top:2px;font-size:12.5px;font-weight:500;color:var(--tenue)}
+.nome-col .ent-resta.meno{color:var(--allarme)}
+.comm-mesi{margin-bottom:12px}
+.comm-mesi small{display:block;margin-top:2px;font-size:12.5px;color:var(--tenue)}
+.sm-comm{display:flex;flex-direction:column;gap:16px}
+.sm-comm[hidden]{display:none}
+/* Versione da computer, passo 2 (Luca 06/12): Clienti, Conti e Statistiche larghe fino a 1600 px (prima 1100, con tanto
+   vuoto ai lati), insieme alla testata; Da fare e Messaggi restano com'erano. Colonna Tipo con i nomi interi. */
+body:not(.lite)[data-vista="clienti"] .pagina,body:not(.lite)[data-vista="soldi"] .pagina,body:not(.lite)[data-vista="statistiche"] .pagina,
+body:not(.lite)[data-vista="clienti"] .testata-dentro,body:not(.lite)[data-vista="soldi"] .testata-dentro,body:not(.lite)[data-vista="statistiche"] .testata-dentro{max-width:1600px}
+/* Passo 13 (07/12): in Da fare la testata è larga come la colonna (880 px, passo 6), così titolo e «+ Task» stanno sui
+   bordi delle carte come nelle altre sezioni (prima la testata restava a 1100 px: titolo ~86 px più a sinistra delle carte) */
+body:not(.lite)[data-vista="dafare"] .testata-dentro{max-width:928px}
+@media (min-width:761px){
+  .tabella .c-cliente{width:27%}.tabella .c-prod{width:176px}.tabella .c-stato{width:16%}.tabella .c-azione{width:31%}.tabella .c-msg{width:112px}
+  .c-prod .prod{font-size:12.5px;padding:3px 8px;margin:2px 4px 2px 0}
+}
+.prod-piu{background:var(--grigio-s);color:var(--grigio-t)}
+/* Computer, passo 11 (07/12): Statistiche disposte secondo lo spazio della pagina (non dello schermo, così conta anche il
+   menu aperto o chiuso): una colonna sotto 720 px, due fino a 1240, poi tre. I grafici nel tempo (.nel-tempo: visite e
+   Instagram settimana per settimana, nuovi clienti e vendite, entrate mese per mese) prendono tutta la riga, in fondo alla
+   loro sezione; gli altri riquadri restano nell'ordine del telefono e quelli dell'ultima riga si allargano a riempirla,
+   così non resta mai un buco a metà riga. Il telefono non cambia (tutto sotto body:not(.lite)). */
+body:not(.lite) .stat-sezione{container-type:inline-size}
+body:not(.lite) .stat-griglia{display:flex;flex-wrap:wrap;gap:16px}
+body:not(.lite) .stat-griglia>*{flex:1 1 100%;min-width:0}
+@container (min-width:720px){body:not(.lite) .stat-griglia>*{flex-basis:calc((100% - 16px)/2)}}
+@container (min-width:1240px){body:not(.lite) .stat-griglia>*{flex-basis:calc((100% - 32px)/3)}}
+body:not(.lite) .stat-griglia>.largo,body:not(.lite) .stat-griglia>.nel-tempo{flex-basis:100%}
+body:not(.lite) .stat-griglia>.nel-tempo{order:1}
+/* un riquadro con la ciambella che si allarga a tutta la riga: la legenda resta vicina ai suoi numeri */
+body:not(.lite) .stat-griglia .legenda:not(.in-riga){max-width:460px}
+/* colonne dei grafici nel tempo centrate sotto il loro mese (larghe, prima restavano a sinistra e il mese al centro) */
+body:not(.lite) .stat-griglia .barre-col{justify-content:center}
+/* schermi fino a 1300 px (portatili piccoli): Tipo più stretta (i nomi vanno a capo), così lo Stato resta leggibile */
+@media (min-width:761px) and (max-width:1399px){
+  .tabella .c-cliente{width:24%}.tabella .c-prod{width:128px}.tabella .c-stato{width:21%}.tabella .c-azione{width:auto}.tabella .c-msg{width:96px}
+}
+/* Computer, passo 3 (06/12): righe come le carte del telefono e fila di filtri sempre in vista */
+.pc-veloci{margin:0 0 12px;padding:0;flex-wrap:wrap;overflow:visible}
+.pc-veloci .filtro small{opacity:.65;margin-left:6px;font-weight:500}
+.pc-veloci[hidden]{display:none}
+.tabella .nome-persona{margin-left:8px;font-size:13.5px;font-weight:500;color:var(--tenue)}
+.tabella .c-stato .lite-stato{max-width:100%;padding-top:0;font-size:14px;white-space:normal}
+.tabella .c-scad .lite-scadenza{padding-top:0}
+.apri-filtri .filtri-nome{font-size:13.5px;margin-left:6px}
+@media (min-width:761px){
+  .tabella .c-cliente{width:22%}.tabella .c-stato{width:14%}.tabella .c-scad{width:104px}.tabella .c-azione{width:auto}
+}
+@media (min-width:761px) and (max-width:1399px){
+  .tabella .c-cliente{width:21%}.tabella .c-stato{width:16%}.tabella .c-scad{width:92px}
+}
+/* uno stato più lungo della colonna usa il margine della casella invece di essere tagliato */
+.tabella .c-stato .lite-stato{overflow:visible}
+/* finestre strette: margini delle caselle più piccoli; sotto i 1100 px via la colonna Tipo (il servizio resta scritto sotto il
+   nome), così «Da fare» resta leggibile anche con la colonna Scadenza. Sotto i 1201 px il menu a sinistra è chiuso (60 px). */
+@media (min-width:761px) and (max-width:1399px){
+  body:not(.lite) :where(#vista-clienti) .tabella th,body:not(.lite) :where(#vista-clienti) .tabella td{padding-left:12px;padding-right:12px}
+}
+@media (min-width:761px) and (max-width:1099px){
+  :where(#vista-clienti) .tabella .c-prod{display:none}
+  body:not(.lite) :where(#vista-clienti) .tabella th,body:not(.lite) :where(#vista-clienti) .tabella td{padding-left:10px;padding-right:10px}
+  .tabella .c-cliente{width:25%}.tabella .c-chi{width:52px}.tabella .c-stato{width:18%}.tabella .c-scad{width:84px}.tabella .c-msg{width:94px}.tabella .c-azione{width:auto}
+}
+/* Scheda del computer: nome del cliente come titolo (si cambia da «Modifica» nel riquadro Cliente) */
+/* versione completa sul telefono: la fila di filtri scorre di lato, come sul telefono, invece di andare su quattro righe */
+@media (max-width:760px){.pc-veloci{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}}
+/* Computer, passo 4 (Luca 06/12): menu e testata come il telefono. Menu: Da fare · Clienti · Conti, una linea, poi
+   Statistiche e Messaggi. Testata: titolo con la riga grigia accanto, «Tutte / Mie» come sul telefono, pulsante che cambia. */
+.laterale .lat-linea{flex:none;height:1px;margin:6px 8px;background:var(--linea)}
+.testata-titoli{display:flex;align-items:baseline;gap:12px;min-width:0}
+.testata-sotto{margin:0;font-size:13.5px;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.testata-sotto:empty{display:none}
+.pc-miei{display:none}
+body:not(.lite) .pc-miei:not([hidden]){display:flex;flex:none;padding:3px;border-radius:20px;background:var(--carta2)}
+body:not(.lite) .pc-miei button{border:0;background:none;box-shadow:none;min-height:34px;padding:0 13px;border-radius:17px;font:inherit;font-size:13.5px;font-weight:700;color:var(--tenue);cursor:pointer}
+body:not(.lite) .pc-miei button:not(.scelto):hover{color:var(--inchiostro)}
+body:not(.lite) .pc-miei button.scelto{background:var(--inchiostro);color:var(--su-accento)}
+.pc-piu{display:inline-flex;align-items:center;gap:6px}
+.pc-piu[hidden]{display:none}
+.pc-piu .icona{width:18px;height:18px;stroke-width:2.4}
+/* Computer, passo 5 (Luca 06/12): il foglio del telefono diventa un pannello a destra, con la pagina visibile accanto.
+   Si chiude con ×, Esc, clic fuori (velo) e Indietro del browser; con modifiche non salvate chiede; mentre salva non si chiude. */
+body:not(.lite) .lite-foglio{display:block;position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);overflow-y:auto;overscroll-behavior:contain;background:var(--carta);border-left:1px solid var(--linea-forte);z-index:12;padding:20px 24px 32px;transform:translateX(104%);transition:transform .24s cubic-bezier(.2,.7,.2,1);visibility:hidden;box-shadow:-10px 0 40px rgba(0,0,0,.5)}
+body:not(.lite).foglio-aperto .lite-foglio{transform:none;visibility:visible}
+body:not(.lite) .lite-foglio .lite-maniglia{display:none}
+body:not(.lite) .lite-velo{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:11;opacity:0;pointer-events:none;transition:opacity .2s}
+body:not(.lite).foglio-aperto .lite-velo{opacity:1;pointer-events:auto}
+/* titoletti normali come sul telefono (fuori dal telefono uscivano in maiuscolo piccolo grigio) */
+body:not(.lite) .lite-foglio .lite-f-titoletto,body:not(.lite) .lite-foglio .lite-acc-blocco h3{color:color-mix(in srgb,var(--inchiostro) 78%,transparent);text-transform:none;letter-spacing:-.005em;font-size:15.5px;font-weight:700}
+body:not(.lite) .lite-foglio .lite-f-titoletto{margin:22px 2px 10px}
+body:not(.lite) .lite-foglio .sm-pannello .lite-f-titoletto{margin:0}
+body:not(.lite) .lite-foglio .lite-campo>span,body:not(.lite) .lite-foglio .lite-nota{font-size:13.5px}
+@media (prefers-reduced-motion:reduce){body:not(.lite) .lite-foglio,body:not(.lite) .lite-velo{transition:none}}
+/* Computer, passo 6 (Luca 06/12): Da fare larga come Transazioni (880 px); nome del cliente con «›» e sottolineato al passaggio
+   del mouse, come la scelta 6A del telefono */
+.cmp-pc{max-width:880px}
+body:not(.lite) .cmp-nome{cursor:pointer;text-underline-offset:3px}
+body:not(.lite) .cmp-nome::after{content:'›';margin-left:8px;color:var(--tenue);font-weight:400;font-size:18px;line-height:1;opacity:0;transition:opacity .15s}
+@media (hover:hover){body:not(.lite) .cmp-nome:hover{text-decoration:underline;text-decoration-color:var(--tenue)}body:not(.lite) .cmp-nome:hover::after{opacity:1}}
+body:not(.lite) .cmp-nome:focus-visible::after{opacity:1}
+
+/* Carta del cliente con più servizi (Luca 07/12): a destra la lettera di chi se ne occupa (solo con «Tutti») e lo stato */
+.lite-servizio-destra{flex:none;display:inline-flex;align-items:center;gap:8px;max-width:60%;min-width:0}
+.lite-servizio-destra .lite-stato{max-width:none;min-width:0}
+.lite-servizio-chi{flex:none;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--tenue)}
+/* Computer, passo 7 (Luca 07/12): la scheda del servizio del telefono nel pannello a destra. Righe, scelte e linguette che
+   si illuminano col mouse; «Rimuovi» del pagamento compare passando sulla riga (lo swipe non c'è), con il suo posto sempre
+   tenuto, così la cifra non si sposta */
+@media (hover:hover){
+  body:not(.lite) .lite-foglio :is(button.cl-riga,a.cl-riga,.cl-riga[role="button"],.cl-opzione):hover{background:var(--sopra)}
+  body:not(.lite) .lite-foglio .lite-segmenti button:not(.scelto):hover{color:var(--inchiostro)}
+  body:not(.lite) .lite-foglio :is(.cl-aggiungi,.cl-aggiungi-voce,.cl-sez-azione,.cl-area-spenta,.cl-archivia,.lite-indietro):hover{filter:brightness(1.25)}
+  body:not(.lite) .lite-foglio .lite-indietro:hover{color:var(--inchiostro)}
+  body:not(.lite) .pag-riga:hover .pag-az{visibility:visible}
+}
+body:not(.lite) .lite-foglio .lite-segmenti button{cursor:pointer}
+body:not(.lite) .cl-riga.pag-riga{grid-template-columns:minmax(0,1fr) auto 32px}
+body:not(.lite) .pag-riga .pag-az{display:flex;visibility:hidden;grid-row:1/3;grid-column:3}
+body:not(.lite) .pag-riga .pag-az button:hover{border-color:var(--allarme);color:var(--allarme)}
+body:not(.lite) .pag-riga:focus-within .pag-az{visibility:visible}
+/* Computer, passo 8 (Luca 07/12): la scheda del cliente del telefono nel pannello. Nella tabella Clienti il nome apre il cliente
+   (sottolineato da solo), il resto della casella il servizio; nella Cronologia, passando col mouse su una task, compaiono
+   Modifica · Archivia · Completata (sulle completate «Da rifare»), col posto sempre tenuto come i pagamenti del passo 7 */
+body:not(.lite) .tabella .nome-cl{cursor:pointer;text-underline-offset:3px}
+@media (hover:hover){
+  body:not(.lite) .c-cliente:hover .nome{text-decoration:none}
+  body:not(.lite) .tabella .nome-cl:hover,body:not(.lite) .tabella tr.seguito .c-cliente:hover .nome-seguito{text-decoration:underline}
+  body:not(.lite) .c-cliente:hover:not(:has(.nome-cl:hover)) .sotto-servizio,body:not(.lite) .c-cliente:hover:not(:has(.nome-cl:hover))>.sotto:not(.con-link){text-decoration:underline;text-underline-offset:3px}
+  body:not(.lite) .lite-foglio :is(.cl-voce[role="button"],button.cl-voce):hover,body:not(.lite) .lite-foglio .cl-voce.con-az:hover{background:var(--carta2)}
+  body:not(.lite) .lite-foglio .cl-voce:hover .cl-ic{background:var(--carta2)}
+  body:not(.lite) .lite-foglio .cl-voce.con-az:hover .cl-pc-az{visibility:visible}
+}
+body:not(.lite) .tabella .nome-cl:focus-visible{text-decoration:underline;outline:none}
+body:not(.lite) .lite-foglio .cl-voce{border-radius:8px}
+body:not(.lite) .lite-foglio .cl-voce[role="button"]{cursor:pointer}
+body:not(.lite) .lite-foglio .cl-voce.con-az{grid-template-columns:58px 16px minmax(0,1fr) auto}
+body:not(.lite) .lite-foglio .cl-voce .cl-pc-az{display:flex;visibility:hidden;align-self:center;padding-right:4px}
+body:not(.lite) .lite-foglio .cl-voce.con-az:focus-within .cl-pc-az{visibility:visible}
+body:not(.lite) .lite-foglio .cl-archiviato .cl-riga-nome{color:var(--tenue)}
+body:not(.lite) .lite-foglio:focus{outline:none}
+/* Computer, passo 9 (07/12): Conti come il telefono. Prima vista = la pagina del telefono (liteGestione) in larghezza:
+   il mese in alto, «Da incassare» e «Agenda» affiancate (una colonna sola quando lo spazio non basta, e sotto 1000 px),
+   la Previsione sotto. Azioni dell'Agenda col mouse; Transazioni al centro. Tutto sotto body:not(.lite): telefono invariato. */
+body:not(.lite) .conti-pc>.lite-sezione:first-child>h2{margin-top:0}
+body:not(.lite) .conti-colonne{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:8px 28px;align-items:start}
+@media (max-width:1000px){body:not(.lite) .conti-colonne{grid-template-columns:minmax(0,1fr)}}
+body:not(.lite) .conti-colonne>.lite-sezione{min-width:0}
+body:not(.lite) .conti-pc .lite-carta{cursor:pointer;transition:background .15s,border-color .15s}
+body:not(.lite) .conti-pc .lite-carta:focus-visible{outline:2px solid var(--accento);outline-offset:2px}
+body:not(.lite) .lite-evento.con-az{position:relative}
+body:not(.lite) .lite-evento .ev-pc-az{display:flex;visibility:hidden;position:absolute;right:10px;top:50%;transform:translateY(-50%);padding-left:10px;background:var(--carta);box-shadow:-12px 0 10px -4px var(--carta)}
+body:not(.lite) .lite-evento:focus-within .ev-pc-az{visibility:visible}
+@media (hover:hover){
+  body:not(.lite) .conti-pc .lite-carta:hover{background:var(--carta2);border-color:var(--linea-forte)}
+  body:not(.lite) .lite-evento.con-az:hover{border-color:var(--linea-forte)}
+  body:not(.lite) .lite-evento.con-az:hover .ev-pc-az{visibility:visible}
+  body:not(.lite) .lite-ev-cliente:hover,body:not(.lite) .lite-ev-titolo:hover{color:var(--inchiostro)}
+}
+@media (hover:none){body:not(.lite) .lite-evento .ev-pc-az{visibility:visible}}
+body:not(.lite) .ev-pc-az button.testo{width:auto;padding:0 10px;white-space:nowrap}
+body:not(.lite) .lite-ev-cliente{cursor:pointer}
+.lite-ev-titolo{display:inline;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--linea-forte);text-underline-offset:3px}
+body:not(.lite) .conti-pc>.blocco{margin-top:10px!important}
+body:not(.lite)[data-vista="soldi"] .trans-pc{margin-left:auto;margin-right:auto}
+.tabella .nome-tipo{font-weight:500;color:var(--tenue)}
+
+/* Promemoria (Luca 07/12, gestionale/PROGETTO-personale.md): scelta Clienti / Collaboratori nella task nuova dal «+»,
+   gruppo «Promemoria» in cima a Da fare. Telefono e computer. */
+.cmp-scelta{display:flex;flex-direction:column;gap:6px}
+.cmp-scelta-campo{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--linea-forte);background:var(--carta2);color:var(--inchiostro);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.cmp-scelta-niente{color:var(--tenue)}
+.cmp-scelta-campo>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-scelta-freccia{flex:none;color:var(--tenue);font-size:20px;line-height:1;transition:transform .18s}
+.cmp-scelta.aperta .cmp-scelta-freccia{transform:rotate(90deg)}
+.cmp-scelta-pannello{display:flex;flex-direction:column;max-height:min(46vh,420px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--linea);border-radius:10px;background:var(--carta)}
+.cmp-scelta-titolo{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;color:var(--tenue);font-size:12.5px;font-weight:700;letter-spacing:.03em}
+button.cmp-scelta-apri{width:100%;min-height:44px;padding:10px 12px;background:none;border:0;border-top:1px solid var(--linea);font:inherit;font-size:13.5px;font-weight:700;color:var(--tenue);text-align:left;cursor:pointer}
+button.cmp-scelta-apri:hover{color:var(--inchiostro)}
+.cmp-scelta-coll{display:flex;flex-direction:column;margin-top:6px}
+.cmp-scelta-coll.aperta .cmp-freccia{transform:rotate(90deg)}
+.cmp-scelta-voce{width:100%;min-height:44px;padding:10px 14px;background:none;border:0;color:var(--inchiostro);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.cmp-scelta-voce:hover,.cmp-scelta-voce:focus-visible{background:var(--carta2)}
+.cmp-scelta-voce.scelta{font-weight:700}
+.cmp-scelta-voce.scelta::after{content:' ✓';color:var(--tenue);font-weight:400}
+.cmp-scelta-vuoto{margin:0;padding:6px 14px 10px;color:var(--tenue);font-size:14px}
+.cmp-modulo.grande .cmp-scelta-campo{min-height:48px}
+.cmp-prom-nota{margin:-2px 2px 0;color:var(--tenue);font-size:12.5px;line-height:1.4}
+.cmp-prom-chi{margin:0 2px;color:var(--tenue);font-size:13px;font-weight:600}
+.cmp-prom-titolo{margin:0;padding:0 2px;color:var(--inchiostro);font-size:16px;font-weight:700}
+
+/* Pulsanti Notion · Drive · Sito della scheda del cliente (Luca 09/12, piano gestionale/PIANO-link-notion-drive.md) */
+.cl-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.cl-link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 8px;background:var(--carta2);border:0;border-radius:14px;color:var(--inchiostro);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.cl-link i{font-style:normal;color:var(--crema)}
+.cl-link:active{background:var(--sopra)}
+.cl-link.spento{background:none;border:1px dashed var(--linea-forte);color:var(--tenue);font-weight:500}
+.cl-link.spento i{color:var(--tenue)}
+.cl-link:hover{filter:brightness(1.08)}
+
+/* Task come Google Tasks (Luca 09/12, gestionale/PIANO-task-come-google.md): cerchio = Completata, titolo su una riga,
+   data piccola sotto; sottotask rientrate; un tocco apre la task (apriCompito) */
+.cmp-spunta{flex:none;display:inline-flex;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:16px}
+.cmp-spunta:active .cmp-cerchio{background:var(--accento-velo);border-color:var(--crema)}
+.cmp-frase{min-width:0}
+.cmp-titolo{display:block;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+.cmp-sotto{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;color:var(--tenue);white-space:nowrap;overflow:hidden}
+.cmp-sotto .cmp-data{font-size:12.5px}
+.cmp-sotto .cmp-altre{overflow:hidden;text-overflow:ellipsis}
+.cmp-riga.figlia{padding-left:44px;min-height:46px}
+.cmp-riga.figlia .cmp-cerchio{min-width:26px;height:26px;font-size:11.5px}
+.cmp-lista>.cmp-scorri:has(.cmp-riga.figlia){border-top-color:transparent}
+.cmp-det-testo{margin:2px 0 16px;font-size:15.5px;line-height:1.5;color:var(--inchiostro);white-space:pre-wrap;overflow-wrap:anywhere}
+.cmp-det .cl-gruppo{margin-bottom:6px}
+.cmp-det-sez{margin:18px 0 8px}
+.cmp-det .cmp-modulo{background:none;padding:4px 0 0}
+.cmp-det-azioni{display:flex;gap:8px;margin-top:20px}
+.cmp-det-azioni .pulsante-primo{flex:1;padding:12px;border-radius:12px;font-size:15px}
+.cmp-det-azioni .pulsante-quieto{padding:12px 14px;border-radius:12px}
+.cmp-modulo .cmp-titolo-campo{font-weight:600}
+
+/* Da fare come Google Tasks, ritocco di Luca (09/12): fondo grigio, caselle nere, una casella per cliente,
+   righe più alte e distanziate, niente filetti tra le righe. Solo sul telefono e solo in questa pagina (body.lite-dafare). */
+body.lite-dafare{--sfondo:#1F1F1C;--carta:#0E0E0B}
+body.lite-dafare .lite-testa{background:rgba(31,31,28,.92)}
+body.lite-dafare .cmp-pagina{gap:26px}
+body.lite-dafare .cmp-gruppo{gap:10px}
+body.lite-dafare .cmp-lista{border:0;border-radius:22px;background:var(--carta);padding:8px 0}
+body.lite-dafare .cmp-lista>*+*{border-top:0}
+body.lite-dafare .cmp-riga{min-height:72px;padding:14px 18px 14px 14px;gap:14px;background:var(--carta)}
+body.lite-dafare .cmp-titolo{font-size:16.5px}
+body.lite-dafare .cmp-sotto{margin-top:4px;font-size:13.5px}
+body.lite-dafare .cmp-sotto .cmp-data{font-size:13.5px}
+body.lite-dafare .cmp-riga.figlia{min-height:62px;padding-left:54px}
+body.lite-dafare .cmp-testa-cliente{padding:0 6px}
+
+/* Terzo giro di Luca (09/12): task come le caselle e la schermata di Google Tasks, con la SCALA DI GRIGI per dare
+   importanza («non è tutto bianco»): g1 titoli, g2 testo, g3 date/etichette/icone, g4 cerchi e filetti. */
+body{--g1:#E3E3E0;--g2:#C4C6C2;--g3:#8E908C;--g4:#5C5E5A}
+.cmp-task{flex-direction:column;align-items:stretch;gap:8px;padding:14px 8px 14px 18px}
+.cmp-task-testa{display:flex;align-items:center;gap:6px;min-width:0}
+.cmp-task-testa .cmp-frase{flex:1;min-width:0}
+.cmp-task .cmp-titolo{color:var(--g1);font-size:16px;font-weight:500}
+.cmp-task-corpo{display:flex;align-items:center;gap:14px;min-width:0}
+.cmp-tondo{display:block;width:22px;height:22px;margin:0 2px;border-radius:50%;border:2px solid var(--g3)}
+.cmp-task.mia .cmp-tondo{border-color:var(--g2)}
+.cmp-task.cliente .cmp-tondo{border-color:var(--giallo-t)}
+.cmp-spunta:active .cmp-tondo{background:var(--accento-velo);border-color:var(--crema)}
+.cmp-task-chi{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cmp-task-nome{color:var(--g2);font-size:15px}
+.cmp-task .cmp-sotto{color:var(--g3);font-size:13.5px;gap:6px}
+.cmp-task .cmp-sotto .cmp-data{color:var(--g3);font-size:13.5px;font-weight:500}
+.cmp-task .cmp-sotto .cmp-data.ritardo{color:#F28B82}
+.cmp-task .cmp-sotto .cmp-data.oggi{color:var(--g1)}
+.cmp-task.figlia{padding-left:46px}
+.cmp-task.figlia .cmp-titolo{font-size:15px}
+.cmp-icona-p{display:inline-flex;flex:none}
+.cmp-icona-p svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cmp-icona-p.piena svg{fill:currentColor}
+.cmp-icona-p.punti svg{fill:currentColor;stroke:none}
+.cmp-sotto .cmp-icona-p svg{width:15px;height:15px}
+.cmp-stella,.cmp-menu-tasto{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--g3);cursor:pointer}
+.cmp-stella.on{color:var(--crema)}
+.cmp-stella:active,.cmp-menu-tasto:active{background:rgba(255,255,255,.06)}
+.cmp-menu-voci{position:fixed;z-index:1000;min-width:190px;display:flex;flex-direction:column;padding:6px;background:#2A2A27;border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.cmp-menu-voci[hidden]{display:none}
+.cmp-menu-voce{padding:13px 16px;border:0;border-radius:9px;background:none;color:var(--g1);font:inherit;font-size:15.5px;text-align:left;cursor:pointer}
+.cmp-menu-voce:active,.cmp-menu-voce:hover{background:rgba(255,255,255,.07)}
+.cmp-pc-az{display:none!important}
+/* elenco di Da fare sul telefono: casella nera per cliente, separazione sottile (grigio del fondo) tra le task */
+body.lite-dafare .cmp-lista{gap:2px;background:transparent;padding:0;overflow:hidden}
+body.lite-dafare .cmp-lista>*+*{border-top:0}
+body.lite-dafare .cmp-riga.cmp-task{min-height:0;padding:14px 8px 14px 18px}
+body.lite-dafare .cmp-riga.cmp-task.figlia{padding-left:46px}
+body.lite-dafare .cmp-scorri{background:var(--carta)}
+/* testata del cliente: il nome apre la scheda, la freccia (staccata) piega l'elenco */
+.cmp-testa-cliente .cmp-nome::after{content:none!important}
+body.lite .cmp-testa-cliente{justify-content:flex-start;gap:4px}
+body.lite .cmp-testa-cliente .cmp-nome{flex:0 1 auto;color:var(--g1)}
+.cmp-testa-cliente .cmp-lavori{color:var(--g3)}
+.cmp-piega{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-left:10px;padding:0;border:0;border-radius:50%;background:none;color:var(--g3);font-size:22px;line-height:1;cursor:pointer}
+.cmp-piega span{display:inline-block;transition:transform .2s}
+.cmp-piega.aperto span{transform:rotate(90deg)}
+.cmp-piega:active{background:rgba(255,255,255,.06)}
+/* task aperta come la schermata di Google Tasks */
+.cmp-det-barra{display:flex;align-items:center;gap:2px;margin:-6px -8px 14px}
+.cmp-det-indietro{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--g2);font-size:24px;line-height:1;cursor:pointer}
+.cmp-det-indietro:active{background:rgba(255,255,255,.06)}
+.cmp-det-spazio{flex:1}
+.cmp-det-barra .cmp-stella,.cmp-det-barra .cmp-menu-tasto{color:var(--g2)}
+.cmp-det-barra .cmp-stella.on{color:var(--crema)}
+.cmp-det-sopra{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:0;border:0;background:none;color:var(--g3);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+p.cmp-det-sopra{cursor:default}
+.cmp-det-titolo{margin:0 0 20px;color:var(--g1);font-size:26px;font-weight:400;line-height:1.25;overflow-wrap:anywhere}
+.cmp-det-tabella .cl-riga-nome{color:var(--g2)}
+.cmp-det-tabella .cl-riga-valore{color:var(--g3)}
+.cmp-det-dettagli{display:flex;align-items:flex-start;gap:16px;margin:20px 2px 4px;color:var(--g3)}
+.cmp-det-dettagli .cmp-icona-p{margin-top:2px}
+.cmp-det-dettagli .cmp-det-testo{margin:0;color:var(--g2);font-size:15.5px;line-height:1.5}
+.cmp-det-aggiungi{padding:0;border:0;background:none;color:var(--g2);font:inherit;font-size:15.5px;cursor:pointer}
+/* swipe a sinistra = archivia subito (Luca 09/12): sotto la riga che scorre, tutta la casella grigia con «Archivia» */
+.cmp-dietro-diretto{left:0;right:0;justify-content:flex-end;align-items:center;gap:8px;padding-right:22px;background:#4A4843;color:var(--g1);font-size:14px;font-weight:600}
+.cmp-dietro-diretto .icona{width:22px;height:22px;stroke-width:1.9}
+/* Linea che lega le sottotask alla principale (Luca 09/12, come gli alberi di Jira): a sinistra, nello spazio della
+   rientranza. Parte sotto il cerchio della principale e scende con una curva a «L» fino al cerchio di ogni sottotask.
+   x = centro del cerchio della principale (18 px di margine + 13); le sottotask sono rientrate di 46 px. */
+.cmp-task-corpo{position:relative}
+.cmp-task.con-figlie .cmp-task-corpo::before{content:"";position:absolute;left:13px;top:calc(50% + 13px);bottom:-15px;width:2px;background:var(--g4);border-radius:1px}
+.cmp-task.figlia .cmp-task-corpo::before{content:"";position:absolute;left:-15px;top:-600px;bottom:50%;width:14px;border-left:2px solid var(--g4);border-bottom:2px solid var(--g4);border-bottom-left-radius:10px;pointer-events:none}
+/* in Da fare principale e sottotask stanno attaccate (la linea non si interrompe); la separazione resta tra i gruppi */
+body.lite-dafare .cmp-lista>.cmp-scorri:has(.cmp-task.figlia){margin-top:-2px}
+.cmp-task.con-figlie .cmp-task-corpo::before{background:#6B6D68}
+.cmp-task.figlia .cmp-task-corpo::before{border-color:#6B6D68}
+/* Luca 09/12: più spazio al titolo, più piccoli chi se ne occupa e la data */
+.cmp-task .cmp-titolo{font-size:17.5px;line-height:1.3}
+.cmp-task-testa{min-height:40px}
+.cmp-task.figlia .cmp-titolo{font-size:16px}
+.cmp-task-nome{font-size:13px}
+.cmp-task .cmp-sotto,.cmp-task .cmp-sotto .cmp-data{font-size:12px}
+.cmp-task .cmp-sotto .cmp-icona-p svg{width:13px;height:13px}
+.cmp-task-chi{gap:1px}
+.cmp-tondo{width:20px;height:20px}
+/* cerchio da 20 px: la linea delle sottotask passa dal suo centro (x 29 px dal bordo) */
+.cmp-task.con-figlie .cmp-task-corpo::before{left:11px;top:calc(50% + 11px)}
+.cmp-task.figlia .cmp-task-corpo::before{left:-17px;width:16px}
+/* Luca 09/12: il cerchio resta grande come prima (22 px) e nello stesso posto */
+.cmp-tondo{width:22px;height:22px}
+.cmp-task.con-figlie .cmp-task-corpo::before{left:13px;top:calc(50% + 13px)}
+.cmp-task.figlia .cmp-task-corpo::before{left:-15px;width:14px}
+.cmp-task-corpo{min-height:44px}
+/* icone a sinistra delle voci del menu ⋮ (Luca 09/12): a tratto, bianche sul fondo scuro */
+.cmp-menu-voce{display:flex;align-items:center;gap:14px}
+.cmp-menu-voce .cmp-icona{display:inline-flex;color:var(--g1)}
+.cmp-menu-voce .icona{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* Luca 09/12: la task aperta più grande (quasi tutto lo schermo), tabella più piccola, più spazio alla nota,
+   sotto la sezione delle sottotask */
+body.lite .cmp-det{min-height:90vh;display:flex;flex-direction:column}
+.cmp-det-titolo{margin-bottom:16px}
+.cmp-det-tabella .cl-riga{min-height:40px;padding:8px 14px;font-size:14px}
+.cmp-det-tabella .cl-riga-valore{font-size:13.5px}
+.cmp-det-dettagli{margin:22px 2px 8px;min-height:140px;padding:16px 16px 18px 14px;border-radius:16px;background:rgba(255,255,255,.035)}
+.cmp-det-dettagli .cmp-det-testo,.cmp-det-aggiungi{font-size:16.5px;line-height:1.6}
+.cmp-det-sez{margin-top:26px}
+/* Animazioni come Google Tasks (Luca 09/12, video): spunta con scoppio di puntini, task grigia, casella che si richiude;
+   barra «Annulla» chiara con testo scuro che sale dal basso. */
+.cmp-spunta{position:relative}
+.cmp-tondo{position:relative;transition:background .15s,border-color .15s}
+.cmp-task.esce-fatta .cmp-tondo{background:#4A4C48;border-color:#4A4C48;animation:cmp-spunta .32s cubic-bezier(.2,.7,.2,1)}
+.cmp-task.esce-fatta .cmp-tondo::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid #F1F1EE;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cmp-task.esce-fatta .cmp-spunta::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;pointer-events:none;
+  box-shadow:0 -17px #EA4335,15px -9px #34A853,15px 9px #FBBC04,0 17px #4285F4,-15px 9px #EA4335,-15px -9px #34A853;animation:cmp-scoppio .45s ease-out forwards}
+@keyframes cmp-spunta{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes cmp-scoppio{0%{transform:scale(.35);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.cmp-task.esce-fatta .cmp-task-testa,.cmp-task.esce-fatta .cmp-task-chi,.cmp-task.esce-fatta .cmp-stella{transition:opacity .3s .2s;opacity:.32}
+.cmp-task.esce-archiviata{transition:opacity .15s;opacity:.3}
+.cmp-scorri.chiude{overflow:hidden;opacity:0;transition:height .26s cubic-bezier(.2,.7,.2,1),opacity .2s}
+.cmp-tutto-fatto{display:flex;flex-direction:column;align-items:center;gap:6px;padding:48px 16px;text-align:center}
+.cmp-tutto-fatto b{color:var(--g1);font-size:17px;font-weight:500}
+.cmp-tutto-fatto span{color:var(--g3);font-size:13.5px}
+.cmp-annulla{background:#E8E9E4;border:0;border-radius:8px;color:#1F1F1C;box-shadow:0 6px 22px rgba(0,0,0,.35);font-size:14.5px;animation:cmp-sale .22s cubic-bezier(.2,.7,.2,1)}
+.cmp-annulla button{color:#1F1F1C;font-weight:600}
+.cmp-annulla.esce{animation:cmp-scende .2s ease-in forwards}
+body.lite .cmp-annulla{left:12px;right:12px;transform:none;max-width:none;justify-content:space-between;white-space:normal;padding:4px 4px 4px 16px}
+@keyframes cmp-sale{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes cmp-scende{to{opacity:0;translate:0 14px}}
+/* Pannello rapido come Google Tasks (Luca 09/12): sopra la tastiera, senza riquadri; icone grigie; «Salva» a destra */
+.cmp-v-velo{position:fixed;inset:0;z-index:940;background:rgba(0,0,0,.38)}
+.cmp-veloce{position:fixed;left:0;right:0;bottom:0;z-index:941;display:flex;flex-direction:column;gap:4px;padding:16px 12px calc(8px + env(safe-area-inset-bottom)) 18px;background:#2A2A27;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35);animation:cmp-sale .2s cubic-bezier(.2,.7,.2,1)}
+body:not(.lite) .cmp-veloce{left:50%;right:auto;width:min(560px,calc(100vw - 32px));bottom:24px!important;transform:translateX(-50%);border-radius:20px}
+.cmp-v-titolo,.cmp-v-dettagli{width:100%;padding:4px 0;border:0;outline:0;background:none;color:var(--g1);font:inherit;resize:none}
+.cmp-v-titolo{font-size:17px}
+.cmp-v-titolo::placeholder{color:var(--g3)}
+.cmp-v-dettagli{min-height:26px;font-size:14.5px;color:var(--g2);line-height:1.45}
+.cmp-v-dettagli::placeholder{color:var(--g3)}
+.cmp-v-etichette{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.cmp-v-etichette[hidden]{display:none}
+.cmp-v-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid var(--g4);border-radius:8px;color:var(--g2);font-size:13px}
+.cmp-v-chip button{padding:0 0 0 4px;border:0;background:none;color:var(--g3);font:inherit;font-size:15px;line-height:1;cursor:pointer}
+.cmp-v-barra{display:flex;align-items:center;gap:2px;margin:4px -4px 0 -10px}
+.cmp-v-icona{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--g2);cursor:pointer}
+.cmp-v-icona:active{background:rgba(255,255,255,.07)}
+.cmp-v-icona:disabled{color:var(--g4);cursor:default}
+.cmp-v-icona .cmp-icona-p svg{width:22px;height:22px}
+.cmp-v-spazio{flex:1}
+.cmp-v-data{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.cmp-v-salva{padding:10px 14px;border:0;border-radius:20px;background:none;color:var(--g4);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.cmp-v-salva.pronto{color:var(--crema)}
+.cmp-v-tendina{z-index:1001;overflow-y:auto}
+.cmp-v-tendina-testa{padding:8px 16px 4px;color:var(--g3);font-size:12.5px;font-weight:600;letter-spacing:.02em}
+.cmp-menu-voce.scelta{color:var(--crema)}
+/* Finestra «Per chi» dell'omino (Luca 09/12): grande, al centro, come il calendario di Google; voci chiuse che si aprono */
+.cmp-v-dial-velo{position:fixed;inset:0;z-index:1002;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45)}
+.cmp-v-dialogo{display:flex;flex-direction:column;width:min(420px,100%);max-height:78vh;background:#2A2A27;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.5);animation:cmp-sale .2s cubic-bezier(.2,.7,.2,1);overflow:hidden}
+.cmp-v-dial-corpo{flex:1;min-height:0;overflow-y:auto;padding:22px 10px 6px}
+.cmp-v-dial-testa{display:flex;align-items:center;gap:6px;padding:0 14px 12px}
+.cmp-v-dial-testa h3{margin:0;color:var(--g1);font-size:19px;font-weight:500}
+.cmp-v-dial-testa p{margin:2px 0 0;color:var(--g3);font-size:13.5px}
+.cmp-v-dial-indietro{width:40px;height:40px;margin-left:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--g2);font-size:24px;line-height:1;cursor:pointer}
+.cmp-v-dial-gruppo{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 14px;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:var(--g1);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.cmp-v-dial-freccia{color:var(--g3);font-size:22px;line-height:1;transition:transform .2s}
+.cmp-v-dial-gruppo.aperto .cmp-v-dial-freccia{transform:rotate(90deg)}
+.cmp-v-dial-elenco{display:flex;flex-direction:column;padding:0 0 6px}
+.cmp-v-dial-voce{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 14px 0 28px;border:0;border-radius:12px;background:none;color:var(--g2);font:inherit;font-size:15.5px;text-align:left;cursor:pointer}
+.cmp-v-dial-testa+.cmp-v-dial-elenco .cmp-v-dial-voce{padding-left:14px}
+.cmp-v-dial-voce:active{background:rgba(255,255,255,.06)}
+.cmp-v-dial-voce.scelta{color:var(--crema);background:rgba(217,203,178,.08)}
+.cmp-v-dial-ok{font-size:15px}
+.cmp-v-dial-piede{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px 16px}
+.cmp-v-dial-piede button{padding:12px 18px;border:0;border-radius:20px;background:none;color:var(--g1);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.cmp-v-dial-piede button.fine{color:var(--crema)}
+.cmp-v-dial-piede button:active{background:rgba(255,255,255,.07)}
+/* «Per chi», rifinita (Luca 09/12): ogni voce con icona, nome e sotto la scelta fatta; elenchi rientrati */
+.cmp-v-dial-corpo{padding:24px 12px 8px}
+.cmp-v-dial-testa{padding:0 12px 14px}
+.cmp-v-dial-gruppo{gap:16px;min-height:62px;padding:8px 12px;border-top:0;border-radius:16px}
+.cmp-v-dial-gruppo+.cmp-v-dial-gruppo,.cmp-v-dial-elenco+.cmp-v-dial-gruppo{margin-top:4px}
+.cmp-v-dial-gruppo:active,.cmp-v-dial-gruppo.aperto{background:rgba(255,255,255,.05)}
+.cmp-v-dial-gruppo .cmp-icona-p{color:var(--g2)}
+.cmp-v-dial-gruppo .cmp-icona-p svg{width:22px;height:22px}
+.cmp-v-dial-nome{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cmp-v-dial-nome small{color:var(--crema);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-v-dial-elenco{margin:4px 0 6px 38px;padding:0 0 4px;border-left:1px solid rgba(255,255,255,.08)}
+.cmp-v-dial-voce{padding:0 12px 0 16px;border-radius:0 12px 12px 0}
+.cmp-v-dial-testa+.cmp-v-dial-elenco{margin-left:0;border-left:0}
+.cmp-v-dial-testa+.cmp-v-dial-elenco .cmp-v-dial-voce{border-radius:12px;padding:0 12px}
+.cmp-v-chip-ora{border-style:dashed;background:none;color:var(--g2);font:inherit;font-size:13px;cursor:pointer}
+/* stellina piena piccola sulle preferite (si mette dal ⋮, Luca 09/12) e icona stella nel menu */
+.cmp-stella-vista{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;color:var(--crema)}
+.cmp-stella-vista svg{width:18px;height:18px}
+.cmp-menu-voce .cmp-icona-p{color:var(--g1)}
+.cmp-menu-voce .cmp-icona-p svg{width:21px;height:21px}
+/* gruppi Oggi / Preferite / Promemoria apribili come i clienti (Luca 09/12) */
+.cmp-nome-gruppo .cmp-lavori{font-variant-numeric:tabular-nums}
+.cmp-oggi .cmp-nome-gruppo{color:var(--g1)}
+/* Macro sezioni di Da fare (Luca 09/12): «Promemoria personali» e «Task clienti», titolo più grande e icona a destra */
+.cmp-macro{display:flex;align-items:center;gap:4px;margin:14px 0 2px;padding:0 4px}
+.cmp-macro-titolo{margin:0;padding:0;border:0;background:none;color:var(--g1);font:inherit;font-size:21px;font-weight:600;letter-spacing:-.01em;text-align:left;cursor:default}
+button.cmp-macro-titolo{cursor:pointer}
+.cmp-macro .cmp-piega{margin-left:6px}
+.cmp-macro-icona{margin-left:auto;display:inline-flex;color:var(--g3)}
+.cmp-macro-icona svg{width:23px;height:23px}
+.cmp-promemoria{gap:10px}
+/* computer: sulle task chiuse tornano i pulsanti al passaggio del mouse (Da rifare; per le archiviate anche Elimina) */
+@media (hover:hover){.cmp-riga.fatta:hover .cmp-pc-az,.cmp-riga.fatta:focus-within .cmp-pc-az{display:flex!important}}
+/* macro sezioni: icona a sinistra, numero accanto al titolo (Luca 09/12) */
+.cmp-macro{gap:12px}
+.cmp-macro-icona{margin-left:0;color:var(--g2)}
+.cmp-macro-titolo{display:inline-flex;align-items:baseline;gap:10px}
+.cmp-macro-titolo .cmp-lavori{margin-left:0;font-size:14px;font-weight:500;color:var(--g3)}
+.cmp-macro .cmp-piega{margin-left:0}
+/* Tutti i messaggi in basso come la barra di Google Tasks (Luca 09/12): lunga, chiara, testo scuro.
+   Gli errori hanno in più una riga rossa a sinistra. */
+.avviso{background:#E8E9E4;color:#1F1F1C;border-radius:8px;padding:13px 16px;font-size:14.5px;font-weight:500;box-shadow:0 6px 22px rgba(0,0,0,.35);text-align:left}
+.avviso.errore{background:#E8E9E4;color:#1F1F1C;box-shadow:inset 4px 0 0 #D93025,0 6px 22px rgba(0,0,0,.35)}
+body.lite .avviso{left:12px;right:12px;transform:translateY(14px);bottom:calc(146px + env(safe-area-inset-bottom))}
+body.lite .avviso.visibile{transform:none}
+body:not(.lite) .avviso{min-width:320px;max-width:560px}
+/* «Task clienti» = una riga per cliente (Luca 09/12, scelta B) e foglio con le sue task */
+.cmp-cli-elenco{display:flex;flex-direction:column;gap:2px;border-radius:22px;overflow:hidden}
+.cmp-cli-riga{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:12px 16px 12px 20px;border:0;border-radius:0;background:var(--carta);color:var(--g1);font:inherit;text-align:left;cursor:pointer}
+.cmp-cli-riga:active{background:#191915}
+.cmp-cli-testo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cmp-cli-nome{font-size:16.5px;font-weight:500;color:var(--g1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-cli-info{font-size:13px;color:var(--g3)}
+.cmp-cli-info.ritardo{color:#F28B82}
+.cmp-cli-riga .cl-freccia{color:var(--g3);font-size:20px;font-style:normal}
+body.lite-dafare #lite-foglio:has(.cmp-cli-foglio){background:#1F1F1C}
+.cmp-cli-foglio .cmp-piede{display:flex;justify-content:flex-end;padding:10px 4px}
+/* Completate e Archiviate sempre in fondo alla pagina, anche quando le sezioni sopra sono chiuse (Luca 09/12):
+   la pagina occupa almeno lo schermo e le due voci vanno giù (sopra la barra in basso e il «+ Task») */
+body.lite-dafare #lite-pagina{display:flex;flex-direction:column;min-height:calc(100dvh - 190px - env(safe-area-inset-bottom))}
+body.lite-dafare #lite-pagina>.cmp-chiuse:first-of-type{margin-top:auto;padding-top:22px}
+body.lite-dafare #lite-pagina>.cmp-chiuse:last-child{padding-bottom:84px}
+/* la pagina ha già 170 px sotto per la barra e il «+ Task»: altezza minima = schermo meno la testata */
+body.lite-dafare #lite-pagina{min-height:calc(100dvh - 78px)}
+body.lite-dafare #lite-pagina>.cmp-chiuse:last-child{padding-bottom:0}
+/* foglio del cliente: l'elenco delle task usa tutta la larghezza (Luca 09/12), da bordo a bordo come la task aperta */
+body.lite .cmp-cli-foglio .cmp-lista{margin:0 -16px;border-radius:0}
+body.lite .cmp-cli-foglio .cmp-piede{margin:0 -16px;padding:12px 16px}
+/* task create da Claude (Luca 09/12): cerchio col bordo arancione finché non è completata; il pallino accanto al titolo
+   resta solo per quelle nuove, mai viste. L'arancione nel gestionale vuol dire sempre «Claude». */
+/* Luca 09/12, versione C scelta tra 6 (anteprima/pallini.html): il cerchio resta del suo colore e della sua misura
+   (22 px), con un anello arancione di 1,5 px attaccato DENTRO al bordo. Niente anelli fuori: il cerchio crescerebbe. */
+.cmp-task.da-claude .cmp-tondo{box-shadow:inset 0 0 0 1.5px var(--claude)}
+.cmp-task.da-claude.esce-fatta .cmp-tondo{box-shadow:none}
+/* Controllo di Da fare del 09/12 (Luca), punto 7: le task chiuse (Completate, Archiviate e quelle nelle schede) hanno la
+   stessa casella delle aperte, al posto della grafica vecchia (lettera in grassetto e riquadro). Completata = cerchio pieno
+   grigio con la spunta e titolo barrato; archiviata = scatola al posto del cerchio. Toccando il cerchio si riapre. */
+.cmp-task.chiusa .cmp-titolo{color:var(--g3);font-weight:400}
+.cmp-task.completata .cmp-titolo{text-decoration:line-through;text-decoration-color:var(--g4)}
+.cmp-task.chiusa .cmp-task-nome,.cmp-task.chiusa .cmp-altre{color:var(--g3)}
+.cmp-task.completata .cmp-tondo{background:#4A4C48;border-color:#4A4C48}
+.cmp-task.completata .cmp-tondo::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid #F1F1EE;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cmp-task.archiviata .cmp-spunta{width:26px;height:26px;align-items:center;justify-content:center;color:var(--g3)}
+.cmp-task.archiviata .cmp-spunta .cmp-icona{display:inline-flex}
+.cmp-task.archiviata .cmp-spunta .icona{width:22px;height:22px}
+.cmp-riga.cmp-task.archiviata .cmp-frase{text-decoration:none}
+/* la task chiusa aperta: titolo grigio, barrato se completata */
+.cmp-det-task.chiusa .cmp-det-titolo{color:var(--g3)}
+.cmp-det-task.completata .cmp-det-titolo{text-decoration:line-through;text-decoration-color:var(--g4)}
+/* Punto 8: il titolo va a capo su due righe invece di essere tagliato con «…» (sul telefono una riga sola tagliava anche
+   i titoli corti); oltre la seconda riga si taglia. Il ⋮ resta all'altezza della prima riga. */
+.cmp-task .cmp-titolo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere}
+.cmp-task-testa{align-items:flex-start}
+.cmp-task-testa .cmp-frase{padding-top:9px}
+/* Punto 2: pallino arancione delle task nuove di Claude sulla riga del cliente e accanto a «Task clienti» */
+.cmp-cli-nome .cmp-claude{display:inline-block;margin-right:8px;vertical-align:2px;transform:none}
+.cmp-macro-titolo .cmp-claude{align-self:center;transform:none}
+/* ---------- Clienti come Da fare (Luca 09/12: «adattare colori, ui e ux di quello che abbiamo modificato oggi in Da fare») ----------
+   Telefono, pagina Clienti (body.lite-clienti): fondo grigio e caselle nere come Da fare, scala di grigi g1-g4, rosso tenue
+   #F28B82 per i ritardi, elenco in un'unica casella con le righe separate dal grigio del fondo (come «Task clienti»). */
+body.lite-clienti{--sfondo:#1F1F1C;--carta:#0E0E0B}
+body.lite-clienti .lite-testa{background:rgba(31,31,28,.92)}
+/* ricerca: barra tonda senza bordo, con la lente a sinistra */
+body.lite-clienti #lite-pagina .lite-cerca{height:48px;padding:0 18px 0 48px;border:0;border-radius:24px;color:var(--g1);font-size:16px;
+  background:#2A2A27 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E908C' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20 20'/%3E%3C/svg%3E") no-repeat 17px center/20px}
+body.lite-clienti #lite-pagina .lite-cerca::placeholder{color:var(--g3)}
+/* filtri come le etichette del pannello rapido (angoli 8 px, bordo grigio); quello scelto chiaro come «Tutti / Solo miei» */
+body.lite-clienti .lite-filtri .filtro{border-radius:8px;border-color:var(--g4);color:var(--g2);font-size:14px;font-weight:500;padding:7px 13px}
+body.lite-clienti .lite-filtri .filtro.scelto{background:var(--inchiostro);border-color:var(--inchiostro);color:var(--su-accento);font-weight:600}
+body.lite-clienti .lite-conta-clienti{color:var(--g3)}
+/* elenco: una casella sola, righe nere separate dal grigio del fondo */
+body.lite-clienti #lite-pagina .lite-lista{gap:2px;border-radius:22px;overflow:hidden}
+body.lite-clienti #lite-pagina .lite-carta{gap:4px;min-height:66px;padding:14px 18px 14px 20px;border:0;border-radius:0;background:var(--carta)}
+body.lite-clienti #lite-pagina .lite-carta:active{background:#191915}
+body.lite-clienti #lite-pagina .lite-nome{font-size:16.5px;font-weight:500;color:var(--g1)}
+body.lite-clienti #lite-pagina .lite-tipo{color:var(--g3)}
+body.lite-clienti #lite-pagina :is(.lite-stato,.lite-servizio,.lite-servizio-chi){color:var(--g3)}
+body.lite-clienti #lite-pagina .lite-scadenza{font-size:13.5px;font-weight:500;color:var(--g3)}
+body.lite-clienti #lite-pagina .lite-scadenza.oggi{color:var(--g1)}
+body.lite-clienti #lite-pagina .lite-scadenza.ritardo{color:#F28B82;font-weight:500}
+body.lite-clienti #lite-pagina .lite-servizi{padding:4px 0 0;border-radius:0;background:none}
+body.lite-clienti #lite-pagina .lite-servizio-nome{color:var(--g2)}
+/* Schede del cliente e del servizio (telefono e computer) con la testata della task aperta: ← (o ‹) a sinistra, sopra il
+   titolo in piccolo dove si è, il titolo grande e sottile, sotto la persona o la città */
+.cl-scheda .cl-scheda-titolo{margin:0 0 4px}
+.cl-scheda-sotto{margin:0 0 4px;color:var(--g3);font-size:15px}
+/* linguette come «Tutti / Solo miei»: una pillola grigia, quella scelta chiara */
+.cl-scheda .cl-linguette{margin:16px 0 8px;padding:3px;border:0;border-radius:22px;background:var(--carta2)}
+.cl-scheda .cl-linguette button,.cl-scheda .cl-linguette button:first-child,.cl-scheda .cl-linguette button:last-child{min-height:38px;padding:0 12px;border-radius:19px;color:var(--g3);font-size:14.5px;font-weight:600}
+.cl-scheda .cl-linguette button.scelto{background:var(--inchiostro);color:var(--su-accento);font-weight:700}
+/* righe: nome grigio chiaro, valore grigio; restano i colori che dicono qualcosa (ritardo, soldi, stato) */
+.cl-scheda .cl-riga-nome{color:var(--g2)}
+.cl-scheda .cl-riga-valore{color:var(--g3)}
+.cl-scheda .cl-riga.ritardo .cl-riga-valore{color:#F28B82;font-weight:500}
+/* Cronologia: stessa scala di grigi e lo stesso rosso tenue di Da fare */
+.cl-scheda .cl-testo{color:var(--g1)}
+.cl-scheda .cl-meta,.cl-scheda .cl-quando{color:var(--g3)}
+.cl-scheda .cl-voce.ritardo .cl-quando{color:#F28B82}
+.cl-scheda .cl-voce.ritardo .cl-punto::after{border-color:#F28B82}
+.cl-scheda .cl-linea.passato .cl-testo{color:var(--g3)}
+
+/* Mappa del cliente (Luca 09/12, gestionale/PIANO-mappa-e-notion.md): la linea della Cronologia, solo il passato, a mesi.
+   Obiettivo (task principale) con il bersaglio: verde se raggiunto, crema se in corso; sotto, rientrati, i passi fatti. */
+.cl-mappa .cl-mese{margin:20px 0 6px}
+.cl-mappa>.cl-titolo+.cl-mese{margin-top:8px}
+.cl-mappa .cl-ic{stroke:var(--g3)}
+.cl-mappa .cl-voce.sub .cl-testo{color:var(--g2)}
+.cl-dett{font-size:13.5px;line-height:1.4;color:var(--g2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.cl-voce.obiettivo .cl-testo{font-weight:600}
+.cl-mappa .cl-voce.obiettivo.raggiunto .cl-ic{stroke:var(--verde-t)}
+.cl-mappa .cl-voce.obiettivo.in-corso .cl-ic{stroke:var(--crema)}
+.cl-mappa .cl-voce.obiettivo.raggiunto .cl-meta{color:var(--verde2-t)}
+/* Luca 09/12: passo completato da Claude e non ancora visto, pallino arancione davanti al titolo */
+.cl-mappa .cl-testo .cmp-claude{display:inline-block;margin-right:7px;vertical-align:2px;transform:none}
+.cl-riprova{padding:0;background:none;border:0;color:var(--crema);font:inherit;font-weight:600;cursor:pointer}
+/* Cronologia (passo 3): al posto di «Completato» la riga che porta alla Mappa */
+.cl-a-mappa{margin-top:24px}
+
+/* ---------- Computer come il telefono (Luca 09/12, gestionale/PIANO-mappa-e-notion.md, passo 5) ----------
+   Da fare e Clienti del computer con i colori e la grafica nuovi del telefono (body.lite-dafare e body.lite-clienti):
+   fondo grigio #1F1F1C, caselle nere #0E0E0B arrotondate, righe separate dal grigio del fondo, scala di grigi g1-g4,
+   rosso tenue #F28B82 per i ritardi. Come sul telefono, Conti e Statistiche restano com'erano. Il menu laterale ha un
+   colore fisso, così non cambia passando da una sezione all'altra. */
+body:not(.lite):is([data-vista="dafare"],[data-vista="clienti"]){--sfondo:#1F1F1C;--carta:#0E0E0B}
+body:not(.lite) .laterale{background:#1A1913}
+/* Da fare: caselle nere con le righe separate (come body.lite-dafare) */
+body:not(.lite)[data-vista="dafare"] .cmp-pagina{gap:26px}
+body:not(.lite)[data-vista="dafare"] .cmp-gruppo{gap:10px}
+body:not(.lite)[data-vista="dafare"] .cmp-lista{gap:2px;border:0;border-radius:22px;background:transparent;padding:0;overflow:hidden}
+body:not(.lite)[data-vista="dafare"] .cmp-lista>*+*{border-top:0}
+body:not(.lite)[data-vista="dafare"] :is(.cmp-riga,.cmp-scorri){background:var(--carta)}
+body:not(.lite)[data-vista="dafare"] .cmp-riga.cmp-task{min-height:0;padding:14px 8px 14px 18px}
+body:not(.lite)[data-vista="dafare"] .cmp-riga.cmp-task.figlia{padding-left:46px}
+body:not(.lite)[data-vista="dafare"] .cmp-lista>.cmp-scorri:has(.cmp-task.figlia){margin-top:-2px}
+@media (hover:hover){body:not(.lite)[data-vista="dafare"] :is(.cmp-riga.cmp-task:hover,.cmp-cli-riga:hover){background:#191915}}
+/* Completate e Archiviate sempre in fondo alla pagina, come sul telefono */
+body:not(.lite)[data-vista="dafare"] .cmp-pc{min-height:calc(100vh - 190px)}
+body:not(.lite)[data-vista="dafare"] .cmp-pc>.cmp-chiuse:first-of-type{margin-top:auto;padding-top:22px}
+/* foglio delle task di un cliente (da «Task clienti») sul fondo grigio */
+body:not(.lite)[data-vista="dafare"] #lite-foglio:has(.cmp-cli-foglio){background:#1F1F1C}
+/* Clienti: ricerca tonda con la lente, filtri come le etichette, tabella in una casella nera con le righe separate */
+body:not(.lite)[data-vista="clienti"] #cerca{height:40px;padding:0 18px 0 44px;border:0;border-radius:20px;color:var(--g1);font-size:15px;
+  background:#2A2A27 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E908C' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20 20'/%3E%3C/svg%3E") no-repeat 15px center/18px}
+body:not(.lite)[data-vista="clienti"] #cerca::placeholder{color:var(--g3)}
+body:not(.lite)[data-vista="clienti"] .apri-filtri{border-radius:8px;border-color:var(--g4);background:transparent;color:var(--g2);font-weight:500}
+body:not(.lite)[data-vista="clienti"] .pc-veloci .filtro{border-radius:8px;border-color:var(--g4);color:var(--g2);font-size:14px;font-weight:500;padding:6px 13px}
+body:not(.lite)[data-vista="clienti"] .pc-veloci .filtro.scelto{background:var(--inchiostro);border-color:var(--inchiostro);color:var(--su-accento);font-weight:600}
+body:not(.lite)[data-vista="clienti"] .scheda-tabella{border:0;border-radius:22px;background:var(--carta)}
+body:not(.lite)[data-vista="clienti"] .tabella th{color:var(--g3);font-weight:500;border-bottom:2px solid var(--sfondo)}
+body:not(.lite)[data-vista="clienti"] .tabella td{border-bottom:2px solid var(--sfondo)}
+body:not(.lite)[data-vista="clienti"] .tabella tbody tr:last-child td{border-bottom:0}
+body:not(.lite)[data-vista="clienti"] .tabella tr.seguito td{border-top-color:transparent}
+body:not(.lite)[data-vista="clienti"] .tabella tbody tr:hover{background:#191915}
+body:not(.lite)[data-vista="clienti"] .tabella .nome{font-weight:500;color:var(--g1)}
+body:not(.lite)[data-vista="clienti"] .tabella tbody tr:hover .nome{color:var(--g1)}
+body:not(.lite)[data-vista="clienti"] .tabella :is(.sotto,.nome-persona,.piccolo){color:var(--g3)}
+body:not(.lite)[data-vista="clienti"] .tabella .azione-testo{color:var(--g2)}
+body:not(.lite)[data-vista="clienti"] .tabella .c-stato .lite-stato{color:var(--g2)}
+body:not(.lite)[data-vista="clienti"] .tabella :is(.lite-scadenza.ritardo,.tardi-testo){color:#F28B82;font-weight:500}
+body:not(.lite)[data-vista="clienti"] .tabella .lite-scadenza.oggi{color:var(--g1)}
+body:not(.lite)[data-vista="clienti"] .spiega-filtro{border-left-color:#F28B82;color:var(--g2)}
+
+/* ---------- Clienti più chiari (Luca 10/12, gestionale/PIANO-clienti-piu-chiari.md) ----------
+   Computer: in testata la vista «Miei · Tutti · Chiusi» (.pc-miei, come «Tutte / Solo mie»), un solo pulsante «Filtri»,
+   tabella in gruppi per a chi tocca (ogni gruppo una casella nera arrotondata, come in Da fare, col titolo sul grigio del
+   fondo e la freccia per chiuderlo), colonne Cliente · Prossimo passo · Ultimo messaggio · Stato · Chi. Tipo di lavoro in
+   grigio sotto il nome, date come in Da fare (rosso tenue se passate, «oggi» più chiaro), «Chi» con le pillole di Da fare. */
+#vista-clienti .tabella .c-cliente{width:30%}
+#vista-clienti .tabella .c-passo{width:auto}
+#vista-clienti .tabella .c-msg{width:150px}
+#vista-clienti .tabella .c-stato{width:18%}
+#vista-clienti .tabella .c-chi{width:80px}
+/* righe nere su fondo grigio: la casella la fanno le celle (bordi separati, così gli angoli si arrotondano) */
+body:not(.lite)[data-vista="clienti"] #vista-clienti .scheda-tabella{background:transparent;border-radius:0;overflow:visible}
+body:not(.lite)[data-vista="clienti"] #vista-clienti .tabella{border-collapse:separate;border-spacing:0}
+body:not(.lite)[data-vista="clienti"] #vista-clienti .tabella th{border-bottom:0;padding-top:2px;padding-bottom:6px}
+body:not(.lite)[data-vista="clienti"] #vista-clienti .tabella tbody td{background:var(--carta)}
+body:not(.lite)[data-vista="clienti"] #vista-clienti .tabella tbody tr:hover{background:none}
+body:not(.lite)[data-vista="clienti"] #vista-clienti .tabella tbody tr:not(.gruppo-cl):hover td{background:#191915}
+#vista-clienti .tabella tr.inizio td:first-child{border-top-left-radius:18px}
+#vista-clienti .tabella tr.inizio td:last-child{border-top-right-radius:18px}
+body:not(.lite)[data-vista="clienti"] #vista-clienti .tabella tr.fine td{border-bottom:0}
+#vista-clienti .tabella tr.fine td:first-child{border-bottom-left-radius:18px}
+#vista-clienti .tabella tr.fine td:last-child{border-bottom-right-radius:18px}
+/* i servizi dello stesso cliente stanno attaccati: niente riga grigia tra il cliente e i suoi «↳ servizio» */
+body:not(.lite)[data-vista="clienti"] #vista-clienti .tabella tr:has(+ tr.seguito) td{border-bottom-color:transparent}
+/* titolo del gruppo sul grigio del fondo: freccia, nome, quanti clienti */
+body:not(.lite)[data-vista="clienti"] #vista-clienti .tabella tr.gruppo-cl td{padding:0;background:none;border-bottom:0}
+.gruppo-cl-testa{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:18px 12px 8px 6px;border:0;background:none;color:var(--g2);font:inherit;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer}
+.gruppo-cl-testa:hover,.gruppo-cl-testa:focus-visible{color:var(--g1)}
+.gruppo-cl-testa:focus-visible{outline:2px solid var(--g2);outline-offset:-2px;border-radius:10px}
+.gruppo-cl-freccia{display:inline-flex;color:var(--g3);transition:transform .18s}
+.gruppo-cl-testa[aria-expanded="true"] .gruppo-cl-freccia{transform:rotate(90deg)}
+.gruppo-cl-conta{color:var(--g3);font-weight:500}
+#vista-clienti .tabella tbody tr.gruppo-cl:first-child .gruppo-cl-testa{padding-top:6px}
+@media (prefers-reduced-motion:reduce){.gruppo-cl-freccia{transition:none}}
+/* Prossimo passo e Ultimo messaggio: date come in Da fare */
+#vista-clienti .passo-data.ritardo{color:#F28B82;font-weight:500}
+#vista-clienti .passo-data.oggi{color:var(--g1);font-weight:600}
+#vista-clienti .passo-consegna{margin-top:2px}
+#vista-clienti .msg-quando{font-size:14px;color:var(--g3);white-space:nowrap}
+#vista-clienti .msg-quando.ritardo{color:#F28B82;font-weight:500}
+/* Chi: la pillola di Da fare (8.13); bordo chiaro se ci sei anche tu */
+#vista-clienti .c-chi .cmp-cerchio{cursor:pointer}
+#vista-clienti .c-chi.mia .cmp-cerchio{border-color:var(--inchiostro)}
+/* pulsante «Filtri»: dice cosa è scelto dopo un punto */
+body:not(.lite)[data-vista="clienti"] .apri-filtri.con-filtri{border-color:var(--g2)}
+body:not(.lite)[data-vista="clienti"] .apri-filtri .filtri-scelti{color:var(--g1);font-weight:600}
+.apri-filtri .filtri-nome+.filtri-scelti::before{content:"·";margin-right:6px;color:var(--g3);font-weight:400}

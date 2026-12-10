@@ -1,0 +1,139 @@
+/* Server finto dell'anteprima «Clienti più chiari» (10/12/2026, chat «VenS - Clienti UI - L»).
+   Clienti, servizi e task INVENTATI (nessun dato vero), con le date contate da oggi: l'anteprima resta sensata anche nei
+   giorni dopo. Risponde alle chiamate /api/... del gestionale dentro la pagina; le modifiche valgono finché non si ricarica.
+   Si entra come Luca (L). */
+(() => {
+  const p2 = (x) => String(x).padStart(2, '0');
+  const giorno = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+  const ora = () => new Date().toISOString();
+  const fa = (n) => new Date(Date.now() + n * 864e5).toISOString();
+
+  const aziende = [
+    [1, 'Pasticceria Lumi', 'Sara Lumi'], [2, 'Officina Bertelli', 'Pistoia'], [3, 'Studio Dentistico Vela', 'Elisa Vela'],
+    [4, 'Bar Centrale', 'Lucca'], [5, 'Hotel Miramonti', 'Abetone'], [6, 'Gelateria Nord', 'Marco Neri'],
+    [7, 'Palestra FitZone', 'Prato'], [8, 'Ristorante Da Pino', 'Pino Ferri'], [9, 'Agenzia Casa Blu', 'Firenze'],
+    [10, 'Fioreria Petali', 'Anna Rossi'], [11, 'Ottica Sguardi', 'Pescia'], [12, 'Libreria Pagine', 'Empoli'],
+    [13, 'Autoscuola Verde', 'Pisa'], [14, 'Cantina Colli', 'Montalcino'], [15, 'Tabaccheria Sole', 'Lucca'],
+    [16, 'Studio Yoga Respiro', 'Livorno'],
+  ].map(([id, nome, persona]) => ({ id, nome, persona, note: '', creato: fa(-40), aggiornato: fa(-1), area_attiva: 0, area_email: '', area_link: '',
+    area_azienda: '', area_persona: '', notion_link: '', drive_link: '' }));
+
+  const base = { posizione: 0, acquistato: 'Niente', chi: '', stato: '', ultimo_messaggio: '', ultimo_da: '', data_richiesta: giorno(-30), scadenza: '',
+    valore: null, pagamento: '', note: '', prossima_azione: '', prossima_data: '', prossima_chi: '', fonte: 'Passaparola', incassi: '[]', anteprime: '[]',
+    mesi_pagati: '', giorno_rinnovo: null, archiviato: 0, fattura: '', punti: '', link: '', aggiornato: fa(-1), da_claude: [] };
+  const nomeDi = (az) => { const a = aziende.find((x) => x.id === az); return a.persona ? `${a.nome} (${a.persona})` : a.nome; };
+  // [id, cliente, servizio, stato, chi, ultimo messaggio (giorni), chi ha scritto, altro]
+  const clienti = [
+    [1, 1, 'Sito vetrina con gli ordini delle torte', 'In lavorazione', 'L/G', -4, 'cliente', { scadenza: giorno(5), acquistato: 'Servizio singolo', valore: 900, pagamento: 'Pagato in parte' }],
+    [2, 2, 'Spot IA di 20 secondi', 'In lavorazione', 'N', 0, 'noi', { acquistato: 'Servizio singolo', valore: 400, pagamento: 'Da pagare' }],
+    [3, 3, 'Sito + Google Business', 'Preventivo da mandare', 'L', -2, 'cliente', {}],
+    [4, 4, 'Reel ogni mese per Instagram', 'In attesa del cliente', 'G', -1, 'noi', { acquistato: 'Abbonamento Crescita', valore: 850, giorno_rinnovo: 5 }],
+    [5, 5, 'Sito nuovo in tre lingue', 'Preventivo mandato', 'L', -9, 'noi', { valore: 1800 }],
+    [6, 6, 'Landing page per l’estate', 'Anteprima / prova', 'G', -3, 'noi', {}],
+    [7, 7, 'Riprese in palestra per 4 reel', 'Contatto', 'B', -3, 'cliente', {}],
+    [8, 8, 'Sito con il menu', 'In lavorazione', 'L', -1, 'cliente', { scadenza: giorno(-2), acquistato: 'Servizio singolo', valore: 700, pagamento: 'Pagato' }],
+    [9, 8, 'Social: post e storie', 'In attesa del cliente', 'G', -6, 'noi', { acquistato: 'Abbonamento Presenza', valore: 430 }],
+    [10, 9, 'Campagna Google Ads', 'In lavorazione', 'E', -12, 'noi', { acquistato: 'Servizio singolo', valore: 300 }],
+    [11, 10, 'Render 3D del negozio', 'Anteprima / prova', 'N', -15, 'noi', { acquistato: 'Rifiutato' }],
+    [12, 11, 'Sito vetrina', 'Consegnato', 'L', -20, 'noi', { acquistato: 'Servizio singolo', valore: 800, pagamento: 'Pagato' }],
+    [13, 12, 'Post e storie', 'Chiuso', 'G', -35, 'noi', { acquistato: 'Servizio singolo', valore: 250, pagamento: 'Pagato' }],
+    [14, 13, 'Video di presentazione', 'Fermo', 'N', -50, 'cliente', {}],
+    [15, 14, 'Sito + video in vigna', 'In attesa del cliente', 'L', -5, 'noi', { scadenza: giorno(20), acquistato: 'Servizio singolo', valore: 2200, pagamento: 'Pagato in parte' }],
+    [16, 15, 'Google Business', 'Consegnato', 'G', -60, 'noi', { archiviato: 1, acquistato: 'Servizio singolo', valore: 150, pagamento: 'Pagato' }],
+    [17, 16, 'Sito', 'Contatto', 'N', -20, 'cliente', { acquistato: 'Rifiutato' }],
+  ].map(([id, az, servizio, stato, chi, msg, da, altro]) => ({ ...base, id, azienda_id: az, cliente: nomeDi(az), servizio, stato, chi,
+    ultimo_messaggio: giorno(msg), ultimo_da: da, ...altro, incassi: altro.pagamento === 'Pagato in parte' ? JSON.stringify([{ data: giorno(-10), importo: Math.round((altro.valore || 0) / 2) }]) : '[]' }));
+
+  const baseTask = { testo: '', fatto: 0, fatto_quando: '', fatto_da: '', autore: 'L', da_claude: 0, visto: 1, creato: fa(-5), aggiornato: fa(-1),
+    archiviato: 0, padre_id: null, promemoria: 0, avvisato: '', preferiti: '', ora: '' };
+  // [id, cliente, titolo, giorni da oggi (null = senza data), chi, altro]
+  const compiti = [
+    [1, 1, 'Mandare la v3 del sito', -4, 'G', {}],
+    [2, 1, 'Chiedere le foto delle torte', 2, 'L', {}],
+    [3, 1, 'Preparare il menu delle torte', 6, 'L', {}],
+    [4, 2, 'Montare lo spot', 0, 'N', {}],
+    [5, 2, 'Scrivere il copione dello spot', -3, 'N', { fatto: 1, fatto_quando: fa(-2), fatto_da: 'N' }],
+    [6, 4, 'Sentire per le foto di dicembre', 3, 'L', {}],
+    [7, 5, 'Richiamare per il preventivo', 8, 'L', {}],
+    [8, 6, 'Chiedere com’è andata la demo', 1, 'G', {}],
+    [9, 7, 'Fissare il giorno delle riprese', -1, 'B', {}],
+    [10, 8, 'Caricare il menu sul sito', 0, 'L', {}],
+    [11, 8, 'Mandare il calendario dei post', 4, 'G', {}],
+    [12, 14, 'Mandare il promemoria per i testi', 6, 'L', {}],
+    [13, 14, 'Testi della cantina', 10, 'C', {}],
+    [14, 11, 'Consegnare il sito', -20, 'L', { fatto: 1, fatto_quando: fa(-20), fatto_da: 'L' }],
+  ].map(([id, az, titolo, g, chi, altro]) => ({ ...baseTask, id, azienda_id: az, titolo, data: g == null ? '' : giorno(g), chi, ...altro }));
+
+  const eventi = [];
+  const spese = [];
+  let prossimoId = 100;
+  const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
+  const corpo = (opt) => { try { return JSON.parse(opt.body || '{}'); } catch { return {}; } };
+  const originale = window.fetch.bind(window);
+  window.fetch = async (url, opt = {}) => {
+    const u = new URL(typeof url === 'string' ? url : url.url, location.href);
+    const i = u.pathname.indexOf('/api/');
+    if (i < 0) return originale(url, opt);
+    const via = u.pathname.slice(i + 4); // «/clienti/3»
+    const metodo = (opt.method || 'GET').toUpperCase();
+    const pezzi = via.split('/').filter(Boolean);
+    const id = Number(pezzi[1]);
+    await new Promise((r) => setTimeout(r, 120)); // come la rete: le carte grigie si vedono un attimo
+    if (via === '/me') return json({ utente: 'Luca', lettera: 'L', da_cambiare: false });
+    if (via === '/messaggi') return json({ messaggi: [], ultimo_controllo: { quando: ora(), whatsapp_ultimo: ora() } });
+    if (via === '/visite') return json([]);
+    if (via === '/notifiche') return json({ chiave: '', iscrizioni: [] });
+    if (pezzi[0] === 'aziende') {
+      if (!pezzi[1]) {
+        if (metodo === 'POST') { const a = { ...aziende[0], ...corpo(opt), id: prossimoId++, creato: ora(), aggiornato: ora() }; aziende.push(a); return json(a, 201); }
+        return json(aziende);
+      }
+      const a = aziende.find((x) => x.id === id);
+      if (!a) return json({ errore: 'Cliente non trovato' }, 404);
+      if (pezzi[2] === 'mappa') return json(compiti.filter((t) => t.azienda_id === id));
+      if (pezzi[2] === 'area') return json({ ...a, calendario: [] });
+      if (pezzi[2] === 'calendario') return json({ id: prossimoId++, ...corpo(opt) }, 201);
+      if (metodo === 'PUT') { Object.assign(a, corpo(opt), { aggiornato: ora() }); return json(a); }
+      return json(a);
+    }
+    if (pezzi[0] === 'clienti') {
+      if (!pezzi[1]) {
+        if (metodo === 'POST') { const c = { ...base, ...corpo(opt), id: prossimoId++, aggiornato: ora(), da_claude: [] }; clienti.push(c); return json(c, 201); }
+        return json(clienti);
+      }
+      const c = clienti.find((x) => x.id === id);
+      if (!c) return json({ errore: 'Cliente non trovato' }, 404);
+      if (metodo === 'PUT') {
+        const b = corpo(opt);
+        delete b.conferma; delete b.letto_il;
+        Object.assign(c, b, { aggiornato: ora(), da_claude: [] });
+        return json(c);
+      }
+      return json({ cliente: c, storico: [] });
+    }
+    if (pezzi[0] === 'compiti') {
+      if (pezzi[1] === 'visti') return json({ ok: true });
+      if (!pezzi[1]) {
+        if (metodo === 'POST') { const t = { ...baseTask, ...corpo(opt), id: prossimoId++, creato: ora(), aggiornato: ora() }; compiti.push(t); return json(t, 201); }
+        return json(compiti);
+      }
+      const t = compiti.find((x) => x.id === id);
+      if (!t) return json({ errore: 'Task non trovata' }, 404);
+      if (metodo === 'PUT') {
+        const b = corpo(opt);
+        if (b.fatto === 1 && !t.fatto) Object.assign(b, { fatto_quando: ora(), fatto_da: 'L' });
+        Object.assign(t, b, { aggiornato: ora() });
+        return json(t);
+      }
+      return json(t);
+    }
+    if (pezzi[0] === 'eventi') {
+      if (metodo === 'POST') { const e = { id: prossimoId++, ...corpo(opt), fatto: 0, utente: 'Luca', creato: ora() }; eventi.push(e); return json(e, 201); }
+      if (metodo === 'PUT') { const e = eventi.find((x) => x.id === id); if (e) Object.assign(e, corpo(opt)); return json(e || {}); }
+      if (metodo === 'DELETE') return json({ ok: true });
+      return json(eventi);
+    }
+    if (pezzi[0] === 'spese') return json(metodo === 'GET' ? spese : { ok: true });
+    return json({ errore: 'Nell’anteprima questa parte non c’è' }, 404);
+  };
+})();
