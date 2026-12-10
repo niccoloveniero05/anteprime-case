@@ -1993,6 +1993,15 @@ body.lite-clienti #lite-pagina .lite-servizio-nome{color:var(--g2)}
 .cl-mappa .cl-voce.obiettivo.raggiunto .cl-ic{stroke:var(--verde-t)}
 .cl-mappa .cl-voce.obiettivo.in-corso .cl-ic{stroke:var(--crema)}
 .cl-mappa .cl-voce.obiettivo.raggiunto .cl-meta{color:var(--verde2-t)}
+/* Luca 10/12 sera: nella Mappa i titoli a 16 px (la Cronologia resta a 15); i giorni passati chiusi in una riga sola con la
+   freccia dei gruppi di Clienti (`.gruppo-cl-freccia`, gira di 90° quando il giorno è aperto); il riassunto al massimo 2 righe */
+.cl-mappa .cl-testo{font-size:16px}
+.cl-mappa .cl-voce.giorno{grid-template-columns:58px 16px minmax(0,1fr) auto}
+.cl-mappa .cl-voce.giorno .cl-testo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cl-mappa .cl-voce.giorno[aria-expanded="true"] .cl-cosa{justify-content:center;min-height:21px}
+.cl-mappa .cl-voce.giorno .gruppo-cl-freccia{align-self:center;padding:0 4px 0 6px}
+.cl-mappa .cl-voce.giorno[aria-expanded="true"] .gruppo-cl-freccia{transform:rotate(90deg)}
+.cl-mappa .cl-voce.giorno:focus-visible{outline:2px solid var(--g2);outline-offset:-2px;border-radius:10px}
 /* Luca 09/12: passo completato da Claude e non ancora visto, pallino arancione davanti al titolo */
 .cl-mappa .cl-testo .cmp-claude{display:inline-block;margin-right:7px;vertical-align:2px;transform:none}
 .cl-riprova{padding:0;background:none;border:0;color:var(--crema);font:inherit;font-weight:600;cursor:pointer}

@@ -4368,6 +4368,8 @@ function mappaCliente(a) {
   const tutti = serviziDi(a, true);
   const ids = new Set(tutti.map((c) => c.id));
   let errore = false;
+  // giorni passati aperti con la freccia (Luca 10/12 sera): restano aperti finché la scheda è aperta
+  const giorniAperti = new Set();
   // l'ultima mappa letta si mostra subito, intanto si rilegge
   const leggi = () => {
     errore = false;
@@ -4381,8 +4383,13 @@ function mappaCliente(a) {
     }
     if (box.isConnected) disegna();
   };
-  // la data di un passo: quando è stato completato (le task vecchie senza quel dato: la scadenza)
-  const quando = (t) => (t.fatto_quando || '').slice(0, 10) || t.data || '';
+  // la data di un passo: il giorno in Italia in cui è stato completato (le task vecchie senza quel dato: la scadenza).
+  // fatto_quando è in ora UTC: tagliato e basta, un passo chiuso dopo mezzanotte finiva nel giorno prima (10/12 sera).
+  const giornoLocale = (s) => {
+    const d = /T/.test(s) ? new Date(s) : null;
+    return d && !Number.isNaN(d.getTime()) ? `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}` : String(s).slice(0, 10);
+  };
+  const quando = (t) => (t.fatto_quando ? giornoLocale(t.fatto_quando) : '') || t.data || '';
   const chiLha = (t) => { const l = t.fatto_da || t.chi; return l ? CHI_COMPITO[l] || l : ''; };
   const dett = (t) => { const d = dettagliDi(t).replace(/\s+/g, ' ').trim(); return d ? h('span', { class: 'cl-dett' }, d) : null; };
   const nomeMese = (m) => {
@@ -4414,6 +4421,38 @@ function mappaCliente(a) {
     h('span', { class: 'cl-cosa' },
       h('span', { class: 'cl-testo' }, v.k === 'evento' ? maiuscola(v.e.titolo) + (v.e.ora ? ` · ${v.e.ora}` : '') : `Anteprima ${v.x.nome || ''} inviata`.replace(/\s+/g, ' ')),
       h('span', { class: 'cl-meta' }, v.k === 'evento' ? 'evento' : nomeServizio(v.c))));
+  // Luca 10/12 sera: un giorno passato sta chiuso in una riga sola, con i titoli (prima gli obiettivi, poi i passi, gli
+  // eventi e le anteprime: i primi due e «+N») e quanti passi; la freccia (la stessa dei gruppi di Clienti) apre e chiude.
+  // Aperto, la riga dice solo quanti sono e sotto tornano le righe di sempre. Oggi resta aperto senza riga in più.
+  const ORDINE_VOCI = { obiettivo: 0, passo: 1, evento: 2, anteprima: 3 };
+  const titoloVoce = (v) => (v.k === 'obiettivo' ? titoloDi(v.o.t) : v.k === 'passo' ? titoloDi(v.t) : v.k === 'evento' ? maiuscola(v.e.titolo)
+    : `Anteprima ${v.x.nome || ''} inviata`.replace(/\s+/g, ' '));
+  const passiDi = (v) => (v.k === 'obiettivo' ? v.o.passi : v.k === 'passo' ? [v.t] : []);
+  const rigaGiorno = (g, riga) => {
+    const aperto = giorniAperti.has(g.giorno);
+    const titoli = [...g.voci].sort((x, y) => ORDINE_VOCI[x.k] - ORDINE_VOCI[y.k]).map(titoloVoce);
+    const riassunto = titoli.slice(0, 2).join(' · ') + (titoli.length > 2 ? ` · +${titoli.length - 2}` : '');
+    const passi = g.voci.flatMap(passiDi).length;
+    const eventi = g.voci.filter((v) => v.k === 'evento').length;
+    const anteprime = g.voci.filter((v) => v.k === 'anteprima').length;
+    const conta = [passi ? `${passi} ${passi === 1 ? 'passo fatto' : 'passi fatti'}` : '',
+      eventi ? `${eventi} ${eventi === 1 ? 'evento' : 'eventi'}` : '',
+      anteprime ? `${anteprime} ${anteprime === 1 ? 'anteprima mandata' : 'anteprime mandate'}` : ''].filter(Boolean).join(' · ');
+    // il pallino arancione dei passi chiusi da Claude e non ancora visti si vede anche sul giorno chiuso
+    const nuovo = !aperto && g.voci.some((v) => (v.k === 'obiettivo' && fattaDaClaudeNuova(v.o.t)) || passiDi(v).some(fattaDaClaudeNuova));
+    const freccia = h('span', { class: 'gruppo-cl-freccia', 'aria-hidden': 'true' });
+    freccia.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';
+    const testa = h('button', { type: 'button', class: 'cl-voce giorno', 'aria-expanded': String(aperto), title: aperto ? 'Chiudi il giorno' : 'Apri il giorno',
+      onclick: () => { if (aperto) giorniAperti.delete(g.giorno); else giorniAperti.add(g.giorno); disegna(); } },
+      h('span', { class: 'cl-quando' }, g.giorno ? giornoCrono(g.giorno) : '—'),
+      puntoCrono('fatta'),
+      h('span', { class: 'cl-cosa' }, aperto
+        ? h('span', { class: 'cl-meta' }, conta)
+        : [h('span', { class: 'cl-testo' }, nuovo ? h('i', { class: 'cmp-claude', title: 'Dentro c’è un passo completato da Claude', 'aria-label': 'Dentro c’è un passo completato da Claude' }) : null, riassunto),
+          h('span', { class: 'cl-meta' }, conta)]),
+      freccia);
+    return aperto ? [testa, ...g.voci.flatMap(riga)] : [testa];
+  };
   const disegna = () => {
     if (!a.mappaLetta) {
       box.replaceChildren(errore
@@ -4462,11 +4501,21 @@ function mappaCliente(a) {
       mesi[mesi.length - 1].voci.push(v);
     }
     const riga = (v) => (v.k === 'obiettivo' ? rigaObiettivo(v) : v.k === 'passo' ? [rigaPasso(v.t)] : [rigaTappa(v)]);
+    // dentro il mese, un blocco per giorno (le voci sono già in ordine di data): oggi aperto, i giorni passati chiusi
+    const perGiorni = (vv) => {
+      const giorni = [];
+      for (const v of vv) {
+        const g = v.data || '';
+        if (!giorni.length || giorni[giorni.length - 1].giorno !== g) giorni.push({ giorno: g, voci: [] });
+        giorni[giorni.length - 1].voci.push(v);
+      }
+      return giorni.flatMap((g) => (g.giorno && g.giorno >= oggi ? g.voci.flatMap(riga) : rigaGiorno(g, riga)));
+    };
     const fatti = tutte.filter((t) => t.fatto).length;
     box.replaceChildren(...[
       h('h3', { class: 'lite-f-titoletto cl-titolo' }, `Passi fatti · ${fatti}`),
       voci.length ? null : h('p', { class: 'cl-vuoto' }, 'Ancora niente. Qui finiscono le task completate, gli eventi passati e le anteprime mandate.'),
-      ...mesi.flatMap((b) => [h('div', { class: 'cl-oggi cl-mese' }, h('span', null, nomeMese(b.m))), h('div', { class: 'cl-linea' }, b.voci.flatMap(riga))]),
+      ...mesi.flatMap((b) => [h('div', { class: 'cl-oggi cl-mese' }, h('span', null, nomeMese(b.m))), h('div', { class: 'cl-linea' }, perGiorni(b.voci))]),
     ].filter(Boolean));
   };
   disegna();

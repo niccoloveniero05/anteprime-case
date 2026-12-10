@@ -53,7 +53,7 @@
     [2, 1, 'Chiedere le foto delle torte', 2, 'L', {}],
     [3, 1, 'Preparare il menu delle torte', 6, 'L', {}],
     [4, 2, 'Montare lo spot', 0, 'N', {}],
-    [5, 2, 'Scrivere il copione dello spot', -3, 'N', { fatto: 1, fatto_quando: fa(-2), fatto_da: 'N' }],
+    [5, 2, 'Scrivere il copione dello spot', -3, 'N', { fatto: 1, fatto_quando: fa(-2), fatto_da: 'N', padre_id: 20 }],
     [6, 4, 'Sentire per le foto di dicembre', 3, 'L', {}],
     [7, 5, 'Richiamare per il preventivo', 8, 'L', {}],
     [8, 6, 'Chiedere com’è andata la demo', 1, 'G', {}],
@@ -63,6 +63,16 @@
     [12, 14, 'Mandare il promemoria per i testi', 6, 'L', {}],
     [13, 14, 'Testi della cantina', 10, 'C', {}],
     [14, 11, 'Consegnare il sito', -20, 'L', { fatto: 1, fatto_quando: fa(-20), fatto_da: 'L' }],
+    // Mappa (10/12 sera): l'Officina Bertelli ha passi fatti in giorni diversi: oggi aperto, i giorni passati chiusi
+    // (ieri c'è anche un obiettivo con i suoi passi e un passo di Claude non ancora visto, col pallino arancione)
+    [20, 2, 'Spot IA per Natale', 5, 'N', { testo: 'Spot di 20 secondi per i social, con le foto dell’officina' }],
+    [21, 2, 'Scegliere la musica', -2, 'N', { padre_id: 20, fatto: 1, fatto_quando: fa(-2), fatto_da: 'N', testo: 'Tre basi senza diritti da far scegliere al cliente' }],
+    [22, 2, 'Mandare la prima bozza', -1, 'N', { padre_id: 20, fatto: 1, fatto_quando: fa(-1), fatto_da: 'Claude', visto: 0, testo: 'Bozza di 20 secondi con la voce provvisoria' }],
+    [23, 2, 'Raccogliere le foto dell’officina', -1, 'L', { fatto: 1, fatto_quando: fa(-1), fatto_da: 'L' }],
+    [24, 2, 'Chiamare per il logo', -5, 'G', { fatto: 1, fatto_quando: fa(-5), fatto_da: 'G', testo: 'Il logo arriva in PDF dal tipografo' }],
+    [25, 2, 'Mandare il preventivo', -12, 'L', { fatto: 1, fatto_quando: fa(-12), fatto_da: 'L' }],
+    [26, 2, 'Rivedere i testi con il cliente', 0, 'N', { fatto: 1, fatto_quando: fa(0), fatto_da: 'N', testo: 'Tolta la frase sui prezzi, resta il numero di telefono in chiusura' }],
+    [27, 2, 'Aggiornare il listino', 0, 'L', { fatto: 1, fatto_quando: fa(0), fatto_da: 'Claude', visto: 0 }],
   ].map(([id, az, titolo, g, chi, altro]) => ({ ...baseTask, id, azienda_id: az, titolo, data: g == null ? '' : giorno(g), chi, ...altro }));
 
   // Agenda e spese di Conti (anteprima «Conti più chiari»): inventate anche queste
@@ -70,6 +80,7 @@
     { id: 1, data: giorno(1), ora: '15:00', titolo: 'Call per il preventivo del sito', tipo: 'appuntamento', cliente_id: 3, fatto: 0, utente: 'Luca', creato: fa(-2) },
     { id: 2, data: giorno(-1), ora: '', titolo: 'Chiedere il saldo del sito', tipo: 'pagamento', cliente_id: 12, fatto: 0, utente: 'Luca', creato: fa(-4) },
     { id: 3, data: giorno(6), ora: '', titolo: 'Foto del menu per il sito', tipo: 'altro', cliente_id: 8, fatto: 0, utente: 'Giuseppe', creato: fa(-1) },
+    { id: 4, data: giorno(-1), ora: '', titolo: 'Riprese in officina', tipo: 'altro', cliente_id: 2, fatto: 1, utente: 'Niccolò', creato: fa(-3) },
   ];
   const spese = [
     { id: 1, data: giorno(-40), descrizione: 'Abbonamento a uno strumento IA', centesimi: 2000, categoria: 'Software e abbonamenti', ricorrenza: 'mensile', fine: '', utente: 'Luca' },
