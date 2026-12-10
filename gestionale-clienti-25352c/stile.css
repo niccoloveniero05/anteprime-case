@@ -2084,3 +2084,68 @@ body:not(.lite)[data-vista="clienti"] #vista-clienti .tabella tr.gruppo-cl td{pa
 body:not(.lite)[data-vista="clienti"] .apri-filtri.con-filtri{border-color:var(--g2)}
 body:not(.lite)[data-vista="clienti"] .apri-filtri .filtri-scelti{color:var(--g1);font-weight:600}
 .apri-filtri .filtri-nome+.filtri-scelti::before{content:"·";margin-right:6px;color:var(--g3);font-weight:400}
+/* ---------- Clienti sul telefono come il computer (piano clienti più chiari, passo 9, 10/12) ----------
+   In alto «Miei · Tutti · Chiusi», sotto ricerca e «Filtri» (un foglio dal basso al posto della fila di pillole), poi la
+   lista in gruppi con la freccia, come la tabella del computer. Le carte restano com'erano. */
+body.lite .lite-miei.tre button{padding:0 11px}
+body.lite-clienti .lite-filtri-pulsante{flex:none;display:inline-flex;align-items:center;gap:7px;height:48px;padding:0 16px 0 14px;border:0;border-radius:24px;background:#2A2A27;color:var(--g1);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+body.lite-clienti .lite-filtri-pulsante .icona-filtri{display:inline-flex;color:var(--g2)}
+body.lite-clienti .lite-filtri-pulsante.con-filtri{background:var(--g1);color:#0E0E0B}
+body.lite-clienti .lite-filtri-pulsante.con-filtri .icona-filtri{color:#0E0E0B}
+.lite-filtri-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#0E0E0B;color:var(--g1);font-size:12px;font-weight:700}
+body.lite .lite-gruppo-testa .gruppo-cl-testa{padding:16px 6px 8px 4px;font-size:15px}
+body.lite .lite-gruppo-testa:first-child .gruppo-cl-testa{padding-top:2px}
+/* foglio «Filtri»: gli stessi gruppi del pannello del computer, con bersagli di almeno 44 px */
+.ff-cl .ff-testa{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.ff-cl .ff-titolo{margin:0;font-size:22px;font-weight:600;color:var(--g1)}
+.ff-cl .ff-azzera{min-height:44px;padding:0 4px;border:0;background:none;color:var(--g2);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ff-cl .gruppo-filtri{gap:8px;margin-top:18px}
+.ff-cl .titolo-filtri{display:block;width:100%;margin:0 0 2px;font-size:13.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--g3)}
+.ff-cl .filtro{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-size:15px}
+.ff-cl .ff-mostra{display:block;width:100%;min-height:52px;margin:26px 0 6px;border-radius:26px;font-size:16px}
+/* ---------- Conti più chiari (Luca 10/12, gestionale/PIANO-conti-piu-chiari.md: «seguendo sempre questa linea») ----------
+   Stessi colori e stessa grafica di Da fare e Clienti, su computer (data-vista="soldi") e telefono (body.lite-soldi): fondo
+   grigio, caselle nere arrotondate con le righe separate dal grigio, scala di grigi g1-g4, rosso tenue #F28B82 per i ritardi.
+   Restano il giallo dell'orologio (deve arrivare) e il verde delle entrate. Da incassare e Tabella in gruppi con la freccia. */
+body:not(.lite)[data-vista="soldi"],body.lite-soldi{--sfondo:#1F1F1C;--carta:#0E0E0B}
+body.lite-soldi .lite-testa{background:rgba(31,31,28,.92)}
+:is(body.lite-soldi #lite-pagina,body:not(.lite)[data-vista="soldi"] .conti-pc) .lite-lista{gap:2px;border-radius:22px;overflow:hidden}
+:is(body.lite-soldi #lite-pagina,body:not(.lite)[data-vista="soldi"] .conti-pc) .lite-lista>:is(.lite-carta,.lite-evento){border:0;border-radius:0;background:var(--carta)}
+body.lite-soldi #lite-pagina .lite-lista>.lite-carta:active{background:#191915}
+@media (hover:hover){body:not(.lite)[data-vista="soldi"] .conti-pc .lite-lista>.lite-carta:hover{background:#191915}}
+:is(body.lite-soldi #lite-pagina,body:not(.lite)[data-vista="soldi"] .conti-pc) .lite-carta{padding:14px 18px 14px 20px}
+:is(body.lite-soldi #lite-pagina,body:not(.lite)[data-vista="soldi"] .conti-pc) .lite-nome{font-weight:500;color:var(--g1)}
+:is(body.lite-soldi #lite-pagina,body:not(.lite)[data-vista="soldi"] .conti-pc) :is(.lite-tipo,.lite-frase,.lite-nota,.lite-ev-data){color:var(--g3)}
+:is(body.lite-soldi #lite-pagina,body:not(.lite)[data-vista="soldi"] .conti-pc) .lite-evento{padding:14px 18px 14px 20px}
+:is(body.lite-soldi #lite-pagina,body:not(.lite)[data-vista="soldi"] .conti-pc) .lite-evento.oggi .lite-ev-data{color:var(--g1);font-weight:600}
+:is(body.lite-soldi #lite-pagina,body:not(.lite)[data-vista="soldi"] #vista-soldi) :is(.lite-importo.ritardo,.lite-frase.ritardo,.pag-pc.ritardo,.da-incassare.ritardo,.lite-evento.ritardo .lite-ev-data){color:#F28B82}
+:is(body.lite-soldi,body:not(.lite)[data-vista="soldi"]) .numeri-mese>div{border:0;border-radius:18px;background:var(--carta)}
+:is(body.lite-soldi,body:not(.lite)[data-vista="soldi"]) .numeri-mese span{color:var(--g3)}
+body:not(.lite)[data-vista="soldi"] .numeri-mese>.tocca:hover{background:#191915}
+:is(body.lite-soldi,body:not(.lite)[data-vista="soldi"]) .blocco{border:0;border-radius:22px}
+:is(body.lite-soldi,body:not(.lite)[data-vista="soldi"]) .lite-sezione h2{color:var(--g3)}
+/* gruppi: a destra quanto c'è da incassare */
+.gruppo-somma{margin-left:auto;padding-left:12px;color:var(--g3);font-weight:500;font-variant-numeric:tabular-nums}
+.soldi-incassare .lite-gruppo-testa .gruppo-cl-testa{padding:12px 6px 8px 4px}
+.soldi-incassare>h2+.lite-gruppo-testa .gruppo-cl-testa{padding-top:0}
+/* Tabella: come quella di Clienti (righe nere sul grigio, angoli arrotondati, titoli dei gruppi sul fondo) */
+body:not(.lite)[data-vista="soldi"] .tabella-soldi{margin-top:12px;background:transparent;border:0;border-radius:0;overflow:visible}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi .tabella{border-collapse:separate;border-spacing:0}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi th{color:var(--g3);font-weight:500;border-bottom:0;padding-top:2px;padding-bottom:6px}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tbody td{background:var(--carta);border-bottom:2px solid var(--sfondo)}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tbody tr:hover{background:none}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tbody tr:not(.gruppo-cl):hover td{background:#191915}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tr.inizio td:first-child{border-top-left-radius:18px}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tr.inizio td:last-child{border-top-right-radius:18px}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tr.fine td{border-bottom:0}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tr.fine td:first-child{border-bottom-left-radius:18px}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tr.fine td:last-child{border-bottom-right-radius:18px}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tr.gruppo-cl td{padding:0;background:none;border-bottom:0}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi tbody tr.gruppo-cl:first-child .gruppo-cl-testa{padding-top:6px}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi .gruppo-somma{padding-right:12px}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi .nome{color:var(--g1);font-weight:500}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi .sotto{margin-top:2px;color:var(--g3);font-size:13.5px}
+body:not(.lite)[data-vista="soldi"] .tabella-soldi .s-tipo{color:var(--g3)}
+body:not(.lite)[data-vista="soldi"] .apri-filtri{border-radius:8px;border-color:var(--g4);background:transparent;color:var(--g2);font-weight:500}
+body:not(.lite)[data-vista="soldi"] .apri-filtri.con-filtri{border-color:var(--g2)}
+body:not(.lite)[data-vista="soldi"] .apri-filtri .filtri-scelti{color:var(--g1);font-weight:600}

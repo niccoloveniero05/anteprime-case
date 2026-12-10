@@ -7,6 +7,7 @@
   const giorno = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
   const ora = () => new Date().toISOString();
   const fa = (n) => new Date(Date.now() + n * 864e5).toISOString();
+  const mese = (n) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; };
 
   const aziende = [
     [1, 'Pasticceria Lumi', 'Sara Lumi'], [2, 'Officina Bertelli', 'Pistoia'], [3, 'Studio Dentistico Vela', 'Elisa Vela'],
@@ -25,24 +26,24 @@
   // [id, cliente, servizio, stato, chi, ultimo messaggio (giorni), chi ha scritto, altro]
   const clienti = [
     [1, 1, 'Sito vetrina con gli ordini delle torte', 'In lavorazione', 'L/G', -4, 'cliente', { scadenza: giorno(5), acquistato: 'Servizio singolo', valore: 900, pagamento: 'Pagato in parte' }],
-    [2, 2, 'Spot IA di 20 secondi', 'In lavorazione', 'N', 0, 'noi', { acquistato: 'Servizio singolo', valore: 400, pagamento: 'Da pagare' }],
+    [2, 2, 'Spot IA di 20 secondi', 'In lavorazione', 'N', 0, 'noi', { acquistato: 'Servizio singolo', valore: 400, pagamento: 'Da verificare' }],
     [3, 3, 'Sito + Google Business', 'Preventivo da mandare', 'L', -2, 'cliente', {}],
-    [4, 4, 'Reel ogni mese per Instagram', 'In attesa del cliente', 'G', -1, 'noi', { acquistato: 'Abbonamento Crescita', valore: 850, giorno_rinnovo: 5 }],
+    [4, 4, 'Reel ogni mese per Instagram', 'In attesa del cliente', 'G', -1, 'noi', { acquistato: 'Abbonamento Crescita', valore: 850, giorno_rinnovo: 5, mesi_pagati: mese(-1) }],
     [5, 5, 'Sito nuovo in tre lingue', 'Preventivo mandato', 'L', -9, 'noi', { valore: 1800 }],
     [6, 6, 'Landing page per l’estate', 'Anteprima / prova', 'G', -3, 'noi', {}],
     [7, 7, 'Riprese in palestra per 4 reel', 'Contatto', 'B', -3, 'cliente', {}],
     [8, 8, 'Sito con il menu', 'In lavorazione', 'L', -1, 'cliente', { scadenza: giorno(-2), acquistato: 'Servizio singolo', valore: 700, pagamento: 'Pagato' }],
-    [9, 8, 'Social: post e storie', 'In attesa del cliente', 'G', -6, 'noi', { acquistato: 'Abbonamento Presenza', valore: 430 }],
+    [9, 8, 'Social: post e storie', 'In attesa del cliente', 'G', -6, 'noi', { acquistato: 'Abbonamento Presenza', valore: 430, mesi_pagati: mese(-1) }],
     [10, 9, 'Campagna Google Ads', 'In lavorazione', 'E', -12, 'noi', { acquistato: 'Servizio singolo', valore: 300 }],
-    [11, 10, 'Render 3D del negozio', 'Anteprima / prova', 'N', -15, 'noi', { acquistato: 'Rifiutato' }],
-    [12, 11, 'Sito vetrina', 'Consegnato', 'L', -20, 'noi', { acquistato: 'Servizio singolo', valore: 800, pagamento: 'Pagato' }],
+    [11, 10, 'Render 3D del negozio', 'Anteprima / prova', 'N', -15, 'noi', { acquistato: 'Rifiutato', valore: 350 }],
+    [12, 11, 'Sito vetrina', 'Consegnato', 'L', -20, 'noi', { acquistato: 'Servizio singolo', valore: 800, pagamento: 'Pagato in parte' }],
     [13, 12, 'Post e storie', 'Chiuso', 'G', -35, 'noi', { acquistato: 'Servizio singolo', valore: 250, pagamento: 'Pagato' }],
     [14, 13, 'Video di presentazione', 'Fermo', 'N', -50, 'cliente', {}],
     [15, 14, 'Sito + video in vigna', 'In attesa del cliente', 'L', -5, 'noi', { scadenza: giorno(20), acquistato: 'Servizio singolo', valore: 2200, pagamento: 'Pagato in parte' }],
     [16, 15, 'Google Business', 'Consegnato', 'G', -60, 'noi', { archiviato: 1, acquistato: 'Servizio singolo', valore: 150, pagamento: 'Pagato' }],
     [17, 16, 'Sito', 'Contatto', 'N', -20, 'cliente', { acquistato: 'Rifiutato' }],
   ].map(([id, az, servizio, stato, chi, msg, da, altro]) => ({ ...base, id, azienda_id: az, cliente: nomeDi(az), servizio, stato, chi,
-    ultimo_messaggio: giorno(msg), ultimo_da: da, ...altro, incassi: altro.pagamento === 'Pagato in parte' ? JSON.stringify([{ data: giorno(-10), importo: Math.round((altro.valore || 0) / 2) }]) : '[]' }));
+    ultimo_messaggio: giorno(msg), ultimo_da: da, ...altro, incassi: altro.pagamento === 'Pagato in parte' ? JSON.stringify([{ data: giorno(-3), importo: Math.round((altro.valore || 0) / 2), nota: 'Acconto' }]) : '[]' }));
 
   const baseTask = { testo: '', fatto: 0, fatto_quando: '', fatto_da: '', autore: 'L', da_claude: 0, visto: 1, creato: fa(-5), aggiornato: fa(-1),
     archiviato: 0, padre_id: null, promemoria: 0, avvisato: '', preferiti: '', ora: '' };
@@ -64,8 +65,17 @@
     [14, 11, 'Consegnare il sito', -20, 'L', { fatto: 1, fatto_quando: fa(-20), fatto_da: 'L' }],
   ].map(([id, az, titolo, g, chi, altro]) => ({ ...baseTask, id, azienda_id: az, titolo, data: g == null ? '' : giorno(g), chi, ...altro }));
 
-  const eventi = [];
-  const spese = [];
+  // Agenda e spese di Conti (anteprima «Conti più chiari»): inventate anche queste
+  const eventi = [
+    { id: 1, data: giorno(1), ora: '15:00', titolo: 'Call per il preventivo del sito', tipo: 'appuntamento', cliente_id: 3, fatto: 0, utente: 'Luca', creato: fa(-2) },
+    { id: 2, data: giorno(-1), ora: '', titolo: 'Chiedere il saldo del sito', tipo: 'pagamento', cliente_id: 12, fatto: 0, utente: 'Luca', creato: fa(-4) },
+    { id: 3, data: giorno(6), ora: '', titolo: 'Foto del menu per il sito', tipo: 'altro', cliente_id: 8, fatto: 0, utente: 'Giuseppe', creato: fa(-1) },
+  ];
+  const spese = [
+    { id: 1, data: giorno(-40), descrizione: 'Abbonamento a uno strumento IA', centesimi: 2000, categoria: 'Software e abbonamenti', ricorrenza: 'mensile', fine: '', utente: 'Luca' },
+    { id: 2, data: giorno(-4), descrizione: 'Microfono per le riprese', centesimi: 8900, categoria: 'Strumenti e attrezzatura', ricorrenza: '', fine: '', utente: 'Giuseppe' },
+    { id: 3, data: giorno(-70), descrizione: 'Dominio e hosting', centesimi: 4800, categoria: 'Software e abbonamenti', ricorrenza: 'annuale', fine: '', utente: 'Luca' },
+  ];
   let prossimoId = 100;
   const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
   const corpo = (opt) => { try { return JSON.parse(opt.body || '{}'); } catch { return {}; } };

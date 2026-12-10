@@ -98,6 +98,8 @@ document.body.dataset.vista = S.vista; // la larghezza della pagina la legge da 
 // anche i gruppi chiusi con la freccia si ricordano. La fila di filtri sopra la tabella (S.veloce) non c'è più.
 try { S.vistaCl = localStorage.getItem('clienti-vista') || (localStorage.getItem('lite-miei') === '1' ? 'miei' : 'tutti'); } catch { S.vistaCl = 'tutti'; }
 try { S.gruppiChiusi = new Set(JSON.parse(localStorage.getItem('clienti-gruppi-chiusi') ?? '["rifiutati"]')); } catch { S.gruppiChiusi = new Set(['rifiutati']); }
+// Conti (piano conti più chiari, 10/12): gruppi di Da incassare e della Tabella; Saldati e Non comprati chiusi la prima volta
+try { S.gruppiSoldi = new Set(JSON.parse(localStorage.getItem('conti-gruppi-chiusi') ?? '["saldati","noncomprati"]')); } catch { S.gruppiSoldi = new Set(['saldati', 'noncomprati']); }
 try { S.persona = localStorage.getItem('persona') || ''; } catch { /* anteprima senza memoria */ }
 const $ = (s) => document.querySelector(s);
 
@@ -1402,17 +1404,20 @@ function raggruppaPerCliente(l) {
 const testoCercato = (c) => { const a = aziendaDi(c); return `${c.cliente} ${a.nome || ''} ${a.persona || ''} ${c.servizio} ${c.note} ${c.prossima_azione}`.toLowerCase(); };
 // I servizi (righe) con tutti i filtri. o cambia un filtro solo per contare (i numeri del pannello «Filtri»): così un numero
 // diverso da 0 porta sempre a una tabella con quei clienti. Gli archiviati non hanno vista né Situazione.
+// Telefono (passo 9): stessi filtri e stesse viste; la ricerca è la sua (L.cerca) e gli archiviati restano del computer.
+const archivioCl = () => S.archivio && !lite();
 function filtratiCl(o = {}) {
   const f = { vista: vistaCl(), filtro: S.filtro, exF: esclusoFiltro(), tipo: S.tipo, exT: esclusoTipo(), stato: S.filtroStato, exS: esclusoStato(),
     stati: STATI_ESCLUSI, persona: S.persona, exP: esclusaPersona(), ...o };
-  const q = S.ricerca.trim().toLowerCase();
-  let l = S.clienti.filter((c) => (S.archivio ? c.archiviato : !c.archiviato));
-  if (!S.archivio) l = l.filter((c) => inVistaCl(c, f.vista));
+  const q = (lite() ? L.cerca : S.ricerca).trim().toLowerCase();
+  const arch = archivioCl();
+  let l = S.clienti.filter((c) => (arch ? c.archiviato : !c.archiviato));
+  if (!arch) l = l.filter((c) => inVistaCl(c, f.vista));
   if (f.persona) l = l.filter((c) => mio(c, f.persona) !== f.exP);
   if (f.tipo) l = l.filter((c) => conTipo(c, f.tipo) !== f.exT);
   if (f.stato) l = l.filter((c) => statoScelto(c, f.stato) !== f.exS);
   if (f.stati.size) l = l.filter((c) => !f.stati.has(c.stato));
-  const p = !S.archivio && situazione(f.filtro);
+  const p = !arch && situazione(f.filtro);
   // !! perché alcune regole rispondono '' invece di false (es. senza date): prima «Non sentiti» contava anche quelli
   if (p) l = l.filter((c) => !!p(c) !== f.exF);
   if (q) l = l.filter((c) => testoCercato(c).includes(q));
@@ -1503,8 +1508,8 @@ const ORDINI = {
   msg: { passi: ['i più vecchi prima', 'i più recenti prima'], chiave: (c) => c.ultimo_messaggio || null, testo: true },
   scadenza: { passi: ['le più vicine prima', 'le più lontane prima'], chiave: (c) => dataLavoro(c) || null, testo: true },
 };
-function ordina(l) {
-  const o = S.ordine;
+// o: l'ordine scelto dalle intestazioni (il telefono, che non le ha, passa null: ordine di base)
+function ordina(l, o = S.ordine) {
   if (!o) {
     // di base come sul telefono (listaClientiLite): prima i ritardi dal più vecchio, poi per data, in fondo chi non ha niente
     // in programma; a parità per nome. Il cliente sta al posto del suo servizio più urgente (raggruppaPerCliente).
@@ -1568,12 +1573,17 @@ function iconaFiltri() {
 // le voci a zero non si mostrano (tranne quella scelta). Situazione c'è solo con i lavori aperti.
 const nomeTipo = (k) => (k === 'Gg' ? 'Google e pubblicità' : NOME_BREVE[k] || '');
 const salvaPersona = (l) => { S.persona = l; try { localStorage.setItem('persona', l); } catch { /* anteprima senza memoria */ } };
-function disegnaFiltri() {
-  const aperti = vistaCl() !== 'chiusi' && !S.archivio;
+// filtri scelti (per «Azzera filtri», il vuoto e il pulsante del telefono)
+const filtriAttiviCl = () => !!(S.filtro || S.tipo || S.filtroStato || STATI_ESCLUSI.size || S.persona);
+function azzeraFiltriCl() { S.filtro = ''; S.tipo = ''; S.filtroStato = ''; STATI_ESCLUSI.clear(); salvaPersona(''); for (const k in ESCLUSI) ESCLUSI[k] = ''; }
+// I gruppi del pannello e cosa è scelto: li usano il pannello del computer (disegnaFiltri) e il foglio del telefono
+// (apriFiltriLite, passo 9). Un tocco cambia il filtro e ridisegna la lista; sul telefono anche il foglio aperto.
+function gruppiFiltriCl() {
+  const aperti = vistaCl() !== 'chiusi' && !archivioCl();
   const giro = (attuale, k, chiave, imposta) => () => {
     if (!k || attuale !== k) { imposta(k); ESCLUSI[chiave] = ''; } else if (ESCLUSI[chiave] !== k) ESCLUSI[chiave] = k; else { imposta(''); ESCLUSI[chiave] = ''; }
   };
-  const scegli = (fn) => (e) => { e?.stopPropagation(); fn(); disegnaTabella(); };
+  const scegli = (fn) => (e) => { e?.stopPropagation(); fn(); disegnaTabella(); if (foglioFiltriCl()) apriFiltriLite(true); };
   const titolo = (on, ex) => (on ? (ex ? 'Escluso: tocca ancora per toglierlo' : 'Tocca ancora per vedere tutti tranne questi') : null);
   const voce = ({ on = false, ex = false, testo, n = null, tocca, colore = '', titoloVoce }) => h('button', {
     class: 'filtro' + (on ? ' attivo' : '') + (ex ? ' escluso' : ''), type: 'button', 'aria-pressed': String(on), title: titoloVoce === undefined ? titolo(on, ex) : titoloVoce, onclick: scegli(tocca) },
@@ -1598,7 +1608,7 @@ function disegnaFiltri() {
     ...vociGruppo([...PRODOTTI.map((p) => [p.s, nomeTipo(p.s)]), [ALTRO.s, 'Altro']], S.tipo, esclusoTipo(), 'tipo', (x) => { S.tipo = x; }, (k, ex) => ({ tipo: k, exT: ex }))]));
   // Stato: solo gli stati della vista (aperti o chiusi; negli archiviati tutti). Primo tocco = solo questo; secondo = escluso;
   // con esclusi già scelti un tocco esclude subito; su un escluso lo rimette (Luca 03/12)
-  const statiQui = GRUPPI_STATO.flatMap((g) => g.stati).filter((st) => S.archivio || (vistaCl() === 'chiusi') === CHIUSI.includes(st));
+  const statiQui = GRUPPI_STATO.flatMap((g) => g.stati).filter((st) => archivioCl() || (vistaCl() === 'chiusi') === CHIUSI.includes(st));
   const nessunoStato = { stato: '', exS: false, stati: new Set() };
   gruppi.push(gruppo('Stato', [tutti(!S.filtroStato && !STATI_ESCLUSI.size, () => { S.filtroStato = ''; ESCLUSI.stato = ''; STATI_ESCLUSI.clear(); }, conta(nessunoStato)),
     ...statiQui.map((st) => {
@@ -1617,12 +1627,17 @@ function disegnaFiltri() {
     }).filter(Boolean)]));
   gruppi.push(gruppo('Responsabile', [tutti(!S.persona, () => { salvaPersona(''); ESCLUSI.persona = ''; }, conta({ persona: '' })),
     ...vociGruppo(Object.entries(PERSONE), S.persona, esclusaPersona(), 'persona', salvaPersona, (k, ex) => ({ persona: k, exP: ex }))]));
-  $('#filtri').replaceChildren(...gruppi);
-  // sul pulsante quello che è scelto, «\ » davanti agli esclusi
+  // quello che è scelto, «\ » davanti agli esclusi
   const via = (t, ex) => (t && ex ? '\\ ' + t : t);
   const scelti = [via(aperti ? SITUAZIONI.find((x) => x[0] === S.filtro)?.[1] : '', esclusoFiltro()), via(S.tipo ? nomeTipo(S.tipo) || 'Altro' : '', esclusoTipo()),
     S.filtroStato.startsWith('s:') ? statoDetto(S.filtroStato.slice(2)) : '', STATI_ESCLUSI.size ? '\\ ' + [...STATI_ESCLUSI].map(statoDetto).join(', ') : '',
     via(S.persona ? PERSONE[S.persona] : '', esclusaPersona())].filter(Boolean);
+  return { gruppi, scelti };
+}
+function disegnaFiltri() {
+  const { gruppi, scelti } = gruppiFiltriCl();
+  $('#filtri').replaceChildren(...gruppi);
+  // sul pulsante quello che è scelto
   const b = $('#apri-filtri');
   b.setAttribute('aria-label', scelti.length ? 'Filtri: ' + scelti.join(', ') : 'Filtri');
   b.title = 'Filtri';
@@ -1686,18 +1701,25 @@ function cellaMsg(c) {
   return h('span', { class: 'msg-quando' + (attesa ? ' ritardo' : '') + segno(c, 'ultimo_messaggio'), title: dataIntera(c.ultimo_messaggio) + (attesa ? ': il cliente aspetta una risposta' : '') },
     testoScadenza(c.ultimo_messaggio) + (chi ? ' · ' + chi : ''));
 }
-// Intestazione di un gruppo (passo 3): freccia, nome e quanti clienti; toccandola il gruppo si chiude (si ricorda)
-function testaGruppo(g, clienti, chiuso) {
+// Intestazione di un gruppo (passo 3): freccia, nome e quanti clienti; toccandola il gruppo si chiude (si ricorda).
+// Lo stesso pulsante fa i gruppi di Clienti sul telefono (passo 9) e quelli di Conti (piano conti più chiari), dove a destra
+// c'è anche la somma.
+function pulsanteGruppo({ k, nome, n, detto, chiuso, tocca, destra = null }) {
   const freccia = h('span', { class: 'gruppo-cl-freccia', 'aria-hidden': 'true' });
   freccia.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';
-  const tocca = () => {
-    if (S.gruppiChiusi.has(g.k)) S.gruppiChiusi.delete(g.k); else S.gruppiChiusi.add(g.k);
-    try { localStorage.setItem('clienti-gruppi-chiusi', JSON.stringify([...S.gruppiChiusi])); } catch { /* anteprima senza memoria */ }
-    disegnaTabella();
-  };
+  return h('button', { type: 'button', class: 'gruppo-cl-testa', 'data-gruppo': k, 'aria-expanded': String(!chiuso), title: chiuso ? 'Apri il gruppo' : 'Chiudi il gruppo', onclick: tocca },
+    freccia, h('span', { class: 'gruppo-cl-nome' }, nome), h('span', { class: 'gruppo-cl-conta', 'aria-label': detto }, String(n)), destra);
+}
+// apre o chiude un gruppo e lo ricorda: Clienti in S.gruppiChiusi, Conti in S.gruppiSoldi (ognuno con la sua memoria)
+function cambiaGruppo(k, { gruppi = S.gruppiChiusi, memoria = 'clienti-gruppi-chiusi', ridisegna = disegnaTabella } = {}) {
+  if (gruppi.has(k)) gruppi.delete(k); else gruppi.add(k);
+  try { localStorage.setItem(memoria, JSON.stringify([...gruppi])); } catch { /* anteprima senza memoria */ }
+  ridisegna();
+}
+const dettoClienti = (n) => `${n} ${n === 1 ? 'cliente' : 'clienti'}`;
+function testaGruppo(g, clienti, chiuso) {
   return h('tr', { class: 'gruppo-cl' + (chiuso ? ' chiuso' : '') },
-    h('td', { colspan: '5' }, h('button', { type: 'button', class: 'gruppo-cl-testa', 'data-gruppo': g.k, 'aria-expanded': String(!chiuso), title: chiuso ? 'Apri il gruppo' : 'Chiudi il gruppo', onclick: tocca },
-      freccia, h('span', { class: 'gruppo-cl-nome' }, g.nome), h('span', { class: 'gruppo-cl-conta', 'aria-label': `${clienti} ${clienti === 1 ? 'cliente' : 'clienti'}` }, String(clienti)))));
+    h('td', { colspan: '5' }, pulsanteGruppo({ k: g.k, nome: g.nome, n: clienti, detto: dettoClienti(clienti), chiuso, tocca: () => cambiaGruppo(g.k) })));
 }
 
 function disegnaTabella() {
@@ -1996,73 +2018,111 @@ function moduloEvento(ancora, esistente = null) {
 }
 
 /* ---------- finanza (numeri e tabella dei soldi) ---------- */
-// Conti sul computer (piano PC 2, passo 9): la prima vista è la pagina del telefono (liteGestione) in larghezza; dietro le
-// linguette Transazioni, Spese e Tabella (la tabella dei servizi con le celle da cambiare). Via i riquadri «Entrate fisse al
-// mese» e «Spese di questo mese»: il primo è la riga sotto le caselle, il secondo ripeteva la casella Spese.
+// Conti sul computer (piano PC 2, passo 9): la prima vista è la pagina del telefono (liteGestione) in larghezza; poi
+// Transazioni, Spese e Tabella (la tabella dei servizi con le celle da cambiare). Via i riquadri «Entrate fisse al mese» e
+// «Spese di questo mese»: il primo è la riga sotto le caselle, il secondo ripeteva la casella Spese.
+// Conti più chiari (Luca 10/12, gestionale/PIANO-conti-piu-chiari.md), la stessa linea di Clienti: le viste stanno in alto
+// nella testata («Riepilogo · Transazioni · Spese · Tabella», come «Miei · Tutti · Chiusi»; prima linguette in una scatola,
+// con la prima che si chiamava «Conti» come la sezione); Da incassare e la Tabella in gruppi; un solo «Filtri».
+const VISTE_SOLDI = [['conti', 'Riepilogo', 'Il mese, da incassare, agenda e previsione'], ['movimenti', 'Transazioni', 'Entrate e spese del mese'],
+  ['spese', 'Spese', 'Le spese della società'], ['incassi', 'Tabella', 'Tutti i servizi con i loro soldi: si cambiano dalle caselle']];
+function scegliVistaSoldi(k) {
+  if (S.schedaGestione === k) return;
+  S.schedaGestione = k;
+  chiudiRapido();
+  disegnaSoldi();
+}
+// Gruppi dei soldi, come le icone del pagamento (Luca 05/12): in ritardo (rosso), in attesa (orologio: deve arrivare), da
+// verificare («?»: non si sa se ha pagato); nella Tabella anche saldati (comprato e pagato, o gratis, o conto chiuso) e non
+// comprati (preventivi e rifiutati), chiusi la prima volta. Un servizio sta in un gruppo solo.
+const GRUPPI_SOLDI = [
+  { k: 'ritardo', nome: 'In ritardo' },
+  { k: 'attesa', nome: 'In attesa' },
+  { k: 'verificare', nome: 'Da verificare' },
+  { k: 'saldati', nome: 'Saldati' },
+  { k: 'noncomprati', nome: 'Non comprati' },
+];
+function gruppoSoldi(c) {
+  if (daIncassare(c) > 0) return pagInRitardo(c) ? 'ritardo' : daVerificare(c) ? 'verificare' : 'attesa';
+  return COMPRATO.includes(c.acquistato) ? 'saldati' : 'noncomprati';
+}
+const ridisegnaConti = () => (lite() ? disegnaLite() : disegnaSoldi());
+// testa di un gruppo dei soldi: freccia, nome, quanti servizi e, a destra, quanto c'è da incassare (si apre e chiude, e si ricorda)
+function testaGruppoSoldi(g, righe) {
+  const chiuso = S.gruppiSoldi.has(g.k);
+  const tot = somma(righe, daIncassare);
+  return { chiuso, pulsante: pulsanteGruppo({ k: 'soldi-' + g.k, nome: g.nome, n: righe.length, detto: `${righe.length} ${righe.length === 1 ? 'servizio' : 'servizi'}`, chiuso,
+    tocca: () => { cambiaGruppo(g.k, { gruppi: S.gruppiSoldi, memoria: 'conti-gruppi-chiusi', ridisegna: ridisegnaConti }); if (lite()) vibra(); },
+    destra: tot ? h('span', { class: 'gruppo-somma' }, euro(tot)) : null }) };
+}
 function disegnaSoldi() {
   const a = attivi();
   const tutte = a.filter((c) => COMPRATO.includes(c.acquistato) || c.valore || lista(c, 'incassi').length);
-  const regole = {
-    tutti: ['Tutti', () => true],
-    incassare: ['Da incassare', (c) => daIncassare(c) > 0],
-    mese: ['Abbonamenti con mesi da incassare', (c) => mesiArretrati(c).length > 0],
-    abbonamenti: ['Abbonamenti', mensile],
-    singoli: ['Servizi singoli', (c) => c.acquistato === 'Servizio singolo'],
-    verificare: ['Pagamento da verificare', daVerificare],
-    pagati: ['Saldati', (c) => daIncassare(c) === 0 && COMPRATO.includes(c.acquistato)],
-  };
-  let righe = tutte.filter(regole[S.filtroSoldi][1]);
-  // ordine: di base i più da incassare prima; toccando le intestazioni si cambia
+  // Filtri (uno solo, come in Clienti): Acquisto. Gli altri di prima («Da incassare», «Da verificare», «Saldati»…) sono i gruppi.
+  const ACQUISTO = { tutti: ['Tutti', () => true], abbonamenti: ['Abbonamenti', mensile], singoli: ['Servizi singoli', (c) => c.acquistato === 'Servizio singolo'] };
+  if (!ACQUISTO[S.filtroSoldi]) S.filtroSoldi = 'tutti';
+  let righe = tutte.filter(ACQUISTO[S.filtroSoldi][1]);
+  // ordine: nei gruppi i più da incassare prima, poi per nome; toccando le intestazioni tutto insieme, senza gruppi (come Clienti)
   const RANGO_PAG = { 'pag-no': 0, 'pag-presto': 1, 'pag-ok': 2, 'pag-neutro': 3 };
   const chiavi = { cliente: (c) => c.cliente.toLowerCase(), valore: (c) => c.valore || 0, dainc: (c) => daIncassare(c),
     acquistato: (c) => { const i = ACQUISTI.indexOf(c.acquistato); return i < 0 ? 99 : i; }, pag: (c) => RANGO_PAG[statoPagamento(c).classe] ?? 9 };
   const o = S.ordineSoldi;
   righe = [...righe].sort((x, y) => {
-    if (!o) return daIncassare(y) - daIncassare(x);
+    if (!o) return daIncassare(y) - daIncassare(x) || x.cliente.localeCompare(y.cliente, 'it');
     const v = o.col === 'cliente' ? chiavi.cliente(x).localeCompare(chiavi.cliente(y), 'it') : chiavi[o.col](x) - chiavi[o.col](y);
     return o.passo === 0 ? v : -v;
   });
-  const scelto = S.filtroSoldi !== 'tutti' ? regole[S.filtroSoldi][0] : '';
+  const scelto = S.filtroSoldi !== 'tutti' ? ACQUISTO[S.filtroSoldi][0] : '';
   const pulsante = h('button', { class: 'apri-filtri' + (scelto ? ' con-filtri' : ''), id: 'apri-filtri-soldi', type: 'button', title: 'Filtri',
     'aria-label': scelto ? 'Filtri: ' + scelto : 'Filtri', 'aria-expanded': String(S.filtriSoldiAperti), 'aria-controls': 'filtri-soldi',
     onclick: (e) => { e.stopPropagation(); S.filtriSoldiAperti = !S.filtriSoldiAperti; disegnaSoldi(); } },
-  iconaFiltri(), scelto ? h('span', { class: 'filtri-scelti' }, scelto) : null);
+  iconaFiltri(), h('span', { class: 'filtri-nome' }, 'Filtri'), scelto ? h('span', { class: 'filtri-scelti' }, scelto) : null);
   const pannello = h('div', { class: 'filtri' + (S.filtriSoldiAperti ? ' aperti' : ''), id: 'filtri-soldi', role: 'group', 'aria-label': 'Filtri' },
-    h('div', { class: 'gruppo-filtri' }, h('span', { class: 'titolo-filtri' }, 'Mostra'),
-      Object.entries(regole).map(([k, [t, f]]) => h('button', { class: 'filtro' + (S.filtroSoldi === k ? ' attivo' : ''), type: 'button', 'aria-pressed': String(S.filtroSoldi === k),
+    h('div', { class: 'gruppo-filtri' }, h('span', { class: 'titolo-filtri' }, 'Acquisto'),
+      Object.entries(ACQUISTO).map(([k, [t, f]]) => h('button', { class: 'filtro' + (S.filtroSoldi === k ? ' attivo' : ''), type: 'button', 'aria-pressed': String(S.filtroSoldi === k),
         onclick: () => { S.filtroSoldi = k; S.filtriSoldiAperti = false; disegnaSoldi(); } }, t, h('small', null, tutte.filter(f).length)))));
   const barraSoldi = h('div', { class: 'barra barra-soldi' }, h('div', { class: 'contenitore-filtri' }, pulsante, pannello));
   const intestazione = (col, testo, cls) => {
     const attivo = o && o.col === col;
     return h('th', { class: cls, 'aria-sort': attivo ? (o.passo === 0 ? 'ascending' : 'descending') : 'none' },
-      h('button', { class: 'ordina' + (attivo ? ' attivo' : ''), type: 'button', 'data-segno': attivo ? '•' : '', title: 'Ordina (clicca di nuovo per invertire)',
+      h('button', { class: 'ordina' + (attivo ? ' attivo' : ''), type: 'button', 'data-segno': attivo ? (o.passo === 0 ? '↑' : '↓') : '', title: attivo ? 'Ordina: tocca per invertire, poi per tornare ai gruppi' : 'Ordina tutto insieme, senza gruppi',
         onclick: () => { S.ordineSoldi = !o || o.col !== col ? { col, passo: 0 } : o.passo === 0 ? { col, passo: 1 } : null; disegnaSoldi(); } }, testo));
   };
-  // parole del telefono (scheda del servizio, Conti): Importo (o canone al mese), Pagato, Resta; nome e tipo di lavoro per intero
-  const tabella = h('div', { class: 'scheda-tabella', style: 'margin-top:12px' }, h('table', { class: 'tabella' },
+  // parole del telefono (scheda del servizio, Conti): Importo (o canone al mese), Pagato, Resta. Sotto il nome, in grigio, il tipo e
+  // il servizio come in Clienti (prima «· Sito» accanto al nome, tagliato); le caselle vuote restano vuote (prima «—»)
+  const riga = (c, inizio = false, fine = false) => h('tr', { tabindex: '0', class: [inizio ? 'inizio' : '', fine ? 'fine' : ''].filter(Boolean).join(' ') || null,
+    onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) apriServizio(c, 'soldi'); } },
+  // aperta da Conti, la scheda del servizio parte dalla linguetta Conti (piano PC 2, passo 7)
+  h('td', { class: 's-cliente c-cliente', onclick: () => apriServizio(c, 'soldi'), title: 'Apri la scheda: ' + c.cliente },
+    h('div', { class: 'nome' }, aziendaDi(c).nome, pallinoClaude(c)), h('div', { class: 'sotto' }, nomeServizio(c))),
+  h('td', { class: 's-tipo modificabile', onclick: (e) => rapidoSoldi(c, 'acquistato', e.currentTarget), title: 'Cambia cosa ha comprato' }, c.acquistato || ''),
+  h('td', { class: 's-pag modificabile', onclick: (e) => rapidoSoldi(c, 'pagato', e.currentTarget), title: 'Pagamento e rinnovo' }, pagamentoPc(c)),
+  h('td', { class: 's-num modificabile', onclick: (e) => rapidoSoldi(c, 'valore', e.currentTarget), title: mensile(c) ? 'Cambia il canone' : 'Cambia l’importo' }, c.valore == null ? '' : valoreTesto(c)),
+  h('td', { class: 's-num modificabile', onclick: (e) => rapidoSoldi(c, 'incasso', e.currentTarget), title: 'Aggiungi pagamento' }, incassato(c) ? euro(incassato(c)) : ''),
+  h('td', { class: 's-num modificabile' + (daIncassare(c) ? ' da-incassare' : '') + (pagInRitardo(c) ? ' ritardo' : ''), onclick: (e) => rapidoSoldi(c, 'pagato', e.currentTarget), title: 'Pagamento e rinnovo' }, daIncassare(c) ? euro(daIncassare(c)) : ''));
+  const gruppi = o ? [{ g: null, righe }] : GRUPPI_SOLDI.map((g) => ({ g, righe: righe.filter((c) => gruppoSoldi(c) === g.k) })).filter((x) => x.righe.length);
+  const tabella = h('div', { class: 'scheda-tabella tabella-soldi' }, h('table', { class: 'tabella' },
     h('thead', null, h('tr', null, intestazione('cliente', 'Cliente', 's-cliente'), intestazione('acquistato', 'Acquistato', 's-tipo'), intestazione('pag', 'Pagamento', 's-pag'),
       intestazione('valore', 'Importo', 's-num'), h('th', { class: 's-num' }, h('span', { class: 'intestazione' }, 'Pagato')), intestazione('dainc', 'Resta', 's-num'))),
-    // aperta da Conti, la scheda del servizio parte dalla linguetta Conti (piano PC 2, passo 7)
-    h('tbody', null, righe.map((c) => h('tr', { tabindex: '0', onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) apriServizio(c, 'soldi'); } },
-      h('td', { class: 's-cliente c-cliente', onclick: () => apriServizio(c, 'soldi'), title: 'Apri la scheda: ' + c.cliente }, h('div', { class: 'nome' }, aziendaDi(c).nome, tipoBreve(c) ? h('span', { class: 'nome-tipo' }, ' · ' + tipoBreve(c)) : null)),
-      h('td', { class: 's-tipo modificabile', onclick: (e) => rapidoSoldi(c, 'acquistato', e.currentTarget), title: 'Cambia cosa ha comprato' }, c.acquistato || '—'),
-      h('td', { class: 's-pag modificabile', onclick: (e) => rapidoSoldi(c, 'pagato', e.currentTarget), title: 'Pagamento e rinnovo' }, pagamentoPc(c)),
-      h('td', { class: 's-num modificabile', onclick: (e) => rapidoSoldi(c, 'valore', e.currentTarget), title: mensile(c) ? 'Cambia il canone' : 'Cambia l’importo' }, valoreTesto(c)),
-      h('td', { class: 's-num modificabile', onclick: (e) => rapidoSoldi(c, 'incasso', e.currentTarget), title: 'Aggiungi pagamento' }, incassato(c) ? euro(incassato(c)) : '—'),
-      h('td', { class: 's-num modificabile' + (daIncassare(c) ? ' da-incassare' : '') + (pagInRitardo(c) ? ' ritardo' : ''), onclick: (e) => rapidoSoldi(c, 'pagato', e.currentTarget), title: 'Pagamento e rinnovo' }, daIncassare(c) ? euro(daIncassare(c)) : '—'))))));
-  const vuoto = righe.length ? null : h('p', { class: 'vuoto' }, 'Nessun cliente con questo filtro.');
-  // Conti si apre sempre sulla prima vista (mostraVista); le altre sono linguette secondarie
-  const LINGUETTE = [['conti', 'Conti'], ['movimenti', 'Transazioni'], ['spese', 'Spese'], ['incassi', 'Tabella']];
-  if (!LINGUETTE.some(([k]) => k === S.schedaGestione)) S.schedaGestione = 'conti';
-  const testaGestione = h('div', { class: 'gestione-testa' },
-    h('div', { class: 'linguette', role: 'tablist', 'aria-label': 'Conti' }, LINGUETTE.map(([k, t]) => h('button', { type: 'button', role: 'tab', class: 'linguetta' + (S.schedaGestione === k ? ' attiva' : ''), 'aria-selected': String(S.schedaGestione === k),
-      onclick: () => { if (S.schedaGestione === k) return; S.schedaGestione = k; chiudiRapido(); disegnaSoldi(); } }, t))));
+    h('tbody', null, gruppi.flatMap(({ g, righe: rr }) => {
+      const righeGruppo = () => rr.map((c, i) => riga(c, i === 0, i === rr.length - 1));
+      if (!g) return righeGruppo();
+      const t = testaGruppoSoldi(g, rr);
+      return [h('tr', { class: 'gruppo-cl' + (t.chiuso ? ' chiuso' : '') }, h('td', { colspan: '6' }, t.pulsante)), ...(t.chiuso ? [] : righeGruppo())];
+    }))));
+  const vuoto = righe.length ? null : h('p', { class: 'vuoto' }, 'Nessun servizio con questo filtro.');
+  // Conti si apre sempre su Riepilogo (mostraVista); le viste si scelgono in alto, nella testata (disegnaTestataPc)
+  if (!VISTE_SOLDI.some(([k]) => k === S.schedaGestione)) S.schedaGestione = 'conti';
   let corpo;
   if (S.schedaGestione === 'conti') corpo = [h('div', { class: 'conti-pc' }, liteGestione(true))];
   else if (S.schedaGestione === 'incassi') corpo = [barraSoldi, tabella, vuoto];
   else if (S.schedaGestione === 'spese') corpo = [riepilogoSpese(), sezioneSpese()];
   else corpo = [sezioneTransazioni()];
-  $('#vista-soldi').replaceChildren(...[testaGestione, ...corpo].filter(Boolean));
+  // il focus su una freccia di gruppo resta lì dopo il ridisegno (come in Clienti)
+  const fuoco = document.activeElement?.closest?.('#vista-soldi .gruppo-cl-testa')?.dataset.gruppo;
+  $('#vista-soldi').replaceChildren(...corpo.filter(Boolean));
+  if (fuoco) $('#vista-soldi').querySelector(`[data-gruppo="${fuoco}"]`)?.focus();
+  disegnaTestataPc();
 }
 
 /* ---------- finestrella generica sotto un pulsante o una casella (stessa della modifica veloce) ---------- */
@@ -2991,20 +3051,23 @@ function disegnaTestataPc() {
   if (piu) { $('#nuovo-testo').textContent = piu[0]; b.title = piu[1]; b.setAttribute('aria-label', piu[1]); }
   const m = $('#pc-miei');
   const cl = v === 'clienti';
-  const si = cl || (v === 'dafare' && !!io?.lettera);
+  // Conti (piano conti più chiari, passo 1): «Riepilogo · Transazioni · Spese · Tabella», prima linguette sotto la testata
+  const so = v === 'soldi' && !!S.ultimoCarico;
+  const si = cl || so || (v === 'dafare' && !!io?.lettera);
   m.hidden = !si;
   if (!si) return;
-  m.setAttribute('aria-label', cl ? 'Quali clienti vedere' : 'Quali task vedere');
+  m.setAttribute('aria-label', cl ? 'Quali clienti vedere' : so ? 'Cosa vedere in Conti' : 'Quali task vedere');
   // [valore, nome, nome passando col mouse]; «Miei» solo per chi è entrato con la sua lettera. Parole di Luca, come sul telefono.
   const voci = cl
     ? VISTE_CL.filter(([k]) => k !== 'miei' || io?.lettera).map(([k, nome]) => [k, nome, k === 'miei' ? `I tuoi lavori aperti (${io.lettera})` : k === 'tutti' ? 'I lavori aperti di tutti' : 'Consegnati, chiusi e fermi'])
-    : [[false, 'Tutte', 'Le task di tutti'], [true, 'Solo mie', `Solo le tue (${io.lettera})`]];
-  const scelta = cl ? vistaCl() : L.miei;
+    : so ? VISTE_SOLDI
+      : [[false, 'Tutte', 'Le task di tutti'], [true, 'Solo mie', `Solo le tue (${io.lettera})`]];
+  const scelta = cl ? vistaCl() : so ? S.schedaGestione : L.miei;
   // i pulsanti si rifanno solo quando cambiano (sezione o accesso), poi si aggiornano: così il focus della tastiera non si perde
-  const firma = (cl ? 'clienti:' : 'dafare:') + voci.map((x) => x[0]).join(',');
+  const firma = v + ':' + voci.map((x) => x[0]).join(',');
   if (m.dataset.firma !== firma) {
     m.dataset.firma = firma;
-    m.replaceChildren(...voci.map(([val]) => h('button', { type: 'button', onclick: () => scegliVistaPc(cl, val) })));
+    m.replaceChildren(...voci.map(([val]) => h('button', { type: 'button', onclick: () => scegliVistaPc(v, val) })));
   }
   [...m.children].forEach((x, i) => {
     const [val, nome, titolo] = voci[i];
@@ -3014,8 +3077,9 @@ function disegnaTestataPc() {
     x.setAttribute('aria-pressed', String(val === scelta));
   });
 }
-function scegliVistaPc(cl, val) {
-  if (cl) { scegliVistaCl(val); return; }
+function scegliVistaPc(v, val) {
+  if (v === 'clienti') { scegliVistaCl(val); return; }
+  if (v === 'soldi') { scegliVistaSoldi(val); return; }
   if (L.miei === val) return;
   L.miei = val;
   try { localStorage.setItem('lite-miei', val ? '1' : '0'); } catch { /* anteprima senza memoria */ }
@@ -3131,17 +3195,7 @@ let foglioBloccato = () => false;
 
 const ritardoLite = (c) => !c.archiviato && Boolean(dataLavoro(c)) && giorniFa(dataLavoro(c)) > 0;
 const mioLite = (c) => !L.miei || !io?.lettera || mio(c, io.lettera);
-const FILTRI_LITE = [
-  ['corso', 'In corso', (c) => !CHIUSI.includes(c.stato)],
-  ['rispondere', 'Senza risposta', daRispondere],
-  ['ritardo', 'In ritardo', ritardoLite],
-  ['settimana', 'In scadenza', daFare],
-  ['noi', 'Tocca a Veniello', (c) => GRUPPI_STATO[0].stati.includes(c.stato)],
-  ['cliente', 'Tocca al cliente', (c) => GRUPPI_STATO[1].stati.includes(c.stato)],
-  ['prova', 'Demo', (c) => c.stato === 'Anteprima / prova'],
-  ['fine', 'Terminati', (c) => CHIUSI.includes(c.stato)],
-  ['tutti', 'Tutti', () => true],
-];
+// (la fila di filtri del telefono, FILTRI_LITE, non c'è più dal 10/12: viste e Filtri come il computer, piano clienti più chiari)
 const vibra = () => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(8); } catch { /* */ } };
 
 function applicaModo() {
@@ -3151,7 +3205,7 @@ function applicaModo() {
   document.body.classList.toggle('completa-telefono', (LITE_MQ.matches || inApp()) && !on);
   if (on) { chiudiRapido(); disegnaLite(); return; }
   chiudiFoglio(true, true);
-  document.body.classList.remove('lite-stat', 'lite-dafare', 'lite-clienti'); // i colori delle pagine del telefono non restano sul computer
+  document.body.classList.remove('lite-stat', 'lite-dafare', 'lite-clienti', 'lite-soldi'); // i colori delle pagine del telefono non restano sul computer
   // sul computer sezione, testata e menu si rimettono in pari (all'avvio e tornando dal telefono)
   mostraVista(S.vista);
 }
@@ -3180,6 +3234,8 @@ function disegnaLite() {
   document.body.classList.toggle('lite-dafare', p === 'dafare');
   // Clienti con gli stessi colori e la stessa grafica di Da fare (Luca 09/12, «lite-clienti»)
   document.body.classList.toggle('lite-clienti', p === 'clienti');
+  // Conti con gli stessi colori di Da fare e Clienti (piano conti più chiari, 10/12: «seguendo sempre questa linea»)
+  document.body.classList.toggle('lite-soldi', p === 'soldi');
   if (p === 'statistiche') { if (S.vista !== 'statistiche') mostraVista('statistiche'); return; }
   if (!S.ultimoCarico) { $('#lite-pagina').replaceChildren(attesaLite()); return; }
   derivaProssime();
@@ -3204,9 +3260,11 @@ function sottotitoloDi(p) {
   }
   if (p === 'soldi') return nomeMese(meseIso()).replace(/^./, (x) => x.toUpperCase());
   if (p === 'clienti') {
-    // computer (piano clienti più chiari, passo 7): un numero solo, in alto, quello di ciò che si vede (vista, filtri, ricerca)
-    if (!lite()) { const l = filtratiCl(); const n = quantiClienti(l); return `${n} ${n === 1 ? 'cliente' : 'clienti'}${l.length !== n ? ` · ${l.length} servizi` : ''}${S.archivio ? (n === 1 && l.length === 1 ? ' archiviato' : ' archiviati') : ''}`; }
-    const l = attivi().filter(mioLite); const n = new Set(l.map(chiaveAzienda)).size; return `${n} ${n === 1 ? 'cliente' : 'clienti'}${L.miei && io?.lettera ? (n === 1 ? ' tuo' : ' tuoi') : ''} · ${l.length} ${l.length === 1 ? 'servizio' : 'servizi'}`;
+    // un numero solo, in alto, quello di ciò che si vede (vista, filtri, ricerca): sul computer dal passo 7, sul telefono dal
+    // passo 9 (piano clienti più chiari)
+    // (sul telefono solo i clienti: accanto ci sono le tre viste e «· 13 servizi» si tagliava)
+    const l = filtratiCl(); const n = quantiClienti(l);
+    return `${n} ${n === 1 ? 'cliente' : 'clienti'}${l.length !== n && !lite() ? ` · ${l.length} servizi` : ''}${archivioCl() ? (n === 1 && l.length === 1 ? ' archiviato' : ' archiviati') : ''}`;
   }
   return p === 'statistiche' ? 'Sito, clienti, servizi e conti' : '';
 }
@@ -3233,15 +3291,22 @@ function disegnaLiteTesta() {
       piu.onclick = () => p[2]();
     }
   }
-  // «Tutte / Mie» accanto alla lettera in Da fare (Luca 05/12); «Tutti / Miei» in Clienti, dove la stessa scelta filtra
-  // i clienti (revisione 06/12: dall'account la scelta era sparita)
+  // «Tutte / Mie» accanto alla lettera in Da fare (Luca 05/12); in Clienti le viste del computer «Miei · Tutti · Chiusi»
+  // (piano clienti più chiari, passo 9; prima «Tutti / Solo miei», legata a Da fare)
   const miei = $('#lite-miei');
   if (miei) {
-    const si = ['dafare', 'clienti'].includes(L.pagina) && !!io?.lettera;
     const cl = L.pagina === 'clienti';
+    const si = cl || (L.pagina === 'dafare' && !!io?.lettera);
     miei.hidden = !si;
+    miei.classList.toggle('tre', cl);
     miei.setAttribute('aria-label', cl ? 'Quali clienti vedere' : 'Quali task vedere'); // 06/12: in Clienti si sceglievano «task»
-    if (si) {
+    if (cl) {
+      // «Miei» solo per chi è entrato con la sua lettera; le parole passando sopra come sul computer
+      const v = vistaCl();
+      miei.replaceChildren(...VISTE_CL.filter(([k]) => k !== 'miei' || io?.lettera).map(([k, nome]) => h('button', { type: 'button', class: v === k ? 'scelto' : '', 'aria-pressed': String(v === k),
+        title: k === 'miei' ? `I tuoi lavori aperti (${io.lettera})` : k === 'tutti' ? 'I lavori aperti di tutti' : 'Consegnati, chiusi e fermi',
+        onclick: () => { if (vistaCl() === k) return; scegliVistaCl(k); vibra(); } }, nome)));
+    } else if (si) {
       const scegli = (v) => () => { if (L.miei === v) return; L.miei = v; try { localStorage.setItem('lite-miei', v ? '1' : '0'); } catch { /* anteprima senza memoria */ } disegnaLite(); vibra(); };
       miei.replaceChildren(
         h('button', { type: 'button', class: L.miei ? '' : 'scelto', 'aria-pressed': String(!L.miei), onclick: scegli(false) }, cl ? 'Tutti' : 'Tutte'),
@@ -3400,7 +3465,9 @@ function rigaEventoLite(e, corta = false, pc = false) {
   const g = giorniFa(e.data);
   const titolo = pc && e.manuale ? h('button', { type: 'button', class: 'lite-ev-titolo', title: 'Modifica l’evento', onclick: (ev) => { ev.stopPropagation(); moduloEvento(ev.currentTarget, e); } }, e.titolo) : e.titolo;
   return h('div', { class: 'lite-evento' + (g > 0 ? ' ritardo' : g === 0 ? ' oggi' : '') + (pc ? ' con-az' : '') },
-    h('span', { class: 'lite-ev-data' }, g > 0 ? `${(corta ? giornoMese : dataCorta)(e.data)}\nin ritardo` : g === 0 ? 'Oggi' : g === -1 ? 'Domani' : (corta ? giornoMese : dataCorta)(e.data), e.ora ? ` ${e.ora}` : ''),
+    // date come in Da fare (piano conti più chiari, passo 4): a parole fino a 3 giorni («Oggi», «Fra 2 giorni», «Ieri»), poi
+    // gg/mm/aa; rosse se passate. Prima «15/12» e «in ritardo» sotto la data.
+    h('span', { class: 'lite-ev-data', title: dataIntera(e.data) }, maiuscola(testoScadenza(e.data)), e.ora ? ` ${e.ora}` : ''),
     h('span', { class: 'lite-ev-testo' }, titolo,
       c ? h('button', { type: 'button', class: 'lite-ev-cliente', onclick: () => (pc ? apriServizio(c, 'soldi') : apriLite(c)) }, nomeLite(c)[0]) : null),
     pc ? azioniEventoPc(e, c) : null);
@@ -3655,32 +3722,40 @@ function liteDaFare() {
   return [invitoApp(), ...paginaDaFare(disegnaLite)];
 }
 
-function listaClientiLite() {
-  const f = (FILTRI_LITE.find((x) => x[0] === L.filtro) || FILTRI_LITE[0])[2];
-  const q = L.cerca.trim().toLowerCase();
-  const l = attivi().filter(mioLite).filter((c) => f(c)).filter((c) => !q || `${c.cliente} ${c.servizio} ${c.prossima_azione}`.toLowerCase().includes(q));
-  const chiave = (c) => {
-    const d = dataLavoro(c);
-    return d ? (giorniFa(d) > 0 ? '0' : '1') + d : '2';
-  };
-  return l.sort((x, y) => chiave(x).localeCompare(chiave(y)) || x.cliente.localeCompare(y.cliente, 'it'));
+// Elenco vuoto: dice perché (vista, filtri, ricerca) e offre l'uscita (28/11; dal passo 9 con le viste e i Filtri del computer)
+function vuotoClientiLite() {
+  const p = (t) => h('p', { class: 'lite-vuoto' }, t);
+  const vai = (testo, fn) => h('button', { type: 'button', class: 'lite-altri', onclick: fn }, testo);
+  const q = L.cerca.trim();
+  const filtri = filtriAttiviCl();
+  if (q) {
+    // la ricerca non trova niente qui: dice se lo trova in un'altra vista o senza filtri, e porta lì
+    const trovati = S.clienti.filter((c) => !c.archiviato && testoCercato(c).includes(q.toLowerCase()));
+    const dove = trovati.some((c) => !CHIUSI.includes(c.stato)) ? 'tutti' : trovati.length ? 'chiusi' : '';
+    if (dove && (dove !== vistaCl() || filtri)) {
+      return [p(`Nessun cliente qui con «${q}».`), vai(`Cercalo in «${dove === 'tutti' ? 'Tutti' : 'Chiusi'}»${filtri ? ', senza filtri' : ''}`, () => { azzeraFiltriCl(); scegliVistaCl(dove, true); })];
+    }
+    return [p('Nessun cliente con questa ricerca.')];
+  }
+  if (vistaCl() === 'miei' && !filtri) return [p(`Nessun lavoro aperto con la tua lettera (${io.lettera}).`), vai('Vedi tutti', () => scegliVistaCl('tutti'))];
+  const nome = VISTE_CL.find((x) => x[0] === vistaCl())[1];
+  return [p(`Nessun cliente in «${nome}»${filtri ? ' con questi filtri' : ''}.`), filtri ? vai('Azzera filtri', () => { azzeraFiltriCl(); disegnaTabella(); }) : null].filter(Boolean);
 }
 
-// Elenco vuoto: dice quale filtro e quale lettera lo svuotano, e offre l'uscita (28/11).
-function vuotoClientiLite() {
-  if (L.cerca.trim()) return [h('p', { class: 'lite-vuoto' }, 'Nessun cliente con questa ricerca.')];
-  const nome = (FILTRI_LITE.find((x) => x[0] === L.filtro) || FILTRI_LITE[0])[1];
-  if (!L.miei || !io?.lettera) return [h('p', { class: 'lite-vuoto' }, `Nessun cliente in «${nome}».`)];
-  const tuoi = attivi().filter(mioLite).length;
-  const vai = (filtro, miei) => () => { L.filtro = filtro; L.miei = miei; try { localStorage.setItem('lite-miei', miei ? '1' : '0'); } catch { /* */ } disegnaLite(); };
-  if (!tuoi) return [
-    h('p', { class: 'lite-vuoto' }, `Sei dentro come ${io.utente || io.lettera} (${io.lettera}): nessun cliente ha la tua lettera in «Responsabile».`),
-    h('button', { type: 'button', class: 'lite-altri', onclick: vai(L.filtro, false) }, 'Vedi i clienti di tutti'),
-  ];
-  return [
-    h('p', { class: 'lite-vuoto' }, `Nessun cliente tuo (${io.lettera}) in «${nome}».`),
-    L.filtro !== 'tutti' ? h('button', { type: 'button', class: 'lite-altri', onclick: vai('tutti', true) }, `Vedi tutti i tuoi (${tuoi})`) : null,
-  ].filter(Boolean);
+// Foglio «Filtri» del telefono (passo 9, al posto della fila di pillole): gli stessi gruppi del pannello del computer, con
+// bersagli alti almeno 44 px; in fondo «Mostra N clienti» chiude il foglio. A ogni tocco si ridisegna, fermo dov'era.
+const foglioFiltriCl = () => lite() && foglioAperto() && !!document.querySelector('#lite-foglio .ff-cl');
+function apriFiltriLite(ridisegna = false) {
+  const f = $('#lite-foglio');
+  const y = ridisegna ? f.scrollTop : 0;
+  const { gruppi, scelti } = gruppiFiltriCl();
+  const n = quantiClienti(filtratiCl());
+  mostraFoglio(h('div', { class: 'ff-cl' },
+    h('div', { class: 'ff-testa' }, h('h2', { class: 'ff-titolo' }, 'Filtri'),
+      scelti.length ? h('button', { type: 'button', class: 'ff-azzera', onclick: () => { azzeraFiltriCl(); disegnaTabella(); apriFiltriLite(true); } }, 'Azzera') : null),
+    ...gruppi,
+    h('button', { type: 'button', class: 'pulsante-primo ff-mostra', onclick: () => chiudiFoglio() }, n ? `Mostra ${dettoClienti(n)}` : 'Nessun cliente con questi filtri')));
+  if (ridisegna) f.scrollTop = y;
 }
 
 // Carta di un cliente nella sezione Clienti: con un solo servizio è la carta di sempre, con più servizi mostra i servizi.
@@ -3692,9 +3767,9 @@ function cartaCliente(a, righe) {
   // a destra la data che decide il posto in lista: quella del servizio più urgente tra quelli che passano filtro, «Miei» e
   // ricerca (righe[0]); sotto tutti i servizi, uno per riga, con il loro stato
   const prossima = dataLavoro(righe[0]);
-  // Luca 07/12: niente sigle («S · Sito»), il tipo per intero; la lettera di chi se ne occupa solo con «Tutti»
-  // (con «Solo miei» sarebbe sempre la tua)
-  const conChi = !(L.miei && io?.lettera);
+  // Luca 07/12: niente sigle («S · Sito»), il tipo per intero; la lettera di chi se ne occupa non in «Miei»
+  // (sarebbe sempre la tua)
+  const conChi = vistaCl() !== 'miei';
   return h('button', { type: 'button', class: 'lite-carta cliente', onclick: () => apriCliente(a) },
     h('span', { class: 'lite-carta-riga' },
       h('span', { class: 'lite-nome-blocco' }, h('b', { class: 'lite-nome' }, a.nome, pallinoClaude(...tutti)), a.persona ? h('span', { class: 'lite-servizio' }, a.persona) : null),
@@ -4811,31 +4886,44 @@ function storicoServizio(c) {
   return [box];
 }
 
+// Clienti sul telefono (piano clienti più chiari, passo 9): come il computer. In alto «Miei · Tutti · Chiusi» (testata), la
+// ricerca e «Filtri», che apre un foglio dal basso con gli stessi gruppi del computer (al posto della fila di pillole); sotto
+// i gruppi Tocca a Veniello · Senza prossimo passo · Tocca al cliente · Demo · Rifiutati (o i chiusi per stato), con il numero
+// e la freccia, aperti e chiusi come sul computer. Stesso ordine del computer; le carte restano com'erano; il numero dei
+// clienti sta solo in alto.
 function liteClienti() {
-  const elenco = h('div', { class: 'lite-lista' });
-  const conta = h('p', { class: 'lite-conta-clienti' });
+  const elenco = h('div', { class: 'lite-gruppi-cl' });
   const disegnaElenco = () => {
-    const l = listaClientiLite();
-    const gruppi = new Map();
-    for (const c of l) { const k = chiaveAzienda(c); if (!gruppi.has(k)) gruppi.set(k, { a: aziendaDi(c), righe: [] }); gruppi.get(k).righe.push(c); }
-    conta.textContent = `${gruppi.size} ${gruppi.size === 1 ? 'cliente' : 'clienti'}` + (l.length !== gruppi.size ? ` · ${l.length} servizi` : '');
-    elenco.replaceChildren(...(l.length ? [...gruppi.values()].map((g) => cartaCliente(g.a, g.righe)) : vuotoClientiLite()));
+    const righe = raggruppaPerCliente(ordina(filtratiCl(), null));
+    elenco.replaceChildren(...(righe.length ? inGruppi(righe).flatMap(({ g, righe: rr, clienti }) => {
+      const chiuso = S.gruppiChiusi.has(g.k);
+      const testa = h('div', { class: 'lite-gruppo-testa' }, pulsanteGruppo({ k: g.k, nome: g.nome, n: clienti, detto: dettoClienti(clienti), chiuso, tocca: () => { cambiaGruppo(g.k); vibra(); } }));
+      if (chiuso) return [testa];
+      const per = new Map();
+      for (const c of rr) { const k = chiaveAzienda(c); if (!per.has(k)) per.set(k, { a: aziendaDi(c), righe: [] }); per.get(k).righe.push(c); }
+      return [testa, h('div', { class: 'lite-lista' }, [...per.values()].map((x) => cartaCliente(x.a, x.righe)))];
+    }) : vuotoClientiLite()));
+    const st = $('#lite-sottotitolo');
+    if (st) st.textContent = sottotitoloLite();
   };
   const cerca = h('input', { class: 'cerca lite-cerca', type: 'search', placeholder: 'Cerca un cliente', 'aria-label': 'Cerca un cliente', value: L.cerca, autocomplete: 'off', enterkeyhint: 'search', oninput: (e) => { L.cerca = e.target.value; disegnaElenco(); } });
+  // sul pulsante quanti filtri sono scelti (i nomi stanno nel foglio)
+  const n = gruppiFiltriCl().scelti.length;
+  const filtri = h('button', { type: 'button', class: 'lite-filtri-pulsante' + (n ? ' con-filtri' : ''), 'aria-label': n ? `Filtri: ${n} ${n === 1 ? 'scelto' : 'scelti'}` : 'Filtri', onclick: () => apriFiltriLite() },
+    iconaFiltri(), h('span', null, 'Filtri'), n ? h('b', { class: 'lite-filtri-n', 'aria-hidden': 'true' }, String(n)) : null);
   disegnaElenco();
-  // il filtro scelto deve vedersi: la fila scorre e quello attivo può restare fuori schermo
-  requestAnimationFrame(() => { const s = document.querySelector('.lite-filtri .filtro.scelto'); const p = s?.parentElement; if (p) p.scrollLeft = Math.max(0, s.offsetLeft - p.offsetLeft - 12); });
-  return [
-    h('div', { class: 'lite-oggi-testa' }, cerca),
-    h('div', { class: 'lite-filtri', role: 'group', 'aria-label': 'Filtri' }, FILTRI_LITE.map(([k, nome]) => h('button', {
-      type: 'button', class: 'filtro' + (L.filtro === k ? ' scelto' : ''), 'aria-pressed': String(L.filtro === k),
-      onclick: () => { L.filtro = k; disegnaLite(); },
-    }, nome))),
-    conta,
-    elenco,
-  ];
+  return [h('div', { class: 'lite-oggi-testa' }, cerca, filtri), elenco];
 }
 
+// Carta di un servizio da incassare (Luca 05/12): nome e tipo, a destra la cifra con l'orologio (giallo = deve arrivare,
+// rosso solo se in ritardo) o il «?» (da verificare); sotto lo stato del pagamento
+function cartaSoldi(c) {
+  const tardi = pagInRitardo(c);
+  const icona = daVerificare(c) ? h('b', { class: 'pag-q', 'aria-hidden': 'true' }, '?') : iconaPag('attesa');
+  return h('button', { type: 'button', class: 'lite-carta', onclick: () => apriServizio(c, 'soldi') },
+    h('span', { class: 'lite-carta-riga' }, nomeConTipo(c), h('b', { class: 'lite-importo ' + (tardi ? 'ritardo' : 'attesa') }, icona, euro(daIncassare(c)))),
+    h('span', { class: 'lite-frase' + (tardi ? ' ritardo' : '') }, statoPagamento(c).testo));
+}
 // pc (piano PC 2, passo 9): la stessa pagina è la prima vista di Conti sul computer, disposta in larghezza: in alto il
 // mese, poi «Da incassare» a sinistra e «Agenda» a destra (con le azioni col mouse), sotto la Previsione dei prossimi 3 mesi
 function liteGestione(pc = false) {
@@ -4845,24 +4933,25 @@ function liteGestione(pc = false) {
   const dopo = eventiTutti().filter((e) => giorniFa(e.data) < -14).length;
   const fisse = somma(a.filter(abbonamentoAttivo), (c) => c.valore || 0);
   const senzaGiorno = pc ? a.filter((c) => abbonamentoAttivo(c) && !c.giorno_rinnovo).length : 0;
+  // Da incassare in gruppi (piano conti più chiari, passo 2): In ritardo · In attesa · Da verificare, come le icone; ognuno con
+  // il numero, la somma e la freccia per chiuderlo. Prima un elenco solo, dove i tre casi si distinguevano solo dall'icona.
+  const gruppiInc = GRUPPI_SOLDI.slice(0, 3).map((g) => ({ g, righe: daChiedere.filter((c) => gruppoSoldi(c) === g.k) })).filter((x) => x.righe.length);
   const parti = [
     h('section', { class: 'lite-sezione' }, h('h2', null, titoloMese()), rigaDelMese(),
       h('p', { class: 'lite-nota' }, `Entrate fisse: ${euro(fisse)} al mese.`)),
-    sezioneLite(`Da incassare · ${daChiedere.length} ${daChiedere.length === 1 ? 'cliente' : 'clienti'}`, daChiedere.map((c) => {
-      // Luca 05/12: orologio a sinistra della cifra e giallo = deve arrivare; rosso solo se in ritardo; «?» = da verificare
-      const p = statoPagamento(c);
-      const tardi = pagInRitardo(c);
-      const dubbio = daVerificare(c);
-      const icona = dubbio ? h('b', { class: 'pag-q', 'aria-hidden': 'true' }, '?') : iconaPag('attesa');
-      return h('button', { type: 'button', class: 'lite-carta', onclick: () => apriServizio(c, 'soldi') },
-        h('span', { class: 'lite-carta-riga' }, nomeConTipo(c), h('b', { class: 'lite-importo ' + (tardi ? 'ritardo' : 'attesa') }, icona, euro(daIncassare(c)))),
-        h('span', { class: 'lite-frase' + (tardi ? ' ritardo' : '') }, p.testo));
-    }), ''),
+    h('section', { class: 'lite-sezione soldi-incassare' }, h('h2', null, 'Da incassare'),
+      ...(gruppiInc.length ? gruppiInc.flatMap(({ g, righe }) => {
+        const t = testaGruppoSoldi(g, righe);
+        const testa = h('div', { class: 'lite-gruppo-testa' }, t.pulsante);
+        return t.chiuso ? [testa] : [testa, h('div', { class: 'lite-lista' }, righe.map(cartaSoldi))];
+      }) : [h('p', { class: 'lite-vuoto' }, 'Niente da incassare.')])),
     // l'Agenda mostra 14 giorni: quelli dopo si contano (piano «+», 06/12: un evento di gennaio sembrava non salvato)
     sezioneLite(`Agenda · ${eventi.length} ${eventi.length === 1 ? 'impegno' : 'impegni'}`, eventi.map((e) => rigaEventoLite(e, false, pc)), '',
       [dopo ? h('p', { class: 'lite-nota sm-dopo' }, `Più avanti: ${dopo} ${dopo === 1 ? 'evento' : 'eventi'}.`) : null,
-        senzaGiorno ? h('p', { class: 'lite-nota' }, `${senzaGiorno} ${senzaGiorno === 1 ? 'abbonamento non ha' : 'abbonamenti non hanno'} il giorno del rinnovo: mettilo nella scheda del servizio (Conti › Modifica) o nella linguetta Tabella (colonna Pagamento), così il promemoria compare da solo.`) : null]),
+        // prima tre righe con le istruzioni (passo 4: una riga)
+        senzaGiorno ? h('p', { class: 'lite-nota' }, `${senzaGiorno} ${senzaGiorno === 1 ? 'abbonamento' : 'abbonamenti'} senza giorno del rinnovo: si mette nella scheda del servizio.`) : null]),
   ];
+  parti[2].classList.add('soldi-agenda');
   if (pc) return [parti[0], h('div', { class: 'conti-colonne' }, parti[1], parti[2]), previsioneCassa()];
   return [...parti, h('p', { class: 'lite-nota' }, 'Pagamenti, spese ed eventi si aggiungono da «Aggiungi», in basso a destra.')];
 }

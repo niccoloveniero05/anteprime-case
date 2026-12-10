@@ -2,8 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1100">
-<script>(function(){var w=Math.min(screen.width,window.innerWidth||screen.width);if(w<1100)document.querySelector('meta[name=viewport]').setAttribute('content','width=1100, initial-scale='+(w/1100).toFixed(3));})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100F09">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Gestionale">
 <link rel="icon" href="icone/g-favicon-32.png" sizes="32x32" type="image/png">
 <meta name="robots" content="noindex, nofollow">
-<title>Anteprima · Clienti più chiari</title>
+<title>Anteprima · Clienti e Conti più chiari</title>
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
@@ -97,7 +96,7 @@
 <!-- STRUMENTI DI PROVA: numeri verdi, righello e Ispeziona. Si tolgono nella versione pulita (o con ?etichette=0). -->
 <div id="righello" aria-hidden="true" style="position:fixed;left:0;right:0;top:50%;height:0;border-top:1px solid rgba(57,255,20,.8);z-index:2147483646;pointer-events:none"><span style="position:absolute;left:6px;top:3px;font:500 11px/1 ui-monospace,monospace;color:#39FF14;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap"></span></div>
 <script>(function(){var r=document.getElementById('righello');if(/[?&]etichette=0/.test(location.search)){r.remove();return}var t=r.firstChild,f=0;function m(){f=0;t.textContent=Math.round(scrollY+innerHeight/2)+' px'}addEventListener('scroll',function(){if(!f){f=1;requestAnimationFrame(m)}},{passive:true});addEventListener('resize',m);m()})();</script>
-<div aria-hidden="true" style="position:fixed;right:12px;bottom:10px;z-index:2147483646;pointer-events:none;font:500 11px/1 ui-monospace,monospace;letter-spacing:.08em;color:#39FF14;text-shadow:0 1px 2px rgba(0,0,0,.9)">ANTEPRIMA DA COMPUTER · CLIENTI INVENTATI · SUL TELEFONO MEGLIO IN ORIZZONTALE</div>
+<div aria-hidden="true" style="position:fixed;left:50%;top:max(2px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483646;pointer-events:none;white-space:nowrap;font:500 10px/1 ui-monospace,monospace;letter-spacing:.08em;color:#39FF14;text-shadow:0 1px 2px rgba(0,0,0,.9)">ANTEPRIMA · CLIENTI E CONTI INVENTATI</div>
 <script src="prova-etichette.js"></script>
 <script src="prova-ispettore.js"></script>
 </body>

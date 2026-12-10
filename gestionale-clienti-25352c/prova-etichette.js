@@ -44,12 +44,12 @@
        riq       [sinistra, su, destra, giù] in frazioni del riquadro: dove sta davvero il disegno (la V grande) o dove il
                  pannello si vede ancora (i pannelli del Virtual Assistant e della Campagna sfumano nel fondo: sotto c'è il titolo). */
   var TABELLA = [
-    ['#testata', '0', 'La testata: titolo, numero, viste, «Nuovo cliente»'],
-    ['#testata .testata-titoli', '0a', 'Il titolo «Clienti» e il numero (uno solo: segue vista, filtri e ricerca)'],
-    ['#pc-miei', '0b', 'Le viste «Miei · Tutti · Chiusi»'],
-    ['#nuovo', '0c', 'Il pulsante «Nuovo cliente»'],
+    ['#testata', '0', 'La testata del computer: titolo, numero, viste, pulsante a destra'],
+    ['#testata .testata-titoli', '0a', 'Il titolo e la riga grigia (in Clienti il numero: uno solo, segue vista, filtri e ricerca)'],
+    ['#pc-miei', '0b', 'Le viste in alto (Clienti: Miei · Tutti · Chiusi; Conti: Riepilogo · Transazioni · Spese · Tabella)'],
+    ['#nuovo', '0c', 'Il pulsante a destra («Nuovo cliente», «Aggiungi»)'],
 
-    ['#vista-clienti .barra', '1', 'La barra: Filtri e ricerca'],
+    ['#vista-clienti .barra', '1', 'Clienti: la barra con Filtri e ricerca'],
     ['#apri-filtri', '1a', 'Il pulsante «Filtri» (dopo il punto, cosa è scelto)'],
     ['#filtri .gruppo-filtri:nth-child(1)', '1b', 'Filtri: primo gruppo (Situazione; nei Chiusi Tipo)', { resta: true }],
     ['#filtri .gruppo-filtri:nth-child(2)', '1c', 'Filtri: secondo gruppo (Tipo)', { resta: true }],
@@ -58,9 +58,9 @@
     ['#cerca', '1f', 'La ricerca'],
     ['#spiega-filtro', '1g', 'La spiegazione del filtro scelto'],
 
-    ['#vista-clienti .scheda-tabella', '2', 'La tabella dei clienti, in gruppi'],
+    ['#vista-clienti .scheda-tabella', '2', 'Clienti: la tabella in gruppi'],
     ['#vista-clienti .tabella thead', '2a', 'Le intestazioni: toccandole si ordina tutto insieme, senza gruppi'],
-    ['[data-gruppo="noi"]', '2b', 'Gruppo «Tocca a Veniello»'],
+    ['[data-gruppo="noi"]', '2b', 'Gruppo «Tocca a Veniello» (stessa sigla sul telefono)'],
     ['[data-gruppo="senza"]', '2c', 'Gruppo «Senza prossimo passo»'],
     ['[data-gruppo="cliente"]', '2d', 'Gruppo «Tocca al cliente»'],
     ['[data-gruppo="demo"]', '2e', 'Gruppo «Demo»'],
@@ -75,9 +75,36 @@
     ['[data-gruppo="Fermo"]', '2n', 'Chiusi: gruppo «Fermo»'],
     ['#vuoto', '2o', 'Il messaggio quando non c’è nessun cliente'],
 
-    ['#vista-clienti .riga-archiviati', '3', 'Il fondo: «Azzera filtri» e gli archiviati'],
+    ['#vista-clienti .riga-archiviati', '3', 'Clienti: il fondo, «Azzera filtri» e gli archiviati'],
     ['#conteggio', '3a', '«Azzera filtri»'],
-    ['#vai-archiviati', '3b', '«Archiviati»']
+    ['#vai-archiviati', '3b', '«Archiviati»'],
+
+    ['#lite-testa', '4', 'Telefono: la testata'],
+    ['#lite-miei', '4a', 'Telefono: le viste (Clienti: Miei · Tutti · Chiusi)'],
+    ['body.lite-clienti #lite-pagina .lite-oggi-testa', '5', 'Telefono, Clienti: ricerca e Filtri'],
+    ['body.lite-clienti .lite-filtri-pulsante', '5a', 'Il pulsante «Filtri»: apre il foglio dal basso (il numero = filtri scelti)'],
+    ['body.lite-clienti .lite-gruppi-cl', '6', 'Telefono, Clienti: la lista in gruppi (le sigle dei gruppi sono quelle del computer, 2b-2n)'],
+    ['body.lite-clienti .lite-gruppi-cl .lite-carta', '6a', 'Le carte dei clienti (come prima)'],
+    ['#lite-foglio .ff-cl', '7', 'Telefono: il foglio «Filtri» (gli stessi gruppi del computer)'],
+    ['#lite-foglio .ff-mostra', '7a', '«Mostra N clienti»: chiude il foglio'],
+
+    ['.numeri-mese', '8', 'Conti, Riepilogo: le caselle del mese (toccandole si aprono le Transazioni)'],
+    ['.soldi-incassare', '9', 'Conti, Riepilogo: Da incassare in gruppi'],
+    ['.soldi-incassare [data-gruppo="soldi-ritardo"]', '9a', 'Gruppo «In ritardo», a destra quanto c’è da incassare'],
+    ['.soldi-incassare [data-gruppo="soldi-attesa"]', '9b', 'Gruppo «In attesa» (l’orologio: deve arrivare)'],
+    ['.soldi-incassare [data-gruppo="soldi-verificare"]', '9c', 'Gruppo «Da verificare» (il «?»)'],
+    ['.soldi-incassare .lite-carta', '9d', 'Le carte (come prima)'],
+    ['.soldi-agenda', '10', 'Conti, Riepilogo: Agenda'],
+    ['.soldi-agenda .lite-ev-data', '10a', 'Le date, come in Da fare (a parole fino a 3 giorni)'],
+    ['.soldi-agenda .lite-nota', '10b', 'La riga sugli abbonamenti senza giorno del rinnovo'],
+    ['.conti-pc > .blocco', '11', 'Conti, Riepilogo: la Previsione'],
+    ['.tabella-soldi', '12', 'Conti, Tabella: tutti i servizi in gruppi'],
+    ['#apri-filtri-soldi', '12a', 'Il pulsante «Filtri» (Acquisto)'],
+    ['.tabella-soldi thead', '12b', 'Le intestazioni: toccandole si ordina tutto insieme, senza gruppi'],
+    ['.tabella-soldi [data-gruppo="soldi-saldati"]', '12c', 'Gruppo «Saldati» (chiuso la prima volta)'],
+    ['.tabella-soldi [data-gruppo="soldi-noncomprati"]', '12d', 'Gruppo «Non comprati»: preventivi e rifiutati (chiuso la prima volta)'],
+    ['.tabella-soldi td.s-cliente', '12e', 'Colonna Cliente: sotto il nome, in grigio, tipo e servizio'],
+    ['.tabella-soldi td.s-pag', '12f', 'Colonna Pagamento (icone come prima)']
   ];
 
   var ATTESA_LENTA = 150;     /* ogni quanto si ricontrolla se un elemento è nascosto (ms) */
