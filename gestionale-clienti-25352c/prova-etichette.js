@@ -110,7 +110,8 @@
     ['.lite-aggiungi-cercato', '5b', 'Telefono: «+ Aggiungi «nome» come nuovo cliente» (compare cercando un nome che nessun cliente ha)'],
     ['#lite-foglio .cl-modulo-sez:not([hidden])', '13', 'Scheda del cliente: il modulo aperto da «Modifica» (o da «+ Aggiungi servizio»)'],
     ['#lite-foglio .cl-elimina', '13a', '«Elimina cliente»: per sempre solo chi non ha mai comprato niente; chi ha comprato si archivia'],
-    ['.cl-roadmap', '14', 'Scheda del cliente › Roadmap: in alto quello che arriva (era la Cronologia), sotto i passi fatti (era la Mappa); titoli a 16 px (prova sull’Officina Bertelli)'],
+    ['.cl-roadmap', '14', 'Scheda del cliente › Roadmap: in alto «In arrivo» (era la Cronologia) col «+» per task ed evento, sotto «Completati» (era la Mappa); titoli a 16 px (prova sull’Officina Bertelli)'],
+    ['.cl-arrivo-testa .cmp-menu-tasto', '14c', '«+»: apre il menu Nuova task · Nuovo evento (al posto dei due pulsanti grandi)'],
     ['.cl-mappa .cl-voce.giorno', '14a', 'Un giorno passato, chiuso: i titoli (prima gli obiettivi, i primi due e «+N») e quanti passi; la freccia apre e chiude. Oggi resta aperto'],
     ['.cl-roadmap .cl-altro:not([hidden])', '14b', '«… Mostra altro»: la nota lunga è tagliata a 3 righe con l’ultima sfumata; un tocco la apre tutta']
   ];

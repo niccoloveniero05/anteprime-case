@@ -1622,7 +1622,7 @@ button.cmp-scelta-apri:hover{color:var(--inchiostro)}
 .cmp-prom-titolo{margin:0;padding:0 2px;color:var(--inchiostro);font-size:16px;font-weight:700}
 
 /* Pulsanti Notion · Drive · Sito della scheda del cliente (Luca 09/12, piano gestionale/PIANO-link-notion-drive.md) */
-.cl-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.cl-links{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .cl-link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 8px;background:var(--carta2);border:0;border-radius:14px;color:var(--inchiostro);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .cl-link i{font-style:normal;color:var(--crema)}
 .cl-link:active{background:var(--sopra)}
@@ -2005,6 +2005,12 @@ body.lite-clienti #lite-pagina .lite-servizio-nome{color:var(--g2)}
 .cl-altro{align-self:flex-start;padding:2px 0;color:var(--g1);font-size:13px;font-weight:600;cursor:pointer}
 .cl-altro[hidden]{display:none}
 .cl-altro:focus-visible{outline:2px solid var(--g2);outline-offset:2px;border-radius:4px}
+/* «+» accanto a «In arrivo» (Luca 10/12 sera): il tasto del menu ⋮ con il più; il menu dice Nuova task · Nuovo evento */
+.cl-arrivo-testa{align-items:center;margin:6px 2px 4px}
+.cl-arrivo-testa .cl-titolo{margin:0}
+.cl-arrivo-testa .cmp-menu-tasto .cmp-icona-p svg{stroke-width:2.2}
+/* testo delle sottotask nella scheda di una task (Luca 10/12 sera): al massimo 2 righe, sotto il titolo */
+.cmp-task-dett{margin:2px 0 6px;font-size:13.5px;line-height:1.4;color:var(--g2);white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .cl-mappa .cl-voce.giorno{grid-template-columns:58px 16px minmax(0,1fr) auto}
 .cl-mappa .cl-voce.giorno .cl-testo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .cl-mappa .cl-voce.giorno[aria-expanded="true"] .cl-cosa{justify-content:center;min-height:21px}

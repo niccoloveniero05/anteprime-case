@@ -476,6 +476,8 @@ const ICONE_PICCOLE = {
   persona: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
   campana: '<path d="M6.5 10.5a5.5 5.5 0 0 1 11 0v3.6l1.6 2.6H4.9l1.6-2.6z"/><path d="M10 19.2a2.1 2.1 0 0 0 4 0"/>',
   valigetta: '<rect x="3.5" y="7.5" width="17" height="11.5" rx="2.2"/><path d="M9 7.5V6a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 6v1.5"/><path d="M3.5 12.5h17"/>',
+  // «+» della Roadmap (Luca 10/12 sera): apre il menu con task ed evento
+  piu: '<path d="M12 5v14M5 12h14"/>',
 };
 function iconaPiccola(k, piena = false) {
   const s = h('span', { class: 'cmp-icona-p ' + k + (piena ? ' piena' : ''), 'aria-hidden': 'true' });
@@ -498,10 +500,10 @@ function stellaCompito(t, ridisegna) {
     onclick: (e) => { e.stopPropagation(); cambiaStella(t, ridisegna); } }, iconaPiccola('stella', on));
 }
 // Menu ⋮ (Luca 09/12, come Google Tasks): voci = [[nome, fn], …]; si chiude toccando fuori o scegliendo una voce
-function menuAzioni(voci) {
+function menuAzioni(voci, { icona: iconaTasto = 'punti', titolo = 'Altre azioni' } = {}) {
   let box;
   const pannello = h('div', { class: 'cmp-menu-voci', role: 'menu', hidden: true });
-  const tasto = h('button', { type: 'button', class: 'cmp-menu-tasto', title: 'Altre azioni', 'aria-label': 'Altre azioni', 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, iconaPiccola('punti'));
+  const tasto = h('button', { type: 'button', class: 'cmp-menu-tasto', title: titolo, 'aria-label': titolo, 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, iconaPiccola(iconaTasto));
   // il menu si apre sopra a tutto (in un elenco con gli angoli tagliati verrebbe nascosto): attaccato al body, vicino al ⋮
   const fuori = (e) => { if (!box.contains(e.target) && !pannello.contains(e.target)) chiudi(); };
   // il tasto Indietro del telefono chiude il menu (controllo del 09/12, punto 5: apriStrato / chiudiStrato)
@@ -603,9 +605,12 @@ function scorriAzioni(riga, destra, sinistra = []) {
 //   2) cerchio vuoto (= Completata) · chi la fa, sotto la data con l'orologio · a destra la stellina
 // Grigi a scalare come Google Tasks: titolo quasi bianco, chi grigio chiaro, data e icone grigio scuro.
 // padre = ha sottotask subito sotto: dal suo cerchio parte la linea che le collega (Luca 09/12, come gli alberi di Jira)
-function rigaCompito(t, ridisegna, { sotto = null, tocco = null, figlia = false, padre = false } = {}) {
+function rigaCompito(t, ridisegna, { sotto = null, tocco = null, figlia = false, padre = false, dettagli = false } = {}) {
   let box;
   const quando = quandoCompito(t);
+  // Luca 10/12 sera («sotto task non compare il testo»): nelle sottotask della scheda di una task si legge anche il testo,
+  // al massimo 2 righe; nelle liste di Da fare no (solo titolo e data, come Google Tasks)
+  const det = dettagli ? dettagliDi(t) : '';
   const chiNome = t.promemoria ? maiuscola(chiPromemoria(t) || 'per te') : t.chi ? CHI_COMPITO[t.chi] || t.chi : 'Nessuno';
   const riga = h('div', { class: 'cmp-riga cmp-task' + (figlia ? ' figlia' : '') + (padre ? ' con-figlie' : '') + (t.da_claude ? ' da-claude' : '') + (io?.lettera && t.chi === io.lettera ? ' mia' : '') + (t.chi === 'C' ? ' cliente' : ''), role: 'button', tabindex: '0' },
     h('div', { class: 'cmp-task-testa' },
@@ -617,6 +622,7 @@ function rigaCompito(t, ridisegna, { sotto = null, tocco = null, figlia = false,
         ['Modifica', () => modifica()],
         ['Archivia', () => archivia()],
       ].filter(Boolean))),
+    det ? h('p', { class: 'cmp-task-dett' }, det) : null,
     h('div', { class: 'cmp-task-corpo' },
       h('button', { type: 'button', class: 'cmp-spunta', title: 'Segna come completata', 'aria-label': `Completata: ${titoloDi(t)}`,
         onclick: (e) => { e.stopPropagation(); fatta(); } }, h('span', { class: 'cmp-tondo' })),
@@ -1001,7 +1007,7 @@ function apriCompito(t, ridisegnaLista, inModifica = false) {
       det || !chiusa ? h('div', { class: 'cmp-det-dettagli' }, iconaPiccola('righe'),
         det ? h('p', { class: 'cmp-det-testo' }, det) : h('button', { type: 'button', class: 'cmp-det-aggiungi', onclick: modificala }, 'Aggiungi dettagli')) : null,
       t.promemoria || t.padre_id || chiusa ? null : h('h3', { class: 'lite-f-titoletto cmp-det-sez' }, figlie.length ? `Sottotask · ${figlie.length}` : 'Sottotask'),
-      t.promemoria || t.padre_id || chiusa ? null : h('div', { class: 'cmp-lista aperta' }, ...figlie.map((x) => rigaCompito(x, dentro)), piede)));
+      t.promemoria || t.padre_id || chiusa ? null : h('div', { class: 'cmp-lista aperta' }, ...figlie.map((x) => rigaCompito(x, dentro, { dettagli: true })), piede)));
     foglioCambiato = () => false;
   };
   disegna(inModifica);
@@ -3967,10 +3973,10 @@ function testaScheda(indietro, titolo, sotto = '', sopra = null) {
   ];
 }
 
-// Tre pulsanti Notion · Drive · Sito della scheda del cliente (Luca 09/12). Drive apre l'app su Android (apriDrive) con
-// l'account di Veniello; il Sito è il link del primo servizio che ce l'ha (si cambia dalla scheda del servizio).
+// Pulsanti Drive · Sito della scheda del cliente (Luca 09/12; il 10/12 sera «togliamo Notion»: il pulsante Notion non c'è più,
+// il link resta nel database). Drive apre l'app su Android (apriDrive) con l'account di Veniello; il Sito è il link del primo
+// servizio che ce l'ha (si cambia dalla scheda del servizio).
 function pulsantiLink(a, conLink, modifica) {
-  const notion = linkSicuro(a.notion_link) ? a.notion_link : '';
   const drive = /^https:\/\/drive\.google\.com\//.test(a.drive_link || '') ? a.drive_link : '';
   const sito = conLink ? conLink.link : '';
   const conAccount = (u) => { const x = new URL(u); if (!x.searchParams.has('authuser')) x.searchParams.set('authuser', 'account-dello-studio'); return x.href; };
@@ -3978,7 +3984,6 @@ function pulsantiLink(a, conLink, modifica) {
     'aria-label': url ? `Apri ${nome}` : `${nome}: aggiungi il link`, onclick: url ? apri : vuoto },
     h('span', null, nome), h('i', { 'aria-hidden': 'true' }, url ? '↗' : '+'));
   return h('div', { class: 'cl-links' },
-    tasto('Notion', notion, () => window.open(notion, '_blank', 'noopener'), () => modifica('notion_link')),
     tasto('Drive', drive, () => apriDrive(conAccount(drive)), () => modifica('drive_link')),
     tasto(sito && /instagram\.com/i.test(sito) ? 'Instagram' : 'Sito', sito, () => window.open(sito, '_blank', 'noopener'),
       () => avviso('Il link del sito si aggiunge nella scheda del servizio')));
@@ -3997,10 +4002,10 @@ function schedaCliente(a, servizi) {
     const modulo = tipo === 'cliente' ? moduloCl : moduloServ;
     const campi = tipo === 'cliente'
       ? [['nome', 'Nome del cliente', a.nome], ['persona', 'Persona o città', a.persona], ['note', 'Note sul cliente', a.note],
-        ['notion_link', 'Link Notion (pagina del cliente)', a.notion_link], ['drive_link', 'Link Drive (cartella del cliente)', a.drive_link]]
+        ['drive_link', 'Link Drive (cartella del cliente)', a.drive_link]]
       : [['servizio', 'Che servizio è (es. «Reel ogni mese», «Sito»)', ''], ['stato', 'Stato', 'Contatto']];
     const input = Object.fromEntries(campi.map(([k, , v]) => [k, k === 'note' ? h('textarea', { rows: '3', maxlength: '3000' }) : k === 'stato' ? selezione('stato', STATI, v, '—', ETICHETTE_STATO)
-      : /_link$/.test(k) ? h('input', { type: 'url', value: v || '', maxlength: '500', inputmode: 'url', autocomplete: 'off', placeholder: k === 'notion_link' ? 'https://www.notion.so/…' : 'https://drive.google.com/drive/folders/…' })
+      : /_link$/.test(k) ? h('input', { type: 'url', value: v || '', maxlength: '500', inputmode: 'url', autocomplete: 'off', placeholder: 'https://drive.google.com/drive/folders/…' })
       : h('input', { type: 'text', value: v || '', maxlength: '300' })]));
     if (input.note) input.note.value = a.note || '';
     let inCorso = false; // computer: con Invio un secondo salvataggio partirebbe prima della fine del primo (servizio doppio)
@@ -4010,7 +4015,7 @@ function schedaCliente(a, servizi) {
       try {
         if (tipo === 'cliente') {
           const r = await api('/aziende/' + a.id, { method: 'PUT', body: JSON.stringify({ nome: input.nome.value.trim(), persona: input.persona.value.trim(), note: input.note.value.trim(),
-            notion_link: input.notion_link.value.trim(), drive_link: input.drive_link.value.trim() }) });
+            drive_link: input.drive_link.value.trim() }) });
           Object.assign(a, r);
           await carica();
         } else {
@@ -4340,15 +4345,18 @@ function cronologiaCliente(a) {
     const oggiTesto = 'Oggi · ' + new Date().toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
     // replaceChildren scriverebbe «null» al posto dei pezzi mancanti: si tolgono prima
     box.replaceChildren(...[
-      h('h3', { class: 'lite-f-titoletto cl-titolo' }, `In arrivo · ${quante(arrivo)}`),
+      // Luca 10/12 sera («Aggiungi task e evento meno invasivo, un + da qualche parte e poi scegli»; il gestionale lo tiene
+      // aggiornato Claude, a mano è il ripiego): al posto dei due pulsanti grandi in fondo, un «+» piccolo accanto a
+      // «In arrivo» con il menu Nuova task · Nuovo evento; il modulo dell'evento si apre subito sotto
+      h('div', { class: 'cl-sez-testa cl-arrivo-testa' },
+        h('h3', { class: 'lite-f-titoletto cl-titolo' }, `In arrivo · ${quante(arrivo)}`),
+        menuAzioni([['Nuova task', () => apriVeloce({ aziendaId: a.id, ridisegna: disegna })], ['Nuovo evento', () => { aggiunta = 'evento'; disegna(); }]],
+          { icona: 'piu', titolo: 'Aggiungi una task o un evento' })),
+      aggiunta === 'task' ? (lite() ? moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }) : conInizio(moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta })))
+        : aggiunta === 'evento' ? moduloEvento(null, chiudiAggiunta) : null,
       scadute.length ? h('div', { class: 'cl-linea' }, righe(scadute)) : null,
       h('div', { class: 'cl-oggi' }, h('span', null, oggiTesto)),
       prossime.length ? h('div', { class: 'cl-linea' }, righe(prossime)) : (scadute.length ? null : h('p', { class: 'cl-vuoto' }, 'Niente in programma.')),
-      aggiunta === 'task' ? (lite() ? moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }) : conInizio(moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta })))
-        : aggiunta === 'evento' ? moduloEvento(null, chiudiAggiunta)
-          : h('div', { class: 'cl-aggiungi-righe' },
-            h('button', { type: 'button', class: 'cl-aggiungi-voce', onclick: () => apriVeloce({ aziendaId: a.id, ridisegna: disegna }) }, '+ Aggiungi task'),
-            h('button', { type: 'button', class: 'cl-aggiungi-voce', onclick: () => { aggiunta = 'evento'; disegna(); } }, '+ Aggiungi evento')),
       // la Cronologia guarda solo avanti; quello che è stato fatto sta subito sotto, nella stessa linguetta Roadmap (Luca
       // 10/12 sera: tolta la riga «Passi fatti · Mappa ›», che portava alla linguetta Mappa)
     ].filter(Boolean));
@@ -4437,7 +4445,7 @@ function mappaCliente(a) {
         h('span', { class: 'cl-quando' }, v.data ? giornoCrono(v.data) : '—'),
         puntoCrono('obiettivo'),
         h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)),
-          h('span', { class: 'cl-meta' }, `${t.fatto ? 'Obiettivo raggiunto' : 'Obiettivo in corso'} · ${n} ${n === 1 ? 'passo fatto' : 'passi fatti'}`), dett(t))),
+          h('span', { class: 'cl-meta' }, `${t.fatto ? 'Obiettivo raggiunto' : 'Obiettivo in corso'} · ${n} ${n === 1 ? 'completato' : 'completati'}`), dett(t))),
       ...passi.map((x) => rigaPasso(x, true)),
     ];
   };
@@ -4461,7 +4469,7 @@ function mappaCliente(a) {
     const passi = g.voci.flatMap(passiDi).length;
     const eventi = g.voci.filter((v) => v.k === 'evento').length;
     const anteprime = g.voci.filter((v) => v.k === 'anteprima').length;
-    const conta = [passi ? `${passi} ${passi === 1 ? 'passo fatto' : 'passi fatti'}` : '',
+    const conta = [passi ? `${passi} ${passi === 1 ? 'completato' : 'completati'}` : '',
       eventi ? `${eventi} ${eventi === 1 ? 'evento' : 'eventi'}` : '',
       anteprime ? `${anteprime} ${anteprime === 1 ? 'anteprima mandata' : 'anteprime mandate'}` : ''].filter(Boolean).join(' · ');
     // il pallino arancione dei passi chiusi da Claude e non ancora visti si vede anche sul giorno chiuso
@@ -4482,8 +4490,8 @@ function mappaCliente(a) {
   const disegna = () => {
     if (!a.mappaLetta) {
       box.replaceChildren(errore
-        ? h('p', { class: 'cl-vuoto' }, 'Passi fatti non caricati. ', h('button', { type: 'button', class: 'cl-riprova', onclick: () => { leggi(); disegna(); } }, 'Riprova'))
-        : h('p', { class: 'cl-vuoto' }, 'Carico i passi fatti…'));
+        ? h('p', { class: 'cl-vuoto' }, 'Completati non caricati. ', h('button', { type: 'button', class: 'cl-riprova', onclick: () => { leggi(); disegna(); } }, 'Riprova'))
+        : h('p', { class: 'cl-vuoto' }, 'Carico i completati…'));
       return;
     }
     // le task lette dal server, con quelle della pagina al posto delle copie (stesso stato ovunque) e quelle completate dopo
@@ -4539,7 +4547,8 @@ function mappaCliente(a) {
     };
     const fatti = tutte.filter((t) => t.fatto).length;
     box.replaceChildren(...[
-      h('h3', { class: 'lite-f-titoletto cl-titolo' }, `Passi fatti · ${fatti}`),
+      // Luca 10/12 sera: «Completati e basta, senza passi»
+      h('h3', { class: 'lite-f-titoletto cl-titolo' }, `Completati · ${fatti}`),
       voci.length ? null : h('p', { class: 'cl-vuoto' }, 'Ancora niente. Qui finiscono le task completate, gli eventi passati e le anteprime mandate.'),
       ...mesi.flatMap((b) => [h('div', { class: 'cl-oggi cl-mese' }, h('span', null, nomeMese(b.m))), h('div', { class: 'cl-linea' }, perGiorni(b.voci))]),
     ].filter(Boolean));
