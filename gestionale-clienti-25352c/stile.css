@@ -2149,3 +2149,18 @@ body:not(.lite)[data-vista="soldi"] .tabella-soldi .s-tipo{color:var(--g3)}
 body:not(.lite)[data-vista="soldi"] .apri-filtri{border-radius:8px;border-color:var(--g4);background:transparent;color:var(--g2);font-weight:500}
 body:not(.lite)[data-vista="soldi"] .apri-filtri.con-filtri{border-color:var(--g2)}
 body:not(.lite)[data-vista="soldi"] .apri-filtri .filtri-scelti{color:var(--g1);font-weight:600}
+/* ---------- Statistiche come le altre sezioni (Luca 10/12: «sì rifai le statistiche e pubblica direttamente») ----------
+   Colori di Da fare, Clienti e Conti (fondo grigio, caselle nere arrotondate, grigi g1-g4) e le viste «Sito · Clienti ·
+   Servizi · Conti»: sul computer nella testata, sul telefono in una fila sopra la pagina (.stat-seg). I colori dei grafici
+   (palette «Oceano», Luca 06/12) restano. */
+body:not(.lite)[data-vista="statistiche"],body.lite-stat{--sfondo:#1F1F1C;--carta:#0E0E0B}
+body.lite-stat .lite-testa{background:rgba(31,31,28,.92)}
+:is(body.lite-stat,body:not(.lite)[data-vista="statistiche"]) #vista-statistiche .blocco{border:0;border-radius:22px}
+:is(body.lite-stat,body:not(.lite)[data-vista="statistiche"]) #vista-statistiche .blocco h2{color:var(--g1);font-weight:600}
+:is(body.lite-stat,body:not(.lite)[data-vista="statistiche"]) #vista-statistiche :is(.nota,.piccolo,.numeri span,.legenda span,.nome-col){color:var(--g3)}
+:is(body.lite-stat,body:not(.lite)[data-vista="statistiche"]) #vista-statistiche .stat-sezione{margin-top:0}
+/* fila delle viste sul telefono: la pillola grigia di «Miei · Tutti · Chiusi», larga quanto la pagina, bersagli di 44 px */
+.stat-seg{display:none}
+body.lite .stat-seg{display:flex;gap:2px;padding:3px;margin:0 0 16px;border-radius:24px;background:#2A2A27}
+body.lite .stat-seg button{flex:1;min-height:44px;padding:0 6px;border:0;border-radius:21px;background:none;color:var(--g3);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+body.lite .stat-seg button.scelto{background:var(--g1);color:#0E0E0B}

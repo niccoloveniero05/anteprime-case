@@ -108,7 +108,22 @@
     }
     if (pezzi[0] === 'clienti') {
       if (!pezzi[1]) {
-        if (metodo === 'POST') { const c = { ...base, ...corpo(opt), id: prossimoId++, aggiornato: ora(), da_claude: [] }; clienti.push(c); return json(c, 201); }
+        if (metodo === 'POST') {
+          const c = { ...base, ...corpo(opt), id: prossimoId++, aggiornato: ora(), da_claude: [] };
+          // come il server vero (lib/aziende.js, 10/12 per «Aggiungi» dalla ricerca): senza azienda_id il cliente nasce dal
+          // nome «Nome (persona)», o si collega a quello che ha già lo stesso nome
+          if (!c.azienda_id) {
+            const t = String(c.cliente || '').trim();
+            const m = t.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+            const nome = m && m[1].trim() ? m[1].trim() : t;
+            const persona = m && m[1].trim() ? m[2].trim() : '';
+            const k = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, ' ').trim();
+            let a = aziende.find((x) => k(x.nome) === k(nome));
+            if (!a) { a = { ...aziende[0], nome, persona, note: '', id: prossimoId++, creato: ora(), aggiornato: ora() }; aziende.push(a); }
+            c.azienda_id = a.id;
+          }
+          clienti.push(c); return json(c, 201);
+        }
         return json(clienti);
       }
       const c = clienti.find((x) => x.id === id);

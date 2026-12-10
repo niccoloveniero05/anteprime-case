@@ -42,6 +42,21 @@ const FONTI = ['Giuseppe', 'Passaparola', 'Instagram', 'TikTok', 'Sito Veniello'
 const PERSONE = { N: 'Niccolò', L: 'Luca', G: 'Giuseppe', B: 'Barto', E: 'Elia' };
 // Cartella «Area clienti» nel Drive di veniellostudio: una sottocartella per cliente, dentro una per giorno (04/12)
 const DRIVE_AREA = 'https://drive.google.com/';
+// Cartella personale di ognuno su Drive (Luca 10/12): «Veniello Studio / 04 Team / <Nome>», con le sue istruzioni personalizzate
+// e i suoi documenti; si apre dall'Account («La mia cartella»), con l'account Veniello come «Area clienti». Le cartelle le
+// crea area-clienti/sito/tools/crea-cartelle-team.mjs (id anche in area-clienti/drive-cartelle.json).
+const CARTELLE_TEAM = {
+  N: 'https://drive.google.com/',
+  L: 'https://drive.google.com/',
+  G: 'https://drive.google.com/',
+  B: 'https://drive.google.com/',
+  E: 'https://drive.google.com/',
+};
+// la riga «La mia cartella · Drive ↗» dell'Account (niente se si è entrati senza lettera)
+const rigaCartellaMia = () => (io?.lettera && CARTELLE_TEAM[io.lettera]
+  ? h('button', { type: 'button', class: 'cl-riga', onclick: () => apriDrive(CARTELLE_TEAM[io.lettera]) }, h('span', { class: 'cl-riga-nome' }, 'La mia cartella'),
+    h('span', { class: 'cl-riga-valore' }, 'Drive', h('i', { class: 'cl-freccia cl-esce', 'aria-hidden': 'true' }, '↗')))
+  : null);
 // Su Android apre l'app Drive (se non c'è, la pagina web); altrove la pagina web (Luca 04/12). Stesso modo in sw.js per le notifiche.
 function apriDrive(url) {
   if (!/Android/i.test(navigator.userAgent)) { window.open(url, '_blank', 'noopener'); return; }
@@ -100,6 +115,8 @@ try { S.vistaCl = localStorage.getItem('clienti-vista') || (localStorage.getItem
 try { S.gruppiChiusi = new Set(JSON.parse(localStorage.getItem('clienti-gruppi-chiusi') ?? '["rifiutati"]')); } catch { S.gruppiChiusi = new Set(['rifiutati']); }
 // Conti (piano conti più chiari, 10/12): gruppi di Da incassare e della Tabella; Saldati e Non comprati chiusi la prima volta
 try { S.gruppiSoldi = new Set(JSON.parse(localStorage.getItem('conti-gruppi-chiusi') ?? '["saldati","noncomprati"]')); } catch { S.gruppiSoldi = new Set(['saldati', 'noncomprati']); }
+// Statistiche (Luca 10/12, stessa linea): la vista scelta in alto (Sito · Clienti · Servizi · Conti) si ricorda
+try { S.vistaStat = localStorage.getItem('statistiche-vista') || ''; } catch { S.vistaStat = ''; }
 try { S.persona = localStorage.getItem('persona') || ''; } catch { /* anteprima senza memoria */ }
 const $ = (s) => document.querySelector(s);
 
@@ -1402,6 +1419,12 @@ function raggruppaPerCliente(l) {
 }
 // testo in cui cerca la casella «Cerca»: anche il nome del cliente e la persona scritti nella riga (revisione del passo 3)
 const testoCercato = (c) => { const a = aziendaDi(c); return `${c.cliente} ${a.nome || ''} ${a.persona || ''} ${c.servizio} ${c.note} ${c.prossima_azione}`.toLowerCase(); };
+// Telefono (Luca 10/12): il cliente nuovo si aggiunge dalla ricerca, solo se il cliente cercato non c'è. Conta il nome (cliente
+// e persona), non note e servizi: «Mario Rossi» scritto nelle note di un altro cliente non nasconde «Aggiungi». Guarda tutti i
+// clienti, anche delle altre viste e quelli nascosti dai filtri; gli archiviati no (il modulo li riconosce dal nome e lo dice).
+const nomeCercato = (c) => { const a = aziendaDi(c); return `${c.cliente} ${a.nome || ''} ${a.persona || ''}`.toLowerCase(); };
+const clienteNuovoCercato = (q) => { const k = q.trim().toLowerCase(); return !!k && !S.clienti.some((c) => !c.archiviato && nomeCercato(c).includes(k)); };
+const aggiungiCercato = (q) => h('button', { type: 'button', class: 'cl-aggiungi lite-aggiungi-cercato', onclick: () => apriNuovoCliente(q) }, `+ Aggiungi «${q.trim()}» come nuovo cliente`);
 // I servizi (righe) con tutti i filtri. o cambia un filtro solo per contare (i numeri del pannello «Filtri»): così un numero
 // diverso da 0 porta sempre a una tabella con quei clienti. Gli archiviati non hanno vista né Situazione.
 // Telefono (passo 9): stessi filtri e stesse viste; la ricerca è la sua (L.cerca) e gli archiviati restano del computer.
@@ -2889,12 +2912,28 @@ function disegnaStatistiche() {
     perTipoPrezzo.length ? perTipoPrezzo.map(([t, v, n]) => barra(`${t} (${n})`, v, perTipoPrezzo[0][1], euro(v), false, TINTA.blu)) : h('p', { class: 'nota' }, 'Ancora nessun importo scritto.'));
 
   const [sintesi, valoreCompleti, entrate, ricorrenti, spesePerVoce, entratePerTipo, commissioni] = graficiSoldi();
-  const sezione = (titolo, ...blocchi) => h('section', { class: 'stat-sezione' }, h('h2', { class: 'stat-titolo' }, titolo), h('div', { class: 'stat-griglia' }, ...blocchi));
-  $('#vista-statistiche').replaceChildren(
-    sezione('Sito', bloccoVisite(), bloccoInstagram()),
-    sezione('Clienti', riepilogo, percorso, fonti, rifiuti, nuovi, perPersona),
-    sezione('Servizi', perTipo, cosa, pipeline, prezzi, valoreCompleti),
-    sezione('Conti', sintesi, ricorrenti, entrate, commissioni, spesePerVoce, entratePerTipo));
+  // Statistiche come le altre sezioni (Luca 10/12, «sì rifai le statistiche»): le quattro parti sono viste da scegliere in alto
+  // («Sito · Clienti · Servizi · Conti»; sul computer nella testata come in Clienti e Conti, sul telefono in una fila sopra la
+  // pagina, perché accanto al titolo non c'è posto). Prima erano una pagina sola, lunga, con quattro titoli.
+  const parti = { sito: () => [bloccoVisite(), bloccoInstagram()], clienti: () => [riepilogo, percorso, fonti, rifiuti, nuovi, perPersona],
+    servizi: () => [perTipo, cosa, pipeline, prezzi, valoreCompleti], conti: () => [sintesi, ricorrenti, entrate, commissioni, spesePerVoce, entratePerTipo] };
+  const v = vistaStat();
+  const fila = lite() ? h('div', { class: 'stat-seg', role: 'group', 'aria-label': 'Cosa vedere' }, VISTE_STAT.map(([k, nome, titolo]) => h('button', {
+    type: 'button', class: v === k ? 'scelto' : '', 'aria-pressed': String(v === k), title: titolo, onclick: () => scegliVistaStat(k) }, nome))) : null;
+  $('#vista-statistiche').replaceChildren(...[fila, h('section', { class: 'stat-sezione' }, h('div', { class: 'stat-griglia' }, ...parti[v]()))].filter(Boolean));
+  disegnaTestataPc();
+}
+// le viste di Statistiche: [chiave, nome, cosa c'è dentro (riga grigia della testata e nome passando col mouse)]
+const VISTE_STAT = [['sito', 'Sito', 'Visite del sito e contatti da Instagram'], ['clienti', 'Clienti', 'Stato, provenienza e responsabili'],
+  ['servizi', 'Servizi', 'Cosa comprano e chiedono, prezzi'], ['conti', 'Conti', 'Entrate, spese e abbonamenti']];
+const vistaStat = () => (VISTE_STAT.some(([k]) => k === S.vistaStat) ? S.vistaStat : VISTE_STAT[0][0]);
+function scegliVistaStat(k) {
+  if (vistaStat() === k) return;
+  S.vistaStat = k;
+  try { localStorage.setItem('statistiche-vista', k); } catch { /* anteprima senza memoria */ }
+  disegnaStatistiche();
+  if (lite()) disegnaLiteTesta();
+  scrollTo(0, 0);
 }
 
 /* ---------- messaggi WhatsApp (controlli di Claude) ----------
@@ -3051,18 +3090,20 @@ function disegnaTestataPc() {
   if (piu) { $('#nuovo-testo').textContent = piu[0]; b.title = piu[1]; b.setAttribute('aria-label', piu[1]); }
   const m = $('#pc-miei');
   const cl = v === 'clienti';
-  // Conti (piano conti più chiari, passo 1): «Riepilogo · Transazioni · Spese · Tabella», prima linguette sotto la testata
+  // Conti (piano conti più chiari, passo 1): «Riepilogo · Transazioni · Spese · Tabella», prima linguette sotto la testata;
+  // Statistiche (10/12): «Sito · Clienti · Servizi · Conti», prima una pagina sola
   const so = v === 'soldi' && !!S.ultimoCarico;
-  const si = cl || so || (v === 'dafare' && !!io?.lettera);
+  const st = v === 'statistiche' && !!S.ultimoCarico;
+  const si = cl || so || st || (v === 'dafare' && !!io?.lettera);
   m.hidden = !si;
   if (!si) return;
-  m.setAttribute('aria-label', cl ? 'Quali clienti vedere' : so ? 'Cosa vedere in Conti' : 'Quali task vedere');
+  m.setAttribute('aria-label', cl ? 'Quali clienti vedere' : so ? 'Cosa vedere in Conti' : st ? 'Cosa vedere in Statistiche' : 'Quali task vedere');
   // [valore, nome, nome passando col mouse]; «Miei» solo per chi è entrato con la sua lettera. Parole di Luca, come sul telefono.
   const voci = cl
     ? VISTE_CL.filter(([k]) => k !== 'miei' || io?.lettera).map(([k, nome]) => [k, nome, k === 'miei' ? `I tuoi lavori aperti (${io.lettera})` : k === 'tutti' ? 'I lavori aperti di tutti' : 'Consegnati, chiusi e fermi'])
-    : so ? VISTE_SOLDI
+    : so ? VISTE_SOLDI : st ? VISTE_STAT
       : [[false, 'Tutte', 'Le task di tutti'], [true, 'Solo mie', `Solo le tue (${io.lettera})`]];
-  const scelta = cl ? vistaCl() : so ? S.schedaGestione : L.miei;
+  const scelta = cl ? vistaCl() : so ? S.schedaGestione : st ? vistaStat() : L.miei;
   // i pulsanti si rifanno solo quando cambiano (sezione o accesso), poi si aggiornano: così il focus della tastiera non si perde
   const firma = v + ':' + voci.map((x) => x[0]).join(',');
   if (m.dataset.firma !== firma) {
@@ -3080,6 +3121,7 @@ function disegnaTestataPc() {
 function scegliVistaPc(v, val) {
   if (v === 'clienti') { scegliVistaCl(val); return; }
   if (v === 'soldi') { scegliVistaSoldi(val); return; }
+  if (v === 'statistiche') { scegliVistaStat(val); return; }
   if (L.miei === val) return;
   L.miei = val;
   try { localStorage.setItem('lite-miei', val ? '1' : '0'); } catch { /* anteprima senza memoria */ }
@@ -3266,7 +3308,9 @@ function sottotitoloDi(p) {
     const l = filtratiCl(); const n = quantiClienti(l);
     return `${n} ${n === 1 ? 'cliente' : 'clienti'}${l.length !== n && !lite() ? ` · ${l.length} servizi` : ''}${archivioCl() ? (n === 1 && l.length === 1 ? ' archiviato' : ' archiviati') : ''}`;
   }
-  return p === 'statistiche' ? 'Sito, clienti, servizi e conti' : '';
+  // Statistiche (10/12): sul telefono cosa c'è nella vista scelta; sul computer niente, perché la riga sta prima delle viste e,
+  // cambiando lunghezza, le spostava sotto il mouse (cosa c'è dentro si legge passando sopra la vista)
+  return p === 'statistiche' && lite() ? VISTE_STAT.find(([k]) => k === vistaStat())[2] : '';
 }
 function sottotitoloLite() { return sottotitoloDi(L.pagina); }
 
@@ -3729,6 +3773,8 @@ function vuotoClientiLite() {
   const q = L.cerca.trim();
   const filtri = filtriAttiviCl();
   if (q) {
+    // nessun cliente con questo nome, in nessuna vista: si aggiunge da qui (Luca 10/12)
+    if (clienteNuovoCercato(q)) return [p(`Nessun cliente con «${q}».`), aggiungiCercato(q)];
     // la ricerca non trova niente qui: dice se lo trova in un'altra vista o senza filtri, e porta lì
     const trovati = S.clienti.filter((c) => !c.archiviato && testoCercato(c).includes(q.toLowerCase()));
     const dove = trovati.some((c) => !CHIUSI.includes(c.stato)) ? 'tutti' : trovati.length ? 'chiusi' : '';
@@ -4002,18 +4048,23 @@ function schedaCliente(a, servizi) {
 }
 
 // «Nuovo cliente» del computer (piano PC 2, passo 10a): un modulo piccolo nel pannello a destra (nome, persona o città, primo
-// servizio, stato), poi la scheda del cliente. Il telefono non crea clienti: il servizio nasce come con «+ Aggiungi servizio»
+// servizio, stato), poi la scheda del cliente. Sul telefono (Luca 10/12) si apre dalla ricerca di Clienti, «+ Aggiungi «X» come
+// nuovo cliente», con il nome già scritto (iniziale), in un foglio dal basso. Il servizio nasce come con «+ Aggiungi servizio»
 // della scheda del cliente (POST /clienti, il server non cambia) e il server crea il cliente dal nome «Nome (persona)», o lo
 // collega a quello che ha già lo stesso nome (lib/aziende.js): in quel caso il modulo lo dice prima.
-function apriNuovoCliente() {
-  const nome = h('input', { type: 'text', maxlength: '150', autocomplete: 'off', placeholder: 'Es. Pizzeria Da Gino' });
+function apriNuovoCliente(iniziale = '') {
+  iniziale = typeof iniziale === 'string' ? iniziale.trim().slice(0, 150) : '';
+  const nome = h('input', { type: 'text', maxlength: '150', autocomplete: 'off', placeholder: 'Es. Pizzeria Da Gino', value: iniziale });
   const persona = h('input', { type: 'text', maxlength: '120', autocomplete: 'off', placeholder: 'Facoltativo' });
-  const servizio = h('input', { type: 'text', maxlength: '300', autocomplete: 'off', placeholder: 'Es. «Reel ogni mese», «Sito» (si può scrivere dopo)' });
+  // sul telefono più corta: quella intera si tagliava
+  const servizio = h('input', { type: 'text', maxlength: '300', autocomplete: 'off', placeholder: lite() ? 'Es. «Sito» (si può scrivere dopo)' : 'Es. «Reel ogni mese», «Sito» (si può scrivere dopo)' });
   const stato = selezione('stato', STATI, 'Contatto', '—', ETICHETTE_STATO);
   const gia = h('p', { class: 'lite-nota nc-gia', hidden: true });
   const chiaveNome = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, ' ').trim(); // come lib/aziende.js
   const esistente = () => { const k = chiaveNome(nome.value); return k ? (S.aziende || []).find((a) => chiaveNome(a.nome) === k) : null; };
-  nome.addEventListener('input', () => { const a = esistente(); gia.hidden = !a; gia.textContent = a ? `C’è già il cliente «${a.nome}»: il servizio si aggiunge ai suoi.` : ''; });
+  const controllaGia = () => { const a = esistente(); gia.hidden = !a; gia.textContent = a ? `C’è già il cliente «${a.nome}»: il servizio si aggiunge ai suoi.` : ''; };
+  nome.addEventListener('input', controllaGia);
+  controllaGia(); // anche per il nome già scritto dalla ricerca (es. un cliente archiviato, che la ricerca del telefono non mostra)
   let inCorso = false; // Invio e clic insieme non creano due clienti
   const salva = async () => {
     if (inCorso) return;
@@ -4047,13 +4098,22 @@ function apriNuovoCliente() {
       gia,
       h('div', { class: 'lite-azioni' }, h('button', { type: 'button', class: 'pulsante-primo', onclick: salva }, 'Crea il cliente'),
         h('button', { type: 'button', class: 'pulsante-quieto', onclick: () => chiudiFoglio() }, 'Annulla'))));
-  // Invio salva (come gli altri moduli del pannello)
-  radice.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT') { e.preventDefault(); salva(); } });
+  // Invio salva (come gli altri moduli del pannello). Sul telefono (10/12) l'Invio della tastiera passa al campo dopo e salva
+  // dall'ultimo: il nome arriva già scritto dalla ricerca e non deve creare il cliente prima di persona e servizio.
+  const testi = [nome, persona, servizio];
+  if (lite()) testi.forEach((i, n) => i.setAttribute('enterkeyhint', n < testi.length - 1 ? 'next' : 'done'));
+  radice.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    const n = testi.indexOf(e.target);
+    if (lite() && n >= 0 && n < testi.length - 1) testi[n + 1].focus(); else salva();
+  });
   if (mostraFoglio(radice) === false) return;
-  // con qualcosa scritto, chiudendo (×, Esc, clic fuori, Indietro) chiede prima; mentre salva il pannello non si chiude
-  foglioCambiato = () => [nome, persona, servizio].some((i) => i.value.trim()) || stato.value !== 'Contatto';
+  // con qualcosa scritto, chiudendo (×, Esc, clic fuori, Indietro) chiede prima (il nome arrivato dalla ricerca non conta);
+  // mentre salva il pannello non si chiude
+  foglioCambiato = () => nome.value.trim() !== iniziale || [persona, servizio].some((i) => i.value.trim()) || stato.value !== 'Contatto';
   foglioBloccato = () => inCorso;
-  setTimeout(() => nome.focus(), 60);
+  setTimeout(() => { nome.focus(); if (iniziale) nome.setSelectionRange(iniziale.length, iniziale.length); }, 60);
 }
 
 // Icone piccole sulla linea del tempo (Cronologia e Mappa): al posto del pallino, a tratto come le altre del gestionale.
@@ -4895,6 +4955,9 @@ function liteClienti() {
   const elenco = h('div', { class: 'lite-gruppi-cl' });
   const disegnaElenco = () => {
     const righe = raggruppaPerCliente(ordina(filtratiCl(), null));
+    // la ricerca trova altri clienti solo per note o servizi, nessuno con questo nome: «Aggiungi» in fondo (Luca 10/12);
+    // con l'elenco vuoto lo offre vuotoClientiLite
+    const nuovo = righe.length && clienteNuovoCercato(L.cerca) ? [aggiungiCercato(L.cerca)] : [];
     elenco.replaceChildren(...(righe.length ? inGruppi(righe).flatMap(({ g, righe: rr, clienti }) => {
       const chiuso = S.gruppiChiusi.has(g.k);
       const testa = h('div', { class: 'lite-gruppo-testa' }, pulsanteGruppo({ k: g.k, nome: g.nome, n: clienti, detto: dettoClienti(clienti), chiuso, tocca: () => { cambiaGruppo(g.k); vibra(); } }));
@@ -4902,11 +4965,12 @@ function liteClienti() {
       const per = new Map();
       for (const c of rr) { const k = chiaveAzienda(c); if (!per.has(k)) per.set(k, { a: aziendaDi(c), righe: [] }); per.get(k).righe.push(c); }
       return [testa, h('div', { class: 'lite-lista' }, [...per.values()].map((x) => cartaCliente(x.a, x.righe)))];
-    }) : vuotoClientiLite()));
+    }).concat(nuovo) : vuotoClientiLite()));
     const st = $('#lite-sottotitolo');
     if (st) st.textContent = sottotitoloLite();
   };
-  const cerca = h('input', { class: 'cerca lite-cerca', type: 'search', placeholder: 'Cerca un cliente', 'aria-label': 'Cerca un cliente', value: L.cerca, autocomplete: 'off', enterkeyhint: 'search', oninput: (e) => { L.cerca = e.target.value; disegnaElenco(); } });
+  // sul telefono i clienti nuovi si aggiungono da qui (Luca 10/12): la scritta lo dice (corta: «un cliente» si tagliava a 375 px)
+  const cerca = h('input', { class: 'cerca lite-cerca', type: 'search', placeholder: 'Cerca o aggiungi', 'aria-label': 'Cerca o aggiungi un cliente', value: L.cerca, autocomplete: 'off', enterkeyhint: 'search', oninput: (e) => { L.cerca = e.target.value; disegnaElenco(); } });
   // sul pulsante quanti filtri sono scelti (i nomi stanno nel foglio)
   const n = gruppiFiltriCl().scelti.length;
   const filtri = h('button', { type: 'button', class: 'lite-filtri-pulsante' + (n ? ' con-filtri' : ''), 'aria-label': n ? `Filtri: ${n} ${n === 1 ? 'scelto' : 'scelti'}` : 'Filtri', onclick: () => apriFiltriLite() },
@@ -5762,6 +5826,7 @@ function apriAccountPc() {
       h('button', { type: 'button', class: 'chiudi', 'aria-label': 'Chiudi', onclick: () => chiudiFoglio() }, '×')),
     svTitolo('Strumenti'),
     h('div', { class: 'cl-gruppo' },
+      rigaCartellaMia(), // la cartella personale su Drive (Luca 10/12)
       // la cartella «Area clienti» su Drive (sul computer si apre la pagina web)
       h('button', { type: 'button', class: 'cl-riga', onclick: () => apriDrive(DRIVE_AREA) }, h('span', { class: 'cl-riga-nome' }, 'Drive'),
         h('span', { class: 'cl-riga-valore' }, 'Area clienti', h('i', { class: 'cl-freccia cl-esce', 'aria-hidden': 'true' }, '↗'))),
@@ -5834,6 +5899,7 @@ async function apriAccount() {
       h('button', { type: 'button', class: 'chiudi', 'aria-label': 'Chiudi', onclick: () => chiudiFoglio() }, '×')),
     svTitolo('Strumenti'),
     h('div', { class: 'cl-gruppo' },
+      rigaCartellaMia(), // la cartella personale su Drive (Luca 10/12: «quando premo sul mio account, un link alla mia pagina personale su Drive»)
       svRiga('Statistiche', '', () => { chiudiFoglio(true); vaiLite('statistiche'); }),
       // la cartella «Area clienti» su Drive, dove arrivano i file mandati dai clienti (Luca 04/12), aperta con l'account Veniello
       h('button', { type: 'button', class: 'cl-riga', onclick: () => apriDrive(DRIVE_AREA) }, h('span', { class: 'cl-riga-nome' }, 'Drive'),
