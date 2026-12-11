@@ -1,0 +1,57 @@
+/* Anteprima, 11/12. Luca, sulla foto della Roadmap da computer: «non si capisce bene dove finiscono quelle di oggi e quelle
+   passate, proponi delle idee, fammele vedere graficamente. Niente colori o simboli aggiuntivi. Mi serve qualcosa che ad
+   occhio mi faccia distaccare il presente dal passato e dal futuro».
+   «In arrivo» ha tre zone (costruisci.mjs, passo 1b): .cl-z-ritardo (scadute), .cl-z-oggi, .cl-z-dopo (prossimi giorni);
+   sotto, i Completati (.cl-mappa). Si sceglie col link: ?tempo=a, b, c. Solo grigi e colori che il gestionale ha già.
+   Scelta la variante, il suo stile passa in sito/public/stile.css. */
+
+/* senza variante: come prima (niente titoli di zona, niente «Niente per oggi») */
+html:not([data-tempo]) .cl-zona-testa,
+html:not([data-tempo]) .cl-vuoto-oggi{display:none}
+
+/* ── A · Riquadro su Oggi: le cose di oggi dentro un riquadro grigio (il grigio di fondo di Da fare e Clienti), con il
+   titolo «Oggi · …» dentro, accanto alla linea. Sopra il riquadro le scadute, sotto i prossimi giorni, poi i Completati. */
+html[data-tempo="a"] .cl-zona-testa{display:none}
+html[data-tempo="a"] .cl-z-oggi{margin:14px -10px 12px;padding:2px 10px 4px;background:#1F1F1C;border-radius:14px}
+html[data-tempo="a"] .cl-z-oggi .cl-oggi{justify-content:flex-start;margin:10px 0 0;padding-left:82px;color:var(--g1)}
+html[data-tempo="a"] .cl-z-oggi .cl-oggi::before,
+html[data-tempo="a"] .cl-z-oggi .cl-oggi::after{display:none}
+html[data-tempo="a"] .cl-z-oggi .cmp-scorri>.cl-voce{background:#1F1F1C}
+html[data-tempo="a"] .cl-z-oggi .cl-voce.task .cl-punto::after,
+html[data-tempo="a"] .cl-z-oggi .cl-ic{background:#1F1F1C}
+html[data-tempo="a"] .cl-z-oggi .cl-vuoto-oggi{margin:4px 0 10px 82px}
+html[data-tempo="a"] .cl-z-dopo{margin-top:2px}
+
+/* ── B · Zone con il titolo: «In ritardo», «Oggi», «Prossimi giorni» e «Completati» come titoli a sinistra, con più spazio
+   tra una zona e l'altra; la linea si interrompe sui titoli. Scorrendo, il titolo della zona in cui si è resta fermo in alto. */
+html[data-tempo="b"] .cl-zona{margin-top:18px}
+html[data-tempo="b"] .cl-zona-testa,
+html[data-tempo="b"] .cl-z-oggi .cl-oggi{position:sticky;top:0;z-index:3;display:block;margin:0;padding:12px 0 8px;background:var(--carta);color:var(--g1);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+html[data-tempo="b"] .cl-z-oggi .cl-oggi::before,
+html[data-tempo="b"] .cl-z-oggi .cl-oggi::after{display:none}
+html[data-tempo="b"] .cl-vuoto-oggi{margin:2px 0 4px 82px}
+html[data-tempo="b"] .cl-roadmap>.cl-mappa{margin-top:40px}
+html[data-tempo="b"] .cl-roadmap .cl-mappa>.cl-titolo{position:sticky;top:0;z-index:3;margin:0;padding:8px 0 6px}
+html[data-tempo="b"] .cl-arrivo-testa{margin-bottom:0}
+
+/* ── C · Luce: oggi (e le scadute, che vanno fatte adesso) acceso e più grande; i prossimi giorni più spenti; i
+   Completati ancora più spenti. Il bersaglio dell'obiettivo resta blu. */
+html[data-tempo="c"] .cl-zona-testa{display:none}
+html[data-tempo="c"] .cl-z-oggi .cl-testo,
+html[data-tempo="c"] .cl-z-ritardo .cl-testo{color:var(--inchiostro);font-size:17.5px;font-weight:500}
+html[data-tempo="c"] .cl-z-oggi .cl-meta,
+html[data-tempo="c"] .cl-z-ritardo .cl-meta{color:var(--g2)}
+html[data-tempo="c"] .cl-z-oggi{margin-bottom:14px}
+html[data-tempo="c"] .cl-z-dopo .cl-testo{color:var(--g3)}
+html[data-tempo="c"] .cl-z-dopo .cl-meta,
+html[data-tempo="c"] .cl-z-dopo .cl-quando{color:var(--g4)}
+html[data-tempo="c"] .cl-z-dopo .cl-voce:not(.obiettivo) .cl-ic{stroke:var(--g4)}
+html[data-tempo="c"] .cl-z-dopo .cl-voce .cl-punto::after{border-color:var(--g4)}
+html[data-tempo="c"] .cl-roadmap .cl-mappa .cl-testo{color:var(--g4)}
+html[data-tempo="c"] .cl-roadmap .cl-mappa .cl-meta,
+html[data-tempo="c"] .cl-roadmap .cl-mappa .cl-quando,
+html[data-tempo="c"] .cl-roadmap .cl-mappa .cl-dett{color:var(--g4)}
+html[data-tempo="c"] .cl-roadmap .cl-mappa .cl-ic{stroke:var(--g4)}
+
+/* pagina di confronto (confronto-tempo.html): la scheda del telefono a tutta altezza */
+html[data-confronto] body.lite .lite-foglio{top:0;max-height:none;border-radius:0;border-top:0}

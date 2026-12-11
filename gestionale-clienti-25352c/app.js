@@ -4554,6 +4554,8 @@ function cronologiaCliente(a, servizio = null, giro = null) {
     const arrivo = voci.filter((v) => !passata(v)).sort((x, y) => (x.data || '9999').localeCompare(y.data || '9999'));
     const scadute = arrivo.filter((v) => v.data && v.data < oggi);
     const prossime = arrivo.filter((v) => !(v.data && v.data < oggi));
+    const adesso = prossime.filter((v) => v.data === oggi);
+    const dopo = prossime.filter((v) => v.data !== oggi);
     const quante = (l) => l.reduce((n, v) => n + (v.k === 'gruppo' ? v.righe.length : 1), 0);
     const voce = (v) => {
       const g = v.data ? giorniFa(v.data) : null;
@@ -4644,9 +4646,11 @@ function cronologiaCliente(a, servizio = null, giro = null) {
       h('div', { class: 'cl-sez-testa cl-arrivo-testa' },
         h('h3', { class: 'lite-f-titoletto cl-titolo' }, `In arrivo · ${quante(arrivo)}`), giro),
       aggiunta === 'task' ? (lite() ? moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }) : conInizio(moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }))) : null,
-      scadute.length ? h('div', { class: 'cl-linea' }, righe(scadute)) : null,
-      h('div', { class: 'cl-oggi' }, h('span', null, oggiTesto)),
-      prossime.length ? h('div', { class: 'cl-linea' }, righe(prossime)) : (scadute.length ? null : h('p', { class: 'cl-vuoto' }, 'Niente in programma.')),
+      scadute.length ? h('div', { class: 'cl-zona cl-z-ritardo' }, h('div', { class: 'cl-zona-testa' }, `In ritardo · ${scadute.length}`), h('div', { class: 'cl-linea' }, righe(scadute))) : null,
+      h('div', { class: 'cl-zona cl-z-oggi' }, h('div', { class: 'cl-oggi' }, h('span', null, oggiTesto)),
+        adesso.length ? h('div', { class: 'cl-linea' }, righe(adesso)) : h('p', { class: 'cl-vuoto cl-vuoto-oggi' }, 'Niente per oggi.')),
+      dopo.length ? h('div', { class: 'cl-zona cl-z-dopo' }, h('div', { class: 'cl-zona-testa' }, `Prossimi giorni · ${dopo.length}`), h('div', { class: 'cl-linea' }, righe(dopo)))
+        : (scadute.length || adesso.length ? null : h('p', { class: 'cl-vuoto' }, 'Niente in programma.')),
       // la Cronologia guarda solo avanti; quello che è stato fatto sta subito sotto, nella stessa linguetta Roadmap (Luca
       // 10/12 sera: tolta la riga «Passi fatti · Mappa ›», che portava alla linguetta Mappa)
     ].filter(Boolean));
