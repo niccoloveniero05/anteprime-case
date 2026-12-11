@@ -1991,7 +1991,7 @@ body.lite-clienti #lite-pagina .lite-servizio-nome{color:var(--g2)}
 .cl-dett{font-size:13.5px;line-height:1.4;color:var(--g2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .cl-voce.obiettivo .cl-testo{font-weight:600}
 .cl-mappa .cl-voce.obiettivo.raggiunto .cl-ic{stroke:var(--verde-t)}
-.cl-mappa .cl-voce.obiettivo.in-corso .cl-ic{stroke:var(--crema)}
+.cl-mappa .cl-voce.obiettivo.in-corso .cl-ic{stroke:var(--blu-t)}
 .cl-mappa .cl-voce.obiettivo.raggiunto .cl-meta{color:var(--verde2-t)}
 /* Luca 10/12 sera: linguetta «Roadmap» = Cronologia (quello che arriva) e sotto la Mappa (i passi fatti); titoli a 16 px;
    i giorni passati chiusi in una riga sola con la freccia dei gruppi di Clienti (`.gruppo-cl-freccia`, gira di 90° quando il
@@ -2225,5 +2225,8 @@ body.lite .stat-seg button.scelto{background:var(--g1);color:#0E0E0B}
 .cl-servizio-giro:focus-visible{outline:2px solid var(--g2);outline-offset:2px;border-radius:4px}
 /* il testo del servizio sulla stessa riga di base di «In arrivo» (con il centro restava 6 px più su) */
 .cl-arrivo-testa{align-items:baseline}
-/* l'obiettivo anche in «In arrivo» (Luca 11/12, «come un checkpoint»): stesso bersaglio crema dei Completati */
-.cl-crono .cl-voce.obiettivo.in-corso .cl-ic{stroke:var(--crema)}
+/* l'obiettivo anche in «In arrivo» (Luca 11/12, «come un checkpoint»). Segno scelto da Luca tra 4 varianti (11/12, «la A,
+   il rombo teniamolo per qualcos'altro»): il bersaglio, blu chiaro e più grande (16 px invece di 12, tratto 2,3); verde
+   quando l'obiettivo è raggiunto. Il rombo resta libero per altro. */
+.cl-crono .cl-voce.obiettivo.in-corso .cl-ic{stroke:var(--blu-t)}
+.cl-crono .cl-voce.obiettivo .cl-ic{width:16px;height:16px;top:2px;stroke-width:2.3}

@@ -92,8 +92,7 @@
 <!-- ANTEPRIMA: server finto con clienti inventati; si apre su Clienti -->
 <script>if (!new URLSearchParams(location.search).get('pagina')) history.replaceState(null, '', '?pagina=clienti' + location.search.replace(/^\?/, '&') + location.hash);</script>
 <script src="finto-server.js"></script>
-<!-- varianti da scegliere (11/12): ?obiettivo=a|b|c|d e apertura diretta ?apri=2&vai=obiettivo -->
-<link rel="stylesheet" href="varianti-obiettivo.css">
+<!-- apertura diretta della Roadmap di un cliente inventato: ?apri=2 (Bertelli) o ?apri=8 (Da Pino), &vai=obiettivo -->
 <script src="varianti.js"></script>
 <script src="app.js" type="module"></script>
 <!-- STRUMENTI DI PROVA: numeri verdi, righello e Ispeziona. Si tolgono nella versione pulita (o con ?etichette=0). -->
