@@ -2011,10 +2011,16 @@ body.lite-clienti #lite-pagina .lite-servizio-nome{color:var(--g2)}
 .cl-arrivo-testa .cmp-menu-tasto .cmp-icona-p svg{stroke-width:2.2}
 /* «Elimina» nel pannello rapido dell'evento (modifica), rosso tenue come «Elimina cliente» */
 .cmp-v-elimina{padding:8px 10px;margin-right:2px;background:none;border:0;color:#ff8090;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
-/* «Fatto» nel pannello dell'evento (Luca 11/12): segna l'evento come successo; verde come l'obiettivo raggiunto */
+/* «Fatto» nel pannello dell'evento (Luca 11/12): segna l'evento come successo; verde come l'obiettivo raggiunto. C'è solo
+   quando il giorno scelto è oggi o è passato; sullo stesso posto «Da rifare» per un evento già fatto */
 .cmp-v-fatto{padding:8px 10px;margin-right:2px;background:none;border:0;color:var(--verde-t);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.cmp-v-fatto[hidden]{display:none}
 /* evento passato e non segnato fatto (Luca 11/12): in «In arrivo» sopra OGGI, l'icona dello stesso rosso tenue della data */
 .cl-scheda .cl-voce.ritardo .cl-ic{stroke:#F28B82}
+/* le cose di oggi in «In arrivo» dicono «oggi», chiaro e più marcato (Luca 11/12, come in Da fare) */
+.cl-scheda .cl-voce.oggi .cl-quando{color:var(--g1);font-weight:600}
+/* eventi fatti nei Completati: calendario grigio come le altre cose passate (prima crema, come quelli in programma) */
+.cl-mappa .cl-voce.evento .cl-ic{stroke:var(--g3)}
 /* testo delle sottotask nella scheda di una task (Luca 10/12 sera): al massimo 2 righe, sotto il titolo */
 .cmp-task-dett{margin:2px 0 6px;font-size:13.5px;line-height:1.4;color:var(--g2);white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .cl-mappa .cl-voce.giorno{grid-template-columns:58px 16px minmax(0,1fr) auto}

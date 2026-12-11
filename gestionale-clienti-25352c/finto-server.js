@@ -77,6 +77,12 @@
     // cima, sopra OGGI) e una da fare; nei Completati l'obiettivo dice «· 2 da fare»
     [28, 2, 'Registrare la voce definitiva', -2, 'N', { padre_id: 20 }],
     [29, 2, 'Mandare la versione finale al cliente', 3, 'N', { padre_id: 20 }],
+    // task del cliente spuntata da Luca: nei Completati dice «Il cliente» (11/12)
+    [30, 2, 'Mandare il logo in alta qualità', -8, 'C', { fatto: 1, fatto_quando: fa(-8), fatto_da: 'L' }],
+    // Ristorante Da Pino: principale chiusa da Claude con una sottotask ancora aperta (11/12): nei Completati «Obiettivo in
+    // corso · 1 da fare», in In arrivo «sottotask di Menu di Natale»
+    [31, 8, 'Menu di Natale', -1, 'G', { fatto: 1, fatto_quando: fa(-1), fatto_da: 'Claude' }],
+    [32, 8, 'Foto dei piatti nuovi', 2, 'G', { padre_id: 31 }],
   ].map(([id, az, titolo, g, chi, altro]) => ({ ...baseTask, id, azienda_id: az, titolo, data: g == null ? '' : giorno(g), chi, ...altro }));
 
   // Agenda e spese di Conti (anteprima «Conti più chiari»): inventate anche queste
@@ -87,6 +93,9 @@
     { id: 4, data: giorno(-1), ora: '', titolo: 'Riprese in officina', tipo: 'altro', cliente_id: 2, fatto: 1, utente: 'Niccolò', creato: fa(-3) },
     // passato e non segnato fatto (11/12): nella Roadmap resta in «In arrivo», rosso, «da segnare come fatto»
     { id: 5, data: giorno(-3), ora: '10:00', titolo: 'Sopralluogo per le riprese', tipo: 'altro', cliente_id: 2, fatto: 0, utente: 'Niccolò', creato: fa(-6) },
+    // oggi (dice «oggi», «Fatto» c'è) e fra 4 giorni («Fatto» non c'è finché non arriva il giorno) (11/12)
+    { id: 6, data: giorno(0), ora: '18:00', titolo: 'Call con il titolare', tipo: 'altro', cliente_id: 2, fatto: 0, utente: 'Niccolò', creato: fa(-2) },
+    { id: 7, data: giorno(4), ora: '', titolo: 'Presentazione dello spot', tipo: 'altro', cliente_id: 2, fatto: 0, utente: 'Niccolò', creato: fa(-1) },
   ];
   const spese = [
     { id: 1, data: giorno(-40), descrizione: 'Abbonamento a uno strumento IA', centesimi: 2000, categoria: 'Software e abbonamenti', ricorrenza: 'mensile', fine: '', utente: 'Luca' },
