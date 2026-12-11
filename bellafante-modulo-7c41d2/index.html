@@ -77,12 +77,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
   <ol id="indice">
     <li><button data-v="0"><span class="num">1</span><span>Apertura e domanda 1: tipo di casa (25%)</span></button></li>
     <li><button data-v="1"><span class="num">2</span><span>Domanda 2: quando vorresti vendere (50%)</span></button></li>
-    <li><button data-v="2"><span class="num">3</span><span>Domanda 3: zona, da scrivere (75%)</span></button></li>
+    <li><button data-v="2"><span class="num">3</span><span>Domanda 3: zona, 4 scelte (75%) · NUOVA</span></button></li>
     <li><button data-v="3"><span class="num">4</span><span>Nome e telefono, già compilati da Facebook (100%)</span></button></li>
     <li><button data-v="4"><span class="num">5</span><span>Controllo prima dell'invio («intento più elevato»)</span></button></li>
     <li><button data-v="5"><span class="num">6</span><span>Grazie, con «Chiama ora»</span></button></li>
   </ol>
-  <p class="nota">Schermata 1 copiata dal modulo vero (anteprima di Meta, 11/12). Le altre sono rifatte dalle impostazioni con cui il modulo è stato pubblicato l'08/12: testi uguali, grafica simile a quella di Facebook ma non identica. Nome e telefono nella schermata 4 sono di esempio: nel modulo vero ci sono quelli del profilo di chi lo apre.</p>
+  <p class="nota">Versione 2 (11/12): la zona non si scrive più, si sceglie tra 4 risposte (la 3 è l'unica cosa cambiata; il modulo su Meta è ancora quello di prima). Schermata 1 copiata dal modulo vero (anteprima di Meta, 11/12). Le altre sono rifatte dalle impostazioni con cui il modulo è stato pubblicato l'08/12: testi uguali, grafica simile a quella di Facebook ma non identica. Nome e telefono nella schermata 4 sono di esempio: nel modulo vero ci sono quelli del profilo di chi lo apre.</p>
 </div>
 
 <div class="tel">
@@ -127,7 +127,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
       <div class="pag-step" data-p="2">
         <div class="card">
           <div class="dom">In che zona si trova?</div>
-          <div class="campo"><input id="q3" placeholder="Elce, Ponte San Giovanni, centro storico…" autocomplete="off"></div>
+          <label class="opz"><input type="radio" name="q3" value="Centro storico">Centro storico</label>
+          <label class="opz"><input type="radio" name="q3" value="Perugia, fuori dalle mura">Perugia, fuori dalle mura (Elce, XX Settembre, Monteluce…)</label>
+          <label class="opz"><input type="radio" name="q3" value="Frazioni di Perugia">Frazioni (Ponte San Giovanni, San Sisto, Castel del Piano…)</label>
+          <label class="opz"><input type="radio" name="q3" value="Fuori Perugia">Fuori Perugia (Corciano, Torgiano, Bastia…)</label>
         </div>
       </div>
 
@@ -183,7 +186,7 @@ const val = n => (document.querySelector('input[name=' + n + ']:checked') || {})
 function pronto() {
   if (p === 0) return !!val('q1');
   if (p === 1) return !!val('q2');
-  if (p === 2) return document.getElementById('q3').value.trim().length > 0;
+  if (p === 2) return !!val('q3');
   if (p === 3) return document.getElementById('nome').value.trim() && document.getElementById('telefono').value.trim();
   return true;
 }
@@ -198,7 +201,7 @@ function vai(n) {
   if (p === 4) {
     document.getElementById('r1').textContent = val('q1') || '—';
     document.getElementById('r2').textContent = val('q2') || '—';
-    document.getElementById('r3').textContent = document.getElementById('q3').value || '—';
+    document.getElementById('r3').textContent = val('q3') || '—';
     document.getElementById('r4').textContent = document.getElementById('nome').value || '—';
     document.getElementById('r5').textContent = document.getElementById('telefono').value || '—';
   }
