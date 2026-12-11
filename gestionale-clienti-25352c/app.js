@@ -4135,18 +4135,31 @@ function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = 
   if (L.roadmapServizio?.a !== a.id) L.roadmapServizio = { a: a.id, s: null };
   if (L.roadmapServizio.s && !servizi.some((c) => c.id === L.roadmapServizio.s)) L.roadmapServizio.s = null;
   const sScelto = L.roadmapServizio.s;
-  const pillole = linguetta === 'roadmap' && a.id && servizi.length > 1
+  const scegliServizio = (id) => {
+    if (L.roadmapServizio.s === id) return;
+    L.roadmapServizio.s = id;
+    const f = $('#lite-foglio');
+    const yy = f.scrollTop;
+    apriCliente(a, 'roadmap', true);
+    f.scrollTop = yy;
+  };
+  const conServizi = linguetta === 'roadmap' && a.id && servizi.length > 1;
+  // le voci: «Completo» (tutti i servizi insieme, parola di Luca) e poi i servizi, col nome corto
+  const voci = [[null, 'Completo', 'Tutti i servizi insieme'], ...servizi.map((c) => [c.id, nomeCortoServizio(c, servizi), nomeServizio(c)])];
+  // computer: le pillole, c'è spazio
+  const pillole = conServizi && !lite()
     ? h('div', { class: 'cl-pillole', role: 'tablist', 'aria-label': 'Roadmap di quale servizio' },
-      [[null, 'Tutti', 'Tutti i servizi'], ...servizi.map((c) => [c.id, nomeCortoServizio(c, servizi), nomeServizio(c)])].map(([id, nome, intero]) => h('button', {
-        type: 'button', role: 'tab', class: 'cl-pillola' + (sScelto === id ? ' scelta' : ''), 'aria-selected': String(sScelto === id), title: intero,
-        onclick: () => {
-          if (L.roadmapServizio.s === id) return;
-          L.roadmapServizio.s = id;
-          const f = $('#lite-foglio');
-          const yy = f.scrollTop;
-          apriCliente(a, 'roadmap', true);
-          f.scrollTop = yy;
-        } }, nome)))
+      voci.map(([id, nome, intero]) => h('button', { type: 'button', role: 'tab', class: 'cl-pillola' + (sScelto === id ? ' scelta' : ''),
+        'aria-selected': String(sScelto === id), title: intero, onclick: () => scegliServizio(id) }, nome)))
+    : null;
+  // telefono (Luca 11/12, sulla foto: «al posto delle pillole un pulsante, anche solo testo sottolineato, "Completo"; se si
+  // preme passa a "Sito", si ripreme e passa a "Social"; meno ingombrante»): a destra di «In arrivo», un tocco passa al
+  // servizio dopo e dall'ultimo torna a «Completo»
+  const iOra = Math.max(0, voci.findIndex(([id]) => id === sScelto));
+  const dopo = voci[(iOra + 1) % voci.length];
+  const giro = conServizi && lite()
+    ? h('button', { type: 'button', class: 'cl-servizio-giro', title: `Roadmap: ${voci[iOra][1]}. Tocca per passare a ${dopo[1]}`,
+      'aria-label': `Roadmap: ${voci[iOra][2]}. Tocca per passare a ${dopo[1]}`, onclick: () => scegliServizio(dopo[0]) }, voci[iOra][1])
     : null;
   const piu = a.id ? h('span', { class: 'cl-aggiungi-piu' }, menuAzioni([
     ['Nuova task', () => apriVeloce({ aziendaId: a.id, servizioId: L.roadmapServizio?.a === a.id ? L.roadmapServizio.s : null, ridisegna: dopoAggiunta })],
@@ -4160,7 +4173,7 @@ function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = 
     testaScheda(null, a.nome, a.persona, null, piu),
     linguette,
     pillole,
-    ...(linguetta === 'roadmap' ? [h('div', { class: 'cl-roadmap' }, cronologiaCliente(a, sScelto), mappaCliente(a, sScelto))] : schedaCliente(a, servizi))));
+    ...(linguetta === 'roadmap' ? [h('div', { class: 'cl-roadmap' }, cronologiaCliente(a, sScelto, giro), mappaCliente(a, sScelto))] : schedaCliente(a, servizi))));
   if (y != null) $('#lite-foglio').scrollTop = y;
 }
 
@@ -4454,7 +4467,8 @@ function soloSulTesto(riga, tocco) {
 // servizio = id del servizio scelto con le pillole (Roadmap per servizio, Luca 11/12): solo le sue cose, più quelle di tutto
 // il cliente (task senza servizio, o di un servizio chiuso, che non ha pillola); le date del calendario del cliente solo in
 // «Tutti»
-function cronologiaCliente(a, servizio = null) {
+// giro = il testo «Completo / Sito / Social» del telefono, a destra di «In arrivo» (apriCliente; Luca 11/12)
+function cronologiaCliente(a, servizio = null, giro = null) {
   const box = h('div', { class: 'cl-crono' });
   const tutti = serviziDi(a, true);
   const ids = new Set(tutti.map((c) => c.id));
@@ -4579,7 +4593,7 @@ function cronologiaCliente(a, servizio = null) {
       // Luca 10/12 sera: un «+» piccolo (menu Nuova task · Nuovo evento) al posto dei due pulsanti grandi; dall'11/12 sta in
       // alto a destra della scheda del cliente (apriCliente), non più qui accanto a «In arrivo»
       h('div', { class: 'cl-sez-testa cl-arrivo-testa' },
-        h('h3', { class: 'lite-f-titoletto cl-titolo' }, `In arrivo · ${quante(arrivo)}`)),
+        h('h3', { class: 'lite-f-titoletto cl-titolo' }, `In arrivo · ${quante(arrivo)}`), giro),
       aggiunta === 'task' ? (lite() ? moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }) : conInizio(moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }))) : null,
       scadute.length ? h('div', { class: 'cl-linea' }, righe(scadute)) : null,
       h('div', { class: 'cl-oggi' }, h('span', null, oggiTesto)),
