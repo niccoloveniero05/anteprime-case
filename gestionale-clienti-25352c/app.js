@@ -996,12 +996,16 @@ function apriEventoVeloce({ e = null, cid = null, nomeCliente = '', ridisegna = 
     inCorso = true;
     try {
       const m = { data, ora: ora || '', titolo: titolo.value.trim() };
-      if (e) Object.assign(e, await api('/eventi/' + e.id, { method: 'PUT', body: JSON.stringify(m) }));
+      // un evento fatto spostato a un giorno che deve ancora arrivare torna da fare (revisione 11/12: restava fatto, con una
+      // data futura, fuori da In arrivo e dall'Agenda)
+      const riapri = !!e?.fatto && data > oggiIso();
+      if (e) Object.assign(e, await api('/eventi/' + e.id, { method: 'PUT', body: JSON.stringify(riapri ? { ...m, fatto: 0 } : m) }));
       else S.eventi.push(await api('/eventi', { method: 'POST', body: JSON.stringify({ ...m, cliente_id: cid, tipo: 'altro' }) }));
       vibra();
       aggiornaTutto();
       chiudiVeloce();
       ridisegna();
+      if (riapri) avviso('Evento di nuovo da fare: il giorno deve ancora arrivare');
     } catch (err) { if (!(err instanceof Silenzioso)) avviso(err.message, true); } finally { inCorso = false; }
   };
   // «Fatto» (fatto = true) e «Da rifare» (false), con quello che c'è scritto nel pannello; un evento nuovo prima si crea (il
@@ -4079,11 +4083,27 @@ function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = 
     // Roadmap (Luca 10/12 sera; prima Cronologia e Mappa, PIANO-mappa-e-notion.md): quello che arriva e i passi fatti
     [['scheda', 'Scheda'], ['roadmap', 'Roadmap']].map(([k, nome]) => h('button', { type: 'button', role: 'tab', class: linguetta === k ? 'scelto' : '', 'aria-selected': String(linguetta === k),
       onclick: () => { if (linguetta !== k) apriCliente(a, k); } }, nome))) : null;
+  // Luca 11/12 («il tasto + per aggiungere task o evento mettilo nella scheda principale»): il «+» sta in alto a destra della
+  // scheda, sulla riga di ←, e si vede in tutte e due le linguette (prima era accanto a «In arrivo», nella Roadmap, dove
+  // andranno le pillole dei servizi, fase 5 del piano). Dopo il salvataggio si ridisegna la linguetta aperta, restando lì.
+  const dopoAggiunta = () => {
+    const f = $('#lite-foglio');
+    if (!foglioAperto() || !f.querySelector(`.cl-scheda[data-azienda="${a.id}"]`)) return;
+    const roadmap = f.querySelector('.cl-roadmap');
+    if (roadmap) { for (const b of roadmap.children) b.rinfresca?.(); return; }
+    const yy = f.scrollTop;
+    apriCliente(a, L.linguettaCliente, true);
+    f.scrollTop = yy;
+  };
+  const piu = a.id ? h('span', { class: 'cl-aggiungi-piu' }, menuAzioni([
+    ['Nuova task', () => apriVeloce({ aziendaId: a.id, ridisegna: dopoAggiunta })],
+    ['Nuovo evento', () => apriEventoVeloce({ cid: (servizi[0] || serviziDi(a, true)[0])?.id, nomeCliente: a.nome, ridisegna: dopoAggiunta })]],
+  { icona: 'piu', titolo: 'Aggiungi una task o un evento' })) : null;
   // foglio alto quasi tutto lo schermo (Luca 05/12: «la farei più grande e più ordinata»)
   // Luca 09/12 (Clienti come Da fare): la testata della task aperta, cioè ← in alto a sinistra al posto della ×, poi il nome
   // grande e sotto, in grigio, la persona o la città
-  mostraFoglio(h('div', { class: 'cl-foglio cl-scheda' },
-    testaScheda(null, a.nome, a.persona),
+  mostraFoglio(h('div', { class: 'cl-foglio cl-scheda', 'data-azienda': a.id ? String(a.id) : null },
+    testaScheda(null, a.nome, a.persona, null, piu),
     linguette,
     ...(linguetta === 'roadmap' ? [h('div', { class: 'cl-roadmap' }, cronologiaCliente(a), mappaCliente(a))] : schedaCliente(a, servizi))));
   if (y != null) $('#lite-foglio').scrollTop = y;
@@ -4093,12 +4113,13 @@ function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = 
 // chiude, oppure «‹» che torna indietro (indietro = funzione); sopra il titolo, in piccolo, dove si è (sopra = [testo, tocco]);
 // il titolo grande; sotto, in grigio, il dettaglio (persona o città). Sul computer la × in alto a destra non c'è più: si chiude
 // con ←, Esc o un clic fuori, come la task aperta.
-function testaScheda(indietro, titolo, sotto = '', sopra = null) {
+// destra = quello che sta in alto a destra, sulla stessa riga di ← (11/12: il «+» della scheda del cliente)
+function testaScheda(indietro, titolo, sotto = '', sopra = null, destra = null) {
   return [
     h('div', { class: 'cmp-det-barra' },
       h('button', { type: 'button', class: 'cmp-det-indietro', 'aria-label': indietro ? 'Torna indietro' : 'Chiudi', title: indietro ? 'Torna indietro' : 'Chiudi',
         onclick: indietro || (() => chiudiFoglio()) }, indietro ? '‹' : '←'),
-      h('span', { class: 'cmp-det-spazio' })),
+      h('span', { class: 'cmp-det-spazio' }), destra),
     sopra ? (sopra[1] ? h('button', { type: 'button', class: 'cmp-det-sopra', onclick: sopra[1] }, sopra[0], h('i', { class: 'cl-freccia', 'aria-hidden': 'true' }, '›'))
       : h('p', { class: 'cmp-det-sopra' }, sopra[0])) : null,
     h('h2', { class: 'cmp-det-titolo cl-scheda-titolo' }, titolo),
@@ -4327,6 +4348,27 @@ function puntoCrono(k) {
   if (ICONE_CRONO[k]) p.innerHTML = `<svg class="cl-ic" viewBox="0 0 24 24" focusable="false">${ICONE_CRONO[k]}</svg>`;
   return p;
 }
+// Luca 11/12 («la parte cliccabile di ogni task ridimensionala: si finisce per premerci per sbaglio toccando la zona nera a
+// destra»): sul telefono una riga della Roadmap risponde solo fino a poco dopo la fine del suo testo (titolo, riga grigia,
+// nota: la riga più lunga); il vuoto a destra non apre niente e non si illumina. Sul computer la riga resta tutta
+// cliccabile (col mouse non succede e a destra compaiono i pulsanti); Invio da tastiera vale sempre (detail = 0).
+// La riga del giorno chiuso no: lì a destra c'è la freccia.
+const MARGINE_TOCCO = 24;
+function destraTesto(riga) {
+  let destra = 0;
+  for (const n of riga.querySelectorAll('.cl-cosa > :is(.cl-testo, .cl-meta, .cl-dett)')) {
+    const r = document.createRange();
+    r.selectNodeContents(n);
+    destra = Math.max(destra, r.getBoundingClientRect().right);
+  }
+  return destra;
+}
+function soloSulTesto(riga, tocco) {
+  const fuori = (x) => lite() && destraTesto(riga) > 0 && x > destraTesto(riga) + MARGINE_TOCCO;
+  riga.addEventListener('pointerdown', (e) => riga.classList.toggle('fuori', fuori(e.clientX)));
+  riga.addEventListener('click', (e) => { if (e.detail !== 0 && fuori(e.clientX)) return; tocco(); });
+  return riga;
+}
 
 // Linea del tempo del cliente (Luca 05/12).
 function cronologiaCliente(a) {
@@ -4423,7 +4465,7 @@ function cronologiaCliente(a) {
           bottone('Completata', 'completata', () => compitoFatto(v.t, cambiato), 'si'))
         : h('span', { class: 'cmp-pc-az cl-pc-az' }, bottone('Da rifare: riapri la task', 'rifai', rifai));
       el = h(tocco && !pc ? 'button' : 'div', { type: tocco && !pc ? 'button' : null, class: `cl-voce ${v.k}` + (v.sub ? ' sub' : '') + (ritardo ? ' ritardo' : '') + (diOggi ? ' oggi' : '') + (chi === 'C' ? ' cliente' : '') + (pc ? ' con-az' : ''),
-        onclick: tocco, role: pc && tocco ? 'button' : null, tabindex: pc && tocco ? '0' : null,
+        role: pc && tocco ? 'button' : null, tabindex: pc && tocco ? '0' : null,
         onkeydown: pc && tocco ? (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) { e.preventDefault(); tocco(); } } : null },
         h('span', { class: 'cl-quando' }, v.data ? (diOggi ? 'oggi' : giornoCrono(v.data)) : '—'),
         puntoCrono(v.k),
@@ -4433,6 +4475,8 @@ function cronologiaCliente(a) {
           h('span', { class: 'cl-testo' }, testo),
           h('span', { class: 'cl-meta' }, [chi ? CHI_COMPITO[chi] || chi : '', meta + (!ritardo ? '' : v.k === 'evento' ? ' · da segnare come fatto' : ' · scaduta')].filter(Boolean).join(' · '))),
         az);
+      // il tocco vale solo sul testo, non sul vuoto a destra (Luca 11/12, soloSulTesto)
+      if (tocco) soloSulTesto(el, tocco);
       // swipe come in Da fare: a sinistra Archivia / Completata, a destra Modifica; sulle completate «Da rifare»
       if (v.k === 'task') {
         // swipe = archivia subito (Luca 09/12); se non si salva (senza rete) la riga torna al suo posto (controllo 09/12)
@@ -4447,14 +4491,10 @@ function cronologiaCliente(a) {
     const oggiTesto = 'Oggi · ' + new Date().toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
     // replaceChildren scriverebbe «null» al posto dei pezzi mancanti: si tolgono prima
     box.replaceChildren(...[
-      // Luca 10/12 sera («Aggiungi task e evento meno invasivo, un + da qualche parte e poi scegli»; il gestionale lo tiene
-      // aggiornato Claude, a mano è il ripiego): al posto dei due pulsanti grandi in fondo, un «+» piccolo accanto a
-      // «In arrivo» con il menu Nuova task · Nuovo evento; il modulo dell'evento si apre subito sotto
+      // Luca 10/12 sera: un «+» piccolo (menu Nuova task · Nuovo evento) al posto dei due pulsanti grandi; dall'11/12 sta in
+      // alto a destra della scheda del cliente (apriCliente), non più qui accanto a «In arrivo»
       h('div', { class: 'cl-sez-testa cl-arrivo-testa' },
-        h('h3', { class: 'lite-f-titoletto cl-titolo' }, `In arrivo · ${quante(arrivo)}`),
-        menuAzioni([['Nuova task', () => apriVeloce({ aziendaId: a.id, ridisegna: cambiato })],
-          ['Nuovo evento', () => apriEventoVeloce({ cid: (serviziDi(a)[0] || tutti[0])?.id, nomeCliente: a.nome, ridisegna: cambiato })]],
-          { icona: 'piu', titolo: 'Aggiungi una task o un evento' })),
+        h('h3', { class: 'lite-f-titoletto cl-titolo' }, `In arrivo · ${quante(arrivo)}`)),
       aggiunta === 'task' ? (lite() ? moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }) : conInizio(moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }))) : null,
       scadute.length ? h('div', { class: 'cl-linea' }, righe(scadute)) : null,
       h('div', { class: 'cl-oggi' }, h('span', null, oggiTesto)),
@@ -4482,7 +4522,14 @@ function mappaCliente(a) {
   // l'ultima mappa letta si mostra subito, intanto si rilegge
   const leggi = () => {
     errore = false;
-    api(`/aziende/${a.id}/mappa`).then((d) => { a.mappaLetta = Array.isArray(d) ? d : []; if (box.isConnected) disegna(); })
+    // arrivata la mappa si ridisegna anche «In arrivo»: una sottotask di una principale chiusa da più di 30 giorni trova lì
+    // il nome della principale («sottotask di …», revisione 11/12)
+    api(`/aziende/${a.id}/mappa`).then((d) => {
+      a.mappaLetta = Array.isArray(d) ? d : [];
+      if (!box.isConnected) return;
+      disegna();
+      box.parentElement?.querySelector(':scope > .cl-crono:not(.cl-mappa)')?.rinfresca?.();
+    })
       .catch(() => { errore = true; if (box.isConnected) disegna(); });
   };
   // una task riaperta («Da rifare») chiusa da più di 30 giorni non è tra le task della pagina: ci entra, così compare in Da fare
@@ -4539,11 +4586,13 @@ function mappaCliente(a) {
   };
   // pallino arancione davanti al titolo: completata da Claude e non ancora vista (Luca 09/12)
   const pallino = (t) => (fattaDaClaudeNuova(t) ? h('i', { class: 'cmp-claude', title: 'Completata da Claude', 'aria-label': 'Completata da Claude' }) : null);
-  const rigaPasso = (t, sub = false) => h('button', { type: 'button', class: 'cl-voce passo' + (sub ? ' sub' : '') + (t.chi === 'C' ? ' cliente' : ''), onclick: () => apriCompito(t, ridisegna) },
+  // il tocco vale solo sul testo, non sul vuoto a destra (Luca 11/12, soloSulTesto)
+  const rigaPasso = (t, sub = false) => soloSulTesto(h('button', { type: 'button', class: 'cl-voce passo' + (sub ? ' sub' : '') + (t.chi === 'C' ? ' cliente' : '') },
     h('span', { class: 'cl-quando' }, quando(t) ? giornoCrono(quando(t)) : '—'),
     puntoCrono('fatta'),
     // Luca 10/12 sera: chi se ne è occupato sta sotto il titolo, sopra la nota
-    h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)), chiLha(t) ? h('span', { class: 'cl-meta' }, chiLha(t)) : null, dett(t)));
+    h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)), chiLha(t) ? h('span', { class: 'cl-meta' }, chiLha(t)) : null, dett(t))),
+  () => apriCompito(t, ridisegna));
   const rigaObiettivo = (v) => {
     const { t, passi } = v.o;
     const n = passi.length;
@@ -4553,31 +4602,36 @@ function mappaCliente(a) {
     const aperte = sottotaskAperte(t).length;
     const raggiunto = !!t.fatto && !aperte;
     return [
-      h('button', { type: 'button', class: 'cl-voce obiettivo' + (raggiunto ? ' raggiunto' : ' in-corso'), onclick: () => apriCompito(t, ridisegna) },
+      soloSulTesto(h('button', { type: 'button', class: 'cl-voce obiettivo' + (raggiunto ? ' raggiunto' : ' in-corso') },
         h('span', { class: 'cl-quando' }, v.data ? giornoCrono(v.data) : '—'),
         puntoCrono('obiettivo'),
         h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)),
           h('span', { class: 'cl-meta' }, [raggiunto ? 'Obiettivo raggiunto' : 'Obiettivo in corso', n ? `${n} ${n === 1 ? 'completato' : 'completati'}` : '',
             aperte ? `${aperte} da fare` : ''].filter(Boolean).join(' · ')), dett(t))),
+      () => apriCompito(t, ridisegna)),
       ...passi.map((x) => rigaPasso(x, true)),
     ];
   };
   // evento fatto o anteprima mandata. L'evento si tocca (11/12): si apre il suo pannello, con «Da rifare» se è stato segnato
   // fatto per sbaglio (prima, passati i 5 secondi dell'«Annulla», non si poteva più riaprire né correggere)
-  const rigaTappa = (v) => h(v.k === 'evento' ? 'button' : 'div', { type: v.k === 'evento' ? 'button' : null, class: 'cl-voce ' + v.k,
-    onclick: v.k === 'evento' ? () => apriEventoVeloce({ e: v.e, nomeCliente: a.nome, ridisegna }) : null },
-    h('span', { class: 'cl-quando' }, giornoCrono(v.data)),
-    puntoCrono(v.k),
-    h('span', { class: 'cl-cosa' },
-      h('span', { class: 'cl-testo' }, v.k === 'evento' ? maiuscola(v.e.titolo) + (v.e.ora ? ` · ${v.e.ora}` : '') : `Anteprima ${v.x.nome || ''} inviata`.replace(/\s+/g, ' ')),
-      h('span', { class: 'cl-meta' }, v.k === 'evento' ? 'evento' : nomeServizio(v.c))));
+  const rigaTappa = (v) => {
+    const r = h(v.k === 'evento' ? 'button' : 'div', { type: v.k === 'evento' ? 'button' : null, class: 'cl-voce ' + v.k },
+      h('span', { class: 'cl-quando' }, giornoCrono(v.data)),
+      puntoCrono(v.k),
+      h('span', { class: 'cl-cosa' },
+        h('span', { class: 'cl-testo' }, v.k === 'evento' ? maiuscola(v.e.titolo) + (v.e.ora ? ` · ${v.e.ora}` : '') : `Anteprima ${v.x.nome || ''} inviata`.replace(/\s+/g, ' ')),
+        h('span', { class: 'cl-meta' }, v.k === 'evento' ? 'evento' : nomeServizio(v.c))));
+    return v.k === 'evento' ? soloSulTesto(r, () => apriEventoVeloce({ e: v.e, nomeCliente: a.nome, ridisegna })) : r;
+  };
   // Luca 10/12 sera: un giorno passato sta chiuso in una riga sola, con i titoli (prima gli obiettivi, poi i passi, gli
   // eventi e le anteprime: i primi due e «+N») e quanti passi; la freccia (la stessa dei gruppi di Clienti) apre e chiude.
   // Aperto, la riga dice solo quanti sono e sotto tornano le righe di sempre. Oggi resta aperto senza riga in più.
   const ORDINE_VOCI = { obiettivo: 0, passo: 1, evento: 2, anteprima: 3 };
   const titoloVoce = (v) => (v.k === 'obiettivo' ? titoloDi(v.o.t) : v.k === 'passo' ? titoloDi(v.t) : v.k === 'evento' ? maiuscola(v.e.titolo)
     : `Anteprima ${v.x.nome || ''} inviata`.replace(/\s+/g, ' '));
-  const passiDi = (v) => (v.k === 'obiettivo' ? v.o.passi : v.k === 'passo' ? [v.t] : []);
+  // un obiettivo senza passi fatti (principale chiusa da Claude, sottotask aperte) conta la principale: così il giorno si
+  // chiude e conta giusto (revisione 11/12)
+  const passiDi = (v) => (v.k === 'obiettivo' ? (v.o.passi.length ? v.o.passi : v.o.t.fatto ? [v.o.t] : []) : v.k === 'passo' ? [v.t] : []);
   const rigaGiorno = (g, riga) => {
     const aperto = giorniAperti.has(g.giorno);
     const titoli = [...g.voci].sort((x, y) => ORDINE_VOCI[x.k] - ORDINE_VOCI[y.k]).map(titoloVoce);

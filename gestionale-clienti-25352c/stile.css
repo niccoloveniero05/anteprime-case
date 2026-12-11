@@ -2009,6 +2009,10 @@ body.lite-clienti #lite-pagina .lite-servizio-nome{color:var(--g2)}
 .cl-arrivo-testa{align-items:center;margin:6px 2px 4px}
 .cl-arrivo-testa .cl-titolo{margin:0}
 .cl-arrivo-testa .cmp-menu-tasto .cmp-icona-p svg{stroke-width:2.2}
+/* dall'11/12 il «+» sta in alto a destra della scheda del cliente, sulla riga di ← (Luca: «mettilo nella scheda principale») */
+.cl-aggiungi-piu .cmp-menu-tasto .cmp-icona-p svg{stroke-width:2.2}
+/* righe della Roadmap sul telefono: il tocco sul vuoto a destra del testo non apre e non illumina la riga (Luca 11/12) */
+button.cl-voce.fuori:active{background:none}
 /* «Elimina» nel pannello rapido dell'evento (modifica), rosso tenue come «Elimina cliente» */
 .cmp-v-elimina{padding:8px 10px;margin-right:2px;background:none;border:0;color:#ff8090;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 /* «Fatto» nel pannello dell'evento (Luca 11/12): segna l'evento come successo; verde come l'obiettivo raggiunto. C'è solo

@@ -111,7 +111,7 @@
     ['#lite-foglio .cl-modulo-sez:not([hidden])', '13', 'Scheda del cliente: il modulo aperto da «Modifica» (o da «+ Aggiungi servizio»)'],
     ['#lite-foglio .cl-elimina', '13a', '«Elimina cliente»: per sempre solo chi non ha mai comprato niente; chi ha comprato si archivia'],
     ['.cl-roadmap', '14', 'Scheda del cliente › Roadmap: in alto «In arrivo» (era la Cronologia) col «+» per task ed evento, sotto «Completati» (era la Mappa); titoli a 16 px (prova sull’Officina Bertelli)'],
-    ['.cl-arrivo-testa .cmp-menu-tasto', '14c', '«+»: apre il menu Nuova task · Nuovo evento (al posto dei due pulsanti grandi)'],
+    ['.cl-aggiungi-piu .cmp-menu-tasto', '14c', '«+»: apre il menu Nuova task · Nuovo evento; dall’11/12 sta in alto a destra della scheda, in tutte e due le linguette'],
     ['.cl-mappa .cl-voce.giorno', '14a', 'Un giorno passato con più cose, chiuso: i titoli (prima gli obiettivi, i primi due e «+N») e quanti sono; la freccia apre e chiude. Un giorno con una cosa sola non ha la tendina (11/12). Oggi resta aperto'],
     ['.cl-roadmap .cl-altro:not([hidden])', '14b', '«… Mostra altro»: la nota lunga è tagliata a 3 righe con l’ultima sfumata; un tocco la apre tutta'],
     // ritocchi dell'11/12 («ogni stato della task con i suoi segnalini»)
