@@ -4175,6 +4175,46 @@ function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = 
     pillole,
     ...(linguetta === 'roadmap' ? [h('div', { class: 'cl-roadmap' }, cronologiaCliente(a, sScelto, giro), mappaCliente(a, sScelto))] : schedaCliente(a, servizi))));
   if (y != null) $('#lite-foglio').scrollTop = y;
+  const roadmap = $('#lite-foglio .cl-roadmap');
+  if (roadmap) pontiRoadmap(roadmap);
+}
+
+// Luca 11/12, sulla foto («al posto di ripetere il checkpoint collega il checkpoint sotto con una linea che si spezza se
+// incontra testo e poi riprende»): la linea del tempo della Roadmap è una sola, da «In arrivo» ai Completati. Tra un blocco
+// di righe e il successivo (riga OGGI, titolo «Completati», mesi) un pezzo di linea, il «ponte», va dal fondo dell'ultima
+// riga alla cima della prima del blocco dopo; dove c'è testo nella colonna della linea (il titolo «Completati») la linea si
+// interrompe, perché il titolo le sta sopra col suo fondo. Le righe ai capi di un ponte non tagliano la loro linea al pallino
+// (classi cl-ponte-giu e cl-ponte-su). Si ridisegna quando cambia qualcosa nelle due parti o l'altezza della Roadmap.
+function pontiRoadmap(roadmap) {
+  let attesa = 0;
+  const disegna = () => {
+    attesa = 0;
+    if (!roadmap.isConnected) return;
+    for (const p of roadmap.querySelectorAll(':scope > .cl-ponte')) p.remove();
+    for (const r of roadmap.querySelectorAll('.cl-ponte-giu, .cl-ponte-su')) r.classList.remove('cl-ponte-giu', 'cl-ponte-su');
+    const base = roadmap.getBoundingClientRect();
+    const blocchi = [...roadmap.querySelectorAll('.cl-linea')].filter((b) => b.querySelector('.cl-punto'));
+    for (let i = 0; i + 1 < blocchi.length; i++) {
+      const fine = [...blocchi[i].querySelectorAll('.cl-punto')].pop();
+      const inizio = blocchi[i + 1].querySelector('.cl-punto');
+      const sopra = fine.closest('.cl-voce');
+      const sotto = inizio.closest('.cl-voce');
+      if (!sopra || !sotto) continue;
+      sopra.classList.add('cl-ponte-giu');
+      sotto.classList.add('cl-ponte-su');
+      const rp = fine.getBoundingClientRect();
+      const da = sopra.getBoundingClientRect().bottom - base.top;
+      const a = sotto.getBoundingClientRect().top - base.top;
+      if (a - da < 1) continue;
+      roadmap.append(h('span', { class: 'cl-ponte', 'aria-hidden': 'true', style: `left:${rp.left + rp.width / 2 - base.left}px;top:${da}px;height:${a - da}px` }));
+    }
+  };
+  // un attimo dopo il cambiamento (setTimeout e non requestAnimationFrame: così si disegna anche con la pagina in secondo piano)
+  const presto = () => { if (!attesa) attesa = setTimeout(disegna, 30); };
+  const mo = new MutationObserver(presto);
+  for (const parte of roadmap.querySelectorAll(':scope > .cl-crono')) mo.observe(parte, { childList: true, subtree: true });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(presto).observe(roadmap);
+  presto();
 }
 
 // Testata delle schede del cliente e del servizio (Luca 09/12, come la task aperta di Da fare): in alto a sinistra «←» che
@@ -4712,7 +4752,10 @@ function mappaCliente(a, servizio = null) {
     return [
       soloSulTesto(h('button', { type: 'button', class: 'cl-voce obiettivo' + (raggiunto ? ' raggiunto' : ' in-corso') },
         h('span', { class: 'cl-quando' }, v.data ? giornoCrono(v.data) : '—'),
-        puntoCrono('obiettivo'),
+        // Luca 11/12: l'obiettivo aperto ha il bersaglio in «In arrivo» (alla sua data) e qui non lo ripete: la linea che
+        // scende da lì passa e basta. Quello raggiunto (o chiuso da Claude con sottotask aperte) in «In arrivo» non c'è e qui
+        // tiene il suo segno
+        !t.fatto ? h('span', { class: 'cl-punto senza', 'aria-hidden': 'true' }) : puntoCrono('obiettivo'),
         h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)),
           h('span', { class: 'cl-meta' }, [raggiunto ? 'Obiettivo raggiunto' : 'Obiettivo in corso', n ? `${n} ${n === 1 ? 'completato' : 'completati'}` : '',
             aperte ? `${aperte} da fare` : ''].filter(Boolean).join(' · ')), dett(t))),

@@ -2230,3 +2230,13 @@ body.lite .stat-seg button.scelto{background:var(--g1);color:#0E0E0B}
    quando l'obiettivo è raggiunto. Il rombo resta libero per altro. */
 .cl-crono .cl-voce.obiettivo.in-corso .cl-ic{stroke:var(--blu-t)}
 .cl-crono .cl-voce.obiettivo .cl-ic{width:16px;height:16px;top:2px;stroke-width:2.3}
+/* Roadmap con una linea sola (Luca 11/12, «collega il checkpoint sotto con una linea che si spezza se incontra testo e poi
+   riprende»): i ponti tra un blocco di righe e il successivo (pontiRoadmap in app.js), lo stesso grigio della linea; il
+   titolo «Completati» sta sopra la linea col suo fondo, così lì si interrompe; le righe ai capi di un ponte non tagliano la
+   loro linea al pallino; l'obiettivo aperto nei Completati non ha segno (il bersaglio sta in «In arrivo») */
+.cl-roadmap{position:relative}
+.cl-ponte{position:absolute;width:1px;background:var(--linea-forte);transform:translateX(-50%);pointer-events:none}
+.cl-roadmap .cl-mappa>.cl-titolo{position:relative;z-index:1;background:var(--carta)}
+.cl-roadmap .cl-voce.cl-ponte-giu .cl-punto::before{bottom:-9px}
+.cl-roadmap .cl-voce.cl-ponte-su .cl-punto::before{top:-9px}
+.cl-punto.senza::after{display:none}
