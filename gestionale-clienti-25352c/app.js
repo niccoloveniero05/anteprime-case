@@ -1980,10 +1980,13 @@ function disegnaTabella() {
     const a = aziendaDi(c);
     const seguito = seguiti.has(c.id);
     const consegna = consegnaVicina(c);
-    return h('tr', { tabindex: '0', class: [seguito ? 'seguito' : '', inizio ? 'inizio' : '', fine ? 'fine' : ''].filter(Boolean).join(' ') || null, onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) apriServizio(c); } },
-      // la scheda del servizio del telefono, nel pannello a destra (piano PC 2, passo 7); il nome del cliente apre la scheda del
-      // cliente, Scheda · Cronologia (passo 8; senza cliente collegato resta il servizio, come la carta del telefono)
-      h('td', { class: 'c-cliente', onclick: () => apriServizio(c), title: 'Apri il servizio' },
+    // Luca 11/12 («aggiorna anche la versione pc con la roadmap»): come la carta del telefono, la riga del cliente apre la
+    // scheda del cliente (Scheda · Roadmap) e non più quella del servizio; le righe «↳ servizio» sotto aprono il loro
+    // servizio. Senza cliente collegato resta il servizio, come sul telefono.
+    const apri = () => (!seguito && a.id ? apriCliente(a) : apriServizio(c));
+    return h('tr', { tabindex: '0', class: [seguito ? 'seguito' : '', inizio ? 'inizio' : '', fine ? 'fine' : ''].filter(Boolean).join(' ') || null, onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) apri(); } },
+      // nel pannello a destra la scheda del cliente del telefono (piano PC 2, passo 8; prima la riga apriva il servizio, passo 7)
+      h('td', { class: 'c-cliente', onclick: apri, title: !seguito && a.id ? 'Apri il cliente' : 'Apri il servizio' },
         h('div', { class: 'nome' + segno(c, 'cliente') },
           seguito ? h('span', { class: 'nome-seguito' }, '↳ ' + nomeServizio(c))
             : a.id ? h('span', { class: 'nome-cl', role: 'button', tabindex: '0', title: 'Apri il cliente',
@@ -1997,7 +2000,7 @@ function disegnaTabella() {
           : seguito ? null : h('div', { class: 'sotto' + segno(c, 'servizio') }, nomeServizio(c))),
       // la prima riga del cliente apre la sua Cronologia (piano PC 2, passo 8); una riga con la sola consegna apre il servizio
       h('td', { class: 'c-passo' + (!seguito || consegna ? ' modificabile' : ''), onclick: !seguito ? () => (a.id ? apriCliente(a, 'roadmap') : apriServizio(c)) : consegna ? () => apriServizio(c) : null,
-        title: !seguito ? (a.id ? 'Cronologia del cliente' : 'Apri il servizio') : consegna ? 'Apri il servizio' : null }, cellaPasso(c, !seguito)),
+        title: !seguito ? (a.id ? 'Roadmap del cliente' : 'Apri il servizio') : consegna ? 'Apri il servizio' : null }, cellaPasso(c, !seguito)),
       h('td', { class: 'c-msg modificabile', onclick: (e) => rapido(c, 'msg', e.currentTarget), title: 'Ultimo messaggio: tocca per cambiarlo' }, cellaMsg(c)),
       h('td', { class: 'c-stato modificabile', onclick: (e) => rapido(c, 'stato', e.currentTarget), title: 'Cambia stato' },
         statoLite(c, { aCapo: true }), c.acquistato === 'Rifiutato' && !CON_ESITO[c.stato] ? h('div', { class: 'piccolo' }, 'Rifiutato') : null),
