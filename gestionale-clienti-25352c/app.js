@@ -799,10 +799,17 @@ function apriNuovoCompito() {
 // per un collaboratore; 2) orologio = scadenza; 3) chi la fa (al posto della stellina di Google: per noi serve di più).
 // Vale per una task nuova (+), una sottotask (padreId) e per modificare una task (t).
 let chiudiVeloce = () => {};
-function apriVeloce({ t = null, aziendaId = null, padreId = null, ridisegna = () => {} } = {}) {
+function apriVeloce({ t = null, aziendaId = null, padreId = null, servizioId = null, ridisegna = () => {} } = {}) {
   chiudiVeloce();
   const vv = window.visualViewport;
   let scelta = t ? (t.promemoria ? { p: t.chi } : { a: t.azienda_id }) : aziendaId ? { a: aziendaId } : null;
+  // Roadmap per servizio (Luca 11/12): per i clienti con più servizi la task principale dice di quale servizio è (di
+  // partenza quello della pillola scelta nella Roadmap); le sottotask no, prendono quello della principale
+  let servizio = t ? t.servizio_id || null : servizioId;
+  const serviziScelta = () => {
+    const a = scelta?.a && !padreId && !t?.padre_id && !t?.promemoria ? (S.aziende || []).find((x) => x.id === scelta.a) : null;
+    return a ? serviziDi(a) : [];
+  };
   let chi = t ? t.chi || '' : io?.lettera || '';
   let data = t?.data || '';
   let ora = t?.ora || '';
@@ -824,8 +831,11 @@ function apriVeloce({ t = null, aziendaId = null, padreId = null, ridisegna = ()
   const aggiorna = () => {
     salvaBtn.classList.toggle('pronto', pronto());
     const chip = (testo, togli) => h('span', { class: 'cmp-v-chip' }, testo, togli ? h('button', { type: 'button', 'aria-label': 'Togli', onclick: togli }, '×') : null);
+    const servizi = serviziScelta();
+    if (servizio && !servizi.some((c) => c.id === servizio)) servizio = null; // cliente cambiato o servizio chiuso
     etichette.replaceChildren(...[
       scelta ? chip(nomeScelta()) : null,
+      servizi.length > 1 ? sceltaServizio(servizi, servizio, (id) => { servizio = id; }) : null,
       data ? chip(testoScadenza(data) + (ora ? `, ${ora}` : ''), () => { data = ''; ora = ''; giorno.value = ''; orario.value = ''; aggiorna(); }) : null,
       // dopo la data, l'orario (Luca 09/12): un tocco su «+ Ora» apre l'orologio del telefono
       data && !ora ? h('button', { type: 'button', class: 'cmp-v-chip cmp-v-chip-ora', onclick: apriOra }, '+ Ora') : null,
@@ -900,9 +910,10 @@ function apriVeloce({ t = null, aziendaId = null, padreId = null, ridisegna = ()
     inCorso = true;
     try {
       const m = { titolo: titolo.value.trim(), testo: dettagli.value.trim(), data, ora: data ? ora : '' };
-      if (t) await salvaCompito(t, t.promemoria ? { ...m, chi: scelta.p } : { ...m, chi });
+      const sv = serviziScelta().length > 1 ? { servizio_id: servizio } : {};
+      if (t) await salvaCompito(t, t.promemoria ? { ...m, chi: scelta.p } : { ...m, chi, ...sv });
       else if (scelta.p) await salvaCompito(null, { promemoria: true, chi: scelta.p, ...m });
-      else await salvaCompito(null, { azienda_id: scelta.a, chi, ...(padreId ? { padre_id: padreId } : {}), ...m });
+      else await salvaCompito(null, { azienda_id: scelta.a, chi, ...(padreId ? { padre_id: padreId } : {}), ...m, ...sv });
       vibra();
       chiudiVeloce();
       dopoCompiti();
@@ -972,6 +983,12 @@ function apriEventoVeloce({ e = null, cid = null, nomeCliente = '', ridisegna = 
   const etichette = h('div', { class: 'cmp-v-etichette' });
   const salvaBtn = h('button', { type: 'button', class: 'cmp-v-salva' }, 'Salva');
   const fattoBtn = e?.fatto ? null : h('button', { type: 'button', class: 'cmp-v-fatto', hidden: true }, 'Fatto');
+  // Roadmap per servizio (Luca 11/12): per i clienti con più servizi l'evento dice di quale servizio è (di partenza quello
+  // della pillola scelta nella Roadmap, o il primo); un evento è sempre di un servizio, niente «Tutto il cliente»
+  let servizioEv = e?.cliente_id || cid;
+  const cEv = (S.clienti || []).find((x) => x.id === servizioEv);
+  const serviziEv = cEv ? serviziDi(aziendaDi(cEv)) : [];
+  const conServizio = (m) => (serviziEv.length > 1 && servizioEv && servizioEv !== e?.cliente_id ? { ...m, cliente_id: servizioEv } : m);
   const rifaiBtn = e?.fatto ? h('button', { type: 'button', class: 'cmp-v-fatto' }, 'Da rifare') : null;
   const pronto = () => !!titolo.value.trim();
   const aggiorna = () => {
@@ -980,6 +997,7 @@ function apriEventoVeloce({ e = null, cid = null, nomeCliente = '', ridisegna = 
     const chip = (testo, togli) => h('span', { class: 'cmp-v-chip' }, testo, togli ? h('button', { type: 'button', 'aria-label': 'Togli', onclick: togli }, '×') : null);
     etichette.replaceChildren(...[
       nomeCliente ? chip(nomeCliente) : null,
+      serviziEv.length > 1 ? sceltaServizio(serviziEv, servizioEv, (id) => { servizioEv = id; }, false) : null,
       data ? chip(testoScadenza(data) + (ora ? `, ${ora}` : ''), () => { data = ''; ora = ''; giorno.value = ''; orario.value = ''; aggiorna(); })
         : h('button', { type: 'button', class: 'cmp-v-chip cmp-v-chip-ora', onclick: () => scegli(giorno) }, '+ Giorno'),
       data && !ora ? h('button', { type: 'button', class: 'cmp-v-chip cmp-v-chip-ora', onclick: () => scegli(orario) }, '+ Ora') : null,
@@ -992,15 +1010,15 @@ function apriEventoVeloce({ e = null, cid = null, nomeCliente = '', ridisegna = 
   const salva = async () => {
     if (inCorso || !pronto()) return;
     if (!data) { avviso('Scegli il giorno', true); scegli(giorno); return; }
-    if (!e && !cid) { avviso('Questo cliente non ha servizi a cui legare l’evento', true); return; }
+    if (!e && !servizioEv) { avviso('Questo cliente non ha servizi a cui legare l’evento', true); return; }
     inCorso = true;
     try {
-      const m = { data, ora: ora || '', titolo: titolo.value.trim() };
+      const m = conServizio({ data, ora: ora || '', titolo: titolo.value.trim() });
       // un evento fatto spostato a un giorno che deve ancora arrivare torna da fare (revisione 11/12: restava fatto, con una
       // data futura, fuori da In arrivo e dall'Agenda)
       const riapri = !!e?.fatto && data > oggiIso();
       if (e) Object.assign(e, await api('/eventi/' + e.id, { method: 'PUT', body: JSON.stringify(riapri ? { ...m, fatto: 0 } : m) }));
-      else S.eventi.push(await api('/eventi', { method: 'POST', body: JSON.stringify({ ...m, cliente_id: cid, tipo: 'altro' }) }));
+      else S.eventi.push(await api('/eventi', { method: 'POST', body: JSON.stringify({ ...m, cliente_id: servizioEv, tipo: 'altro' }) }));
       vibra();
       aggiornaTutto();
       chiudiVeloce();
@@ -1015,12 +1033,12 @@ function apriEventoVeloce({ e = null, cid = null, nomeCliente = '', ridisegna = 
     if (inCorso) return;
     if (!pronto()) { avviso('Scrivi la descrizione', true); titolo.focus(); return; }
     if (!data) { avviso('Scegli il giorno', true); scegli(giorno); return; }
-    if (!e && !cid) { avviso('Questo cliente non ha servizi a cui legare l’evento', true); return; }
+    if (!e && !servizioEv) { avviso('Questo cliente non ha servizi a cui legare l’evento', true); return; }
     inCorso = true;
     try {
-      const m = { data, ora: ora || '', titolo: titolo.value.trim() };
+      const m = conServizio({ data, ora: ora || '', titolo: titolo.value.trim() });
       let ev = e;
-      if (!ev) { ev = await api('/eventi', { method: 'POST', body: JSON.stringify({ ...m, cliente_id: cid, tipo: 'altro' }) }); S.eventi.push(ev); }
+      if (!ev) { ev = await api('/eventi', { method: 'POST', body: JSON.stringify({ ...m, cliente_id: servizioEv, tipo: 'altro' }) }); S.eventi.push(ev); }
       if (await segnaEvento(ev, fatto, ridisegna, e ? m : {})) chiudiVeloce();
       else if (!e) { chiudiVeloce(); aggiornaTutto(); ridisegna(); }
     } catch (err) { if (!(err instanceof Silenzioso)) avviso(err.message, true); } finally { inCorso = false; }
@@ -1123,6 +1141,20 @@ function apriCompito(t, ridisegnaLista, inModifica = false) {
       h('button', { type: 'button', class: 'cmp-aggiungi', onclick: () => apriVeloce({ aziendaId: t.azienda_id, padreId: t.id, ridisegna: dentro }) }, '+ Sottotask'));
     const riga = (nome, valore, tocco = null) => h(tocco ? 'button' : 'div', { type: tocco ? 'button' : null, class: 'cl-riga', onclick: tocco },
       h('span', { class: 'cl-riga-nome' }, nome), h('span', { class: 'cl-riga-valore' }, valore, tocco ? h('i', { class: 'cl-freccia' }, '›') : null));
+    // Roadmap per servizio (Luca 11/12): per i clienti con più servizi la task dice di quale servizio è. Sulla principale
+    // aperta un tocco apre le scelte (i servizi e «Tutto il cliente»); la sottotask mostra quello della principale.
+    const serviziCl = a && !t.promemoria ? serviziDi(a) : [];
+    const sid = servizioTask(t, a?.mappaLetta || []);
+    const sScelto = serviziCl.find((c) => c.id === sid);
+    const nomeSid = !sid ? 'Tutto il cliente' : sScelto ? nomeServizio(sScelto) : 'Servizio chiuso';
+    const cambiaServizio = async (id) => {
+      if (id === sid) return;
+      try { await salvaCompito(t, { servizio_id: id }); vibra(); dentro(); } catch (e) { if (!(e instanceof Silenzioso)) avviso(e.message, true); }
+    };
+    const righeServizio = serviziCl.length < 2 ? [] : t.padre_id || chiusa
+      ? [riga('Servizio', nomeSid + (t.padre_id ? ' · come la principale' : ''))]
+      : svRigaScelta('Servizio', nomeSid, () => [...serviziCl.map((c) => svOpzione(nomeServizio(c), c.id === sid, () => cambiaServizio(c.id))),
+        svOpzione('Tutto il cliente', !sid, () => cambiaServizio(null))]);
     const barra = h('div', { class: 'cmp-det-barra' },
       h('button', { type: 'button', class: 'cmp-det-indietro', 'aria-label': sotto ? 'Torna indietro' : 'Chiudi', title: sotto ? 'Torna indietro' : 'Chiudi', onclick: torna }, sotto ? '‹' : '←'),
       h('span', { class: 'cmp-det-spazio' }),
@@ -1140,7 +1172,8 @@ function apriCompito(t, ridisegnaLista, inModifica = false) {
         riga(t.promemoria ? 'Per' : 'Chi', t.promemoria ? PERSONE[t.chi] || t.chi : t.chi ? CHI_COMPITO[t.chi] || t.chi : 'nessuno'),
         // una task chiusa non è «in ritardo»: la data senza il rosso
         riga('Scadenza', !t.data ? 'nessuna' : chiusa ? dataCorta(t.data) + (t.ora ? `, ${t.ora}` : '') : quandoCompito(t)),
-        a && !t.promemoria ? riga('Cliente', a.nome, () => apriCliente(a)) : null),
+        a && !t.promemoria ? riga('Cliente', a.nome, () => apriCliente(a)) : null,
+        ...righeServizio),
       det || !chiusa ? h('div', { class: 'cmp-det-dettagli' }, iconaPiccola('righe'),
         det ? h('p', { class: 'cmp-det-testo' }, det) : h('button', { type: 'button', class: 'cmp-det-aggiungi', onclick: modificala }, 'Aggiungi dettagli')) : null,
       t.promemoria || t.padre_id || chiusa ? null : h('h3', { class: 'lite-f-titoletto cmp-det-sez' }, figlie.length ? `Sottotask · ${figlie.length}` : 'Sottotask'),
@@ -4095,9 +4128,30 @@ function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = 
     apriCliente(a, L.linguettaCliente, true);
     f.scrollTop = yy;
   };
+  // Roadmap per servizio (Luca 11/12, «metti un tasto per scegliere che Roadmap vedere: servizio singolo A, B o insieme»,
+  // PIANO-mappa-e-notion.md fase 5): per i clienti con più servizi, sotto «Scheda | Roadmap», le pillole «Tutti · A · B».
+  // La scelta resta finché si guarda questo cliente (aprendo un altro cliente, o chiudendo la scheda, torna «Tutti»); la
+  // usano anche il «+» (servizio di partenza della task o dell'evento nuovi).
+  if (L.roadmapServizio?.a !== a.id) L.roadmapServizio = { a: a.id, s: null };
+  if (L.roadmapServizio.s && !servizi.some((c) => c.id === L.roadmapServizio.s)) L.roadmapServizio.s = null;
+  const sScelto = L.roadmapServizio.s;
+  const pillole = linguetta === 'roadmap' && a.id && servizi.length > 1
+    ? h('div', { class: 'cl-pillole', role: 'tablist', 'aria-label': 'Roadmap di quale servizio' },
+      [[null, 'Tutti', 'Tutti i servizi'], ...servizi.map((c) => [c.id, nomeCortoServizio(c, servizi), nomeServizio(c)])].map(([id, nome, intero]) => h('button', {
+        type: 'button', role: 'tab', class: 'cl-pillola' + (sScelto === id ? ' scelta' : ''), 'aria-selected': String(sScelto === id), title: intero,
+        onclick: () => {
+          if (L.roadmapServizio.s === id) return;
+          L.roadmapServizio.s = id;
+          const f = $('#lite-foglio');
+          const yy = f.scrollTop;
+          apriCliente(a, 'roadmap', true);
+          f.scrollTop = yy;
+        } }, nome)))
+    : null;
   const piu = a.id ? h('span', { class: 'cl-aggiungi-piu' }, menuAzioni([
-    ['Nuova task', () => apriVeloce({ aziendaId: a.id, ridisegna: dopoAggiunta })],
-    ['Nuovo evento', () => apriEventoVeloce({ cid: (servizi[0] || serviziDi(a, true)[0])?.id, nomeCliente: a.nome, ridisegna: dopoAggiunta })]],
+    ['Nuova task', () => apriVeloce({ aziendaId: a.id, servizioId: L.roadmapServizio?.a === a.id ? L.roadmapServizio.s : null, ridisegna: dopoAggiunta })],
+    ['Nuovo evento', () => apriEventoVeloce({ cid: (L.roadmapServizio?.a === a.id && L.roadmapServizio.s) || (servizi[0] || serviziDi(a, true)[0])?.id,
+      nomeCliente: a.nome, ridisegna: dopoAggiunta })]],
   { icona: 'piu', titolo: 'Aggiungi una task o un evento' })) : null;
   // foglio alto quasi tutto lo schermo (Luca 05/12: «la farei più grande e più ordinata»)
   // Luca 09/12 (Clienti come Da fare): la testata della task aperta, cioè ← in alto a sinistra al posto della ×, poi il nome
@@ -4105,7 +4159,8 @@ function apriCliente(a, linguetta = L.linguettaCliente || 'scheda', ridisegno = 
   mostraFoglio(h('div', { class: 'cl-foglio cl-scheda', 'data-azienda': a.id ? String(a.id) : null },
     testaScheda(null, a.nome, a.persona, null, piu),
     linguette,
-    ...(linguetta === 'roadmap' ? [h('div', { class: 'cl-roadmap' }, cronologiaCliente(a), mappaCliente(a))] : schedaCliente(a, servizi))));
+    pillole,
+    ...(linguetta === 'roadmap' ? [h('div', { class: 'cl-roadmap' }, cronologiaCliente(a, sScelto), mappaCliente(a, sScelto))] : schedaCliente(a, servizi))));
   if (y != null) $('#lite-foglio').scrollTop = y;
 }
 
@@ -4348,6 +4403,31 @@ function puntoCrono(k) {
   if (ICONE_CRONO[k]) p.innerHTML = `<svg class="cl-ic" viewBox="0 0 24 24" focusable="false">${ICONE_CRONO[k]}</svg>`;
   return p;
 }
+// Roadmap per servizio (Luca 11/12, gestionale/PIANO-mappa-e-notion.md, fase 5): il servizio sta sulla task principale
+// (`servizio_id`, vuoto = tutto il cliente); una sottotask prende quello della sua principale, cercata tra le task della
+// pagina e, se serve, nella mappa letta del cliente. Principale non trovata = tutto il cliente.
+function servizioTask(t, altre = []) {
+  if (!t) return null;
+  if (!t.padre_id) return t.servizio_id || null;
+  const p = (S.compiti || []).find((y) => y.id === t.padre_id) || altre.find((y) => y.id === t.padre_id);
+  return p?.servizio_id || null;
+}
+// nome corto di un servizio (pillole della Roadmap, etichetta dei pannelli): il tipo («Sito», «Social»…); se due servizi
+// del cliente hanno lo stesso tipo, o non ce l'hanno, il nome scritto nel servizio
+function nomeCortoServizio(c, servizi) {
+  const b = tipoBreve(c);
+  return b && servizi.filter((x) => tipoBreve(x) === b).length === 1 ? b : String(c.servizio || nomeServizio(c)).slice(0, 28);
+}
+// etichetta-menu dei pannelli rapidi per scegliere il servizio: un elenco del telefono (Indietro e la scelta li gestisce
+// il telefono); conTutti = c'è anche «Tutto il cliente» (le task sì, gli eventi no: un evento è sempre di un servizio)
+function sceltaServizio(servizi, attuale, cambia, conTutti = true) {
+  const s = h('select', { class: 'cmp-v-chip cmp-v-servizio', 'aria-label': 'Servizio', title: 'Di quale servizio' },
+    ...(conTutti ? [h('option', { value: '' }, 'Tutto il cliente')] : []),
+    ...servizi.map((c) => h('option', { value: String(c.id) }, nomeCortoServizio(c, servizi))));
+  s.value = attuale ? String(attuale) : conTutti ? '' : String(servizi[0]?.id || '');
+  s.addEventListener('change', () => cambia(s.value ? Number(s.value) : null));
+  return s;
+}
 // Luca 11/12 («la parte cliccabile di ogni task ridimensionala: si finisce per premerci per sbaglio toccando la zona nera a
 // destra»): sul telefono una riga della Roadmap risponde solo fino a poco dopo la fine del suo testo (titolo, riga grigia,
 // nota: la riga più lunga); il vuoto a destra non apre niente e non si illumina. Sul computer la riga resta tutta
@@ -4371,10 +4451,15 @@ function soloSulTesto(riga, tocco) {
 }
 
 // Linea del tempo del cliente (Luca 05/12).
-function cronologiaCliente(a) {
+// servizio = id del servizio scelto con le pillole (Roadmap per servizio, Luca 11/12): solo le sue cose, più quelle di tutto
+// il cliente (task senza servizio, o di un servizio chiuso, che non ha pillola); le date del calendario del cliente solo in
+// «Tutti»
+function cronologiaCliente(a, servizio = null) {
   const box = h('div', { class: 'cl-crono' });
   const tutti = serviziDi(a, true);
   const ids = new Set(tutti.map((c) => c.id));
+  const conPillola = new Set(serviziDi(a).map((c) => c.id));
+  const vale = (s) => !servizio || !s || s === servizio || !conPillola.has(s);
   // date del calendario che vede il cliente nella sua area: si leggono una volta, quando si apre la Cronologia
   let calendario = a.calendarioLetto || null;
   if (!calendario) {
@@ -4399,12 +4484,12 @@ function cronologiaCliente(a) {
     // sotto le sue sottotask rientrate, e il gruppo andava alla data più urgente: una sottotask scaduta portava sopra OGGI anche
     // la principale e le sottotask future, con le date in disordine (8, 16, 9, 14 dic). Ora sopra OGGI ci sono solo le cose
     // scadute e ogni sottotask dice di quale task è («sottotask di …»). I gruppi restano in Da fare e nei Completati.
-    for (const t of compitiDi(a.id)) voci.push({ k: 'task', data: t.data || '', t });
+    for (const t of compitiDi(a.id)) if (vale(servizioTask(t, a.mappaLetta || []))) voci.push({ k: 'task', data: t.data || '', t });
     for (const t of (S.compiti || []).filter((x) => x.azienda_id === a.id && x.fatto && !x.archiviato)) voci.push({ k: 'fatta', data: (t.fatto_quando || '').slice(0, 10), t });
-    for (const e of S.eventi.filter((x) => ids.has(x.cliente_id))) voci.push({ k: 'evento', data: e.data, e });
-    for (const r of calendario) voci.push({ k: 'calendario', data: r.data, r });
-    for (const c of serviziDi(a)) if (c.scadenza && !CHIUSI.includes(c.stato)) voci.push({ k: 'consegna', data: c.scadenza, c });
-    for (const c of tutti) for (const x of lista(c, 'anteprime')) if (/^\d{4}-\d{2}-\d{2}/.test(String(x.data || ''))) voci.push({ k: 'anteprima', data: String(x.data).slice(0, 10), c, x });
+    for (const e of S.eventi.filter((x) => ids.has(x.cliente_id) && vale(x.cliente_id))) voci.push({ k: 'evento', data: e.data, e });
+    if (!servizio) for (const r of calendario) voci.push({ k: 'calendario', data: r.data, r });
+    for (const c of serviziDi(a)) if (c.scadenza && !CHIUSI.includes(c.stato) && vale(c.id)) voci.push({ k: 'consegna', data: c.scadenza, c });
+    for (const c of tutti) if (vale(c.id)) for (const x of lista(c, 'anteprime')) if (/^\d{4}-\d{2}-\d{2}/.test(String(x.data || ''))) voci.push({ k: 'anteprima', data: String(x.data).slice(0, 10), c, x });
     // Luca 11/12 («ogni stato della task con i suoi segnalini»): un evento passato che nessuno ha segnato fatto finiva tra
     // i Completati come se fosse successo, mentre in Conti → Agenda lo stesso evento è rosso «in ritardo». Adesso resta qui,
     // sopra la riga OGGI, rosso e «da segnare come fatto», finché non si segna Fatto (pannello dell'evento) o si sposta.
@@ -4512,10 +4597,13 @@ function cronologiaCliente(a) {
 // Ci sono anche le task completate da sole (passi singoli), gli eventi fatti e le anteprime mandate; le archiviate no
 // («non serve più» non è un passo fatto). Le task si leggono solo qui (GET /aziende/:id/mappa, anche oltre i 30 giorni di
 // /compiti): all'avvio l'app non carica niente in più. Solo lettura: un tocco apre la task (chiusa = in sola lettura).
-function mappaCliente(a) {
+// servizio: come in cronologiaCliente (pillole della Roadmap, Luca 11/12)
+function mappaCliente(a, servizio = null) {
   const box = h('div', { class: 'cl-crono cl-mappa' });
   const tutti = serviziDi(a, true);
   const ids = new Set(tutti.map((c) => c.id));
+  const conPillola = new Set(serviziDi(a).map((c) => c.id));
+  const vale = (s) => !servizio || !s || s === servizio || !conPillola.has(s);
   let errore = false;
   // giorni passati aperti con la freccia (Luca 10/12 sera): restano aperti finché la scheda è aperta
   const giorniAperti = new Set();
@@ -4689,6 +4777,8 @@ function mappaCliente(a) {
     }
     const voci = [];
     for (const o of obiettivi.values()) {
+      // pillola di un servizio: solo gli obiettivi di quel servizio (e quelli di tutto il cliente)
+      if (!vale(o.t.servizio_id || null)) continue;
       // una principale completata senza passi è un passo singolo; se ha ancora sottotask aperte (chiusa da Claude, che chiude
       // solo quella) resta un obiettivo in corso, con «· N da fare» (11/12)
       if (!o.passi.length) {
@@ -4703,8 +4793,8 @@ function mappaCliente(a) {
     for (const t of singoli) voci.push({ k: 'passo', data: quando(t), t });
     const oggi = oggiIso();
     // solo gli eventi segnati fatti: quelli passati e non segnati stanno in «In arrivo», rossi (Luca 11/12)
-    for (const e of S.eventi.filter((x) => ids.has(x.cliente_id) && x.fatto)) voci.push({ k: 'evento', data: e.data, e });
-    for (const c of tutti) for (const x of lista(c, 'anteprime')) if (/^\d{4}-\d{2}-\d{2}/.test(String(x.data || ''))) voci.push({ k: 'anteprima', data: String(x.data).slice(0, 10), c, x });
+    for (const e of S.eventi.filter((x) => ids.has(x.cliente_id) && x.fatto && vale(x.cliente_id))) voci.push({ k: 'evento', data: e.data, e });
+    for (const c of tutti) if (vale(c.id)) for (const x of lista(c, 'anteprime')) if (/^\d{4}-\d{2}-\d{2}/.test(String(x.data || ''))) voci.push({ k: 'anteprima', data: String(x.data).slice(0, 10), c, x });
     voci.sort((x, y) => (y.data || '').localeCompare(x.data || ''));
     const mesi = [];
     for (const v of voci) {
@@ -4728,7 +4818,9 @@ function mappaCliente(a) {
     };
     // il numero conta tutto quello che sta qui: task completate, eventi fatti e anteprime mandate (11/12: prima solo le task,
     // e segnando fatto un evento il numero restava fermo)
-    const fatti = tutte.filter((t) => t.fatto).length + voci.filter((v) => v.k === 'evento' || v.k === 'anteprima').length;
+    // contato sulle voci mostrate, così con una pillola dice quanti sono di quel servizio (fase 5): ogni passo, ogni
+    // principale fatta, ogni evento fatto e ogni anteprima
+    const fatti = voci.reduce((n, v) => n + (v.k === 'obiettivo' ? v.o.passi.length + (v.o.t.fatto ? 1 : 0) : 1), 0);
     box.replaceChildren(...[
       // Luca 10/12 sera: «Completati e basta, senza passi»
       h('h3', { class: 'lite-f-titoletto cl-titolo' }, `Completati · ${fatti}`),
@@ -6057,6 +6149,8 @@ function chiudiFoglio(forza = false, daStoria = false) {
   f.style.transform = '';
   foglioCambiato = () => false;
   foglioBloccato = () => false;
+  // la pillola del servizio scelta nella Roadmap vale finché la scheda resta aperta (Luca 11/12, fase 5)
+  L.roadmapServizio = null;
   // chiuso dal codice: si toglie la voce della storia (se sopra non resta aperto un pannello o un menu)
   if (!daStoria) togliVoceStoria();
   // una notifica toccata con il foglio aperto: i dati si rileggono adesso

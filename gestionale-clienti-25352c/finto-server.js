@@ -33,7 +33,7 @@
     [6, 6, 'Landing page per l’estate', 'Anteprima / prova', 'G', -3, 'noi', {}],
     [7, 7, 'Riprese in palestra per 4 reel', 'Contatto', 'B', -3, 'cliente', {}],
     [8, 8, 'Sito con il menu', 'In lavorazione', 'L', -1, 'cliente', { scadenza: giorno(-2), acquistato: 'Servizio singolo', valore: 700, pagamento: 'Pagato' }],
-    [9, 8, 'Social: post e storie', 'In attesa del cliente', 'G', -6, 'noi', { acquistato: 'Abbonamento Presenza', valore: 430, mesi_pagati: mese(-1) }],
+    [9, 8, 'Social: post e storie', 'In attesa del cliente', 'G', -6, 'noi', { acquistato: 'Abbonamento Presenza', valore: 430, mesi_pagati: mese(-1), anteprime: JSON.stringify([{ nome: 'post di Natale', data: giorno(-2), link: '' }]) }],
     [10, 9, 'Campagna Google Ads', 'In lavorazione', 'E', -12, 'noi', { acquistato: 'Servizio singolo', valore: 300 }],
     [11, 10, 'Render 3D del negozio', 'Anteprima / prova', 'N', -15, 'noi', { acquistato: 'Rifiutato', valore: 350 }],
     [12, 11, 'Sito vetrina', 'Consegnato', 'L', -20, 'noi', { acquistato: 'Servizio singolo', valore: 800, pagamento: 'Pagato in parte' }],
@@ -46,7 +46,7 @@
     ultimo_messaggio: giorno(msg), ultimo_da: da, ...altro, incassi: altro.pagamento === 'Pagato in parte' ? JSON.stringify([{ data: giorno(-3), importo: Math.round((altro.valore || 0) / 2), nota: 'Acconto' }]) : '[]' }));
 
   const baseTask = { testo: '', fatto: 0, fatto_quando: '', fatto_da: '', autore: 'L', da_claude: 0, visto: 1, creato: fa(-5), aggiornato: fa(-1),
-    archiviato: 0, padre_id: null, promemoria: 0, avvisato: '', preferiti: '', ora: '' };
+    archiviato: 0, padre_id: null, promemoria: 0, avvisato: '', preferiti: '', ora: '', servizio_id: null };
   // [id, cliente, titolo, giorni da oggi (null = senza data), chi, altro]
   const compiti = [
     [1, 1, 'Mandare la v3 del sito', -4, 'G', {}],
@@ -58,8 +58,9 @@
     [7, 5, 'Richiamare per il preventivo', 8, 'L', {}],
     [8, 6, 'Chiedere com’è andata la demo', 1, 'G', {}],
     [9, 7, 'Fissare il giorno delle riprese', -1, 'B', {}],
-    [10, 8, 'Caricare il menu sul sito', 0, 'L', {}],
-    [11, 8, 'Mandare il calendario dei post', 4, 'G', {}],
+    // Roadmap per servizio (11/12): Ristorante Da Pino ha due servizi, Sito (8) e Social (9); la 33 vale per tutto il cliente
+    [10, 8, 'Caricare il menu sul sito', 0, 'L', { servizio_id: 8 }],
+    [11, 8, 'Mandare il calendario dei post', 4, 'G', { servizio_id: 9 }],
     [12, 14, 'Mandare il promemoria per i testi', 6, 'L', {}],
     [13, 14, 'Testi della cantina', 10, 'C', {}],
     [14, 11, 'Consegnare il sito', -20, 'L', { fatto: 1, fatto_quando: fa(-20), fatto_da: 'L' }],
@@ -81,8 +82,9 @@
     [30, 2, 'Mandare il logo in alta qualità', -8, 'C', { fatto: 1, fatto_quando: fa(-8), fatto_da: 'L' }],
     // Ristorante Da Pino: principale chiusa da Claude con una sottotask ancora aperta (11/12): nei Completati «Obiettivo in
     // corso · 1 da fare», in In arrivo «sottotask di Menu di Natale»
-    [31, 8, 'Menu di Natale', -1, 'G', { fatto: 1, fatto_quando: fa(-1), fatto_da: 'Claude' }],
+    [31, 8, 'Menu di Natale', -1, 'G', { fatto: 1, fatto_quando: fa(-1), fatto_da: 'Claude', servizio_id: 8 }],
     [32, 8, 'Foto dei piatti nuovi', 2, 'G', { padre_id: 31 }],
+    [33, 8, 'Fattura di dicembre', 5, 'N', {}],
   ].map(([id, az, titolo, g, chi, altro]) => ({ ...baseTask, id, azienda_id: az, titolo, data: g == null ? '' : giorno(g), chi, ...altro }));
 
   // Agenda e spese di Conti (anteprima «Conti più chiari»): inventate anche queste
@@ -96,6 +98,8 @@
     // oggi (dice «oggi», «Fatto» c'è) e fra 4 giorni («Fatto» non c'è finché non arriva il giorno) (11/12)
     { id: 6, data: giorno(0), ora: '18:00', titolo: 'Call con il titolare', tipo: 'altro', cliente_id: 2, fatto: 0, utente: 'Niccolò', creato: fa(-2) },
     { id: 7, data: giorno(4), ora: '', titolo: 'Presentazione dello spot', tipo: 'altro', cliente_id: 2, fatto: 0, utente: 'Niccolò', creato: fa(-1) },
+    // Ristorante Da Pino, servizio Social (11/12, Roadmap per servizio)
+    { id: 8, data: giorno(2), ora: '11:00', titolo: 'Shooting per i post di Natale', tipo: 'altro', cliente_id: 9, fatto: 0, utente: 'Giuseppe', creato: fa(-1) },
   ];
   const spese = [
     { id: 1, data: giorno(-40), descrizione: 'Abbonamento a uno strumento IA', centesimi: 2000, categoria: 'Software e abbonamenti', ricorrenza: 'mensile', fine: '', utente: 'Luca' },

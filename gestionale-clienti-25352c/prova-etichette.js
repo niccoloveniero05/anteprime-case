@@ -118,7 +118,10 @@
     ['.cl-crono:not(.cl-mappa) .cl-voce.evento.ritardo', '14d', 'Evento passato e non segnato fatto: resta in «In arrivo», sopra OGGI, rosso; toccalo e premi «Fatto» (prima finiva nei Completati come se fosse fatto)'],
     ['.cl-mappa .cl-voce.obiettivo.in-corso', '14e', 'Obiettivo in corso: quanti passi completati e quanti ancora da fare (le task da fare stanno in cima, in «In arrivo»)'],
     ['.cmp-v-fatto:not([hidden])', '14f', '«Fatto»: segna l’evento come successo (c’è solo se il giorno è oggi o passato); va nei Completati, con «Annulla» per 5 secondi. Su un evento fatto, toccato nei Completati, qui c’è «Da rifare»'],
-    ['.cl-crono:not(.cl-mappa) .cl-voce.oggi', '14g', 'Le cose di oggi dicono «oggi» al posto della data, come in Da fare']
+    ['.cl-crono:not(.cl-mappa) .cl-voce.oggi', '14g', 'Le cose di oggi dicono «oggi» al posto della data, come in Da fare'],
+    // Roadmap per servizio (11/12, fase 5): prova su Ristorante Da Pino (Sito e Social)
+    ['#lite-foglio .cl-pillole', '14h', 'Roadmap per servizio: «Tutti · Sito · Social» (solo per i clienti con più servizi). Le task senza servizio stanno in tutte le viste'],
+    ['.cmp-v-servizio', '14i', 'Di quale servizio è la task o l’evento (di partenza la pillola scelta); nella scheda della task la riga «Servizio»']
   ];
 
   var ATTESA_LENTA = 150;     /* ogni quanto si ricontrolla se un elemento è nascosto (ms) */
