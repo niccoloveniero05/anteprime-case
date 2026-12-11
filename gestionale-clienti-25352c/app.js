@@ -4524,6 +4524,7 @@ function cronologiaCliente(a, servizio = null, giro = null) {
       let tocco = null;
       let el = null;
       let scorri = null;
+      let obiettivo = false;
       if (v.k === 'task') {
         testo = titoloDi(v.t);
         chi = v.t.chi || '';
@@ -4531,7 +4532,12 @@ function cronologiaCliente(a, servizio = null, giro = null) {
         // la sottotask dice di quale task è («sottotask di …»)
         const padre = v.t.padre_id && !v.sub
           ? (S.compiti || []).find((y) => y.id === v.t.padre_id) || (a.mappaLetta || []).find((y) => y.id === v.t.padre_id) : null;
-        meta = v.t.padre_id ? (padre ? `sottotask di ${titoloDi(padre)}` : 'sottotask') : 'da fare';
+        // Luca 11/12 («l'obiettivo è il punto di arrivo, come un checkpoint: sono i più importanti»): una principale con
+        // sottotask è un obiettivo anche qui, col segno dell'obiettivo, alla sua data dopo i suoi passi
+        obiettivo = !v.t.padre_id && [...(S.compiti || []), ...(a.mappaLetta || [])].some((x) => x.padre_id === v.t.id && !x.archiviato);
+        const daFare = obiettivo ? sottotaskAperte(v.t).length : 0;
+        meta = obiettivo ? 'obiettivo' + (daFare ? ` · ${daFare} da fare` : '')
+          : v.t.padre_id ? (padre ? `sottotask di ${titoloDi(padre)}` : 'sottotask') : 'da fare';
         tocco = () => apriCompito(v.t, cambiato); // Luca 09/12: un tocco apre la task, come ovunque
       } else if (v.k === 'fatta') {
         testo = titoloDi(v.t);
@@ -4563,11 +4569,11 @@ function cronologiaCliente(a, servizio = null, giro = null) {
         ? h('span', { class: 'cmp-pc-az cl-pc-az' }, bottone('Modifica', 'modifica', tocco), bottone('Archivia: non serve più', 'archivia', () => compitoArchiviato(v.t, cambiato)),
           bottone('Completata', 'completata', () => compitoFatto(v.t, cambiato), 'si'))
         : h('span', { class: 'cmp-pc-az cl-pc-az' }, bottone('Da rifare: riapri la task', 'rifai', rifai));
-      el = h(tocco && !pc ? 'button' : 'div', { type: tocco && !pc ? 'button' : null, class: `cl-voce ${v.k}` + (v.sub ? ' sub' : '') + (ritardo ? ' ritardo' : '') + (diOggi ? ' oggi' : '') + (chi === 'C' ? ' cliente' : '') + (pc ? ' con-az' : ''),
+      el = h(tocco && !pc ? 'button' : 'div', { type: tocco && !pc ? 'button' : null, class: `cl-voce ${v.k}` + (obiettivo ? ' obiettivo in-corso' : '') + (v.sub ? ' sub' : '') + (ritardo ? ' ritardo' : '') + (diOggi ? ' oggi' : '') + (chi === 'C' ? ' cliente' : '') + (pc ? ' con-az' : ''),
         role: pc && tocco ? 'button' : null, tabindex: pc && tocco ? '0' : null,
         onkeydown: pc && tocco ? (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) { e.preventDefault(); tocco(); } } : null },
         h('span', { class: 'cl-quando' }, v.data ? (diOggi ? 'oggi' : giornoCrono(v.data)) : '—'),
-        puntoCrono(v.k),
+        puntoCrono(obiettivo ? 'obiettivo' : v.k),
         h('span', { class: 'cl-cosa' },
           // Luca 09/12 (Clienti come Da fare): chi la fa per nome nella riga grigia («Luca · da fare»), non più la lettera
           // in grassetto prima del titolo
