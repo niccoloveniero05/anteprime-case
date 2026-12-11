@@ -73,6 +73,10 @@
     [25, 2, 'Mandare il preventivo', -12, 'L', { fatto: 1, fatto_quando: fa(-12), fatto_da: 'L' }],
     [26, 2, 'Rivedere i testi con il cliente', 0, 'N', { fatto: 1, fatto_quando: fa(0), fatto_da: 'N', testo: 'Chiamata di mezz’ora con il titolare. Tolta la frase sui prezzi: preferisce che i clienti chiamino per un preventivo.\nIl finale resta con il numero dell’officina e l’indirizzo, scritti grandi.\nDa cambiare anche la musica: vuole qualcosa di meno allegro, più «da garage».\nLa voce resta quella provvisoria finché non sceglie tra le due proposte.' }],
     [27, 2, 'Aggiornare il listino', 0, 'L', { fatto: 1, fatto_quando: fa(0), fatto_da: 'Claude', visto: 0 }],
+    // Roadmap (11/12, «ogni stato con i suoi segnalini»): due sottotask ancora aperte dell'obiettivo, una scaduta (rossa in
+    // cima, sopra OGGI) e una da fare; nei Completati l'obiettivo dice «· 2 da fare»
+    [28, 2, 'Registrare la voce definitiva', -2, 'N', { padre_id: 20 }],
+    [29, 2, 'Mandare la versione finale al cliente', 3, 'N', { padre_id: 20 }],
   ].map(([id, az, titolo, g, chi, altro]) => ({ ...baseTask, id, azienda_id: az, titolo, data: g == null ? '' : giorno(g), chi, ...altro }));
 
   // Agenda e spese di Conti (anteprima «Conti più chiari»): inventate anche queste
@@ -81,6 +85,8 @@
     { id: 2, data: giorno(-1), ora: '', titolo: 'Chiedere il saldo del sito', tipo: 'pagamento', cliente_id: 12, fatto: 0, utente: 'Luca', creato: fa(-4) },
     { id: 3, data: giorno(6), ora: '', titolo: 'Foto del menu per il sito', tipo: 'altro', cliente_id: 8, fatto: 0, utente: 'Giuseppe', creato: fa(-1) },
     { id: 4, data: giorno(-1), ora: '', titolo: 'Riprese in officina', tipo: 'altro', cliente_id: 2, fatto: 1, utente: 'Niccolò', creato: fa(-3) },
+    // passato e non segnato fatto (11/12): nella Roadmap resta in «In arrivo», rosso, «da segnare come fatto»
+    { id: 5, data: giorno(-3), ora: '10:00', titolo: 'Sopralluogo per le riprese', tipo: 'altro', cliente_id: 2, fatto: 0, utente: 'Niccolò', creato: fa(-6) },
   ];
   const spese = [
     { id: 1, data: giorno(-40), descrizione: 'Abbonamento a uno strumento IA', centesimi: 2000, categoria: 'Software e abbonamenti', ricorrenza: 'mensile', fine: '', utente: 'Luca' },
@@ -173,7 +179,9 @@
       if (!t) return json({ errore: 'Task non trovata' }, 404);
       if (metodo === 'PUT') {
         const b = corpo(opt);
-        if (b.fatto === 1 && !t.fatto) Object.assign(b, { fatto_quando: ora(), fatto_da: 'L' });
+        // come il server vero (functions/api/compiti/[id].js): «fatto» vero o falso (anche true/false) scrive o toglie quando e chi
+        // (11/12: con `=== 1` il «Completata» del computer, che manda true, lasciava il passo alla data della scadenza)
+        if ('fatto' in b) Object.assign(b, { fatto: b.fatto ? 1 : 0, fatto_quando: b.fatto ? ora() : '', fatto_da: b.fatto ? 'L' : '' });
         Object.assign(t, b, { aggiornato: ora() });
         return json(t);
       }

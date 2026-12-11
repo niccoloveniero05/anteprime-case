@@ -112,8 +112,12 @@
     ['#lite-foglio .cl-elimina', '13a', '«Elimina cliente»: per sempre solo chi non ha mai comprato niente; chi ha comprato si archivia'],
     ['.cl-roadmap', '14', 'Scheda del cliente › Roadmap: in alto «In arrivo» (era la Cronologia) col «+» per task ed evento, sotto «Completati» (era la Mappa); titoli a 16 px (prova sull’Officina Bertelli)'],
     ['.cl-arrivo-testa .cmp-menu-tasto', '14c', '«+»: apre il menu Nuova task · Nuovo evento (al posto dei due pulsanti grandi)'],
-    ['.cl-mappa .cl-voce.giorno', '14a', 'Un giorno passato, chiuso: i titoli (prima gli obiettivi, i primi due e «+N») e quanti passi; la freccia apre e chiude. Oggi resta aperto'],
-    ['.cl-roadmap .cl-altro:not([hidden])', '14b', '«… Mostra altro»: la nota lunga è tagliata a 3 righe con l’ultima sfumata; un tocco la apre tutta']
+    ['.cl-mappa .cl-voce.giorno', '14a', 'Un giorno passato con più cose, chiuso: i titoli (prima gli obiettivi, i primi due e «+N») e quanti sono; la freccia apre e chiude. Un giorno con una cosa sola non ha la tendina (11/12). Oggi resta aperto'],
+    ['.cl-roadmap .cl-altro:not([hidden])', '14b', '«… Mostra altro»: la nota lunga è tagliata a 3 righe con l’ultima sfumata; un tocco la apre tutta'],
+    // ritocchi dell'11/12 («ogni stato della task con i suoi segnalini»)
+    ['.cl-crono:not(.cl-mappa) .cl-voce.evento.ritardo', '14d', 'Evento passato e non segnato fatto: resta in «In arrivo», sopra OGGI, rosso; toccalo e premi «Fatto» (prima finiva nei Completati come se fosse fatto)'],
+    ['.cl-mappa .cl-voce.obiettivo.in-corso', '14e', 'Obiettivo in corso: quanti passi completati e quanti ancora da fare (le task da fare stanno in cima, in «In arrivo»)'],
+    ['.cmp-v-fatto', '14f', '«Fatto»: segna l’evento come successo; va nei Completati, con «Annulla» per 5 secondi']
   ];
 
   var ATTESA_LENTA = 150;     /* ogni quanto si ricontrolla se un elemento è nascosto (ms) */

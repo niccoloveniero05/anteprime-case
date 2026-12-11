@@ -935,7 +935,8 @@ function apriVeloce({ t = null, aziendaId = null, padreId = null, ridisegna = ()
 }
 // Evento nel pannello rapido (Luca 10/12 sera, sulla foto del modulo vecchio: «qui ci sono ancora i vecchi menu»): come le
 // task, sopra la descrizione, sotto le etichette (cliente, giorno, ora) e la barra con il calendario e «Salva»; modificando
-// c'è anche «Elimina». Si apre dal «+» della Roadmap (Nuovo evento) e toccando un evento della Roadmap. Il giorno serve.
+// ci sono anche «Elimina» e, se l'evento non è ancora fatto, «Fatto» (Luca 11/12). Si apre dal «+» della Roadmap (Nuovo
+// evento) e toccando un evento della Roadmap. Il giorno serve.
 function apriEventoVeloce({ e = null, cid = null, nomeCliente = '', ridisegna = () => {} } = {}) {
   chiudiVeloce();
   const vv = window.visualViewport;
@@ -978,6 +979,28 @@ function apriEventoVeloce({ e = null, cid = null, nomeCliente = '', ridisegna = 
       ridisegna();
     } catch (err) { if (!(err instanceof Silenzioso)) avviso(err.message, true); } finally { inCorso = false; }
   };
+  // Luca 11/12 («ogni stato con i suoi segnalini»): «Fatto» segna l'evento come successo, con quello che c'è scritto nel
+  // pannello: lascia «In arrivo» (dove un evento passato e non segnato è rosso) e va tra i Completati; «Annulla» per 5 secondi
+  const segnaFatto = async () => {
+    if (inCorso || !e) return;
+    if (!pronto()) { avviso('Scrivi la descrizione', true); titolo.focus(); return; }
+    if (!data) { avviso('Scegli il giorno', true); scegli(giorno); return; }
+    inCorso = true;
+    try {
+      Object.assign(e, await api('/eventi/' + e.id, { method: 'PUT', body: JSON.stringify({ data, ora: ora || '', titolo: titolo.value.trim(), fatto: 1 }) }));
+      vibra();
+      aggiornaPallinoAgenda();
+      chiudiVeloce();
+      ridisegna();
+      annullabile('Evento fatto', async () => {
+        try {
+          Object.assign(e, await api('/eventi/' + e.id, { method: 'PUT', body: JSON.stringify({ fatto: 0 }) }));
+          aggiornaPallinoAgenda();
+          ridisegna();
+        } catch (err) { if (!(err instanceof Silenzioso)) avviso(err.message, true); }
+      });
+    } catch (err) { if (!(err instanceof Silenzioso)) avviso(err.message, true); } finally { inCorso = false; }
+  };
   const elimina = async () => {
     if (!e || !confirm(`Eliminare l’evento «${e.titolo}»?`)) return;
     try {
@@ -997,6 +1020,7 @@ function apriEventoVeloce({ e = null, cid = null, nomeCliente = '', ridisegna = 
       h('button', { type: 'button', class: 'cmp-v-icona', title: 'Giorno e ora', 'aria-label': 'Giorno e ora', onclick: () => scegli(giorno) }, iconaPiccola('calendario')),
       giorno, orario, h('span', { class: 'cmp-v-spazio' }),
       e ? h('button', { type: 'button', class: 'cmp-v-elimina', onclick: elimina }, 'Elimina') : null,
+      e && !e.fatto ? h('button', { type: 'button', class: 'cmp-v-fatto', onclick: segnaFatto }, 'Fatto') : null,
       salvaBtn));
   const velo = h('div', { class: 'cmp-v-velo', onclick: () => chiudiVeloce() });
   const posiziona = () => { if (vv) pannello.style.bottom = `${Math.max(0, window.innerHeight - (vv.height + vv.offsetTop))}px`; };
@@ -4299,6 +4323,11 @@ function cronologiaCliente(a) {
   // subtask (il gruppo va alla data più urgente); in «In arrivo» prima le scadute, poi la riga OGGI, poi il resto; sulle task
   // lo stesso swipe di Da fare; al posto del pallino, icone piccole per eventi, consegne, date del cliente e anteprime
   // (ICONE_CRONO e puntoCrono, qui sotto, in comune con la Mappa); «+ Aggiungi task / evento» in fondo a «In arrivo».
+  // In arrivo e Completati stanno nella stessa linguetta Roadmap (10/12 sera): quello che cambia qui (task completata o
+  // archiviata, evento segnato fatto) si ridisegna anche nei Completati (`rinfresca`, la stessa cosa al contrario in
+  // mappaCliente). Senza, un evento segnato fatto spariva da qui e nei Completati compariva solo riaprendo (11/12).
+  const cambiato = () => { disegna(); box.parentElement?.querySelector(':scope > .cl-mappa')?.rinfresca?.(); };
+  box.rinfresca = () => { if (box.isConnected) disegna(); };
   const disegna = () => {
     const oggi = oggiIso();
     const voci = [];
@@ -4315,14 +4344,17 @@ function cronologiaCliente(a) {
     for (const r of calendario) voci.push({ k: 'calendario', data: r.data, r });
     for (const c of serviziDi(a)) if (c.scadenza && !CHIUSI.includes(c.stato)) voci.push({ k: 'consegna', data: c.scadenza, c });
     for (const c of tutti) for (const x of lista(c, 'anteprime')) if (/^\d{4}-\d{2}-\d{2}/.test(String(x.data || ''))) voci.push({ k: 'anteprima', data: String(x.data).slice(0, 10), c, x });
-    const passata = (v) => v.k === 'fatta' || v.k === 'anteprima' || (v.k === 'evento' && (v.e.fatto || v.data < oggi)) || (v.k === 'calendario' && v.data < oggi);
+    // Luca 11/12 («ogni stato della task con i suoi segnalini»): un evento passato che nessuno ha segnato fatto finiva tra
+    // i Completati come se fosse successo, mentre in Conti → Agenda lo stesso evento è rosso «in ritardo». Adesso resta qui,
+    // sopra la riga OGGI, rosso e «da segnare come fatto», finché non si segna Fatto (pannello dell'evento) o si sposta.
+    const passata = (v) => v.k === 'fatta' || v.k === 'anteprima' || (v.k === 'evento' && v.e.fatto) || (v.k === 'calendario' && v.data < oggi);
     const arrivo = voci.filter((v) => !passata(v)).sort((x, y) => (x.data || '9999').localeCompare(y.data || '9999'));
     const scadute = arrivo.filter((v) => v.data && v.data < oggi);
     const prossime = arrivo.filter((v) => !(v.data && v.data < oggi));
     const quante = (l) => l.reduce((n, v) => n + (v.k === 'gruppo' ? v.righe.length : 1), 0);
     const voce = (v) => {
       const g = v.data ? giorniFa(v.data) : null;
-      const ritardo = (v.k === 'task' || v.k === 'consegna') && g > 0;
+      const ritardo = (v.k === 'task' || v.k === 'consegna' || v.k === 'evento') && g > 0;
       let testo = '';
       let meta = '';
       let chi = null;
@@ -4333,17 +4365,17 @@ function cronologiaCliente(a) {
         testo = titoloDi(v.t);
         chi = v.t.chi || '';
         meta = v.t.padre_id ? 'sottotask' : 'da fare'; // «sottotask» come in Da fare (Luca 09/12)
-        tocco = () => apriCompito(v.t, disegna); // Luca 09/12: un tocco apre la task, come ovunque
+        tocco = () => apriCompito(v.t, cambiato); // Luca 09/12: un tocco apre la task, come ovunque
       } else if (v.k === 'fatta') {
         testo = titoloDi(v.t);
         chi = v.t.chi || '';
         meta = `completata${v.t.fatto_da ? ' da ' + (PERSONE[v.t.fatto_da] || v.t.fatto_da) : ''}`;
         // Luca 09/12 (Clienti come Da fare): anche la task completata si apre, in sola lettura con «Da rifare» nel ⋮
-        tocco = () => apriCompito(v.t, disegna);
+        tocco = () => apriCompito(v.t, cambiato);
       } else if (v.k === 'evento') {
         testo = v.e.titolo + (v.e.ora ? ` · ${v.e.ora}` : '');
         meta = 'evento';
-        tocco = () => apriEventoVeloce({ e: v.e, nomeCliente: a.nome, ridisegna: disegna });
+        tocco = () => apriEventoVeloce({ e: v.e, nomeCliente: a.nome, ridisegna: cambiato });
       } else if (v.k === 'calendario') {
         testo = v.r.testo;
         meta = 'nel calendario del cliente';
@@ -4354,15 +4386,15 @@ function cronologiaCliente(a) {
         testo = `Anteprima ${v.x.nome || ''} inviata`.replace(/\s+/g, ' ');
         meta = nomeServizio(v.c);
       }
-      const rifai = () => cambiaCompito(v.t, { fatto: false }, { fatto: true }, 'Riaperta', disegna);
+      const rifai = () => cambiaCompito(v.t, { fatto: false }, { fatto: true }, 'Riaperta', cambiato);
       // computer (piano PC 2, passo 8): lo swipe non c'è; passando col mouse sulla riga (o col focus) compaiono i pulsanti di
       // rigaCompito: Modifica · Archivia · Completata sulle task, «Da rifare» sulle completate, con «Annulla» per 5 secondi.
       // La riga diventa un div (un pulsante non può contenere altri pulsanti); Invio sulla riga = Modifica.
       const pc = !lite() && (v.k === 'task' || v.k === 'fatta');
       const bottone = (titolo, k, fn, classe = null) => h('button', { type: 'button', class: classe, title: titolo, 'aria-label': titolo, onclick: (e) => { e.stopPropagation(); fn(); } }, iconaCmp(k));
       const az = !pc ? null : v.k === 'task'
-        ? h('span', { class: 'cmp-pc-az cl-pc-az' }, bottone('Modifica', 'modifica', tocco), bottone('Archivia: non serve più', 'archivia', () => compitoArchiviato(v.t, disegna)),
-          bottone('Completata', 'completata', () => compitoFatto(v.t, disegna), 'si'))
+        ? h('span', { class: 'cmp-pc-az cl-pc-az' }, bottone('Modifica', 'modifica', tocco), bottone('Archivia: non serve più', 'archivia', () => compitoArchiviato(v.t, cambiato)),
+          bottone('Completata', 'completata', () => compitoFatto(v.t, cambiato), 'si'))
         : h('span', { class: 'cmp-pc-az cl-pc-az' }, bottone('Da rifare: riapri la task', 'rifai', rifai));
       el = h(tocco && !pc ? 'button' : 'div', { type: tocco && !pc ? 'button' : null, class: `cl-voce ${v.k}` + (v.sub ? ' sub' : '') + (ritardo ? ' ritardo' : '') + (chi === 'C' ? ' cliente' : '') + (pc ? ' con-az' : ''),
         onclick: tocco, role: pc && tocco ? 'button' : null, tabindex: pc && tocco ? '0' : null,
@@ -4373,12 +4405,12 @@ function cronologiaCliente(a) {
           // Luca 09/12 (Clienti come Da fare): chi la fa per nome nella riga grigia («Luca · da fare»), non più la lettera
           // in grassetto prima del titolo
           h('span', { class: 'cl-testo' }, testo),
-          h('span', { class: 'cl-meta' }, [chi ? CHI_COMPITO[chi] || chi : '', meta + (ritardo ? ' · scaduta' : '')].filter(Boolean).join(' · '))),
+          h('span', { class: 'cl-meta' }, [chi ? CHI_COMPITO[chi] || chi : '', meta + (!ritardo ? '' : v.k === 'evento' ? ' · da segnare come fatto' : ' · scaduta')].filter(Boolean).join(' · '))),
         az);
       // swipe come in Da fare: a sinistra Archivia / Completata, a destra Modifica; sulle completate «Da rifare»
       if (v.k === 'task') {
         // swipe = archivia subito (Luca 09/12); se non si salva (senza rete) la riga torna al suo posto (controllo 09/12)
-        scorri = scorriAzioni(el, () => compitoArchiviato(v.t, disegna).then((ok) => { if (!ok) disegna(); }), [['Modifica', 'modifica', tocco]]);
+        scorri = scorriAzioni(el, () => compitoArchiviato(v.t, cambiato).then((ok) => { if (!ok) disegna(); }), [['Modifica', 'modifica', tocco]]);
         return scorri;
       }
       if (v.k === 'fatta') return scorriAzioni(el, [['Da rifare', 'rifai', rifai]]);
@@ -4394,8 +4426,8 @@ function cronologiaCliente(a) {
       // «In arrivo» con il menu Nuova task · Nuovo evento; il modulo dell'evento si apre subito sotto
       h('div', { class: 'cl-sez-testa cl-arrivo-testa' },
         h('h3', { class: 'lite-f-titoletto cl-titolo' }, `In arrivo · ${quante(arrivo)}`),
-        menuAzioni([['Nuova task', () => apriVeloce({ aziendaId: a.id, ridisegna: disegna })],
-          ['Nuovo evento', () => apriEventoVeloce({ cid: (serviziDi(a)[0] || tutti[0])?.id, nomeCliente: a.nome, ridisegna: disegna })]],
+        menuAzioni([['Nuova task', () => apriVeloce({ aziendaId: a.id, ridisegna: cambiato })],
+          ['Nuovo evento', () => apriEventoVeloce({ cid: (serviziDi(a)[0] || tutti[0])?.id, nomeCliente: a.nome, ridisegna: cambiato })]],
           { icona: 'piu', titolo: 'Aggiungi una task o un evento' })),
       aggiunta === 'task' ? (lite() ? moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }) : conInizio(moduloCompito({ aziendaId: a.id, ridisegna: chiudiAggiunta }))) : null,
       scadute.length ? h('div', { class: 'cl-linea' }, righe(scadute)) : null,
@@ -4411,7 +4443,7 @@ function cronologiaCliente(a) {
 
 // Mappa del cliente (Luca 09/12, gestionale/PIANO-mappa-e-notion.md): solo il PASSATO, con tutte le informazioni, a mesi dal
 // più recente. Obiettivo = task principale, passi = le sue sottotask completate: niente campi nuovi, si usa quello che c'è.
-// Ci sono anche le task completate da sole (passi singoli), gli eventi passati e le anteprime mandate; le archiviate no
+// Ci sono anche le task completate da sole (passi singoli), gli eventi fatti e le anteprime mandate; le archiviate no
 // («non serve più» non è un passo fatto). Le task si leggono solo qui (GET /aziende/:id/mappa, anche oltre i 30 giorni di
 // /compiti): all'avvio l'app non carica niente in più. Solo lettura: un tocco apre la task (chiusa = in sola lettura).
 function mappaCliente(a) {
@@ -4428,12 +4460,15 @@ function mappaCliente(a) {
       .catch(() => { errore = true; if (box.isConnected) disegna(); });
   };
   // una task riaperta («Da rifare») chiusa da più di 30 giorni non è tra le task della pagina: ci entra, così compare in Da fare
+  // e, subito, in «In arrivo» sopra (11/12: la Cronologia si ridisegna con `rinfresca`, vedi cronologiaCliente)
   const ridisegna = () => {
     for (const t of a.mappaLetta || []) {
       if (!t.fatto && !t.archiviato && !(S.compiti || []).some((y) => y.id === t.id)) { S.compiti.push(t); dopoCompiti(); }
     }
     if (box.isConnected) disegna();
+    box.parentElement?.querySelector(':scope > .cl-crono:not(.cl-mappa)')?.rinfresca?.();
   };
+  box.rinfresca = () => { if (box.isConnected) disegna(); };
   // la data di un passo: il giorno in Italia in cui è stato completato (le task vecchie senza quel dato: la scadenza).
   // fatto_quando è in ora UTC: tagliato e basta, un passo chiuso dopo mezzanotte finiva nel giorno prima (10/12 sera).
   const giornoLocale = (s) => {
@@ -4484,12 +4519,15 @@ function mappaCliente(a) {
   const rigaObiettivo = (v) => {
     const { t, passi } = v.o;
     const n = passi.length;
+    // Luca 11/12 («come compare una task non fatta?»): le sottotask ancora aperte stanno in cima, in «In arrivo»; qui
+    // l'obiettivo dice quante sono («· 2 da fare»)
+    const aperte = sottotaskAperte(t).length;
     return [
       h('button', { type: 'button', class: 'cl-voce obiettivo' + (t.fatto ? ' raggiunto' : ' in-corso'), onclick: () => apriCompito(t, ridisegna) },
         h('span', { class: 'cl-quando' }, v.data ? giornoCrono(v.data) : '—'),
         puntoCrono('obiettivo'),
         h('span', { class: 'cl-cosa' }, h('span', { class: 'cl-testo' }, pallino(t), titoloDi(t)),
-          h('span', { class: 'cl-meta' }, `${t.fatto ? 'Obiettivo raggiunto' : 'Obiettivo in corso'} · ${n} ${n === 1 ? 'completato' : 'completati'}`), dett(t))),
+          h('span', { class: 'cl-meta' }, `${t.fatto ? 'Obiettivo raggiunto' : 'Obiettivo in corso'} · ${n} ${n === 1 ? 'completato' : 'completati'}${aperte ? ` · ${aperte} da fare` : ''}`), dett(t))),
       ...passi.map((x) => rigaPasso(x, true)),
     ];
   };
@@ -4569,7 +4607,8 @@ function mappaCliente(a) {
     }
     for (const t of singoli) voci.push({ k: 'passo', data: quando(t), t });
     const oggi = oggiIso();
-    for (const e of S.eventi.filter((x) => ids.has(x.cliente_id) && (x.fatto || x.data < oggi))) voci.push({ k: 'evento', data: e.data, e });
+    // solo gli eventi segnati fatti: quelli passati e non segnati stanno in «In arrivo», rossi (Luca 11/12)
+    for (const e of S.eventi.filter((x) => ids.has(x.cliente_id) && x.fatto)) voci.push({ k: 'evento', data: e.data, e });
     for (const c of tutti) for (const x of lista(c, 'anteprime')) if (/^\d{4}-\d{2}-\d{2}/.test(String(x.data || ''))) voci.push({ k: 'anteprima', data: String(x.data).slice(0, 10), c, x });
     voci.sort((x, y) => (y.data || '').localeCompare(x.data || ''));
     const mesi = [];
@@ -4579,7 +4618,10 @@ function mappaCliente(a) {
       mesi[mesi.length - 1].voci.push(v);
     }
     const riga = (v) => (v.k === 'obiettivo' ? rigaObiettivo(v) : v.k === 'passo' ? [rigaPasso(v.t)] : [rigaTappa(v)]);
-    // dentro il mese, un blocco per giorno (le voci sono già in ordine di data): oggi aperto, i giorni passati chiusi
+    // dentro il mese, un blocco per giorno (le voci sono già in ordine di data): oggi aperto, i giorni passati chiusi.
+    // Luca 11/12: «se un giorno ha solo una task non importa che si apra»: un giorno con una cosa sola (un passo, un evento
+    // o un'anteprima) non ha la tendina e mostra subito la sua riga (un obiettivo con un passo solo: l'obiettivo e il passo)
+    const unaSola = (g) => g.voci.flatMap(passiDi).length + g.voci.filter((v) => v.k === 'evento' || v.k === 'anteprima').length <= 1;
     const perGiorni = (vv) => {
       const giorni = [];
       for (const v of vv) {
@@ -4587,13 +4629,13 @@ function mappaCliente(a) {
         if (!giorni.length || giorni[giorni.length - 1].giorno !== g) giorni.push({ giorno: g, voci: [] });
         giorni[giorni.length - 1].voci.push(v);
       }
-      return giorni.flatMap((g) => (g.giorno && g.giorno >= oggi ? g.voci.flatMap(riga) : rigaGiorno(g, riga)));
+      return giorni.flatMap((g) => ((g.giorno && g.giorno >= oggi) || unaSola(g) ? g.voci.flatMap(riga) : rigaGiorno(g, riga)));
     };
     const fatti = tutte.filter((t) => t.fatto).length;
     box.replaceChildren(...[
       // Luca 10/12 sera: «Completati e basta, senza passi»
       h('h3', { class: 'lite-f-titoletto cl-titolo' }, `Completati · ${fatti}`),
-      voci.length ? null : h('p', { class: 'cl-vuoto' }, 'Ancora niente. Qui finiscono le task completate, gli eventi passati e le anteprime mandate.'),
+      voci.length ? null : h('p', { class: 'cl-vuoto' }, 'Ancora niente. Qui finiscono le task completate, gli eventi fatti e le anteprime mandate.'),
       ...mesi.flatMap((b) => [h('div', { class: 'cl-oggi cl-mese' }, h('span', null, nomeMese(b.m))), h('div', { class: 'cl-linea' }, perGiorni(b.voci))]),
     ].filter(Boolean));
     requestAnimationFrame(misuraNote);
