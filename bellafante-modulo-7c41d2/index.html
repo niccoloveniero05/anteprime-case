@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bellafante · il modulo come lo vede chi clicca</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#e9ebee;color:#1c1e21;min-height:100vh;display:flex;justify-content:center;gap:40px;padding:28px 16px;flex-wrap:wrap}
+.lato{max-width:330px;font-size:14px;line-height:1.45;color:#444}
+.lato h1{font-size:19px;margin-bottom:8px;color:#1c1e21}
+.lato p{margin-bottom:10px}
+.lato ol{padding-left:0;list-style:none;margin:12px 0}
+.lato li{margin:6px 0}
+.lato li button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;width:100%}
+.lato li button:hover,.lato li button.on{background:#fff}
+.num{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1a9e4b;color:#fff;font-weight:700;font-size:12px}
+.nota{font-size:12.5px;color:#666;border-top:1px solid #ccd;padding-top:10px}
+/* telefono */
+.tel{width:390px;height:800px;border-radius:44px;background:#111;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative;flex:none}
+.schermo{width:100%;height:100%;border-radius:34px;overflow:hidden;background:#f0f2f5;position:relative;display:flex;flex-direction:column}
+.stato{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:600;background:#fff}
+.barra{flex:none;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 14px 10px;border-bottom:1px solid #e4e6eb}
+.barra button{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:20px;color:#444}
+.barra button:hover{background:#f0f2f5}
+.barra .vuoto{visibility:hidden}
+.prog{flex:1;margin:0 10px;height:6px;border-radius:3px;background:#e4e6eb;overflow:hidden}
+.prog i{display:block;height:100%;background:#1877f2;width:25%;transition:width .35s}
+.corpo{flex:1;overflow-y:auto;padding:16px 14px 20px}
+.card{background:#fff;border-radius:12px;padding:18px 16px;box-shadow:0 1px 2px rgba(0,0,0,.08);margin-bottom:12px;position:relative}
+.testa{text-align:center}
+.testa img{width:64px;height:64px;border-radius:50%;border:1px solid #ddd;object-fit:cover}
+.testa .pag{font-size:14px;color:#65676b;margin:8px 0 10px}
+.testa h2{font-size:20px;line-height:1.25;margin-bottom:10px}
+.testa p{font-size:15px;line-height:1.4;color:#1c1e21}
+.dom{font-size:16px;font-weight:600;margin-bottom:12px}
+.opz{display:block;border:1px solid #ccd0d5;border-radius:8px;padding:12px 14px;margin-bottom:8px;font-size:15px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.opz input{accent-color:#1877f2;width:18px;height:18px}
+.opz.sc{border-color:#1877f2;background:#e7f3ff}
+.campo{margin-bottom:14px}
+.campo label{display:block;font-size:13px;color:#65676b;margin-bottom:5px}
+.campo input{width:100%;border:1px solid #ccd0d5;border-radius:8px;padding:12px;font-size:15px;font-family:inherit}
+.campo input:focus{outline:2px solid #1877f2;border-color:#1877f2}
+.aiuto{font-size:13px;color:#65676b;margin-top:4px}
+.priv{font-size:12.5px;color:#65676b;line-height:1.45}
+.priv a{color:#1877f2;text-decoration:none}
+.piede{flex:none;background:#fff;padding:12px 14px 22px;border-top:1px solid #e4e6eb}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;background:#1877f2;color:#fff;font-weight:600;font-size:16px;padding:12px;border-radius:8px}
+.btn[disabled]{background:#c9d8f0;cursor:default}
+.riga{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef0f2;font-size:15px}
+.riga span{color:#65676b}
+.riga b{text-align:right;font-weight:500}
+.fine{text-align:center;padding-top:30px}
+.fine .ok{width:64px;height:64px;border-radius:50%;background:#e7f3ff;color:#1877f2;font-size:34px;display:grid;place-items:center;margin:0 auto 14px}
+.fine h2{font-size:20px;margin-bottom:10px}
+.fine p{font-size:15px;color:#444;line-height:1.4}
+.etichetta{position:absolute;top:-10px;left:-10px;z-index:3}
+.pag-step{display:none}
+.pag-step.on{display:block}
+.tel .etichetta-tel{position:absolute;left:-14px;top:70px;z-index:5}
+</style>
+</head>
+<body>
+
+<div class="lato">
+  <h1>Il modulo di Bellafante, come lo vede chi tocca la pubblicità</h1>
+  <p>Toccalo come sul telefono: si sceglie, si scrive e si va avanti. Non arriva niente a nessuno, è solo una copia.</p>
+  <ol id="indice">
+    <li><button data-v="0"><span class="num">1</span><span>Apertura e domanda 1: tipo di casa (25%)</span></button></li>
+    <li><button data-v="1"><span class="num">2</span><span>Domanda 2: quando vorresti vendere (50%)</span></button></li>
+    <li><button data-v="2"><span class="num">3</span><span>Domanda 3: zona, da scrivere (75%)</span></button></li>
+    <li><button data-v="3"><span class="num">4</span><span>Nome e telefono, già compilati da Facebook (100%)</span></button></li>
+    <li><button data-v="4"><span class="num">5</span><span>Controllo prima dell'invio («intento più elevato»)</span></button></li>
+    <li><button data-v="5"><span class="num">6</span><span>Grazie, con «Chiama ora»</span></button></li>
+  </ol>
+  <p class="nota">Schermata 1 copiata dal modulo vero (anteprima di Meta, 11/12). Le altre sono rifatte dalle impostazioni con cui il modulo è stato pubblicato l'08/12: testi uguali, grafica simile a quella di Facebook ma non identica. Nome e telefono nella schermata 4 sono di esempio: nel modulo vero ci sono quelli del profilo di chi lo apre.</p>
+</div>
+
+<div class="tel">
+  <span class="num etichetta-tel" id="numtel">1</span>
+  <div class="schermo">
+    <div class="stato"><span>9:41</span><span>●●● 5G ▮</span></div>
+    <div class="barra">
+      <button id="indietro" class="vuoto" aria-label="Indietro">‹</button>
+      <div class="prog"><i id="prog"></i></div>
+      <button aria-label="Chiudi" onclick="vai(0)">✕</button>
+    </div>
+    <div class="corpo" id="corpo">
+
+      <!-- 1 -->
+      <div class="pag-step on" data-p="0">
+        <div class="card testa">
+          <img src="profilo.jpg" alt="">
+          <div class="pag">Immobiliare Bellafante</div>
+          <h2>Quanto vale la tua casa a Perugia?</h2>
+          <p>Valutazione gratuita e senza impegno. Rispondi a 3 domande e lasciaci il tuo numero: ti richiamiamo noi per un sopralluogo.</p>
+        </div>
+        <div class="card">
+          <div class="dom">La casa che vuoi vendere è…</div>
+          <label class="opz"><input type="radio" name="q1" value="Appartamento">Appartamento</label>
+          <label class="opz"><input type="radio" name="q1" value="Casa indipendente o villa">Casa indipendente o villa</label>
+          <label class="opz"><input type="radio" name="q1" value="Terratetto o rustico">Terratetto o rustico</label>
+          <label class="opz"><input type="radio" name="q1" value="Altro">Altro</label>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="pag-step" data-p="1">
+        <div class="card">
+          <div class="dom">Quando vorresti vendere?</div>
+          <label class="opz"><input type="radio" name="q2" value="Entro 3 mesi">Entro 3 mesi</label>
+          <label class="opz"><input type="radio" name="q2" value="Entro un anno">Entro un anno</label>
+          <label class="opz"><input type="radio" name="q2" value="Voglio solo sapere quanto vale">Voglio solo sapere quanto vale</label>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="pag-step" data-p="2">
+        <div class="card">
+          <div class="dom">In che zona si trova?</div>
+          <div class="campo"><input id="q3" placeholder="Elce, Ponte San Giovanni, centro storico…" autocomplete="off"></div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="pag-step" data-p="3">
+        <div class="card">
+          <div class="dom">Dati di contatto</div>
+          <p style="font-size:14px;margin-bottom:14px">Ti chiamiamo a questo numero per la valutazione che hai chiesto.</p>
+          <div class="campo"><label>Nome e cognome</label><input id="nome" value="Maria Rossi"></div>
+          <div class="campo"><label>Numero di telefono</label><input id="telefono" value="+39 333 000 0000" inputmode="tel"></div>
+          <p class="aiuto">Facebook li compila da solo con i dati del profilo: chi apre il modulo li vede già scritti.</p>
+        </div>
+        <div class="card priv">
+          I tuoi dati li usa solo Bellafante Immobiliare per richiamarti e darti la valutazione che hai chiesto.<br><br>
+          Inviando questo modulo, accetti che Immobiliare Bellafante usi le tue informazioni come indicato nella sua <a href="https://www.bellafante.it/privacy-policy/" target="_blank" rel="noopener">informativa sulla privacy</a>.
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="pag-step" data-p="4">
+        <div class="card">
+          <div class="dom">Controlla le tue informazioni</div>
+          <div class="riga"><span>Tipo di casa</span><b id="r1">—</b></div>
+          <div class="riga"><span>Quando vendere</span><b id="r2">—</b></div>
+          <div class="riga"><span>Zona</span><b id="r3">—</b></div>
+          <div class="riga"><span>Nome e cognome</span><b id="r4">—</b></div>
+          <div class="riga" style="border:0"><span>Telefono</span><b id="r5">—</b></div>
+        </div>
+        <p class="priv" style="padding:0 4px">Toccando «Invia», le informazioni vanno a Immobiliare Bellafante.</p>
+      </div>
+
+      <!-- 6 -->
+      <div class="pag-step" data-p="5">
+        <div class="fine">
+          <div class="ok">✓</div>
+          <h2>Grazie, abbiamo ricevuto la tua richiesta</h2>
+          <p>Ti richiamiamo al più presto dal numero dell'agenzia. Se preferisci, chiamaci tu.</p>
+        </div>
+      </div>
+
+    </div>
+    <div class="piede"><button class="btn" id="avanti" disabled>Continua</button></div>
+  </div>
+</div>
+
+<script>
+const passi = [...document.querySelectorAll('.pag-step')];
+const prog = document.getElementById('prog'), avanti = document.getElementById('avanti'), indietro = document.getElementById('indietro');
+const PROG = [25, 50, 75, 100, 100, 100];
+const BTN = ['Continua', 'Continua', 'Continua', 'Continua', 'Invia', 'Chiama ora'];
+let p = 0;
+const val = n => (document.querySelector('input[name=' + n + ']:checked') || {}).value;
+function pronto() {
+  if (p === 0) return !!val('q1');
+  if (p === 1) return !!val('q2');
+  if (p === 2) return document.getElementById('q3').value.trim().length > 0;
+  if (p === 3) return document.getElementById('nome').value.trim() && document.getElementById('telefono').value.trim();
+  return true;
+}
+function vai(n) {
+  p = n;
+  passi.forEach((s, i) => s.classList.toggle('on', i === p));
+  prog.style.width = PROG[p] + '%';
+  avanti.textContent = BTN[p];
+  indietro.classList.toggle('vuoto', p === 0 || p === 5);
+  document.getElementById('numtel').textContent = p + 1;
+  document.querySelectorAll('#indice button').forEach((b, i) => b.classList.toggle('on', i === p));
+  if (p === 4) {
+    document.getElementById('r1').textContent = val('q1') || '—';
+    document.getElementById('r2').textContent = val('q2') || '—';
+    document.getElementById('r3').textContent = document.getElementById('q3').value || '—';
+    document.getElementById('r4').textContent = document.getElementById('nome').value || '—';
+    document.getElementById('r5').textContent = document.getElementById('telefono').value || '—';
+  }
+  document.getElementById('corpo').scrollTop = 0;
+  aggiorna();
+}
+function aggiorna() {
+  avanti.disabled = !pronto();
+  document.querySelectorAll('.opz').forEach(o => o.classList.toggle('sc', o.querySelector('input').checked));
+}
+document.addEventListener('input', aggiorna);
+document.addEventListener('change', aggiorna);
+avanti.onclick = () => {
+  if (avanti.disabled) return;
+  if (p === 5) { alert('Qui il telefono chiamerebbe il 349 789 8778.'); return; }
+  vai(p + 1);
+};
+indietro.onclick = () => { if (p > 0) vai(p - 1); };
+document.querySelectorAll('#indice button').forEach(b => b.onclick = () => vai(+b.dataset.v));
+vai(0);
+</script>
+</body>
+</html>
