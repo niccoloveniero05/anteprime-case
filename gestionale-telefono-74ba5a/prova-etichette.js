@@ -47,7 +47,7 @@
     ['#sezioni [data-sez="dafare"]', '2c', 'Da fare (numero rosso = le tue task scadute)'],
     ['#sezioni [data-sez="clienti"]', '2d', 'Clienti'],
     ['#sezioni [data-sez="conti"]', '2e', 'Conti'],
-    ['#btn-nuova', '2f', 'Il tasto fisso a destra: nuova task'],
+    ['#btn-nuova', '2f', 'Il tasto + cambia con la sezione (Luca 12/12): Da fare Task · Appuntamento, Clienti Cliente · Servizio, Conti Spesa · Entrata (menu tipo Google Keep), Novità solo Task (si apre subito)'],
 
     ['#foglio.f-task', '3', 'La task aperta'],
     ['#foglio.f-task .ft-cliente', '3a', 'Cliente e tipo di lavoro: porterà alla scheda del cliente'],
