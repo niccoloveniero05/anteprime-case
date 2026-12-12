@@ -25,6 +25,9 @@
   --su-accento: #121212;
   --crema: #d9cbb2;          /* azioni scritte */
   --claude: #ff6a14;         /* solo: l'ha fatto Claude */
+  /* la stella di Claude, molto semplificata (Luca 12/12: «la stella di Claude», non la stellina tipo Gemini) */
+  --stella-claude: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FF6A14' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M12 12L12 3M12 12L16.11 6.34M12 12L20.08 9.37M12 12L18.18 14.01M12 12L17.29 19.28M12 12L12 19.5M12 12L7.3 18.47M12 12L5.82 14.01M12 12L3.92 9.37M12 12L7.89 6.34'/%3E%3C/svg%3E");
+  --stella-claude-piccola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FF6A14' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 12L12 3M12 12L16.11 6.34M12 12L20.08 9.37M12 12L18.18 14.01M12 12L17.29 19.28M12 12L12 19.5M12 12L7.3 18.47M12 12L5.82 14.01M12 12L3.92 9.37M12 12L7.89 6.34'/%3E%3C/svg%3E");
   /* i rossi sono solo due (Luca 12/12, scelti su Figma; prima c'erano anche #ff4f63 e #F28B82) */
   --rosso: #DD4741;          /* segni: l'anello in ritardo, il numerino */
   --rosso-testo: #D3423D;    /* testi in ritardo: date, «Scadute», scadenza; un filo più scuro dell'anello */
@@ -175,7 +178,9 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
   transition: background .2s var(--curva), border-color .2s, transform .2s var(--curva);
 }
 .cerchio .icona { width: 14px; height: 14px; stroke-width: 2.6; color: var(--sfondo); opacity: 0; transform: scale(.6); transition: opacity .15s, transform .25s var(--curva); }
-.cerchio.claude { box-shadow: inset 0 0 0 1.5px var(--claude); }
+/* Claude (Luca 12/12, alternativa D su Figma; prima un anello arancione dentro): cerchio grigio vuoto con la stella di Claude,
+   molto semplificata, in alto a destra sul bordo, su un dischetto del colore del fondo che taglia il cerchio */
+.cerchio.claude::after { content: ""; position: absolute; top: -3.45px; right: -3.45px; width: 11px; height: 11px; border-radius: 50%; background: var(--stella-claude) center / 10px no-repeat, var(--sfondo); }
 .cerchio.cliente { border-style: dashed; border-color: var(--giallo); }
 .cerchio.fatta { background: var(--verde); border-color: var(--verde); box-shadow: none; }
 .cerchio.fatta .icona { opacity: 1; transform: none; }
@@ -352,7 +357,7 @@ button.rm-voce:active { background: var(--premuto); }
 .rm-voce:not(:last-child)::after { content: ''; position: absolute; left: 12.25px; top: 17px; bottom: -17px; width: 1.5px; background: var(--linea-forte); }
 /* i segni stanno sopra la riga e sono pieni del colore del foglio, così la riga non si vede dentro */
 .rm-segno { position: relative; z-index: 1; flex: none; width: 12px; height: 12px; margin: 3px; border-radius: 50%; border: 1.5px solid var(--g3); background: var(--carta); display: grid; place-items: center; }
-.rm-segno.claude { box-shadow: inset 0 0 0 1.5px var(--claude); }
+.rm-segno.claude::after { content: ""; position: absolute; top: -2.71px; right: -2.71px; width: 7px; height: 7px; border-radius: 50%; background: var(--stella-claude-piccola) center / 6.5px no-repeat, var(--carta); }
 .rm-voce.ritardo .rm-segno { border-color: var(--rosso); }
 /* tocca al cliente: anello sfumato come il riferimento di Luca (12/12, «usiamo questa»; prima tratteggiato): pieno appena
    prima di mezzogiorno, sfuma all'indietro fino a quasi sparire, taglio netto a mezzogiorno; sembra che giri, ma è fermo.
