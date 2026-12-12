@@ -53,10 +53,12 @@
     ['#foglio.f-task .ft-cliente', '3a', 'Cliente e tipo di lavoro: porterà alla scheda del cliente'],
     ['#foglio.f-task .ft-titolo', '3b', 'Il titolo'],
     ['#foglio.f-task .ft-righe', '3c', 'Chi la fa e Scadenza'],
-    ['#foglio.f-task .ft-dettagli', '3d', 'I dettagli'],
+    ['#foglio.f-task .ft-dettagli', '3d', 'I dettagli (se ci sono; «Nessun dettaglio» tolto, Luca 13/12)'],
     ['#foglio.f-task .ft-sub', '3e', 'Le subtask'],
-    ['#foglio.f-task [data-azione="completa"]', '3f', 'Completata (o Da rifare, se è già completata)'],
-    ['#foglio.f-task [data-azione="rimanda"]', '3g', 'Riprogramma (prima «Rimanda», Luca 12/12): domani, lunedì, fra una settimana'],
+    ['#foglio.f-task [data-azione="completa"]', '3f', 'Completata (o Da rifare): larga, a pillola (Luca 13/12, scelta C su Figma)'],
+    ['#foglio.f-task .ft-piu', '3g', 'Modifica (46 px, un filo più piccolo di Completata; vetro nero, icone crema, Luca 13/12): Nota · Chi la fa · Riprogramma, la più usata vicino al tasto'],
+    ['#foglio.f-task .ft-note', '3h', 'Le note del team: chi le ha scritte e quando; si aggiungono da «Nota»'],
+    ['#foglio.f-modifica .fm-scadenza', '3i', 'Riprogramma: le scelte veloci e il calendario di «Nuova task»; scelto il giorno si chiude, con «Annulla»'],
 
     ['#menu-altro', '4', 'Il menu dei tre puntini'],
     ['#menu-altro .m-gruppo', '4a', 'Raggruppa per: un tocco cambia (Data ⇄ Cliente)'],
@@ -97,9 +99,9 @@
     ['#foglio.f-cliente [data-azione="conti"]', '9d', 'Conti: quanto manca da incassare (prossimo giro)'],
     ['#foglio.f-cliente .fc-persone', '9e', 'Chi lo segue'],
     ['#foglio.f-cliente .fc-collegamenti', '9f', 'Drive e Area clienti (Luca 12/12): capsula come la barra, icona e nome; il sito andrà nella scheda del servizio «Sito»'],
-    ['#foglio.f-cliente .fc-piu-btn', '9g', 'Modifica (simbolo di Linear, menu di Google Keep): Note · Servizi · Chi lo segue'],
+    ['#foglio.f-cliente .fc-piu-btn', '9g', 'Modifica (simbolo di Linear, menu di Google Keep; vetro nero con le icone crema, Luca 13/12): Note · Servizi · Chi lo segue'],
     ['#foglio.f-cliente .fc-note', '9h', 'Le note del cliente (tocco = modifica)'],
-    ['#foglio.f-cliente .sw-vista', '9i', 'Switch Scheda | Roadmap (disegnato su Figma): la parte crema scorre sulla scelta'],
+    ['#foglio.f-cliente .sw-vista', '9i', 'Switch Scheda | Roadmap: la scelta è una lastra di vetro che scorre sopra (Luca 13/12, prima crema)'],
     ['#foglio.f-cliente .rm-elenco', '9j', 'Roadmap: prima quello che arriva (rosso = in ritardo, rombo = traguardo, orologio = appuntamento), poi la riga di oggi e quello che è fatto; tocco su una task = la apre, Indietro o Completata tornano alla Roadmap'],
     ['#foglio.f-modifica', '10', 'Modifica dalla scheda del cliente: note, servizi (stato e aggiungi), chi lo segue; ‹ o Indietro tornano alla scheda']
   ];

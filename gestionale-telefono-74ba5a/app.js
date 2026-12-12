@@ -14,12 +14,12 @@ const TIPI = ['Sito', 'Landing', 'Social', 'Video IA', 'Video reale', 'Google'];
 /* g = giorni da oggi (negativo = scaduta, null = senza scadenza). daClaude = anello arancione, l'unico segno di Claude nelle task
    (Luca 12/12: tolto il pallino arancione a destra del titolo, «nuova da Claude, non ancora vista»: le novità stanno in Novità) */
 const TASK = [
-  { id: 1, titolo: 'Mandare la v3 del sito', cliente: 1, tipo: 'Sito', chi: 'L', g: -2, dettagli: 'Con le foto nuove delle camere e il modulo per prenotare. Il link è sempre lo stesso.', sub: [{ titolo: 'Foto nuove delle camere', fatta: true }, { titolo: 'Modulo per prenotare', fatta: true }, { titolo: 'Prova sul telefono', fatta: false }] },
+  { id: 1, titolo: 'Mandare la v3 del sito', cliente: 1, tipo: 'Sito', chi: 'L', g: -2, dettagli: 'Con le foto nuove delle camere e il modulo per prenotare. Il link è sempre lo stesso.', note: [{ chi: 'N', testo: 'Il titolare vuole vedere prima le foto delle camere.', g: -1 }], sub: [{ titolo: 'Foto nuove delle camere', fatta: true }, { titolo: 'Modulo per prenotare', fatta: true }, { titolo: 'Prova sul telefono', fatta: false }] },
   { id: 2, titolo: 'Foto dei piatti nuovi', cliente: 2, tipo: 'Social', chi: 'L', g: -1, dettagli: 'Servono per il carosello di gennaio: 8 piatti, luce del giorno.' },
   { id: 3, titolo: 'Montare il reel di Natale', cliente: 3, tipo: 'Video IA', chi: 'L', g: 0, ora: '15:30', dettagli: '30 secondi, musica di Natale senza diritti. La prima versione va a Niccolò.', sub: [{ titolo: 'Scegliere la musica', fatta: true }, { titolo: 'Prima versione', fatta: false }, { titolo: 'Copertina', fatta: false }] },
-  { id: 4, titolo: 'Fissare il giorno delle riprese', cliente: 4, tipo: 'Video reale', chi: 'L', g: 0, dettagli: 'Sentire il titolare: meglio di mattina, con la sala vuota.' },
+  { id: 4, titolo: 'Fissare il giorno delle riprese', cliente: 4, tipo: 'Video reale', chi: 'L', g: 0, dettagli: 'Sentire il titolare: meglio di mattina, con la sala vuota.', note: [{ chi: 'G', testo: 'Il titolare risponde solo di mattina.', g: -2 }, { chi: 'L', testo: 'Proposti martedì o giovedì, aspetto lui.', g: 0 }] },
   { id: 5, titolo: 'Calendario dei post di gennaio', cliente: 5, tipo: 'Social', chi: 'L', g: 0, daClaude: true, dettagli: 'Proposta di Claude dal gruppo WhatsApp di ieri sera: 12 post e 4 reel.' },
-  { id: 6, titolo: 'Preventivo per la landing', cliente: 6, tipo: 'Landing', chi: 'L', g: 2 },
+  { id: 6, titolo: 'Preventivo per la landing', cliente: 6, tipo: 'Landing', chi: 'L', g: 2, note: [{ chi: 'G', testo: 'Vogliono tre prezzi: base, medio e completo.', g: -1 }] },
   { id: 7, titolo: 'Caricare il menu sul sito', cliente: 2, tipo: 'Sito', chi: 'L', g: 3 },
   { id: 8, titolo: 'Revisione del logo', cliente: 7, tipo: 'Social', chi: 'L', g: 5, daClaude: true, dettagli: 'Il cliente vuole il nero più caldo e la scritta più piccola.' },
   { id: 9, titolo: 'Report di dicembre', cliente: 1, tipo: 'Social', chi: 'L', g: 12, sub: [{ titolo: 'Raccogliere i numeri di novembre', fatta: true }, { titolo: 'Scrivere il report', fatta: false }, { titolo: 'Mandarlo al cliente', fatta: false }] },
@@ -396,6 +396,13 @@ function chiudiPiu() {
   f.querySelector('.fc-piu-btn')?.setAttribute('aria-expanded', 'false');
   f.querySelectorAll('.fc-piu-menu button').forEach((x) => { x.tabIndex = -1; });
 }
+// come Google Keep: il tasto diventa × e sopra salgono le pillole (scheda del cliente e task aperta)
+function giraPiu(f, b) {
+  const si = !f.classList.contains('piu-aperto');
+  f.classList.toggle('piu-aperto', si); b.setAttribute('aria-expanded', si);
+  f.querySelectorAll('.fc-piu-menu button').forEach((x) => { x.tabIndex = si ? 0 : -1; });
+  navigator.vibrate?.(6);
+}
 
 /* tappe del cliente oltre alle task, per la Roadmap (dati inventati): g = giorni da oggi, cosa = di che si tratta */
 const TAPPE_CLIENTI = {
@@ -524,13 +531,7 @@ function apriCliente(c, vista = 'scheda') {
       }
       if (b.dataset.servizio) { prossimamente('La scheda del servizio'); return; }
       const a = b.dataset.azione;
-      if (a === 'piu') { // come Google Keep: il tasto diventa × e sopra salgono le pillole
-        const si = !f.classList.contains('piu-aperto');
-        f.classList.toggle('piu-aperto', si); b.setAttribute('aria-expanded', si);
-        f.querySelectorAll('.fc-piu-menu button').forEach((x) => { x.tabIndex = si ? 0 : -1; });
-        navigator.vibrate?.(6);
-        return;
-      }
+      if (a === 'piu') { giraPiu(f, b); return; } // come Google Keep: il tasto diventa × e sopra salgono le pillole
       if (a === 'dafare') { // Da fare con il filtro di questo cliente, in «Tutte»: si vedono anche le task degli altri
         S.filtri = filtriVuoti(); S.filtri.clienti = [c]; S.vista.dafare = 'tutte'; S.sez = 'dafare';
         chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
@@ -722,19 +723,38 @@ function rifai(t) {
   t.fatta = false; render();
   avviso('Rimessa tra le cose da fare', () => { t.fatta = true; render(); });
 }
-function rimanda(t, g) {
-  const prima = t.g;
+// «Riprogrammata a domani», «… a giovedì», «… al 21 dic», con l'ora se c'è; senza scadenza: «Tolta la scadenza»
+function testoRiprogrammata(g, ora) {
+  if (g == null) return 'Tolta la scadenza';
+  let quando;
+  if (g === 0) quando = 'a oggi';
+  else if (g === 1) quando = 'a domani';
+  else if (g > 1 && g < 7) quando = 'a ' + GIORNI_LUNGHI[giorno(g).getDay()].toLowerCase();
+  else { const d = giorno(g), n = d.getDate(); quando = `${n === 8 || n === 11 ? "all'" : 'al '}${n === 1 ? '1°' : n} ${MESI[d.getMonth()]}`; }
+  return `Riprogrammata ${quando}${ora ? ', alle ' + ora : ''}`;
+}
+function rimanda(t, g, ora) {
+  const prima = { g: t.g, ora: t.ora };
   t.g = g;
+  if (g != null && ora) t.ora = ora; else delete t.ora;
   if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio(); // aperta dalla Roadmap: si torna lì
   render();
-  avviso(`Riprogrammata a ${g === 1 ? 'domani' : g === finoALunedi() ? 'lunedì' : 'fra una settimana'}`, () => { t.g = prima; render(); });
+  avviso(testoRiprogrammata(g, t.ora), () => { t.g = prima.g; if (prima.ora) t.ora = prima.ora; else delete t.ora; render(); });
 }
 
-/* ── 3 · la task aperta ─────────────────────────────────────────────────────── */
+/* ── 3 · la task aperta (Luca 13/12: scelta C su Figma, colonna 9) ───────────────
+   Come la scheda del cliente: le righe da leggere, i dettagli, le subtask e le note del team (chi le ha scritte e quando).
+   In fondo «Completata» larga e il tasto modifica, un filo più piccolo (46 px contro 50, Luca), con il menu alla Google
+   Keep: Nota, Chi la fa e Riprogramma, la più usata, vicino al tasto (come le Note nella scheda del cliente). Ogni voce
+   apre la sua scheda con la freccia per tornare alla task; Riprogramma, scelto il giorno, chiude con «Annulla» come prima.
+   «Riprogramma», non «Rimanda» (Luca 12/12). */
+const MODIFICA_TASK = [['nota', 'Nota', 'i-matita'], ['chi', 'Chi la fa', 'i-persona'], ['riprogramma', 'Riprogramma', 'i-riprogramma']];
+const notaHTML = (n) => `<div class="ft-nota"><span class="lettera" data-p="${n.chi}">${n.chi}</span><div class="ft-nota-testo"><small>${esc(PERSONE[n.chi])} · ${dataPassata(n.g)}</small><p>${esc(n.testo)}</p></div></div>`;
 function apriTask(t) {
   const q = quando(t);
   const scadenza = t.fatta ? 'completata' : t.g == null ? 'nessuna' : q.testo;
   const sub = t.sub?.length ? `<div class="ft-sub"><div class="sez">Subtask · ${t.sub.filter((s) => s.fatta).length}/${t.sub.length}</div>${t.sub.map((s) => `<div class="s${s.fatta ? ' fatta' : ''}"><span class="cerchio${s.fatta ? ' fatta' : ''}">${ic('i-spunta', 12)}</span><span>${esc(s.titolo)}</span></div>`).join('')}</div>` : '';
+  const voci = MODIFICA_TASK.filter(([k]) => !(t.fatta && k === 'riprogramma')); // completata: niente da riprogrammare
   apriFoglio('task', `
     <div class="ft-testa"><button type="button" class="ft-cliente" data-azione="cliente">${esc(nomeCliente(t))}${tipoDi(t) ? ' · ' + esc(tipoDi(t)) : ''} <span aria-hidden="true">›</span></button></div>
     <h2 class="ft-titolo">${esc(t.titolo)}</h2>
@@ -742,26 +762,101 @@ function apriTask(t) {
       <div class="r"><span>Chi la fa</span><b>${PERSONE[t.chi]}</b></div>
       <div class="r"><span>Scadenza</span><b class="${q.ritardo ? 'ritardo' : ''}">${esc(scadenza)}</b></div>
     </div>
-    <p class="ft-dettagli">${t.dettagli ? esc(t.dettagli) : '<span class="muto">Nessun dettaglio.</span>'}</p>
+    ${t.dettagli ? `<p class="ft-dettagli">${esc(t.dettagli)}</p>` : ''}
     ${sub}
-    <div class="ft-azioni">
-      <button type="button" class="pieno" data-azione="completa">${t.fatta ? 'Da rifare' : 'Completata'}</button>
-      <button type="button" class="quieto" data-azione="rimanda"${t.fatta ? ' disabled' : ''}>Riprogramma</button> <!-- «Riprogramma», non «Rimanda» (Luca 12/12) -->
-    </div>
-    <div class="ft-rimanda chips" hidden>
-      <button type="button" class="chip" data-g="1">Domani</button>
-      <button type="button" class="chip" data-g="${finoALunedi()}">Lunedì</button>
-      <button type="button" class="chip" data-g="7">Fra una settimana</button>
+    ${t.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${t.note.length}</div>${t.note.map(notaHTML).join('')}</div>` : ''}
+    <div class="ft-piede">
+      <button type="button" class="pieno ft-completa" data-azione="completa">${t.fatta ? 'Da rifare' : 'Completata'}</button>
+      <div class="fc-piu ft-piu">
+        <div class="fc-piu-menu" role="menu" aria-label="Modifica la task">${voci.map(([k, nome, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nome}</span></button>`).join('')}</div>
+        <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica la task" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 22)}${ic('i-chiudi', 22)}</span></button>
+      </div>
     </div>`, (f) => {
+    f.dataset.task = t.id;
     f.onclick = (e) => {
+      // con il menu aperto, un tocco fuori lo chiude e basta
+      if (f.classList.contains('piu-aperto') && !e.target.closest('.fc-piu')) { chiudiPiu(); return; }
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.azione === 'completa') { // aperta dalla Roadmap del cliente: si torna lì e la task cambia posto
+      if (b.dataset.modifica) {
+        const k = b.dataset.modifica; chiudiPiu();
+        if (k === 'nota') notaTask(t); else if (k === 'chi') chiTask(t); else riprogrammaTask(t);
+        return;
+      }
+      const a = b.dataset.azione;
+      if (a === 'piu') giraPiu(f, b);
+      else if (a === 'completa') { // aperta dalla Roadmap del cliente: si torna lì e la task cambia posto
         if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio();
         t.fatta ? rifai(t) : completa(t);
       }
-      else if (b.dataset.azione === 'rimanda') { const r = f.querySelector('.ft-rimanda'); r.hidden = !r.hidden; }
-      else if (b.dataset.g) rimanda(t, Number(b.dataset.g));
-      else if (b.dataset.azione === 'cliente') apriCliente(t.cliente); // dalla task alla scheda del suo cliente
+      else if (a === 'cliente') apriCliente(t.cliente); // dalla task alla scheda del suo cliente
+    };
+  });
+}
+
+// le modifiche della task si aprono come quelle del cliente: la freccia in alto e «Annulla»/«Salva» riportano alla task
+function apriModificaTask(t, titolo, html, poi) {
+  const origine = tornaAlCliente; // la task era aperta dalla Roadmap? Tornati alla task, Indietro riporta ancora lì
+  apriFoglio('modifica', `<div class="fm-testa"><button type="button" class="ff-indietro" data-azione="torna" aria-label="Torna alla task" title="Indietro">${ic('i-indietro', 20)}</button><h2 class="f-titolo">${titolo}</h2></div>${html}`, poi);
+  tornaAlCliente = () => { apriTask(t); tornaAlCliente = origine; };
+  return origine;
+}
+
+// Nota: due righe per il team, con chi l'ha scritta e quando (niente telefoni, email o dati personali, regola del gestionale)
+function notaTask(t) {
+  apriModificaTask(t, `Nota · ${esc(t.titolo)}`, `
+    <textarea class="fm-note" rows="5" placeholder="Scrivi una nota per il team" aria-label="Nota"></textarea>
+    <p class="ff-nota">Niente telefoni, email o dati personali.</p>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva" disabled>Salva</button></div>`, (f) => {
+    const testo = f.querySelector('.fm-note'), salva = f.querySelector('[data-azione="salva"]');
+    testo.addEventListener('input', () => { salva.disabled = !testo.value.trim(); });
+    testo.focus();
+    f.onclick = (e) => {
+      const a = e.target.closest('button')?.dataset.azione;
+      if (a === 'torna') tornaAllaScheda();
+      else if (a === 'salva' && testo.value.trim()) {
+        (t.note ||= []).push({ chi: IO, testo: testo.value.trim(), g: 0 });
+        tornaAllaScheda(); avviso('Nota aggiunta');
+      }
+    };
+  });
+}
+
+// Chi la fa: un tocco sceglie e si torna alla task
+function chiTask(t) {
+  const righe = [IO, ...Object.keys(PERSONE).filter((p) => p !== IO)].map((p) => {
+    const si = t.chi === p, nota = p === IO ? ' · tu' : p === 'C' ? ' · tocca a lui' : '';
+    return `<button type="button" class="ff-opz${si ? ' si' : ''}" data-p="${p}" aria-pressed="${si}"><span class="lettera${p === 'C' ? ' c' : ''}" data-p="${p}">${p}</span><span class="ff-nome">${esc(PERSONE[p])}${nota ? `<small>${nota}</small>` : ''}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`;
+  }).join('');
+  apriModificaTask(t, 'Chi la fa', `<div class="riquadro fm-elenco">${righe}</div>`, (f) => {
+    f.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.azione === 'torna') { tornaAllaScheda(); return; }
+      const p = b.dataset.p; if (!p) return;
+      const cambia = p !== t.chi;
+      t.chi = p; navigator.vibrate?.(6); render(); tornaAllaScheda();
+      if (cambia) avviso(p === 'C' ? 'Ora tocca al cliente' : p === IO ? 'Ora la fai tu' : `Ora la fa ${PERSONE[p]}`);
+    };
+  });
+}
+
+// Riprogramma: le scelte veloci e il calendario di «Nuova task»; scelto il giorno si chiude (o si torna alla Roadmap)
+function riprogrammaTask(t) {
+  const bozza = { g: t.g, ora: t.ora || '' };
+  const d0 = giorno(t.g ?? 0);
+  let mese = new Date(d0.getFullYear(), d0.getMonth(), 1);
+  const origine = apriModificaTask(t, 'Riprogramma', `<div class="fm-scadenza">${scadenzaHTML(bozza, mese)}</div>`, (f) => {
+    const el = f.querySelector('.fm-scadenza'), ridisegna = () => { el.innerHTML = scadenzaHTML(bozza, mese); };
+    el.addEventListener('change', (e) => { if (e.target.matches('.nv-ora input')) bozza.ora = e.target.value; });
+    f.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const a = b.dataset.azione;
+      if (a === 'torna') { tornaAllaScheda(); return; }
+      if (b.dataset.mese) { mese = new Date(mese.getFullYear(), mese.getMonth() + Number(b.dataset.mese), 1); ridisegna(); return; }
+      if (a === 'aggiungi-ora') { bozza.ora = '09:00'; ridisegna(); return; }
+      if (a === 'togli-ora') { bozza.ora = ''; ridisegna(); return; }
+      const v = b.dataset.g ?? b.dataset.valore; if (v == null) return;
+      tornaAlCliente = origine; // si chiude tutto, o si torna alla Roadmap se la task era aperta da lì
+      rimanda(t, v === '' ? null : Number(v), bozza.ora);
     };
   });
 }
@@ -928,6 +1023,26 @@ const testoScadenza = (g, ora) => {
   const base = g === 0 ? 'Oggi' : g === 1 ? 'Domani' : g > 1 && g < 7 ? GIORNI_LUNGHI[giorno(g).getDay()] : dataCorta(g);
   return ora ? base + ', ' + ora : base;
 };
+// una voce delle schede dei campi (cliente, scadenza, chi la fa, tipo); usata anche da Riprogramma nella task aperta
+const voceCampo = (valore, segno, nome, scelta, sotto) => '<button type="button" class="nv-voce' + (scelta ? ' si' : '') + '" data-valore="' + esc(valore) + '"><span class="nv-v-segno">' + segno + '</span><span class="nv-v-nome">' + esc(nome) + '</span>' + (sotto ? '<span class="nv-v-sotto">' + esc(sotto) + '</span>' : '') + (scelta ? '<span class="nv-v-ok">' + ic('i-spunta', 18) + '</span>' : '') + '</button>';
+// la scadenza: scelte veloci, il calendario del mese (b = { g, ora }) e l'ora facoltativa
+function scadenzaHTML(b, mese) {
+  // «Fra una settimana» tolto (Luca 12/12): per i giorni più in là c'è il calendario; di domenica «Lunedì» è già «Domani»
+  const veloci = [[0, 'Oggi'], [1, 'Domani'], ...(finoALunedi() > 1 ? [[finoALunedi(), 'Lunedì']] : [])];
+  let html = veloci.map(([g, n]) => voceCampo(g, ic(g < 2 ? 'i-orologio' : 'i-calendario', 20), n, b.g === g, giornoBreve(giorno(g)))).join('') +
+    voceCampo('', ic('i-nessuna', 20), 'Senza scadenza', b.g == null);
+  const y = mese.getFullYear(), m = mese.getMonth(), primo = (new Date(y, m, 1).getDay() + 6) % 7, nGiorni = new Date(y, m + 1, 0).getDate();
+  let celle = ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((x) => '<span class="gs">' + x + '</span>').join('') + '<span></span>'.repeat(primo);
+  for (let d = 1; d <= nGiorni; d++) {
+    const g = gDaData(new Date(y, m, d));
+    celle += '<button type="button" class="' + [g < 0 && 'passato', g === 0 && 'oggi', g === b.g && 'si'].filter(Boolean).join(' ') + '" data-g="' + g + '" aria-label="' + d + ' ' + MESI_LUNGHI[m] + '"><span>' + d + '</span></button>';
+  }
+  html += '<div class="nv-cal"><div class="nv-cal-testa"><b>' + MESI_LUNGHI[m] + ' ' + y + '</b><button type="button" data-mese="-1" aria-label="Mese prima">' + ic('i-indietro', 18) + '</button><button type="button" data-mese="1" aria-label="Mese dopo">' + ic('i-avanti', 18) + '</button></div><div class="nv-cal-griglia">' + celle + '</div></div>';
+  html += b.ora
+    ? '<div class="nv-voce nv-ora"><span class="nv-v-segno">' + ic('i-orologio', 20) + '</span><span class="nv-v-nome">Ora</span><input type="time" value="' + b.ora + '" aria-label="Ora"><button type="button" class="nv-ora-togli" data-azione="togli-ora" aria-label="Togli l\'ora">' + ic('i-chiudi', 16) + '</button></div>'
+    : '<button type="button" class="nv-voce" data-azione="aggiungi-ora"><span class="nv-v-segno">' + ic('i-orologio', 20) + '</span><span class="nv-v-nome">Aggiungi un\'ora</span><span class="nv-v-sotto">facoltativa</span></button>';
+  return html;
+}
 let chiudiSchedaNuova = null; // c'è quando una scheda dei campi è aperta: Indietro chiude quella
 const schedaNuovaAperta = () => { const x = document.querySelector('#foglio.f-nuova .nv-scheda'); return !!x && !x.hidden; };
 function apriNuova(da = {}) {
@@ -960,7 +1075,7 @@ function apriNuova(da = {}) {
       });
       salvaBtn.disabled = !titolo.value.trim();
     };
-    const voceHTML = (valore, segno, nome, scelta, sotto) => '<button type="button" class="nv-voce' + (scelta ? ' si' : '') + '" data-valore="' + esc(valore) + '"><span class="nv-v-segno">' + segno + '</span><span class="nv-v-nome">' + esc(nome) + '</span>' + (sotto ? '<span class="nv-v-sotto">' + esc(sotto) + '</span>' : '') + (scelta ? '<span class="nv-v-ok">' + ic('i-spunta', 18) + '</span>' : '') + '</button>';
+    const voceHTML = voceCampo; // le stesse voci le usa Riprogramma, nella task aperta
     const elenchi = {
       cliente: () => [[0, 'Veniello Studio', 'interno'], ...Object.keys(CLIENTI).map(Number).filter((c) => c !== 0).sort((a, b) => CLIENTI[a].localeCompare(CLIENTI[b], 'it')).map((c) => [c, CLIENTI[c], ''])]
         .map(([v, n, sotto]) => ({ html: voceHTML(v, casellaCliente(v), n, bozza.cliente === v, sotto), cerca: n })),
@@ -972,22 +1087,7 @@ function apriNuova(da = {}) {
       const voci = elenchi[campo]().filter((x) => !q || piatto(x.cerca).includes(piatto(q)));
       scheda.querySelector('.nv-elenco').innerHTML = voci.length ? voci.map((x) => x.html).join('') : '<p class="nv-vuoto">Nessun risultato.</p>';
     };
-    const schedaScadenza = () => {
-      const veloci = [[0, 'Oggi'], [1, 'Domani'], [finoALunedi(), 'Lunedì']]; // «Fra una settimana» tolto (Luca 12/12): per i giorni più in là c'è il calendario
-      let html = veloci.map(([g, n]) => voceHTML(g, ic(g < 2 ? 'i-orologio' : 'i-calendario', 20), n, bozza.g === g, giornoBreve(giorno(g)))).join('') +
-        voceHTML('', ic('i-nessuna', 20), 'Senza scadenza', bozza.g == null);
-      const y = mese.getFullYear(), m = mese.getMonth(), primo = (new Date(y, m, 1).getDay() + 6) % 7, nGiorni = new Date(y, m + 1, 0).getDate();
-      let celle = ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((x) => '<span class="gs">' + x + '</span>').join('') + '<span></span>'.repeat(primo);
-      for (let d = 1; d <= nGiorni; d++) {
-        const g = gDaData(new Date(y, m, d));
-        celle += '<button type="button" class="' + [g < 0 && 'passato', g === 0 && 'oggi', g === bozza.g && 'si'].filter(Boolean).join(' ') + '" data-g="' + g + '" aria-label="' + d + ' ' + MESI_LUNGHI[m] + '"><span>' + d + '</span></button>';
-      }
-      html += '<div class="nv-cal"><div class="nv-cal-testa"><b>' + MESI_LUNGHI[m] + ' ' + y + '</b><button type="button" data-mese="-1" aria-label="Mese prima">' + ic('i-indietro', 18) + '</button><button type="button" data-mese="1" aria-label="Mese dopo">' + ic('i-avanti', 18) + '</button></div><div class="nv-cal-griglia">' + celle + '</div></div>';
-      html += bozza.ora
-        ? '<div class="nv-voce nv-ora"><span class="nv-v-segno">' + ic('i-orologio', 20) + '</span><span class="nv-v-nome">Ora</span><input type="time" value="' + bozza.ora + '" aria-label="Ora"><button type="button" class="nv-ora-togli" data-azione="togli-ora" aria-label="Togli l\'ora">' + ic('i-chiudi', 16) + '</button></div>'
-        : '<button type="button" class="nv-voce" data-azione="aggiungi-ora"><span class="nv-v-segno">' + ic('i-orologio', 20) + '</span><span class="nv-v-nome">Aggiungi un\'ora</span><span class="nv-v-sotto">facoltativa</span></button>';
-      return html;
-    };
+    const schedaScadenza = () => scadenzaHTML(bozza, mese);
     const chiudiScheda = () => {
       if (!campo) return;
       campo = null; chiudiSchedaNuova = null;
