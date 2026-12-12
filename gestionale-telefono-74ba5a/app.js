@@ -14,7 +14,7 @@ const TIPI = ['Sito', 'Landing', 'Social', 'Video IA', 'Video reale', 'Google'];
 /* g = giorni da oggi (negativo = scaduta, null = senza scadenza). daClaude = anello arancione, l'unico segno di Claude nelle task
    (Luca 12/12: tolto il pallino arancione a destra del titolo, «nuova da Claude, non ancora vista»: le novità stanno in Novità) */
 const TASK = [
-  { id: 1, titolo: 'Mandare la v3 del sito', cliente: 1, tipo: 'Sito', chi: 'L', g: -2, dettagli: 'Con le foto nuove delle camere e il modulo per prenotare. Il link è sempre lo stesso.' },
+  { id: 1, titolo: 'Mandare la v3 del sito', cliente: 1, tipo: 'Sito', chi: 'L', g: -2, dettagli: 'Con le foto nuove delle camere e il modulo per prenotare. Il link è sempre lo stesso.', sub: [{ titolo: 'Foto nuove delle camere', fatta: true }, { titolo: 'Modulo per prenotare', fatta: true }, { titolo: 'Prova sul telefono', fatta: false }] },
   { id: 2, titolo: 'Foto dei piatti nuovi', cliente: 2, tipo: 'Social', chi: 'L', g: -1, dettagli: 'Servono per il carosello di gennaio: 8 piatti, luce del giorno.' },
   { id: 3, titolo: 'Montare il reel di Natale', cliente: 3, tipo: 'Video IA', chi: 'L', g: 0, ora: '15:30', dettagli: '30 secondi, musica di Natale senza diritti. La prima versione va a Niccolò.', sub: [{ titolo: 'Scegliere la musica', fatta: true }, { titolo: 'Prima versione', fatta: false }, { titolo: 'Copertina', fatta: false }] },
   { id: 4, titolo: 'Fissare il giorno delle riprese', cliente: 4, tipo: 'Video reale', chi: 'L', g: 0, dettagli: 'Sentire il titolare: meglio di mattina, con la sala vuota.' },
@@ -22,7 +22,7 @@ const TASK = [
   { id: 6, titolo: 'Preventivo per la landing', cliente: 6, tipo: 'Landing', chi: 'L', g: 2 },
   { id: 7, titolo: 'Caricare il menu sul sito', cliente: 2, tipo: 'Sito', chi: 'L', g: 3 },
   { id: 8, titolo: 'Revisione del logo', cliente: 7, tipo: 'Social', chi: 'L', g: 5, daClaude: true, dettagli: 'Il cliente vuole il nero più caldo e la scritta più piccola.' },
-  { id: 9, titolo: 'Report di dicembre', cliente: 1, tipo: 'Social', chi: 'L', g: 12 },
+  { id: 9, titolo: 'Report di dicembre', cliente: 1, tipo: 'Social', chi: 'L', g: 12, sub: [{ titolo: 'Raccogliere i numeri di novembre', fatta: true }, { titolo: 'Scrivere il report', fatta: false }, { titolo: 'Mandarlo al cliente', fatta: false }] },
   { id: 10, titolo: 'Rinnovare il dominio', cliente: 0, tipo: null, chi: 'L', g: 20, dettagli: 'Promemoria.' },
   { id: 11, titolo: 'Idee per il carosello', cliente: 5, tipo: 'Social', chi: 'L', g: null },
   { id: 12, titolo: 'Bozza della home approvata', cliente: 1, tipo: 'Sito', chi: 'L', g: -1, fatta: true },
@@ -394,12 +394,14 @@ const dataPassata = (g) => (g === -1 ? 'ieri' : g === 0 ? 'oggi' : g >= -6 ? `${
 /* Roadmap del cliente (Luca 12/12, disegno su Figma): prima quello che arriva (il più vicino in cima, rosso se in ritardo),
    poi la riga di oggi, sotto quello che è fatto (il più recente in cima). Dentro le task, di Veniello e del cliente (il
    cerchio come in Da fare; il tocco apre la task), e le tappe: appuntamenti (orologio), traguardi (rombo, come le milestone
-   di Linear), anteprime e inizio. */
+   di Linear), anteprime e inizio. Le task con subtask sono obiettivi: sotto hanno «Subtask · 2/3», un tocco apre l'elenco
+   (Luca 12/12: chiuse di partenza, niente descrizioni; restano aperte finché non le richiudi). */
+const subAperte = new Set();
 function roadmapClienteHTML(c) {
   const voci = [
     ...TASK.filter((t) => t.cliente === c).map((t) => ({
       // fatta: il giorno in cui è stata fatta (fattaG, 0 = oggi); per quelle dei dati finti, la scadenza se è passata
-      g: t.fatta ? (t.fattaG ?? (t.g != null && t.g < 0 ? t.g : 0)) : t.g, ora: t.ora, titolo: t.titolo, id: t.id, fatto: !!t.fatta,
+      g: t.fatta ? (t.fattaG ?? (t.g != null && t.g < 0 ? t.g : 0)) : t.g, ora: t.ora, titolo: t.titolo, id: t.id, fatto: !!t.fatta, sub: t.sub,
       cosa: `${tipoDi(t) || 'Lavoro'} · ${t.chi === 'C' ? 'tocca al cliente' : PERSONE[t.chi]}`,
       classe: t.chi === 'C' ? 'cliente' : t.daClaude ? 'claude' : ''
     })),
@@ -414,7 +416,16 @@ function roadmapClienteHTML(c) {
       : `<span class="rm-segno${v.classe ? ' ' + v.classe : ''}"></span>`;
     const dentro = `${segno}<span class="rm-testo"><span class="rm-data">${q.testo}</span><b>${esc(v.titolo)}</b><small>${esc(v.cosa)}</small></span>`;
     const classe = `rm-voce${q.ritardo ? ' ritardo' : ''}`;
-    return v.id != null ? `<button type="button" class="${classe}" data-task="${v.id}">${dentro}</button>` : `<div class="${classe}">${dentro}</div>`;
+    const riga = v.id != null ? `<button type="button" class="${classe}" data-task="${v.id}">${dentro}</button>` : `<div class="${classe}">${dentro}</div>`;
+    let sub = '';
+    if (v.sub?.length) {
+      const fatte = v.sub.filter((s) => s.fatta).length, aperta = subAperte.has(v.id);
+      sub = `<div class="rm-sub${aperta ? ' aperta' : ''}">
+        <button type="button" class="rm-sub-btn" data-sub="${v.id}" aria-expanded="${aperta}">${ic('i-avanti', 14)}<span>Subtask · ${fatte}/${v.sub.length}</span></button>
+        <div class="rm-sub-elenco"${aperta ? '' : ' hidden'}>${v.sub.map((s) => `<div class="rm-sub-voce${s.fatta ? ' fatta' : ''}">${s.fatta ? `<span class="rm-sub-segno fatto">${ic('i-spunta-doppia', 14)}</span>` : '<span class="rm-sub-segno"></span>'}<span>${esc(s.titolo)}</span></div>`).join('')}</div>
+      </div>`;
+    }
+    return `<div class="rm-item">${riga}${sub}</div>`;
   };
   return `<div class="f-nome">In arrivo · ${arrivo.length}</div>
     ${arrivo.length ? `<div class="rm-elenco">${arrivo.map(voce).join('')}</div>` : '<p class="rm-vuoto">Niente in arrivo.</p>'}
@@ -470,6 +481,13 @@ function apriCliente(c, vista = 'scheda') {
         navigator.vibrate?.(6);
         const corpo = f.querySelector('.fc-corpo');
         altezzaMorbida(f, () => { corpo.innerHTML = corpoDi(v); corpo.classList.remove('entra'); void corpo.offsetWidth; corpo.classList.add('entra'); });
+        return;
+      }
+      if (b.dataset.sub) { // le subtask dell'obiettivo: un tocco le apre o le chiude
+        const id = Number(b.dataset.sub), blocco = b.parentElement, aperta = !subAperte.has(id);
+        if (aperta) subAperte.add(id); else subAperte.delete(id);
+        blocco.classList.toggle('aperta', aperta); b.setAttribute('aria-expanded', aperta);
+        blocco.querySelector('.rm-sub-elenco').hidden = !aperta;
         return;
       }
       if (b.dataset.task) { // dalla Roadmap alla task; Indietro torna alla Roadmap

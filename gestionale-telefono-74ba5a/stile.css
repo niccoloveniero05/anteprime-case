@@ -357,8 +357,22 @@ button.fc-riga:active { background: var(--scelto); }
 .rm-voce { position: relative; display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 8px 4px; border-radius: 10px; text-align: left; }
 button.rm-voce:active { background: var(--premuto); }
 /* le righe di collegamento (Luca 12/12, come su Figma): dal centro di un segno al centro del seguente, sotto i segni;
-   una per gruppo («In arrivo» e «Fatto»), dall'ultima voce non parte niente */
-.rm-voce:not(:last-child)::after { content: ''; position: absolute; left: 12.25px; top: 17px; bottom: -17px; width: 1.5px; background: var(--linea-forte); }
+   una per gruppo («In arrivo» e «Fatto»), dall'ultima voce non parte niente. Ogni voce sta in un .rm-item insieme alle sue
+   subtask, così la riga scende accanto alle subtask aperte fino al segno dopo */
+.rm-item { position: relative; }
+.rm-item:not(:last-child)::after { content: ''; position: absolute; left: 12.25px; top: 17px; bottom: -17px; width: 1.5px; background: var(--linea-forte); }
+/* le subtask di un obiettivo (Luca 12/12): «Subtask · 2/3» sotto la voce, un tocco apre l'elenco; niente descrizioni */
+.rm-sub { margin: -6px 0 6px 34px; }
+.rm-sub-btn { display: inline-flex; align-items: center; gap: 4px; height: 30px; margin-left: -6px; padding: 0 10px 0 4px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--g3); }
+.rm-sub-btn:active { background: var(--premuto); }
+.rm-sub-btn .icona { color: var(--g4); transition: transform .2s var(--curva); }
+.rm-sub.aperta .rm-sub-btn .icona { transform: rotate(90deg); }
+.rm-sub-elenco { display: flex; flex-direction: column; margin: 0 0 2px; }
+.rm-sub-elenco[hidden] { display: none; }
+.rm-sub-voce { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 14px; line-height: 1.3; color: var(--g2); }
+.rm-sub-segno { flex: none; width: 10px; height: 10px; margin: 0 2px; border-radius: 50%; border: 1.5px solid var(--g4); }
+.rm-sub-segno.fatto { width: 14px; height: 14px; margin: 0; border: 0; border-radius: 0; display: grid; place-items: center; }
+.rm-sub-voce.fatta > span:last-child { color: var(--g4); }
 /* i segni stanno sopra la riga e sono pieni del colore del foglio, così la riga non si vede dentro */
 .rm-segno { position: relative; z-index: 1; flex: none; width: 12px; height: 12px; margin: 3px; border-radius: 50%; border: 1.5px solid var(--g3); background: var(--carta); display: grid; place-items: center; }
 .rm-segno.claude::after { content: ""; position: absolute; top: -2.71px; right: -2.71px; width: 7px; height: 7px; border-radius: 50%; background: var(--stella-claude-piccola) center / 6.5px no-repeat, var(--carta); }
