@@ -411,6 +411,7 @@ function roadmapClienteHTML(c) {
     const q = v.fatto ? { testo: dataPassata(v.g), ritardo: false } : v.g == null ? { testo: 'senza data', ritardo: false } : quando({ g: v.g, ora: v.ora });
     const segno = v.fatto ? `<span class="rm-segno fatto">${ic('i-spunta-doppia', 18)}</span>`
       : v.icona ? `<span class="rm-segno tappa">${ic(v.icona, 18)}</span>`
+      : v.classe === 'cliente' ? `<span class="rm-segno cliente">${ic('i-anello-tratteggiato', 12)}</span>`
       : `<span class="rm-segno${v.classe ? ' ' + v.classe : ''}"></span>`;
     const dentro = `${segno}<span class="rm-testo"><span class="rm-data">${q.testo}</span><b>${esc(v.titolo)}</b><small>${esc(v.cosa)}</small></span>`;
     const classe = `rm-voce${q.ritardo ? ' ritardo' : ''}`;
