@@ -66,6 +66,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; border-radius: 8px; }
 .icona { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
 [hidden] { display: none !important; }
+/* niente barre di scorrimento, come sul telefono (Luca 12/12: «togli la barra») */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 body.bloccato { overflow: hidden; }
 
 /* ── la pagina ─────────────────────────────────────────────────────────────── */
@@ -196,7 +199,10 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 }
 .chi.c { color: var(--giallo); }
 /* lettere con il colore della persona (righe in «Tutte», filtro Collaboratori, Account nel menu) */
-.chi[data-p], .lettera[data-p] { background: var(--sf, var(--carta2)); border-color: transparent; color: var(--su-lettera); text-shadow: 0 1px 1px rgba(0, 0, 0, .25); }
+/* lettera più sottile e un po' più grande (Luca 12/12) */
+.chi[data-p], .lettera[data-p] { background: var(--sf, var(--carta2)); border-color: transparent; color: var(--su-lettera); font-weight: 500; text-shadow: 0 1px 1px rgba(0, 0, 0, .18); }
+.chi[data-p] { font-size: 13.5px; }
+.lettera[data-p] { font-size: 12.5px; }
 [data-p="L"] { --sf: var(--p-L); }
 [data-p="N"] { --sf: var(--p-N); }
 [data-p="G"] { --sf: var(--p-G); }
@@ -401,11 +407,14 @@ body.compatte .titolo { flex: 0 1 auto; }
 .ff-messo-apri { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 4px 0 14px; font-size: 15.5px; color: var(--g1); text-align: left; transition: background .15s; }
 button.ff-messo-apri:active { background: var(--scelto); }
 .ff-messo-nome { flex: none; font-weight: 600; }
-.ff-op { flex: none; height: 26px; padding: 0 9px; border-radius: 13px; display: grid; place-items: center; background: var(--velo-chiaro); font-size: 14px; color: var(--g3); }
 .ff-val { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 6px; border-radius: 15px; background: var(--velo-chiaro); font-size: 14.5px; font-weight: 600; color: var(--inchiostro); }
 .ff-val > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ff-val .icona { color: var(--g2); }
-.ff-val .lettera { width: 20px; height: 20px; margin: 0; font-size: 10px; }
+.ff-val .lettera[data-p] { width: 20px; height: 20px; margin: 0; font-size: 11.5px; }
+/* collaboratori e tipi di lavoro: solo i simboli, uno accanto all'altro (Luca 12/12) */
+.ff-simboli { min-width: 0; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; }
+.ff-simboli .lettera[data-p] { width: 26px; height: 26px; margin: 0; font-size: 13.5px; }
+.ff-simbolo { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--velo-chiaro); color: var(--g1); }
 .ff-togli { flex: none; width: 50px; height: 52px; display: grid; place-items: center; color: var(--g2); transition: color .15s, background .15s; }
 .ff-togli:active { color: var(--g1); background: var(--scelto); }
 

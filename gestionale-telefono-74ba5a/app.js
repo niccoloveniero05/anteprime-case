@@ -125,7 +125,8 @@ function taskDellaVista(conFiltri = true, v = S.vista.dafare) {
     return !conFiltri || passaFiltri(t);
   });
 }
-const filtriAttivi = () => S.filtri.persone.length + S.filtri.clienti.length + S.filtri.tipi.length + (S.filtri.tocca === 'cliente' ? 1 : 0);
+// quanti filtri attivi = quante righe in «Filtri attivi» (come Linear): ogni cliente una riga, collaboratori e tipi una riga
+const filtriAttivi = () => { const F = S.filtri; return (F.persone.length ? 1 : 0) + F.clienti.length + (F.tipi.length ? 1 : 0) + (F.tocca === 'cliente' ? 1 : 0); };
 
 function gruppi(lista) {
   const aperte = lista.filter((t) => !t.fatta).sort(ordine);
@@ -441,7 +442,6 @@ const FILTRI = [
 ];
 const filtroDi = (k) => FILTRI.find((x) => x.k === k);
 const piatto = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); // senza accenti: «niccolo» trova Niccolò
-const nomeScelta = (k, v) => (k === 'persone' ? PERSONE[v] : k === 'clienti' ? CLIENTI[v] : v);
 let FF = null; // il foglio dei filtri aperto: { k: il filtro aperto (null = l'elenco), q: il testo cercato }
 
 // le scelte di un filtro, ognuna con quante task aperte trova insieme agli altri filtri già messi
@@ -458,7 +458,6 @@ function scelteDi(k) {
   }
   return TIPI.filter((x) => F.tipi.includes(x) || tutte.some((t) => t.tipo === x)).map((v) => ({ v, nome: v, n: conta(base, 'tipo', v), si: F.tipi.includes(v) }));
 }
-const riassunto = (k) => { const l = S.filtri[k]; return !l.length ? '' : l.length === 1 ? nomeScelta(k, l[0]) : `${l.length} ${filtroDi(k).tanti}`; };
 function segnaTesto(nome, q) { // evidenzia il pezzo cercato (senza accenti gli indici restano quelli del nome)
   const i = q ? piatto(nome).indexOf(q) : -1;
   return i < 0 ? esc(nome) : `${esc(nome.slice(0, i))}<mark>${esc(nome.slice(i, i + q.length))}</mark>${esc(nome.slice(i + q.length))}`;
@@ -473,18 +472,16 @@ function sezioneScelte(k, q, dentro) {
   const nota = k !== 'persone' ? '' : [S.vista.dafare === 'mie' && 'Scegliendo qualcuno la vista passa a «Tutte».', S.filtri.tocca === 'cliente' && 'Con «Al cliente»: le task dei clienti che segue.'].filter(Boolean).map((x) => `<p class="ff-nota">${x}</p>`).join('');
   return `<div class="f-nome">${esc(x.nome)}</div>${nota}<div class="riquadro ff-elenco" role="group" aria-label="${esc(x.nome)}">${l.map((s) => sceltaHTML(k, s, q)).join('')}</div>`;
 }
-// il simbolo di una scelta: la lettera colorata per le persone, la valigetta per i clienti, il simbolo del tipo di lavoro
-const simboloScelta = (k, v) => (k === 'persone' ? `<span class="lettera" data-p="${v}">${v}</span>` : ic(k === 'clienti' ? 'i-valigetta' : iconaTipo(v), 16));
-/* in alto i filtri messi, come Linear (Luca 12/12): «Cliente è Hotel Belvedere ×»; tocco sulla riga = lo cambi, × = lo togli.
-   Al posto del vecchio «Mostra N task»: niente da confermare, l'elenco dietro si aggiorna da solo. */
+/* in alto i filtri messi, come Linear (Luca 12/12), senza «è» («si capisce»); tocco sulla riga = lo cambi, × = lo togli.
+   Ogni cliente scelto ha la sua riga («Cliente  Hotel Belvedere  ×»); collaboratori e tipi di lavoro stanno su una riga
+   sola con accanto solo i simboli: le lettere colorate e le icone (Luca). Al posto del vecchio «Mostra N task». */
 function filtriMessiHTML() {
-  const F = S.filtri;
-  const righe = FILTRI.filter((x) => F[x.k].length).map((x) => {
-    const l = F[x.k], uno = l.length === 1;
-    const valore = uno ? `${simboloScelta(x.k, l[0])}<span>${esc(nomeScelta(x.k, l[0]))}</span>` : `<span>${l.length} ${x.tanti}</span>`;
-    return `<div class="ff-messo"><button type="button" class="ff-messo-apri" data-cat="${x.k}" aria-label="${esc(x.nome)}: ${esc(riassunto(x.k))}. Tocca per cambiare"><span class="ff-messo-nome">${esc(x.breve)}</span><span class="ff-op">${uno ? 'è' : 'è uno tra'}</span><span class="ff-val">${valore}</span></button><button type="button" class="ff-togli" data-togli="${x.k}" aria-label="Togli il filtro ${esc(x.nome)}" title="Togli">${ic('i-chiudi', 18)}</button></div>`;
-  });
-  if (F.tocca === 'cliente') righe.push(`<div class="ff-messo"><span class="ff-messo-apri"><span class="ff-messo-nome">A chi tocca</span><span class="ff-op">è</span><span class="ff-val">${ic('i-passa', 16)}<span>Al cliente</span></span></span><button type="button" class="ff-togli" data-togli="tocca" aria-label="Togli il filtro A chi tocca" title="Togli">${ic('i-chiudi', 18)}</button></div>`);
+  const F = S.filtri, righe = [];
+  const riga = (nome, dentro, cat, togli, detto) => `<div class="ff-messo"><button type="button" class="ff-messo-apri" data-cat="${cat}" aria-label="${esc(detto)}. Tocca per cambiare"><span class="ff-messo-nome">${nome}</span>${dentro}</button><button type="button" class="ff-togli" ${togli} aria-label="Togli: ${esc(detto)}" title="Togli">${ic('i-chiudi', 18)}</button></div>`;
+  if (F.persone.length) righe.push(riga(F.persone.length > 1 ? 'Collaboratori' : 'Collaboratore', `<span class="ff-simboli">${F.persone.map((p) => `<span class="lettera" data-p="${p}" title="${esc(PERSONE[p])}">${p}</span>`).join('')}</span>`, 'persone', 'data-togli="persone"', `Collaboratori: ${F.persone.map((p) => PERSONE[p]).join(', ')}`));
+  F.clienti.forEach((c) => righe.push(riga('Cliente', `<span class="ff-val">${ic('i-valigetta', 16)}<span>${esc(CLIENTI[c])}</span></span>`, 'clienti', `data-togli="clienti" data-v="${c}"`, `Cliente: ${CLIENTI[c]}`)));
+  if (F.tipi.length) righe.push(riga(F.tipi.length > 1 ? 'Tipi' : 'Tipo', `<span class="ff-simboli">${F.tipi.map((x) => `<span class="ff-simbolo" title="${esc(x)}">${ic(iconaTipo(x), 16)}</span>`).join('')}</span>`, 'tipi', 'data-togli="tipi"', `Tipo di lavoro: ${F.tipi.join(', ')}`));
+  if (F.tocca === 'cliente') righe.push(`<div class="ff-messo"><span class="ff-messo-apri"><span class="ff-messo-nome">A chi tocca</span><span class="ff-val">${ic('i-passa', 16)}<span>Al cliente</span></span></span><button type="button" class="ff-togli" data-togli="tocca" aria-label="Togli il filtro A chi tocca" title="Togli">${ic('i-chiudi', 18)}</button></div>`);
   return righe.length ? `<div class="f-nome">Filtri attivi</div><div class="riquadro ff-messi">${righe.join('')}</div>` : '';
 }
 function disegnaFiltri(f, soloCorpo) {
@@ -547,7 +544,9 @@ function apriFiltri() {
       if (azione === 'indietro') { tornaAiFiltri(); return; }
       if (b.dataset.togli) { // la × di un filtro attivo: via subito, l'elenco dietro si aggiorna
         const k = b.dataset.togli;
-        if (k === 'tocca') S.filtri.tocca = 'noi'; else S.filtri[k] = [];
+        if (k === 'tocca') S.filtri.tocca = 'noi';
+        else if (k === 'clienti' && b.dataset.v) S.filtri.clienti = S.filtri.clienti.filter((c) => c !== Number(b.dataset.v)); // solo quel cliente
+        else S.filtri[k] = [];
         navigator.vibrate?.(6); render();
         altezzaMorbida(f, () => disegnaFiltri(f));
         return;
