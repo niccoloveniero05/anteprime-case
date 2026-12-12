@@ -36,16 +36,26 @@ img{display:block;max-width:100%}
 .ordine{padding:18px 16px 40px;color:#bdbdbd;font-size:13px;line-height:1.55}
 .ordine b{color:#fff}
 .ordine ol{padding-left:18px;margin-top:6px}
-.vis{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px}
+.vis{position:fixed;inset:0;background:#000;z-index:50;display:none;align-items:center;justify-content:center}
 .vis.on{display:flex}
-.vis img{width:min(70vw,300px);border-radius:50%}
-.vis b{font-size:18px}
-.vis p{color:#bdbdbd;text-align:center;max-width:340px;font-size:14px}
-.vis .x{position:absolute;top:10px;right:14px;font-size:32px;line-height:1}
+.st{position:relative;width:min(100vw,calc(100dvh*9/16));aspect-ratio:9/16;max-height:100dvh;background:#111;overflow:hidden}
+#media img,#media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.st:before{content:'';position:absolute;left:0;right:0;top:0;height:90px;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0));z-index:2;pointer-events:none}
+.barre{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:3px;z-index:3}
+.barre i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.barre i b{display:block;height:100%;width:0;background:#fff}
+.sthd{position:absolute;left:10px;right:10px;top:18px;display:flex;align-items:center;gap:8px;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sthd .mini{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none}
+.sthd .mini img{width:100%;height:100%;object-fit:cover}
+.sthd b{font-size:13px}.sthd span{font-size:13px;color:rgba(255,255,255,.75)}
+.sthd .x{margin-left:auto;font-size:30px;line-height:1;padding:0 4px;color:#fff}
+.zona{position:absolute;top:0;bottom:0;z-index:2}.zona.sx{left:0;width:33%}.zona.dx{right:0;width:67%}
+.adesivo{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);background:#fff;color:#0b67c2;font-weight:600;font-size:14px;border-radius:9px;padding:8px 14px;z-index:2;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.didas{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 14px;font-size:12.5px;line-height:1.35;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,0));z-index:2}
 </style></head>
 <body>
 <div class="col">
-  <div class="nota">Bellafante Immobiliare · storie in evidenza · copertine da approvare</div>
+  <div class="nota">Bellafante Immobiliare · storie in evidenza · tocca le raccolte per vedere le storie</div>
   <div class="barra"><b>immobiliarebellafante</b><span>☰</span></div>
   <div class="prof">
     <div class="av"><img src="img/profilo.jpg" alt=""></div>
@@ -66,9 +76,9 @@ img{display:block;max-width:100%}
     <img src="img/g4.jpg" alt=""><img src="img/g5.jpg" alt="">
   </div>
   <div class="ordine">
-    <b>Tocca una raccolta</b> per vedere la copertina grande. Copertine tutte uguali: fondo bordeaux del marchio, icona chiara.
+    <b>Tocca una raccolta</b> per vedere le sue storie come su Instagram: tocca a destra per andare avanti, a sinistra per tornare indietro. Sotto ogni storia c'è il giorno in cui esce.
     <ol>
-      <li><b>Valutazione</b>: già online da oggi (ora con la foto della storia come copertina, si cambia con questa).</li>
+      <li><b>Valutazione</b>: già online da oggi (ora con la foto della storia come copertina, si cambia dal telefono con l'icona).</li>
       <li><b>In vendita</b>: le case, una storia per casa.</li>
       <li><b>Venduto</b>: le case vendute, appena il cliente ci manda i dati.</li>
       <li><b>Consigli</b>: 5 errori, documenti, poi le domande frequenti.</li>
@@ -76,22 +86,64 @@ img{display:block;max-width:100%}
     La griglia dei post e i numeri del profilo sono indicativi.
   </div>
 </div>
-<div class="vis" id="vis"><button class="x" id="chiudi" aria-label="Chiudi">×</button><img id="vimg" alt=""><b id="vnome"></b><p id="vtesto"></p></div>
+<div class="vis" id="vis"><div class="st" id="st">
+  <div class="barre" id="barre"></div>
+  <div class="sthd"><div class="mini"><img src="img/profilo.jpg" alt=""></div><b>immobiliarebellafante</b><span id="quando"></span><button class="x" id="chiudi" aria-label="Chiudi">×</button></div>
+  <div id="media"></div>
+  <div class="zona sx" id="indietro"></div><div class="zona dx" id="avanti"></div>
+  <div class="didas" id="didas"></div>
+</div></div>
 <script>
+const im = (f, quando, nota, extra) => ({ f, quando, nota, extra });
 const R = [
-  ['valutazione', 'Valutazione', 'La storia «Quanto vale la tua casa?» col link al modulo. Già in evidenza da oggi.'],
-  ['in-vendita', 'In vendita', 'Prima storia: il reel di via Ruggero (14/12).'],
-  ['venduto', 'Venduto', 'Le case vendute, con «Venduto in X giorni» quando è vero. Servono i dati dal cliente.'],
-  ['consigli', 'Consigli', 'Prima storia: «5 errori» (13/12), poi i documenti (15/12).']
+  ['valutazione', 'Valutazione', [im('v-1.jpg', '12/12', "Già online (sulla storia vera c'è anche l'adesivo Link al sito).")]],
+  ['in-vendita', 'In vendita', [
+    { f: 'r-reel.mp4', poster: 'r-reel.jpg', quando: '14/12', nota: 'Il reel di via Ruggero (51 s) caricato come storia.' },
+    im('r-e3-1.jpg', '16/12', 'Via Ruggero, foto e dati (dal carosello e3).'),
+    im('r-e3-3.jpg', '16/12', 'Via Ruggero, foto e dati (dal carosello e3).'),
+    im('r-e3-8.jpg', '16/12', 'Via Ruggero, foto e dati (dal carosello e3).')]],
+  ['venduto', 'Venduto', [im('x-1.jpg', 'quando arrivano i dati', 'Segnaposto: servono dal cliente le vendite recenti.')]],
+  ['consigli', 'Consigli', [
+    ...[1,2,3,4,5,6,7,8].map(n => im(`c-p4-${n}.jpg`, '13/12', '«5 errori che abbassano il prezzo», ' + n + ' di 8.')),
+    ...[1,2,3,4,5].map(n => im(`c-p7-${n}.jpg`, '15/12', '«Vendi casa? Prepara questi 7 documenti», ' + n + ' di 5.'))]]
 ];
-const ev = document.getElementById('evid'), vis = document.getElementById('vis');
-for (const [id, nome, testo] of R) {
+const $ = id => document.getElementById(id);
+const ev = $('evid'), vis = $('vis');
+let lista = [], pos = 0, timer = null, t0 = 0, durata = 5000;
+function mostra() {
+  clearInterval(timer);
+  const s = lista[pos];
+  $('barre').innerHTML = lista.map((_, i) => `<i><b style="width:${i < pos ? 100 : 0}%"></b></i>`).join('');
+  $('quando').textContent = s.quando;
+  $('didas').textContent = s.nota;
+  const m = $('media');
+  if (s.f.endsWith('.mp4')) {
+    m.innerHTML = `<video src="img/${s.f}" poster="img/${s.poster}" playsinline autoplay></video>`;
+    const v = m.querySelector('video');
+    v.play().catch(() => { v.muted = true; v.play(); });
+    v.onended = avanti;
+    timer = setInterval(() => { if (v.duration) $('barre').children[pos].firstChild.style.width = (v.currentTime / v.duration * 100) + '%'; }, 100);
+  } else {
+    m.innerHTML = `<img src="img/${s.f}" alt="">`;
+    t0 = Date.now();
+    timer = setInterval(() => {
+      const q = Math.min(1, (Date.now() - t0) / durata);
+      $('barre').children[pos].firstChild.style.width = q * 100 + '%';
+      if (q >= 1) avanti();
+    }, 50);
+  }
+}
+function chiudi() { clearInterval(timer); $('media').innerHTML = ''; vis.classList.remove('on'); }
+function avanti() { if (pos < lista.length - 1) { pos++; mostra(); } else chiudi(); }
+function indietro() { if (pos > 0) pos--; mostra(); }
+for (const [id, nome, storie] of R) {
   const b = document.createElement('button');
   b.innerHTML = `<div class="c"><img src="img/ev-${id}.jpg" alt=""></div><span>${nome}</span>`;
-  b.onclick = () => { document.getElementById('vimg').src = `img/ev-${id}.jpg`; document.getElementById('vnome').textContent = nome; document.getElementById('vtesto').textContent = testo; vis.classList.add('on'); };
+  b.onclick = () => { lista = storie; pos = 0; vis.classList.add('on'); mostra(); };
   ev.appendChild(b);
 }
-document.getElementById('chiudi').onclick = () => vis.classList.remove('on');
-vis.onclick = e => { if (e.target === vis) vis.classList.remove('on'); };
+$('chiudi').onclick = e => { e.stopPropagation(); chiudi(); };
+$('avanti').onclick = avanti; $('indietro').onclick = indietro;
+document.addEventListener('keydown', e => { if (!vis.classList.contains('on')) return; if (e.key === 'ArrowRight') avanti(); if (e.key === 'ArrowLeft') indietro(); if (e.key === 'Escape') chiudi(); });
 </script>
 </body></html>
