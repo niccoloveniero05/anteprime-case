@@ -167,7 +167,8 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
   transition: background .12s;
 }
 .riga:active { background: var(--premuto); }
-.cerchio-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; margin-top: -5px; border-radius: 50%; }
+/* cerchio, titolo, data e lettera sulla stessa linea (Luca 12/12): tutti centrati sulla riga del titolo (22 px, a 20 px dall'alto) */
+.cerchio-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; margin-top: -10px; border-radius: 50%; }
 .cerchio {
   position: relative;
   width: 22px; height: 22px; border-radius: 50%;
@@ -184,15 +185,16 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 
 .corpo { flex: 1; min-width: 0; padding-top: 1px; }
 .linea1 { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.titolo { min-width: 0; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--g1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* overflow: clip e non hidden: con hidden il titolo «perde» la sua linea di base e la data scendeva più in basso */
+.titolo { min-width: 0; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--g1); white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
 .nuova { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--claude); align-self: center; }
 .cli-inline { display: none; }
 .quando { flex: none; margin-left: auto; padding-left: 6px; font-size: 13px; color: var(--g3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .quando.ritardo { color: var(--rosso-tenue); }
 .sotto { margin-top: 2px; font-size: 13.5px; line-height: 18px; color: var(--g3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chi {
-  flex: none; align-self: center;
-  width: 26px; height: 26px; margin-left: 10px; border-radius: 50%;
+  flex: none; align-self: flex-start;
+  width: 26px; height: 26px; margin: -1px 0 0 10px; border-radius: 50%;
   display: grid; place-items: center;
   font-size: 11.5px; font-weight: 700; color: var(--g2);
   background: var(--carta2); border: 1px solid var(--linea-forte);
@@ -221,6 +223,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 /* righe compatte: una riga sola, il cliente accanto al titolo */
 body.compatte .riga { min-height: 48px; align-items: center; padding-top: 2px; padding-bottom: 2px; }
 body.compatte .cerchio-btn { margin-top: 0; }
+body.compatte .chi { align-self: center; margin-top: 0; }
 body.compatte .corpo { padding-top: 0; }
 body.compatte .sotto { display: none; }
 /* il titolo ha la precedenza: se manca spazio si accorcia prima il cliente */
