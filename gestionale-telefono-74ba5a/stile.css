@@ -246,6 +246,42 @@ body.compatte .titolo { flex: 0 1 auto; }
 .casella small { display: block; font-size: 13px; color: var(--g3); }
 .casella b { display: block; margin-top: 2px; font-size: 21px; font-weight: 650; letter-spacing: -.02em; color: var(--g1); font-variant-numeric: tabular-nums; }
 
+/* ── 8 · Clienti: la riga di Da fare, con l'iniziale del cliente al posto del cerchio ─────────────────── */
+/* l'iniziale è quadrata (le persone sono tonde) e in vetro come le loro lettere; centrata sulla linea del titolo */
+.cli-av-posto { flex: none; width: 44px; height: 44px; margin-top: -10px; display: grid; place-items: center; }
+.av-cli { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--lettera-sf); box-shadow: inset 0 0 0 1px var(--lettera-bordo); color: var(--su-lettera); font-size: 14.5px; font-weight: 500; }
+/* chi segue il cliente (solo in «Tutti»): lettere una sopra l'altra, con il fondo pieno perché il vetro non si sommi */
+.chi-gruppo { flex: none; align-self: flex-start; display: flex; margin: -1px 0 0 10px; }
+.chi-gruppo .chi { margin: 0; background: var(--lettera-sf), var(--sfondo); }
+.chi-gruppo .chi + .chi { margin-left: -4px; box-shadow: inset 0 0 0 1px var(--lettera-bordo), 0 0 0 2px var(--sfondo); }
+body.compatte .chi-gruppo { align-self: center; margin-top: 0; }
+body.compatte .cli-av-posto { margin-top: 0; }
+
+/* ── 9 · scheda del cliente ─────────────────────────────────────────────────── */
+.fc-testa { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
+.av-cli.grande { flex: none; width: 52px; height: 52px; border-radius: 15px; font-size: 24px; }
+.fc-chi-e { min-width: 0; }
+.fc-testa .ft-titolo { margin: 0; }
+.fc-sotto { margin-top: 3px; font-size: 14px; color: var(--g3); }
+.fc-claude { padding: 12px 14px 12px; }
+.fc-claude-testa { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--g3); }
+.fc-claude-testa::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--claude); } /* arancione = scritto da Claude */
+.fc-claude ul { margin: 6px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.45; color: var(--g1); }
+.fc-claude li + li { margin-top: 3px; }
+.foglio.f-cliente .f-nome { margin-top: 18px; }
+.fc-altro { margin-top: 10px; }
+.fc-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 14px; font-size: 15.5px; color: var(--g1); text-align: left; transition: background .15s; }
+.fc-riga + .fc-riga { border-top: 1px solid var(--linea); }
+button.fc-riga:active { background: var(--scelto); }
+.fc-riga > .icona { flex: none; color: var(--g2); }
+.fc-riga > .icona:last-child { color: var(--g4); }
+.fc-stato { flex: none; max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--g3); }
+.fc-stato.cliente { color: var(--giallo); }
+.fc-stato.fine { color: var(--g4); }
+.fc-stato.ritardo { color: var(--rosso-tenue); }
+.fc-lettere { flex: none; display: flex; gap: 6px; }
+.fc-collegamenti { margin-top: 14px; }
+
 /* ── 2 · barra in basso: capsula delle sezioni + tasto fisso a destra ─────── */
 .barra {
   position: fixed; z-index: 30;

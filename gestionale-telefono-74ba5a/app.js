@@ -8,7 +8,7 @@
 /* ── dati di prova ──────────────────────────────────────────────────────────── */
 const IO = 'L';
 const PERSONE = { N: 'Niccolò', L: 'Luca', G: 'Giuseppe', B: 'Barto', E: 'Elia', C: 'Il cliente' };
-const CLIENTI = { 1: 'Hotel Belvedere', 2: 'Pizzeria Da Gino', 3: 'Bar Centrale', 4: 'Palestra FitZone', 5: 'Fiori di Lu', 6: 'Autofficina Neri', 7: 'Studio Rossi', 8: 'Gelateria Polo', 0: 'Veniello Studio' };
+const CLIENTI = { 1: 'Hotel Belvedere', 2: 'Pizzeria Da Gino', 3: 'Bar Centrale', 4: 'Palestra FitZone', 5: 'Fiori di Lu', 6: 'Autofficina Neri', 7: 'Studio Rossi', 8: 'Gelateria Polo', 9: 'Ottica Lenti', 10: 'Agriturismo Il Poggio', 0: 'Veniello Studio' };
 const TIPI = ['Sito', 'Landing', 'Social', 'Video IA', 'Video reale', 'Google'];
 
 /* g = giorni da oggi (negativo = scaduta, null = senza scadenza). daClaude = anello arancione, l'unico segno di Claude nelle task
@@ -50,6 +50,21 @@ const NOVITA = [ // mia = riguarda Luca (le sue task o i suoi clienti)
   { da: 'claude', testo: 'Gelateria Polo: 1 task nuova dal gruppo WhatsApp', quando: 'ieri' }
 ];
 
+/* schede dei clienti (dati inventati). tocca = a chi tocca la prossima mossa: 'noi' (Veniello), 'cliente', 'fine' (lavori
+   finiti); contatto = giorni dall'ultimo messaggio; breve = il riassunto di Claude dal gruppo WhatsApp; manca = euro da incassare. */
+const SCHEDE = {
+  1: { citta: 'Montecatini Terme', persone: ['L', 'N'], tocca: 'noi', contatto: -1, manca: 900, breve: ['Aspettano la v3 del sito con il modulo per prenotare.', 'Il report di dicembre lo vogliono entro il 24.'], servizi: [{ tipo: 'Sito', nome: 'Sito con prenotazioni', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Report e post ogni mese', stato: 'Abbonamento' }] },
+  2: { citta: 'Pescia', persone: ['L', 'N'], tocca: 'noi', contatto: 0, manca: 0, breve: ['Oggi mandano le foto dei piatti nuovi.', 'Il menu va sul sito appena arrivano i prezzi.'], servizi: [{ tipo: 'Social', nome: 'Carosello di gennaio', stato: 'In lavorazione' }, { tipo: 'Sito', nome: 'Menu sul sito', stato: 'In lavorazione' }, { tipo: 'Google', nome: 'Scheda Google', stato: 'In lavorazione' }] },
+  3: { citta: 'Montecatini Terme', persone: ['L', 'N', 'E'], tocca: 'noi', contatto: -2, manca: 350, breve: ['Reel di Natale di 30 secondi: la prima versione esce oggi.', 'Elia passa a fare le foto del locale giovedì.'], servizi: [{ tipo: 'Video IA', nome: 'Reel di Natale', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Foto del locale', stato: 'In lavorazione' }] },
+  4: { citta: 'Monsummano Terme', persone: ['L', 'B'], tocca: 'cliente', contatto: -5, manca: 600, breve: ['Devono scegliere la musica dello spot.', 'Riprese di mattina, con la sala vuota: il giorno è da fissare.'], servizi: [{ tipo: 'Video reale', nome: 'Spot con riprese', stato: 'In attesa del cliente' }] },
+  5: { citta: 'Pistoia', persone: ['L'], tocca: 'noi', contatto: -1, manca: 0, breve: ['Dal gruppo WhatsApp: calendario di gennaio con 12 post e 4 reel.'], servizi: [{ tipo: 'Social', nome: 'Post e reel ogni mese', stato: 'Abbonamento' }] },
+  6: { citta: 'Lucca', persone: ['L', 'G'], tocca: 'noi', contatto: -4, manca: 0, breve: ["Vogliono una landing per le revisioni dell'auto.", 'Il logo in alta qualità non è ancora arrivato.'], servizi: [{ tipo: 'Landing', nome: 'Landing per le revisioni', stato: 'Preventivo da mandare' }] },
+  7: { citta: 'Montecatini Terme', persone: ['L'], tocca: 'noi', contatto: -7, manca: 200, breve: ['Il logo va rivisto: nero più caldo, scritta più piccola.'], servizi: [{ tipo: 'Social', nome: 'Logo e post', stato: 'In lavorazione' }] },
+  8: { citta: 'Pescia', persone: ['E'], tocca: 'cliente', contatto: -3, manca: 0, breve: ['Locandina di Natale quasi pronta: manca il listino dei gusti.'], servizi: [{ tipo: 'Social', nome: 'Locandina di Natale', stato: 'In attesa del cliente' }] },
+  9: { citta: 'Montecatini Terme', persone: ['N'], tocca: 'fine', contatto: -40, manca: 0, breve: ['Sito consegnato a novembre, tutto pagato.'], servizi: [{ tipo: 'Sito', nome: 'Sito vetrina', stato: 'Consegnato' }] },
+  10: { citta: 'Vinci', persone: ['B', 'L'], tocca: 'fine', contatto: -62, manca: 0, breve: ['Video della vendemmia consegnato a ottobre.'], servizi: [{ tipo: 'Video reale', nome: 'Video della vendemmia', stato: 'Consegnato' }] }
+};
+
 /* ── date ───────────────────────────────────────────────────────────────────── */
 const OGGI = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
 const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
@@ -87,7 +102,7 @@ function quando(t, inOggi) {
 const CHIAVE = 'gestionale-telefono-da-zero';
 // tocca: 'noi' (di partenza) o 'cliente' (era la linguetta «Tocca al cliente»); persone = chi fa la task (Luca 12/12)
 const filtriVuoti = () => ({ tocca: 'noi', persone: [], clienti: [], tipi: [] });
-const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'mese' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true }, novitaViste: false },
+const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'mese' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true }, novitaViste: false },
   (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate })); } catch (e) { /* niente */ } };
@@ -217,6 +232,85 @@ function gruppoHTML(g) {
   </section>`;
 }
 
+/* ── 8 · Clienti (Luca 12/12: «facciamo clienti») ──────────────────────────────
+   Tutti i clienti in tre gruppi: Tocca a Veniello · Tocca al cliente · Finiti (chiuso). La riga è quella di Da fare:
+   l'iniziale del cliente (quadrata: le persone sono tonde), il nome, al massimo due cose (tipi di lavoro · stato, regola di
+   Luca del 05/12), a destra la prossima scadenza (rossa se passata, scelta di Luca del 06/12), le lettere di chi lo segue
+   solo in «Tutti». Niente task ripetute: nella scheda c'è solo quante sono, e il tocco porta a Da fare. */
+const GRUPPI_CLIENTI = [['noi', 'Tocca a Veniello'], ['cliente', 'Tocca al cliente'], ['fine', 'Finiti']];
+const taskDelTeam = (c) => TASK.filter((t) => t.cliente === c && !t.fatta && t.chi !== 'C');
+// la prossima scadenza di chi deve muoversi: le nostre task, o quelle del cliente se tocca a lui
+function scadenzaDi(c) {
+  const s = SCHEDE[c];
+  if (s.tocca === 'fine') return null;
+  const g = TASK.filter((t) => t.cliente === c && !t.fatta && (s.tocca === 'cliente' ? t.chi === 'C' : t.chi !== 'C') && t.g != null).map((t) => t.g);
+  return g.length ? Math.min(...g) : null;
+}
+const segueIo = (c) => SCHEDE[c].persone.includes(IO);
+const contattoTesto = (g) => (g === 0 ? 'oggi' : g === -1 ? 'ieri' : g >= -6 ? `${-g} giorni fa` : dataCorta(g));
+const lettereHTML = (persone, classe) => persone.map((p) => `<span class="${classe}" data-p="${p}" title="${esc(PERSONE[p])}">${p}</span>`).join('');
+function rigaClienteHTML(c) {
+  const s = SCHEDE[c], nome = CLIENTI[c];
+  const tipi = [...new Set(s.servizi.map((x) => x.tipo))].join(', '), stato = s.servizi[0].stato; // lo stato del servizio principale
+  const q = quando({ g: scadenzaDi(c) });
+  const chi = S.vista.clienti === 'tutti' ? `<span class="chi-gruppo">${lettereHTML(s.persone, 'chi')}</span>` : '';
+  const detto = `${nome}: ${tipi}, ${stato.toLowerCase()}${q.testo ? (q.ritardo ? '. In ritardo: ' : '. Prossima scadenza: ') + q.testo : ''}`;
+  return `<div class="riga riga-cliente" data-cliente="${c}" role="button" tabindex="0" aria-label="${esc(detto)}">
+    <span class="cli-av-posto"><span class="av-cli">${esc(nome[0])}</span></span>
+    <div class="corpo">
+      <div class="linea1"><span class="titolo">${esc(nome)}</span>${q.testo ? `<span class="quando${q.ritardo ? ' ritardo' : ''}">${q.testo}</span>` : ''}</div>
+      <div class="sotto">${esc(tipi)} · ${esc(stato)}</div>
+    </div>${chi}
+  </div>`;
+}
+function disegnaClienti() {
+  const ids = Object.keys(SCHEDE).map(Number).filter((c) => S.vista.clienti === 'tutti' || segueIo(c));
+  const ordine = (a, b) => (scadenzaDi(a) ?? 9999) - (scadenzaDi(b) ?? 9999) || SCHEDE[b].contatto - SCHEDE[a].contatto;
+  $('#lista').innerHTML = GRUPPI_CLIENTI.map(([k, nome]) => {
+    const righe = ids.filter((c) => SCHEDE[c].tocca === k).sort(ordine);
+    if (!righe.length) return '';
+    const chiuso = S.chiusi['cl-' + k];
+    return `<section class="gruppo${chiuso ? ' chiuso' : ''}" data-gruppo="cl-${k}">
+      <button type="button" class="gruppo-testa" aria-expanded="${!chiuso}"><span>${nome}</span><span class="n">· ${righe.length}</span>${ic('i-giu', 18).replace('class="icona"', 'class="icona freccia"')}</button>
+      <div class="righe">${righe.map(rigaClienteHTML).join('')}</div>
+    </section>`;
+  }).join('');
+}
+
+/* ── 9 · scheda del cliente (foglio dal basso, come la task aperta) ─────────────
+   In cima chi è e l'ultimo contatto, poi «In breve» scritto da Claude; sotto i servizi e i riassunti che portano altrove:
+   Da fare (quante task, il tocco apre Da fare con il filtro di questo cliente), Conti, chi lo segue; in fondo Sito e Drive. */
+function apriCliente(c) {
+  const s = SCHEDE[c];
+  if (!s) { prossimamente('La scheda di Veniello Studio'); return; }
+  const nome = CLIENTI[c], aperte = taskDelTeam(c), scadute = aperte.filter((t) => t.g != null && t.g < 0).length;
+  const classeStato = (x) => (x.stato === 'In attesa del cliente' ? ' cliente' : x.stato === 'Consegnato' ? ' fine' : '');
+  const riga = (attr, icona, nomeRiga, valore, classe = '') => `<button type="button" class="fc-riga" ${attr}>${ic(icona)}<span class="ff-nome">${nomeRiga}</span><span class="fc-stato${classe}">${valore}</span>${ic('i-avanti', 18)}</button>`;
+  apriFoglio('cliente', `
+    <div class="fc-testa"><span class="av-cli grande">${esc(nome[0])}</span><div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc(s.citta)} · ultimo contatto ${contattoTesto(s.contatto)}</div></div></div>
+    <div class="riquadro fc-claude"><div class="fc-claude-testa">In breve · scritto da Claude stamattina</div><ul>${s.breve.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>
+    <div class="f-nome">Servizi · ${s.servizi.length}</div>
+    <div class="riquadro fc-servizi">${s.servizi.map((x, i) => riga(`data-servizio="${i}"`, iconaTipo(x.tipo), esc(x.nome), esc(x.stato), classeStato(x))).join('')}</div>
+    <div class="riquadro fc-altro">
+      ${riga('data-azione="dafare"', 'i-dafare', 'Da fare', aperte.length ? `${aperte.length} apert${aperte.length === 1 ? 'a' : 'e'}${scadute ? ` · ${scadute} in ritardo` : ''}` : 'niente', scadute ? ' ritardo' : '')}
+      ${riga('data-azione="conti"', 'i-conti', 'Conti', s.manca ? `mancano ${euro(s.manca)}` : 'tutto pagato')}
+      <div class="fc-riga fc-persone">${ic('i-team')}<span class="ff-nome">Lo seguono</span><span class="fc-lettere">${lettereHTML(s.persone, 'lettera')}</span></div>
+    </div>
+    <div class="chips fc-collegamenti"><button type="button" class="chip" data-azione="link">Sito ↗</button><button type="button" class="chip" data-azione="link">Drive ↗</button></div>`, (f) => {
+    f.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.servizio) { prossimamente('La scheda del servizio'); return; }
+      const a = b.dataset.azione;
+      if (a === 'dafare') { // Da fare con il filtro di questo cliente, in «Tutte»: si vedono anche le task degli altri
+        S.filtri = filtriVuoti(); S.filtri.clienti = [c]; S.vista.dafare = 'tutte'; S.sez = 'dafare';
+        chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
+      }
+      if (a === 'conti') { prossimamente('I conti del cliente'); return; }
+      if (a === 'link') avviso('Nella prova i collegamenti non si aprono');
+    };
+  });
+}
+
 /* sezioni non ancora fatte: segnaposto, solo per vedere la barra e la testata */
 function disegnaSegnaposto() {
   const sez = S.sez;
@@ -226,14 +320,6 @@ function disegnaSegnaposto() {
     $('#lista').innerHTML = nota + righe.map((n) => `<div class="riga-nov">
       <span class="av${n.da === 'claude' ? ' claude' : n.da === 'cliente' ? ' cliente' : ''}">${n.da === 'claude' ? ic('i-scintilla', 16) : n.da === 'cliente' ? 'C' : esc(n.da)}</span>
       <div class="testo">${esc(n.testo)}<small>${esc(n.quando)}</small></div>${n.nuova ? '<span class="nuova"></span>' : ''}</div>`).join('');
-  } else if (sez === 'clienti') {
-    const ids = Object.keys(CLIENTI).map(Number).filter((c) => c !== 0 && (S.vista.clienti === 'tutti' || lavoroPer(c)));
-    $('#lista').innerHTML = nota + ids.map((c) => {
-      const aperte = TASK.filter((t) => t.cliente === c && !t.fatta && t.chi !== 'C');
-      const scadute = aperte.filter((t) => t.g != null && t.g < 0).length;
-      const frase = !aperte.length ? 'niente' : `${aperte.length} task${scadute ? `, di cui ${scadute} scadut${scadute === 1 ? 'a' : 'e'}` : ''}`;
-      return `<button type="button" class="riga-cli" data-cliente="${c}"><span class="av">${ic('i-valigetta', 17)}</span><span><b>${esc(CLIENTI[c])}</b><small>${frase}</small></span></button>`;
-    }).join('');
   } else {
     const anno = S.vista.conti === 'anno';
     const numeri = anno ? [['Incassato', 38400], ['Crediti', 1200], ['Spese', 7950], ['P/L', 30450]] : [['Incassato', 3450], ['Crediti', 1200], ['Spese', 640], ['P/L', 2810]];
@@ -259,7 +345,7 @@ function render() {
   document.body.classList.toggle('compatte', S.compatte);
   $('#titolo').textContent = TITOLI[S.sez];
   disegnaPillola();
-  if (S.sez === 'dafare') disegnaDaFare(); else disegnaSegnaposto();
+  if (S.sez === 'dafare') disegnaDaFare(); else if (S.sez === 'clienti') disegnaClienti(); else disegnaSegnaposto();
   aggiornaBarra();
 }
 function renderMorbido(inCima) {
@@ -422,7 +508,7 @@ function apriTask(t) {
       if (b.dataset.azione === 'completa') { chiudiFoglio(); t.fatta ? rifai(t) : completa(t); }
       else if (b.dataset.azione === 'rimanda') { const r = f.querySelector('.ft-rimanda'); r.hidden = !r.hidden; }
       else if (b.dataset.g) rimanda(t, Number(b.dataset.g));
-      else if (b.dataset.azione === 'cliente') prossimamente('La scheda del cliente');
+      else if (b.dataset.azione === 'cliente') apriCliente(t.cliente); // dalla task alla scheda del suo cliente
     };
   });
 }
@@ -717,7 +803,12 @@ function chiudiCerca(daIndietro) {
 }
 $('#cerca').addEventListener('click', (e) => {
   if (e.target.closest('[data-azione="annulla"]')) { chiudiCerca(); return; }
-  if (e.target.closest('[data-cliente]')) { prossimamente('La scheda del cliente'); return; }
+  const cli = e.target.closest('[data-cliente]');
+  if (cli) { // prima si chiude Cerca (e il suo passo nella cronologia del telefono), poi si apre la scheda
+    const c = Number(cli.dataset.cliente);
+    chiudiCerca(); setTimeout(() => apriCliente(c), 150);
+    return;
+  }
   const riga = e.target.closest('.riga'); if (!riga) return;
   const t = trova(riga.dataset.id);
   if (e.target.closest('[data-azione="spunta"]')) { t.fatta ? rifai(t) : completa(t); risultati($('#cerca-input').value); return; }
@@ -728,20 +819,23 @@ $('#cerca').addEventListener('click', (e) => {
 $('#lista').addEventListener('click', (e) => {
   if (e.target.closest('[data-azione="togli-filtri"]')) { S.filtri = filtriVuoti(); renderMorbido(); return; }
   const testa = e.target.closest('.gruppo-testa');
-  if (testa && S.sez === 'dafare') {
+  if (testa && (S.sez === 'dafare' || S.sez === 'clienti')) {
     const g = testa.closest('.gruppo'), k = g.dataset.gruppo;
     S.chiusi[k] = !S.chiusi[k];
     g.classList.toggle('chiuso', S.chiusi[k]); testa.setAttribute('aria-expanded', !S.chiusi[k]);
     return;
   }
-  if (e.target.closest('[data-cliente]')) { prossimamente('La scheda del cliente'); return; }
+  const rc = e.target.closest('.riga-cliente');
+  if (rc) { apriCliente(Number(rc.dataset.cliente)); return; }
   const riga = e.target.closest('.riga'); if (!riga) return;
   const t = trova(riga.dataset.id); if (!t) return;
   if (e.target.closest('[data-azione="spunta"]')) { t.fatta ? rifai(t) : completa(t, riga); return; }
   apriTask(t);
 });
 $('#lista').addEventListener('keydown', (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('riga')) { e.preventDefault(); apriTask(trova(e.target.dataset.id)); }
+  if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.classList.contains('riga')) return;
+  e.preventDefault();
+  if (e.target.classList.contains('riga-cliente')) apriCliente(Number(e.target.dataset.cliente)); else apriTask(trova(e.target.dataset.id));
 });
 
 $('#viste').addEventListener('click', (e) => {

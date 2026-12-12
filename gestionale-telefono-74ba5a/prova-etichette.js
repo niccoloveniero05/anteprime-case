@@ -82,7 +82,20 @@
 
     ['#cerca', '7', 'Cerca'],
     ['#cerca .cerca-campo', '7a', 'Il campo'],
-    ['#cerca .cerca-risultati', '7b', 'I risultati: task e clienti']
+    ['#cerca .cerca-risultati', '7b', 'I risultati: task e clienti (tocco su un cliente = la sua scheda)'],
+
+    ['#lista .gruppo[data-gruppo^="cl-"] .gruppo-testa', '8', 'Clienti in tre gruppi: Tocca a Veniello · Tocca al cliente · Finiti (chiuso)'],
+    ['#lista .riga-cliente', '8a', 'Un cliente: nome, tipi di lavoro · stato; a destra la prossima scadenza (rossa se passata); tocco = scheda'],
+    ['#lista .riga-cliente .av-cli', '8b', 'L’iniziale del cliente: quadrata, le persone sono tonde'],
+    ['#lista .riga-cliente .chi-gruppo', '8c', 'Chi lo segue (solo in «Tutti»)'],
+
+    ['#foglio.f-cliente', '9', 'Scheda del cliente (anche dal nome del cliente in una task e da Cerca)'],
+    ['#foglio.f-cliente .fc-claude', '9a', 'In breve, scritto da Claude (pallino arancione)'],
+    ['#foglio.f-cliente .fc-servizi', '9b', 'I servizi: tipo, nome, stato (giallo = tocca al cliente); la scheda del servizio arriva in un prossimo giro'],
+    ['#foglio.f-cliente [data-azione="dafare"]', '9c', 'Da fare: quante task; tocco = Da fare con il filtro di questo cliente'],
+    ['#foglio.f-cliente [data-azione="conti"]', '9d', 'Conti: quanto manca da incassare (prossimo giro)'],
+    ['#foglio.f-cliente .fc-persone', '9e', 'Chi lo segue'],
+    ['#foglio.f-cliente .fc-collegamenti', '9f', 'Sito e Drive']
   ];
 
   var ATTESA_LENTA = 150;     /* ogni quanto si ricontrolla se un elemento è nascosto (ms) */
