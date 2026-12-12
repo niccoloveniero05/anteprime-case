@@ -32,7 +32,7 @@
   --rosso: #DD4741;          /* segni: l'anello in ritardo, il numerino */
   --rosso-testo: #D3423D;    /* testi in ritardo: date, «Scadute», scadenza; un filo più scuro dell'anello */
   --giallo: #FFCC00;         /* tocca al cliente (Luca 12/12; prima #f1cb73) */
-  --verde: #8ed6a3;          /* completata */
+  --verde: #55B248;          /* completata (Luca 12/12, nella legenda su Figma; prima #8ed6a3): il verde chiaro della doppia spunta */
   --vetro: rgba(30, 30, 28, .74);
   --vetro-bordo: rgba(255, 255, 255, .08);
   --arco: rgba(255, 255, 255, .16); /* la semicirconferenza tra vista e filtri */
@@ -181,7 +181,11 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 /* Claude (Luca 12/12, alternativa D su Figma; prima un anello arancione dentro): cerchio grigio vuoto con la stella di Claude,
    molto semplificata, in alto a destra sul bordo, su un dischetto del colore del fondo che taglia il cerchio */
 .cerchio.claude::after { content: ""; position: absolute; top: -3.45px; right: -3.45px; width: 11px; height: 11px; border-radius: 50%; background: var(--stella-claude) center / 10px no-repeat, var(--sfondo); }
-.cerchio.cliente { border-style: dashed; border-color: var(--giallo); }
+/* tocca al cliente, anche in Da fare (Luca 12/12, nella legenda su Figma; prima tratteggiato): l'anello sfumato della Roadmap,
+   bordo 2, pieno appena prima di mezzogiorno; dentro il colore del fondo */
+.cerchio.cliente { border: 0; background:
+  radial-gradient(closest-side, var(--sfondo) calc(100% - 2.25px), transparent calc(100% - 1.75px)),
+  conic-gradient(color-mix(in srgb, var(--giallo) 10%, transparent), var(--giallo)); }
 .cerchio.fatta { background: var(--verde); border-color: var(--verde); box-shadow: none; }
 .cerchio.fatta .icona { opacity: 1; transform: none; }
 .cerchio-btn:active .cerchio { transform: scale(.88); }
