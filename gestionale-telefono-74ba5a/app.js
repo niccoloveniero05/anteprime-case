@@ -53,15 +53,15 @@ const NOVITA = [ // mia = riguarda Luca (le sue task o i suoi clienti)
 /* schede dei clienti (dati inventati). tocca = a chi tocca la prossima mossa: 'noi' (Veniello), 'cliente', 'fine' (lavori
    finiti); contatto = giorni dall'ultimo messaggio; breve = il riassunto di Claude dal gruppo WhatsApp; manca = euro da incassare. */
 const SCHEDE = {
-  1: { area: true, citta: 'Montecatini Terme', persone: ['L', 'N'], tocca: 'noi', contatto: -1, manca: 900, note: 'Per le foto e i testi si parla con la reception; per i pagamenti con il titolare. Le foto nuove delle camere arrivano a gennaio.', breve: ['Aspettano la v3 del sito con il modulo per prenotare.', 'Il report di dicembre lo vogliono entro il 24.'], servizi: [{ tipo: 'Sito', nome: 'Sito con prenotazioni', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Report e post ogni mese', stato: 'Abbonamento' }] },
-  2: { area: true, citta: 'Pescia', persone: ['L', 'N'], tocca: 'noi', contatto: 0, manca: 0, breve: ['Oggi mandano le foto dei piatti nuovi.', 'Il menu va sul sito appena arrivano i prezzi.'], servizi: [{ tipo: 'Social', nome: 'Carosello di gennaio', stato: 'In lavorazione' }, { tipo: 'Sito', nome: 'Menu sul sito', stato: 'In lavorazione' }, { tipo: 'Google', nome: 'Scheda Google', stato: 'In lavorazione' }] },
+  1: { citta: 'Montecatini Terme', persone: ['L', 'N'], tocca: 'noi', contatto: -1, manca: 900, note: 'Per le foto e i testi si parla con la reception; per i pagamenti con il titolare. Le foto nuove delle camere arrivano a gennaio.', breve: ['Aspettano la v3 del sito con il modulo per prenotare.', 'Il report di dicembre lo vogliono entro il 24.'], servizi: [{ tipo: 'Sito', nome: 'Sito con prenotazioni', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Report e post ogni mese', stato: 'Abbonamento' }] },
+  2: { citta: 'Pescia', persone: ['L', 'N'], tocca: 'noi', contatto: 0, manca: 0, breve: ['Oggi mandano le foto dei piatti nuovi.', 'Il menu va sul sito appena arrivano i prezzi.'], servizi: [{ tipo: 'Social', nome: 'Carosello di gennaio', stato: 'In lavorazione' }, { tipo: 'Sito', nome: 'Menu sul sito', stato: 'In lavorazione' }, { tipo: 'Google', nome: 'Scheda Google', stato: 'In lavorazione' }] },
   3: { citta: 'Montecatini Terme', persone: ['L', 'N', 'E'], tocca: 'noi', contatto: -2, manca: 350, breve: ['Reel di Natale di 30 secondi: la prima versione esce oggi.', 'Elia passa a fare le foto del locale giovedì.'], servizi: [{ tipo: 'Video IA', nome: 'Reel di Natale', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Foto del locale', stato: 'In lavorazione' }] },
   4: { citta: 'Monsummano Terme', persone: ['L', 'B'], tocca: 'cliente', contatto: -5, manca: 600, breve: ['Devono scegliere la musica dello spot.', 'Riprese di mattina, con la sala vuota: il giorno è da fissare.'], servizi: [{ tipo: 'Video reale', nome: 'Spot con riprese', stato: 'In attesa del cliente' }] },
-  5: { area: true, citta: 'Pistoia', persone: ['L'], tocca: 'noi', contatto: -1, manca: 0, breve: ['Dal gruppo WhatsApp: calendario di gennaio con 12 post e 4 reel.'], servizi: [{ tipo: 'Social', nome: 'Post e reel ogni mese', stato: 'Abbonamento' }] },
+  5: { citta: 'Pistoia', persone: ['L'], tocca: 'noi', contatto: -1, manca: 0, breve: ['Dal gruppo WhatsApp: calendario di gennaio con 12 post e 4 reel.'], servizi: [{ tipo: 'Social', nome: 'Post e reel ogni mese', stato: 'Abbonamento' }] },
   6: { citta: 'Lucca', persone: ['L', 'G'], tocca: 'noi', contatto: -4, manca: 0, breve: ["Vogliono una landing per le revisioni dell'auto.", 'Il logo in alta qualità non è ancora arrivato.'], servizi: [{ tipo: 'Landing', nome: 'Landing per le revisioni', stato: 'Preventivo da mandare' }] },
   7: { citta: 'Montecatini Terme', persone: ['L'], tocca: 'noi', contatto: -7, manca: 200, breve: ['Il logo va rivisto: nero più caldo, scritta più piccola.'], servizi: [{ tipo: 'Social', nome: 'Logo e post', stato: 'In lavorazione' }] },
   8: { citta: 'Pescia', persone: ['E'], tocca: 'cliente', contatto: -3, manca: 0, breve: ['Locandina di Natale quasi pronta: manca il listino dei gusti.'], servizi: [{ tipo: 'Social', nome: 'Locandina di Natale', stato: 'In attesa del cliente' }] },
-  9: { area: true, citta: 'Montecatini Terme', persone: ['N'], tocca: 'fine', contatto: -40, manca: 0, breve: ['Sito consegnato a novembre, tutto pagato.'], servizi: [{ tipo: 'Sito', nome: 'Sito vetrina', stato: 'Consegnato' }] },
+  9: { citta: 'Montecatini Terme', persone: ['N'], tocca: 'fine', contatto: -40, manca: 0, breve: ['Sito consegnato a novembre, tutto pagato.'], servizi: [{ tipo: 'Sito', nome: 'Sito vetrina', stato: 'Consegnato' }] },
   10: { citta: 'Vinci', persone: ['B', 'L'], tocca: 'fine', contatto: -62, manca: 0, breve: ['Video della vendemmia consegnato a ottobre.'], servizi: [{ tipo: 'Video reale', nome: 'Video della vendemmia', stato: 'Consegnato' }] }
 };
 
@@ -472,11 +472,10 @@ function schedaClienteHTML(c) {
     <div class="riquadro fc-altro">
       ${riga('data-azione="dafare"', 'i-dafare', 'Da fare', aperte.length ? `${aperte.length} apert${aperte.length === 1 ? 'a' : 'e'}${scadute ? ` · ${scadute} in ritardo` : ''}` : 'niente', scadute ? ' ritardo' : '')}
       ${riga('data-azione="conti"', 'i-conti', 'Conti', s.manca ? `mancano ${euro(s.manca)}` : 'tutto pagato')}
-      ${riga('data-azione="area"', 'i-nuvola', 'Area clienti', s.area ? 'attiva' : 'da attivare')} <!-- Luca 12/12: da qui si prepara l'area dove il cliente ci manda i file sul Drive -->
       <div class="fc-riga fc-persone">${ic('i-team')}<span class="ff-nome">Lo seguono</span><span class="fc-lettere">${lettereHTML(s.persone, 'lettera')}</span></div>
     </div>
     <div class="fc-piede">
-      <div class="chips fc-collegamenti"><button type="button" class="chip" data-azione="link">Sito ↗</button><button type="button" class="chip" data-azione="link">Drive ↗</button></div>
+      <div class="chips fc-collegamenti"><button type="button" class="chip" data-azione="link">Sito ↗</button><button type="button" class="chip" data-azione="link">Drive ↗</button><button type="button" class="chip" data-azione="link" title="L’area dove il cliente ci manda i file sul Drive">Area clienti ↗</button></div>
       <div class="fc-piu">
         <div class="fc-piu-menu" role="menu" aria-label="Modifica ${esc(nome)}">${MODIFICA_CLIENTE.map(([k, nomeV, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nomeV}</span></button>`).join('')}</div>
         <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica ${esc(nome)}" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 24)}${ic('i-chiudi', 24)}</span></button>
@@ -537,7 +536,6 @@ function apriCliente(c, vista = 'scheda') {
         chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
       }
       if (a === 'conti') { prossimamente('I conti del cliente'); return; }
-      if (a === 'area') { prossimamente(`L'area clienti di ${nome}`); return; } // la preparazione arriva in un prossimo giro
       if (a === 'link') avviso('Nella prova i collegamenti non si aprono');
     };
   });
