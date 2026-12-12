@@ -354,10 +354,12 @@ button.rm-voce:active { background: var(--premuto); }
 .rm-segno { position: relative; z-index: 1; flex: none; width: 12px; height: 12px; margin: 3px; border-radius: 50%; border: 1.5px solid var(--g3); background: var(--carta); display: grid; place-items: center; }
 .rm-segno.claude { box-shadow: inset 0 0 0 1.5px var(--claude); }
 .rm-voce.ritardo .rm-segno { border-color: var(--rosso); }
-/* tocca al cliente: il cerchio tratteggiato è un disegno con 8 trattini uguali; il bordo tratteggiato del browser, a 12 px,
-   veniva storto (Luca 12/12: «un'icona è buggata») */
+/* tocca al cliente: il cerchio tratteggiato è un disegno (il bordo tratteggiato del browser, a 12 px, veniva storto). Luca
+   12/12: meno trattini (4 invece di 8) e «che non fossero fermi, ma simulassero il movimento»: gira piano, un giro ogni 6 s;
+   sotto c'è un disco del colore del foglio, così negli spazi tra i trattini non passa la riga. Con «Riduci movimento» sta fermo */
 .rm-segno.cliente { border: 0; background: none; color: var(--giallo); }
-.rm-segno.cliente .icona { fill: var(--carta); stroke-width: 1.5; stroke-linecap: butt; }
+.rm-segno.cliente .icona { fill: var(--carta); stroke-width: 1.5; stroke-linecap: butt; animation: rm-gira 6s linear infinite; }
+@keyframes rm-gira { to { transform: rotate(360deg); } }
 .rm-voce.ritardo .rm-segno.cliente { color: var(--rosso); }
 /* rombo, orologio e doppia spunta: disegni da 18 senza bordo; rombo e orologio pieni del colore del foglio */
 .rm-segno.tappa, .rm-segno.fatto { width: 18px; height: 18px; margin: 0; border: 0; border-radius: 0; background: none; }
