@@ -378,6 +378,15 @@ button.rm-voce:active { background: var(--premuto); }
 .rm-sub-segno { flex: none; width: 10px; height: 10px; margin: 0 2px; border-radius: 50%; border: 1.5px solid var(--g4); }
 .rm-sub-segno.fatto { width: 14px; height: 14px; margin: 0; border: 0; border-radius: 0; display: grid; place-items: center; }
 .rm-sub-voce.fatta > span:last-child { color: var(--g4); }
+/* subtask con le righe (Luca 12/12, scelta B su Figma): una riga scende da sotto la freccina di «Subtask» e un ramo va a ogni
+   subtask; le subtask rientrano un po' per fare posto ai rami. Ogni voce disegna il suo pezzo, così regge i titoli su due righe */
+.rm-sub-elenco { padding-left: 22px; }
+.rm-sub-voce { position: relative; }
+.rm-sub-voce::before { content: ''; position: absolute; left: -17.75px; top: 0; bottom: 0; width: 1.5px; background: var(--linea-forte); }
+.rm-sub-voce::after { content: ''; position: absolute; left: -16.25px; top: calc(50% - .75px); width: 16px; height: 1.5px; background: var(--linea-forte); }
+.rm-sub-voce:first-child::before { top: -8px; }
+.rm-sub-voce:last-child::before { bottom: auto; height: calc(50% + .75px); }
+.rm-sub-voce:first-child:last-child::before { height: calc(50% + 8.75px); }
 /* i segni stanno sopra la riga e sono pieni del colore del foglio, così la riga non si vede dentro */
 .rm-segno { position: relative; z-index: 1; flex: none; width: 12px; height: 12px; margin: 3px; border-radius: 50%; border: 1.5px solid var(--g3); background: var(--carta); display: grid; place-items: center; }
 .rm-segno.claude::after { content: ""; position: absolute; top: -2.71px; right: -2.71px; width: 7px; height: 7px; border-radius: 50%; background: var(--stella-claude-piccola) center / 6.5px no-repeat, var(--carta); }
@@ -606,13 +615,67 @@ button.ff-messo-apri:active { background: var(--scelto); }
 .nv-titolo:focus-visible, .nv-dettagli:focus-visible, .cerca-campo input:focus-visible { outline: none; }
 .nv-titolo::placeholder { color: var(--g4); }
 .nv-dettagli::placeholder { color: var(--g4); }
-.nv-etichette { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--linea); }
-.nv-etichette .chips { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.nv-etichette .chips::-webkit-scrollbar { display: none; }
-.nv-etichette .chip { flex: none; }
-.nv-salva { flex: none; min-height: 44px; padding: 0 6px 0 10px; font-size: 16px; font-weight: 700; color: var(--crema); }
-.nv-salva:disabled { color: var(--g4); }
-.nv-opzioni { margin-top: 12px; }
+/* «Nuova task» come Linear (Luca 12/12, disegno su Figma colonna 7): la scheda prende tutta l'altezza; × e freccia in alto,
+   le pillole dei campi in basso sopra la tastiera; ogni pillola apre una scheda al centro con ricerca, elenco e ✓ */
+.foglio.f-nuova { display: flex; flex-direction: column; height: calc(100dvh - 40px); max-height: none; overflow: hidden; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+.nv-tutto { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.nv-testa { display: flex; align-items: center; justify-content: space-between; margin: 0 -6px 2px; }
+.nv-chiudi { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--g2); }
+.nv-chiudi:active { background: var(--scelto); }
+.nv-salva { width: 38px; height: 38px; margin-right: 4px; display: grid; place-items: center; border-radius: 50%; background: var(--accento); color: var(--su-accento); transition: background .2s, color .2s, transform .15s; }
+.nv-salva .icona { stroke-width: 2.3; }
+.nv-salva:disabled { background: var(--sopra); color: var(--g4); }
+.nv-salva:not(:disabled):active { transform: scale(.92); }
+.foglio.f-nuova .nv-titolo { margin-top: 4px; font-size: 22px; }
+.nv-spazio { flex: 1; min-height: 12px; }
+.nv-campi { flex: none; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--lato)); padding: 8px var(--lato) 2px; }
+.nv-campi::-webkit-scrollbar { display: none; }
+.nv-campo { flex: none; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px 0 10px; border-radius: 18px; background: var(--velo-chiaro); box-shadow: inset 0 0 0 1px var(--vetro-bordo); font-size: 14.5px; font-weight: 500; color: var(--g1); white-space: nowrap; }
+.nv-campo:active { background: var(--scelto); }
+.nv-campo.vuoto { color: var(--g3); }
+.nv-campo .icona { width: 16px; height: 16px; color: var(--g2); }
+.nv-campo .av-cli { width: 16px; height: 16px; border-radius: 5px; font-size: 9.5px; }
+.nv-campo .lettera { width: 18px; height: 18px; margin: 0; font-size: 10px; }
+.lettera.c { color: var(--giallo); }
+/* la scheda del campo, al centro della scheda alta, con il velo scuro dietro */
+.nv-velo { position: absolute; inset: 0; z-index: 5; background: rgba(0, 0, 0, .55); opacity: 0; transition: opacity .2s; }
+.nv-velo.su { opacity: 1; }
+.nv-scheda { position: absolute; z-index: 6; left: 12px; right: 12px; top: 22px; max-height: calc(100% - 44px); display: flex; flex-direction: column; padding: 10px 10px 8px; border-radius: 18px; background: var(--carta2); box-shadow: inset 0 0 0 1px var(--vetro-bordo), var(--ombra); opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .18s, transform .22s var(--curva); }
+.nv-scheda.su { opacity: 1; transform: none; }
+.nv-scheda-testa { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 0 4px 8px; font-size: 15px; font-weight: 600; color: var(--g1); }
+.nv-scheda-testa button { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: var(--g3); }
+.nv-cerca { flex: none; display: flex; align-items: center; gap: 8px; height: 42px; margin-bottom: 6px; padding: 0 10px; border-radius: 10px; background: rgba(255, 255, 255, .06); color: var(--g3); }
+.nv-cerca input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--g1); }
+.nv-cerca input::placeholder { color: var(--g4); }
+.nv-cerca input::-webkit-search-cancel-button { display: none; }
+.nv-elenco { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.nv-elenco::-webkit-scrollbar { display: none; }
+.nv-voce { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 8px; border-radius: 10px; font-size: 15.5px; color: var(--g1); text-align: left; }
+button.nv-voce:active { background: var(--scelto); }
+.nv-voce.si { background: rgba(255, 255, 255, .05); }
+.nv-v-segno { flex: none; width: 22px; height: 22px; display: grid; place-items: center; color: var(--g2); }
+.nv-v-segno .av-cli { width: 22px; height: 22px; border-radius: 7px; font-size: 12px; }
+.nv-v-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-v-sotto { flex: none; font-size: 13px; color: var(--g3); }
+.nv-v-ok { flex: none; display: grid; color: var(--accento); }
+.nv-v-ok .icona { stroke-width: 2.3; }
+.nv-vuoto { margin: 0; padding: 14px 8px; font-size: 14px; color: var(--g4); }
+/* il calendario della scadenza: un giorno preciso; oggi con l'anello crema, il giorno scelto pieno */
+.nv-cal { margin: 6px 0 4px; padding-top: 8px; border-top: 1px solid var(--linea); }
+.nv-cal-testa { display: flex; align-items: center; gap: 2px; padding: 0 2px 4px 8px; }
+.nv-cal-testa b { flex: 1; font-size: 14.5px; font-weight: 600; color: var(--g1); }
+.nv-cal-testa button { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: var(--g3); }
+.nv-cal-testa button:active { background: var(--scelto); }
+.nv-cal-griglia { display: grid; grid-template-columns: repeat(7, 1fr); }
+.nv-cal-griglia .gs { height: 24px; display: grid; place-items: center; font-size: 11.5px; font-weight: 600; color: var(--g4); }
+.nv-cal-griglia button { height: 38px; display: grid; place-items: center; }
+.nv-cal-griglia button span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 14.5px; color: var(--g1); }
+.nv-cal-griglia button:active span { background: var(--scelto); }
+.nv-cal-griglia button.passato span { color: var(--g4); }
+.nv-cal-griglia button.oggi span { box-shadow: inset 0 0 0 1px var(--accento); }
+.nv-cal-griglia button.si span { background: var(--accento); color: var(--su-accento); font-weight: 600; box-shadow: none; }
+.nv-ora input { flex: none; border: 0; outline: 0; background: rgba(255, 255, 255, .06); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 15px; color: var(--g1); color-scheme: dark; }
+.nv-ora-togli { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--g3); }
 
 /* ── 4 · menu dei tre puntini ───────────────────────────────────────────────── */
 .menu {

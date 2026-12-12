@@ -77,8 +77,9 @@
     ['#foglio.f-nuova', '6', 'Nuova task (tasto fisso a destra)'],
     ['#foglio.f-nuova .nv-titolo', '6a', 'Il titolo'],
     ['#foglio.f-nuova .nv-dettagli', '6b', 'I dettagli'],
-    ['#foglio.f-nuova .nv-etichette', '6c', 'Cliente, scadenza, chi la fa'],
-    ['#foglio.f-nuova .nv-salva', '6d', 'Salva'],
+    ['#foglio.f-nuova .nv-campi', '6c', 'Come Linear (Luca 12/12): cliente, scadenza, chi la fa, tipo; pillole sopra la tastiera, ognuna apre una scheda al centro (ricerca, elenco, ✓; la scadenza ha calendario e ora)'],
+    ['#foglio.f-nuova .nv-salva', '6d', 'Salva: la freccia in alto a destra, crema quando c’è il titolo'],
+    ['#foglio.f-nuova .nv-chiudi', '6e', 'Chiudi senza salvare'],
 
     ['#cerca', '7', 'Cerca'],
     ['#cerca .cerca-campo', '7a', 'Il campo'],
@@ -100,6 +101,7 @@
     ['#foglio.f-cliente .fc-note', '9h', 'Le note del cliente (tocco = modifica)'],
     ['#foglio.f-cliente .sw-vista', '9i', 'Switch Scheda | Roadmap (disegnato su Figma): la parte crema scorre sulla scelta'],
     ['#foglio.f-cliente .rm-elenco', '9j', 'Roadmap: prima quello che arriva (rosso = in ritardo, rombo = traguardo, orologio = appuntamento), poi la riga di oggi e quello che è fatto; tocco su una task = la apre, Indietro o Completata tornano alla Roadmap'],
+    ['#foglio.f-cliente [data-azione="area"]', '9k', 'Area clienti (Luca 12/12): da qui si prepara l’area dove il cliente ci manda i file sul Drive; il setup arriva in un prossimo giro'],
     ['#foglio.f-modifica', '10', 'Modifica dalla scheda del cliente: note, servizi (stato e aggiungi), chi lo segue; ‹ o Indietro tornano alla scheda']
   ];
 

@@ -53,15 +53,15 @@ const NOVITA = [ // mia = riguarda Luca (le sue task o i suoi clienti)
 /* schede dei clienti (dati inventati). tocca = a chi tocca la prossima mossa: 'noi' (Veniello), 'cliente', 'fine' (lavori
    finiti); contatto = giorni dall'ultimo messaggio; breve = il riassunto di Claude dal gruppo WhatsApp; manca = euro da incassare. */
 const SCHEDE = {
-  1: { citta: 'Montecatini Terme', persone: ['L', 'N'], tocca: 'noi', contatto: -1, manca: 900, note: 'Per le foto e i testi si parla con la reception; per i pagamenti con il titolare. Le foto nuove delle camere arrivano a gennaio.', breve: ['Aspettano la v3 del sito con il modulo per prenotare.', 'Il report di dicembre lo vogliono entro il 24.'], servizi: [{ tipo: 'Sito', nome: 'Sito con prenotazioni', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Report e post ogni mese', stato: 'Abbonamento' }] },
-  2: { citta: 'Pescia', persone: ['L', 'N'], tocca: 'noi', contatto: 0, manca: 0, breve: ['Oggi mandano le foto dei piatti nuovi.', 'Il menu va sul sito appena arrivano i prezzi.'], servizi: [{ tipo: 'Social', nome: 'Carosello di gennaio', stato: 'In lavorazione' }, { tipo: 'Sito', nome: 'Menu sul sito', stato: 'In lavorazione' }, { tipo: 'Google', nome: 'Scheda Google', stato: 'In lavorazione' }] },
+  1: { area: true, citta: 'Montecatini Terme', persone: ['L', 'N'], tocca: 'noi', contatto: -1, manca: 900, note: 'Per le foto e i testi si parla con la reception; per i pagamenti con il titolare. Le foto nuove delle camere arrivano a gennaio.', breve: ['Aspettano la v3 del sito con il modulo per prenotare.', 'Il report di dicembre lo vogliono entro il 24.'], servizi: [{ tipo: 'Sito', nome: 'Sito con prenotazioni', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Report e post ogni mese', stato: 'Abbonamento' }] },
+  2: { area: true, citta: 'Pescia', persone: ['L', 'N'], tocca: 'noi', contatto: 0, manca: 0, breve: ['Oggi mandano le foto dei piatti nuovi.', 'Il menu va sul sito appena arrivano i prezzi.'], servizi: [{ tipo: 'Social', nome: 'Carosello di gennaio', stato: 'In lavorazione' }, { tipo: 'Sito', nome: 'Menu sul sito', stato: 'In lavorazione' }, { tipo: 'Google', nome: 'Scheda Google', stato: 'In lavorazione' }] },
   3: { citta: 'Montecatini Terme', persone: ['L', 'N', 'E'], tocca: 'noi', contatto: -2, manca: 350, breve: ['Reel di Natale di 30 secondi: la prima versione esce oggi.', 'Elia passa a fare le foto del locale giovedì.'], servizi: [{ tipo: 'Video IA', nome: 'Reel di Natale', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Foto del locale', stato: 'In lavorazione' }] },
   4: { citta: 'Monsummano Terme', persone: ['L', 'B'], tocca: 'cliente', contatto: -5, manca: 600, breve: ['Devono scegliere la musica dello spot.', 'Riprese di mattina, con la sala vuota: il giorno è da fissare.'], servizi: [{ tipo: 'Video reale', nome: 'Spot con riprese', stato: 'In attesa del cliente' }] },
-  5: { citta: 'Pistoia', persone: ['L'], tocca: 'noi', contatto: -1, manca: 0, breve: ['Dal gruppo WhatsApp: calendario di gennaio con 12 post e 4 reel.'], servizi: [{ tipo: 'Social', nome: 'Post e reel ogni mese', stato: 'Abbonamento' }] },
+  5: { area: true, citta: 'Pistoia', persone: ['L'], tocca: 'noi', contatto: -1, manca: 0, breve: ['Dal gruppo WhatsApp: calendario di gennaio con 12 post e 4 reel.'], servizi: [{ tipo: 'Social', nome: 'Post e reel ogni mese', stato: 'Abbonamento' }] },
   6: { citta: 'Lucca', persone: ['L', 'G'], tocca: 'noi', contatto: -4, manca: 0, breve: ["Vogliono una landing per le revisioni dell'auto.", 'Il logo in alta qualità non è ancora arrivato.'], servizi: [{ tipo: 'Landing', nome: 'Landing per le revisioni', stato: 'Preventivo da mandare' }] },
   7: { citta: 'Montecatini Terme', persone: ['L'], tocca: 'noi', contatto: -7, manca: 200, breve: ['Il logo va rivisto: nero più caldo, scritta più piccola.'], servizi: [{ tipo: 'Social', nome: 'Logo e post', stato: 'In lavorazione' }] },
   8: { citta: 'Pescia', persone: ['E'], tocca: 'cliente', contatto: -3, manca: 0, breve: ['Locandina di Natale quasi pronta: manca il listino dei gusti.'], servizi: [{ tipo: 'Social', nome: 'Locandina di Natale', stato: 'In attesa del cliente' }] },
-  9: { citta: 'Montecatini Terme', persone: ['N'], tocca: 'fine', contatto: -40, manca: 0, breve: ['Sito consegnato a novembre, tutto pagato.'], servizi: [{ tipo: 'Sito', nome: 'Sito vetrina', stato: 'Consegnato' }] },
+  9: { area: true, citta: 'Montecatini Terme', persone: ['N'], tocca: 'fine', contatto: -40, manca: 0, breve: ['Sito consegnato a novembre, tutto pagato.'], servizi: [{ tipo: 'Sito', nome: 'Sito vetrina', stato: 'Consegnato' }] },
   10: { citta: 'Vinci', persone: ['B', 'L'], tocca: 'fine', contatto: -62, manca: 0, breve: ['Video della vendemmia consegnato a ottobre.'], servizi: [{ tipo: 'Video reale', nome: 'Video della vendemmia', stato: 'Consegnato' }] }
 };
 
@@ -472,6 +472,7 @@ function schedaClienteHTML(c) {
     <div class="riquadro fc-altro">
       ${riga('data-azione="dafare"', 'i-dafare', 'Da fare', aperte.length ? `${aperte.length} apert${aperte.length === 1 ? 'a' : 'e'}${scadute ? ` · ${scadute} in ritardo` : ''}` : 'niente', scadute ? ' ritardo' : '')}
       ${riga('data-azione="conti"', 'i-conti', 'Conti', s.manca ? `mancano ${euro(s.manca)}` : 'tutto pagato')}
+      ${riga('data-azione="area"', 'i-nuvola', 'Area clienti', s.area ? 'attiva' : 'da attivare')} <!-- Luca 12/12: da qui si prepara l'area dove il cliente ci manda i file sul Drive -->
       <div class="fc-riga fc-persone">${ic('i-team')}<span class="ff-nome">Lo seguono</span><span class="fc-lettere">${lettereHTML(s.persone, 'lettera')}</span></div>
     </div>
     <div class="fc-piede">
@@ -536,6 +537,7 @@ function apriCliente(c, vista = 'scheda') {
         chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
       }
       if (a === 'conti') { prossimamente('I conti del cliente'); return; }
+      if (a === 'area') { prossimamente(`L'area clienti di ${nome}`); return; } // la preparazione arriva in un prossimo giro
       if (a === 'link') avviso('Nella prova i collegamenti non si aprono');
     };
   });
@@ -609,6 +611,7 @@ addEventListener('popstate', () => {
   if (cima === 'foglio' && dentroUnFiltro()) { history.pushState({ strato: 'foglio' }, ''); tornaAiFiltri(); return; }
   // con il menu del tasto modifica aperto, Indietro chiude solo il menu; dentro una modifica, torna alla scheda del cliente
   if (cima === 'foglio' && piuAperto()) { history.pushState({ strato: 'foglio' }, ''); chiudiPiu(); return; }
+  if (cima === 'foglio' && schedaNuovaAperta()) { history.pushState({ strato: 'foglio' }, ''); chiudiSchedaNuova?.(); return; }
   if (cima === 'foglio' && tornaAlCliente) { history.pushState({ strato: 'foglio' }, ''); tornaAllaScheda(); return; }
   if (cima === 'foglio') chiudiFoglio(true);
   else if (cima === 'menu') chiudiMenu(true);
@@ -620,6 +623,7 @@ addEventListener('keydown', (e) => {
   const cima = strati[strati.length - 1];
   if (cima === 'foglio' && dentroUnFiltro()) { e.preventDefault(); tornaAiFiltri(); return; }
   if (cima === 'foglio' && piuAperto()) { chiudiPiu(); return; }
+  if (cima === 'foglio' && schedaNuovaAperta()) { chiudiSchedaNuova?.(); return; }
   if (cima === 'foglio' && tornaAlCliente) { tornaAllaScheda(); return; }
   if (cima === 'foglio') chiudiFoglio(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else if (cima === 'aggiungi') chiudiAggiungi();
 });
@@ -661,7 +665,7 @@ $('#velo').addEventListener('click', () => { const cima = strati[strati.length -
   const f = $('#foglio');
   let y0 = null, dy = 0, t0 = 0, attivo = false;
   f.addEventListener('touchstart', (e) => {
-    if (f.scrollTop > 0 || e.target.closest('input, textarea') || e.target.closest('.ff-corpo')?.scrollTop > 0) { y0 = null; return; } // nei filtri scorre l'elenco dentro
+    if (f.scrollTop > 0 || e.target.closest('input, textarea, .nv-scheda, .nv-campi, .nv-velo') || e.target.closest('.ff-corpo')?.scrollTop > 0) { y0 = null; return; } // nei filtri scorre l'elenco dentro
     y0 = e.touches[0].clientY; dy = 0; t0 = performance.now(); attivo = false;
   }, { passive: true });
   f.addEventListener('touchmove', (e) => {
@@ -690,6 +694,7 @@ function seguiTastiera() {
   const f = $('#foglio'), vv = window.visualViewport;
   if (!vv || !f.classList.contains('f-nuova')) { f.style.bottom = ''; return; }
   f.style.bottom = Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px';
+  f.style.height = Math.max(320, vv.height - 40) + 'px'; // la scheda alta resta tutta sopra la tastiera
 }
 window.visualViewport?.addEventListener('resize', seguiTastiera);
 window.visualViewport?.addEventListener('scroll', seguiTastiera);
@@ -911,35 +916,107 @@ function apriFiltri() {
 
 /* ── 6 · nuova task (tasto fisso a destra) ──────────────────────────────────── */
 // da.cliente = cliente già scelto, da.poi = dove tornare dopo il salvataggio (dal + della scheda del cliente)
+/* ── 6 · Nuova task come Linear (Luca 12/12, disegno su Figma colonna 7, dal suo video di Linear) ──────
+   La scheda prende tutta l'altezza: × in alto a sinistra, la freccia per salvare in alto a destra (crema quando c'è il
+   titolo), titolo e dettagli; in basso, sopra la tastiera, le pillole dei campi (cliente, scadenza, chi la fa, tipo) che
+   scorrono di lato. Ogni pillola apre una scheda al centro: titolo, ×, ricerca quando le voci sono tante, l'elenco con la ✓
+   sulla scelta; toccare una voce la sceglie e chiude. La scadenza ha le scelte veloci, il calendario per un giorno preciso e
+   l'ora (lì la tastiera si chiude). Indietro chiude solo la scheda. */
+const GIORNI_LUNGHI = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+const TIPI_LAVORO = ['Sito', 'Landing', 'Social', 'Google', 'Video reale', 'Video IA'];
+const gDaData = (d) => Math.round((d - OGGI) / 864e5);
+const testoScadenza = (g, ora) => {
+  if (g == null) return 'Senza scadenza';
+  const base = g === 0 ? 'Oggi' : g === 1 ? 'Domani' : g > 1 && g < 7 ? GIORNI_LUNGHI[giorno(g).getDay()] : dataCorta(g);
+  return ora ? base + ', ' + ora : base;
+};
+let chiudiSchedaNuova = null; // c'è quando una scheda dei campi è aperta: Indietro chiude quella
+const schedaNuovaAperta = () => { const x = document.querySelector('#foglio.f-nuova .nv-scheda'); return !!x && !x.hidden; };
 function apriNuova(da = {}) {
-  const bozza = { cliente: da.cliente ?? null, g: 0, chi: IO };
-  const etichetta = { cliente: () => bozza.cliente == null ? 'Cliente' : CLIENTI[bozza.cliente], quando: () => bozza.g == null ? 'Senza scadenza' : bozza.g === 0 ? 'Oggi' : bozza.g === 1 ? 'Domani' : 'Lunedì', chi: () => PERSONE[bozza.chi] };
-  const opzioni = {
-    cliente: () => Object.keys(CLIENTI).map(Number).sort((a, b) => (a === 0) - (b === 0) || CLIENTI[a].localeCompare(CLIENTI[b], 'it')).map((c) => [c, c === 0 ? 'Veniello Studio (interno)' : CLIENTI[c]]),
-    quando: () => [[0, 'Oggi'], [1, 'Domani'], [finoALunedi(), 'Lunedì'], ['', 'Senza scadenza']],
-    chi: () => Object.keys(PERSONE).map((k) => [k, PERSONE[k]])
-  };
-  apriFoglio('nuova', `
-    <input class="nv-titolo" id="nv-titolo" placeholder="Nuova task" autocomplete="off" enterkeyhint="done" aria-label="Titolo">
-    <input class="nv-dettagli" id="nv-dettagli" placeholder="Aggiungi dettagli" autocomplete="off" aria-label="Dettagli">
-    <div class="nv-etichette">
-      <div class="chips">
-        <button type="button" class="chip" data-scelta="cliente">${ic('i-valigetta', 18)}<span></span></button>
-        <button type="button" class="chip" data-scelta="quando">${ic('i-orologio', 18)}<span></span></button>
-        <button type="button" class="chip" data-scelta="chi">${ic('i-persona', 18)}<span></span></button>
-      </div>
-      <button type="button" class="nv-salva" disabled>Salva</button>
-    </div>
-    <div class="nv-opzioni chips" hidden></div>`, (f) => {
-    const titolo = f.querySelector('#nv-titolo'), salvaBtn = f.querySelector('.nv-salva'), op = f.querySelector('.nv-opzioni');
-    let aperta = null;
+  const bozza = { cliente: da.cliente ?? null, g: 0, ora: '', chi: IO, tipo: null };
+  let mese = null, campo = null; // il mese del calendario, il campo con la scheda aperta
+  const TITOLI_CAMPI = { cliente: 'Cliente', scadenza: 'Scadenza', chi: 'Chi la fa', tipo: 'Tipo di lavoro' };
+  const CERCA_CAMPI = { cliente: 'Cerca un cliente…', chi: 'Assegna a…' };
+  const lettera = (p) => '<span class="lettera' + (p === 'C' ? ' c' : '') + '" data-p="' + p + '">' + p + '</span>';
+  apriFoglio('nuova', '<div class="nv-tutto">' +
+    '<div class="nv-testa"><button type="button" class="nv-chiudi" data-azione="chiudi" aria-label="Chiudi senza salvare" title="Chiudi">' + ic('i-chiudi', 22) + '</button>' +
+    '<button type="button" class="nv-salva" data-azione="salva" aria-label="Salva la task" title="Salva" disabled>' + ic('i-su', 20) + '</button></div>' +
+    '<input class="nv-titolo" id="nv-titolo" placeholder="Nuova task" autocomplete="off" enterkeyhint="done" aria-label="Titolo">' +
+    '<input class="nv-dettagli" id="nv-dettagli" placeholder="Aggiungi dettagli" autocomplete="off" aria-label="Dettagli">' +
+    '<div class="nv-spazio"></div>' +
+    '<div class="nv-campi" role="group" aria-label="Campi della task">' + ['cliente', 'scadenza', 'chi', 'tipo'].map((k) => '<button type="button" class="nv-campo" data-campo="' + k + '"></button>').join('') + '</div>' +
+    '<div class="nv-velo" hidden></div><div class="nv-scheda" role="dialog" aria-modal="true" hidden></div></div>', (f) => {
+    const tutto = f.querySelector('.nv-tutto'), titolo = f.querySelector('#nv-titolo'), salvaBtn = f.querySelector('.nv-salva');
+    const velo = f.querySelector('.nv-velo'), scheda = f.querySelector('.nv-scheda');
+    const pillola = (k) => {
+      if (k === 'cliente') { const c = bozza.cliente; return c == null ? [ic('i-valigetta', 16), 'Cliente', true] : [casellaCliente(c), c === 0 ? 'Veniello Studio' : CLIENTI[c], false]; }
+      if (k === 'scadenza') return [ic(bozza.g == null ? 'i-nessuna' : 'i-calendario', 16), testoScadenza(bozza.g, bozza.ora), false];
+      if (k === 'chi') return [lettera(bozza.chi), PERSONE[bozza.chi], false];
+      return bozza.tipo ? [ic(iconaTipo(bozza.tipo), 16), bozza.tipo, false] : [ic('i-tipo', 16), 'Tipo', true];
+    };
     const aggiorna = () => {
-      f.querySelectorAll('[data-scelta]').forEach((b) => { b.querySelector('span').textContent = etichetta[b.dataset.scelta](); });
+      f.querySelectorAll('[data-campo]').forEach((b) => {
+        const [icona, testo, vuoto] = pillola(b.dataset.campo);
+        b.innerHTML = icona + '<span>' + esc(testo) + '</span>'; b.classList.toggle('vuoto', vuoto);
+        b.setAttribute('aria-label', TITOLI_CAMPI[b.dataset.campo] + ': ' + testo);
+      });
       salvaBtn.disabled = !titolo.value.trim();
     };
+    const voceHTML = (valore, segno, nome, scelta, sotto) => '<button type="button" class="nv-voce' + (scelta ? ' si' : '') + '" data-valore="' + esc(valore) + '"><span class="nv-v-segno">' + segno + '</span><span class="nv-v-nome">' + esc(nome) + '</span>' + (sotto ? '<span class="nv-v-sotto">' + esc(sotto) + '</span>' : '') + (scelta ? '<span class="nv-v-ok">' + ic('i-spunta', 18) + '</span>' : '') + '</button>';
+    const elenchi = {
+      cliente: () => [[0, 'Veniello Studio', 'interno'], ...Object.keys(CLIENTI).map(Number).filter((c) => c !== 0).sort((a, b) => CLIENTI[a].localeCompare(CLIENTI[b], 'it')).map((c) => [c, CLIENTI[c], ''])]
+        .map(([v, n, sotto]) => ({ html: voceHTML(v, casellaCliente(v), n, bozza.cliente === v, sotto), cerca: n })),
+      chi: () => Object.keys(PERSONE).map((p) => ({ html: voceHTML(p, lettera(p), PERSONE[p], bozza.chi === p, p === 'C' ? 'tocca a lui' : ''), cerca: PERSONE[p] })),
+      tipo: () => [['', ic('i-nessuna', 20), 'Nessun tipo'], ...TIPI_LAVORO.map((t) => [t, ic(iconaTipo(t), 20), t])]
+        .map(([v, segno, n]) => ({ html: voceHTML(v, segno, n, (bozza.tipo || '') === v), cerca: n }))
+    };
+    const disegnaElenco = (q = '') => {
+      const voci = elenchi[campo]().filter((x) => !q || piatto(x.cerca).includes(piatto(q)));
+      scheda.querySelector('.nv-elenco').innerHTML = voci.length ? voci.map((x) => x.html).join('') : '<p class="nv-vuoto">Nessun risultato.</p>';
+    };
+    const schedaScadenza = () => {
+      const veloci = [[0, 'Oggi'], [1, 'Domani'], [finoALunedi(), 'Lunedì'], [7, 'Fra una settimana']];
+      let html = veloci.map(([g, n]) => voceHTML(g, ic(g < 2 ? 'i-orologio' : 'i-calendario', 20), n, bozza.g === g, giornoBreve(giorno(g)))).join('') +
+        voceHTML('', ic('i-nessuna', 20), 'Senza scadenza', bozza.g == null);
+      const y = mese.getFullYear(), m = mese.getMonth(), primo = (new Date(y, m, 1).getDay() + 6) % 7, nGiorni = new Date(y, m + 1, 0).getDate();
+      let celle = ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((x) => '<span class="gs">' + x + '</span>').join('') + '<span></span>'.repeat(primo);
+      for (let d = 1; d <= nGiorni; d++) {
+        const g = gDaData(new Date(y, m, d));
+        celle += '<button type="button" class="' + [g < 0 && 'passato', g === 0 && 'oggi', g === bozza.g && 'si'].filter(Boolean).join(' ') + '" data-g="' + g + '" aria-label="' + d + ' ' + MESI_LUNGHI[m] + '"><span>' + d + '</span></button>';
+      }
+      html += '<div class="nv-cal"><div class="nv-cal-testa"><b>' + MESI_LUNGHI[m] + ' ' + y + '</b><button type="button" data-mese="-1" aria-label="Mese prima">' + ic('i-indietro', 18) + '</button><button type="button" data-mese="1" aria-label="Mese dopo">' + ic('i-avanti', 18) + '</button></div><div class="nv-cal-griglia">' + celle + '</div></div>';
+      html += bozza.ora
+        ? '<div class="nv-voce nv-ora"><span class="nv-v-segno">' + ic('i-orologio', 20) + '</span><span class="nv-v-nome">Ora</span><input type="time" value="' + bozza.ora + '" aria-label="Ora"><button type="button" class="nv-ora-togli" data-azione="togli-ora" aria-label="Togli l\'ora">' + ic('i-chiudi', 16) + '</button></div>'
+        : '<button type="button" class="nv-voce" data-azione="aggiungi-ora"><span class="nv-v-segno">' + ic('i-orologio', 20) + '</span><span class="nv-v-nome">Aggiungi un\'ora</span><span class="nv-v-sotto">facoltativa</span></button>';
+      return html;
+    };
+    const chiudiScheda = () => {
+      if (!campo) return;
+      campo = null; chiudiSchedaNuova = null;
+      scheda.classList.remove('su'); velo.classList.remove('su');
+      dopo(200, () => { if (!campo) { scheda.hidden = true; velo.hidden = true; scheda.innerHTML = ''; } });
+    };
+    const apriScheda = (k) => {
+      campo = k; chiudiSchedaNuova = () => { chiudiScheda(); };
+      const testa = '<div class="nv-scheda-testa"><span>' + TITOLI_CAMPI[k] + '</span><button type="button" data-azione="chiudi-scheda" aria-label="Chiudi">' + ic('i-chiudi', 20) + '</button></div>';
+      if (k === 'scadenza') {
+        if (!mese) { const d = giorno(bozza.g ?? 0); mese = new Date(d.getFullYear(), d.getMonth(), 1); }
+        scheda.innerHTML = testa + '<div class="nv-elenco">' + schedaScadenza() + '</div>';
+      } else {
+        scheda.innerHTML = testa + (CERCA_CAMPI[k] ? '<label class="nv-cerca">' + ic('i-lente', 18) + '<input type="search" placeholder="' + CERCA_CAMPI[k] + '" autocomplete="off" enterkeyhint="search" aria-label="' + CERCA_CAMPI[k] + '"></label>' : '') + '<div class="nv-elenco"></div>';
+        disegnaElenco();
+      }
+      scheda.setAttribute('aria-label', TITOLI_CAMPI[k]);
+      scheda.hidden = false; velo.hidden = false; void scheda.offsetHeight;
+      scheda.classList.add('su'); velo.classList.add('su');
+      const cerca = scheda.querySelector('.nv-cerca input');
+      if (cerca) cerca.focus({ preventScroll: true }); else document.activeElement?.blur?.(); // la tastiera serve solo per cercare
+      navigator.vibrate?.(6);
+    };
     const salvaTask = () => {
-      const testo = titolo.value.trim(); if (!testo) return;
-      const t = { id: prossimoId++, titolo: testo, cliente: bozza.cliente ?? 0, tipo: null, chi: bozza.chi, g: bozza.g, dettagli: f.querySelector('#nv-dettagli').value.trim() };
+      const testo = titolo.value.trim(); if (!testo) { titolo.focus(); return; }
+      const t = { id: prossimoId++, titolo: testo, cliente: bozza.cliente ?? 0, tipo: bozza.tipo, chi: bozza.chi, g: bozza.g, dettagli: f.querySelector('#nv-dettagli').value.trim() };
+      if (bozza.ora && bozza.g != null) t.ora = bozza.ora;
       TASK.push(t);
       if (da.poi) { // aggiunta dalla scheda del cliente: si torna lì, con il conto delle task già aggiornato
         render(); da.poi();
@@ -949,30 +1026,37 @@ function apriNuova(da = {}) {
       S.filtri = filtriVuoti(); // la task nuova deve vedersi
       if (t.chi === 'C') { S.filtri.tocca = 'cliente'; if (S.vista.dafare === 'mie' && !lavoroPer(t.cliente)) S.vista.dafare = 'tutte'; }
       else if (S.vista.dafare === 'mie' && t.chi !== IO) S.vista.dafare = 'tutte';
+      if (S.sez !== 'dafare') S.sez = 'dafare';
       chiudiFoglio(); render();
-      const riga = document.querySelector(`.riga[data-id="${t.id}"]`);
+      const riga = document.querySelector('.riga[data-id="' + t.id + '"]');
       if (riga) { riga.classList.add('aggiunta'); riga.scrollIntoView({ block: 'center', behavior: piano.matches ? 'auto' : 'smooth' }); }
       avviso('Task aggiunta', () => { TASK.splice(TASK.indexOf(t), 1); render(); });
     };
+    const scegli = (fai) => { fai(); aggiorna(); chiudiScheda(); titolo.focus({ preventScroll: true }); };
+    tutto.addEventListener('click', (e) => {
+      if (e.target === velo) { chiudiScheda(); return; }
+      const b = e.target.closest('button'); if (!b) return;
+      const a = b.dataset.azione;
+      if (a === 'chiudi') { chiudiFoglio(); return; }
+      if (a === 'salva') { salvaTask(); return; }
+      if (a === 'chiudi-scheda') { chiudiScheda(); titolo.focus({ preventScroll: true }); return; }
+      if (b.dataset.campo) { if (campo === b.dataset.campo) chiudiScheda(); else apriScheda(b.dataset.campo); return; }
+      if (b.dataset.mese) { mese = new Date(mese.getFullYear(), mese.getMonth() + Number(b.dataset.mese), 1); scheda.querySelector('.nv-elenco').innerHTML = schedaScadenza(); return; }
+      if (a === 'aggiungi-ora') { bozza.ora = '09:00'; aggiorna(); scheda.querySelector('.nv-elenco').innerHTML = schedaScadenza(); return; }
+      if (a === 'togli-ora') { bozza.ora = ''; aggiorna(); scheda.querySelector('.nv-elenco').innerHTML = schedaScadenza(); return; }
+      if (b.dataset.g != null) { scegli(() => { bozza.g = Number(b.dataset.g); }); return; }
+      if (b.dataset.valore == null || !campo) return;
+      const v = b.dataset.valore;
+      if (campo === 'cliente') scegli(() => { bozza.cliente = Number(v); });
+      else if (campo === 'scadenza') scegli(() => { bozza.g = v === '' ? null : Number(v); });
+      else if (campo === 'chi') scegli(() => { bozza.chi = v; });
+      else scegli(() => { bozza.tipo = v || null; });
+    });
+    scheda.addEventListener('input', (e) => { if (e.target.matches('.nv-cerca input')) disegnaElenco(e.target.value); });
+    scheda.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.nv-cerca input')) { e.preventDefault(); scheda.querySelector('.nv-voce')?.click(); } });
+    scheda.addEventListener('change', (e) => { if (e.target.matches('.nv-ora input')) { bozza.ora = e.target.value; aggiorna(); } });
     titolo.addEventListener('input', aggiorna);
     titolo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); salvaTask(); } });
-    salvaBtn.addEventListener('click', salvaTask);
-    f.querySelector('.nv-etichette .chips').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-scelta]'); if (!b) return;
-      if (aperta === b.dataset.scelta) { op.hidden = true; aperta = null; return; }
-      aperta = b.dataset.scelta;
-      const attuale = bozza[aperta === 'quando' ? 'g' : aperta];
-      op.innerHTML = opzioni[aperta]().map(([v, nome]) => `<button type="button" class="chip${String(v) === String(attuale ?? '') ? ' si' : ''}" data-valore="${esc(v)}">${esc(nome)}</button>`).join('');
-      op.hidden = false;
-    });
-    op.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-valore]'); if (!b) return;
-      const v = b.dataset.valore;
-      if (aperta === 'cliente') bozza.cliente = Number(v);
-      else if (aperta === 'quando') bozza.g = v === '' ? null : Number(v);
-      else bozza.chi = v;
-      op.hidden = true; aperta = null; aggiorna(); titolo.focus();
-    });
     aggiorna();
     titolo.focus(); // subito, dentro il tocco: così sul telefono si apre la tastiera
     seguiTastiera();
