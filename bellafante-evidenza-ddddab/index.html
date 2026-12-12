@@ -80,9 +80,9 @@ img{display:block;max-width:100%}
     <ol>
       <li><b>Valutazione</b>: già online da oggi (ora con la foto della storia come copertina, si cambia dal telefono con l'icona).</li>
       <li><b>In vendita</b>: le case, una storia per casa.</li>
+      <li><b>Documenti</b>: i 7 documenti per vendere.</li>
       <li><b>Venduto</b>: le case vendute, appena il cliente ci manda i dati.</li>
       <li><b>Consigli</b>: 5 errori, poi le domande frequenti.</li>
-      <li><b>Documenti</b>: i 7 documenti per vendere.</li>
     </ol>
     La griglia dei post e i numeri del profilo sono indicativi.
   </div>
@@ -103,11 +103,11 @@ const R = [
     im('r-e3-1.jpg', '16/12', 'Via Ruggero, foto e dati (dal carosello e3).'),
     im('r-e3-3.jpg', '16/12', 'Via Ruggero, foto e dati (dal carosello e3).'),
     im('r-e3-8.jpg', '16/12', 'Via Ruggero, foto e dati (dal carosello e3).')]],
+  ['documenti', 'Documenti', [
+    ...[1,2,3,4,5].map(n => im(`c-p7-${n}.jpg`, '15/12', '«Vendi casa? Prepara questi 7 documenti», ' + n + ' di 5.'))]],
   ['venduto', 'Venduto', [im('x-1.jpg', 'quando arrivano i dati', 'Segnaposto: servono dal cliente le vendite recenti.')]],
   ['consigli', 'Consigli', [
-    ...[1,2,3,4,5].map(n => im(`c-q4-${n}.jpg`, '13/12', '«5 errori che abbassano il prezzo», ' + n + ' di 5.'))]],
-  ['documenti', 'Documenti', [
-    ...[1,2,3,4,5].map(n => im(`c-p7-${n}.jpg`, '15/12', '«Vendi casa? Prepara questi 7 documenti», ' + n + ' di 5.'))]]
+    ...[1,2,3,4,5].map(n => im(`c-q4-${n}.jpg`, '13/12', '«5 errori che abbassano il prezzo», ' + n + ' di 5.'))]]
 ];
 const $ = id => document.getElementById(id);
 const ev = $('evid'), vis = $('vis');
