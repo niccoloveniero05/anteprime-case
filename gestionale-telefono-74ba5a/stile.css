@@ -31,6 +31,7 @@
   --verde: #8ed6a3;          /* completata */
   --vetro: rgba(30, 30, 28, .74);
   --vetro-bordo: rgba(255, 255, 255, .08);
+  --arco: rgba(255, 255, 255, .16); /* la semicirconferenza tra vista e filtri */
   --velo-chiaro: rgba(255, 255, 255, .07);
   --premuto: rgba(255, 255, 255, .045);
   --scelto: rgba(255, 255, 255, .1);
@@ -92,7 +93,8 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 .pillola-azioni button { width: 46px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--g1); transition: background .15s, transform .15s; }
 .pillola-azioni button:active { background: var(--scelto); transform: scale(.94); }
 
-/* sotto il titolo una sola pillola in due parti (Luca 12/12): a sinistra la vista, che gira a ogni tocco; a destra i Filtri */
+/* sotto il titolo una sola pillola in due parti (Luca 12/12): a sinistra la vista, che gira a ogni tocco; a destra i Filtri,
+   in un cerchio: la semicirconferenza dice che sono due tasti (Luca 12/12, al posto della riga dritta) */
 .viste { display: flex; align-items: center; margin-top: 10px; }
 .pillola-vista {
   flex: none; display: flex; align-items: center;
@@ -100,19 +102,31 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
   background: var(--velo-chiaro);
   border: 1px solid var(--vetro-bordo);
 }
-.pv-nome { height: 42px; padding: 0 12px 0 16px; overflow: hidden; font-size: 15px; font-weight: 600; color: var(--g1); transition: background .15s; }
-.pillola-vista .btn-filtri { border-radius: 0; }
-.pv-nome:active { background: var(--scelto); }
-.pillola-vista .divisore { width: 1px; height: 18px; background: var(--vetro-bordo); }
+.pillola-vista:has(.pv-nome:focus-visible) { outline: 2px solid var(--accento); outline-offset: 2px; }
+/* la vista passa sotto la metà sinistra del cerchio: fuori dal cerchio, anche negli angoli accanto alla curva, il tocco è suo */
+.pv-nome { position: relative; height: 42px; margin-right: -21px; padding: 0 33px 0 16px; overflow: hidden; font-size: 15px; font-weight: 600; color: var(--g1); }
+.pv-nome:focus-visible { outline: none; border-radius: 0; }
+.pv-nome::before { /* premuta si accende fino alla curva, non dentro il cerchio */
+  content: ''; position: absolute; inset: 0; background: var(--scelto); opacity: 0; transition: opacity .15s;
+  -webkit-mask: radial-gradient(circle at 100% 50%, transparent 21px, #000 21.5px);
+  mask: radial-gradient(circle at 100% 50%, transparent 21px, #000 21.5px);
+}
+.pv-nome:active::before { opacity: 1; }
 /* pillola che gira: le scritte stanno una sopra l'altra (larga quanto la più lunga, non salta); la vecchia sale, la nuova arriva da sotto */
-.pv-testi { display: grid; }
+.pv-testi { position: relative; display: grid; }
 .pv-testo { grid-area: 1 / 1; text-align: center; white-space: nowrap; opacity: 0; transform: translateY(85%); transition: transform .26s var(--curva), opacity .18s; }
 .pv-testo.vis { opacity: 1; transform: none; }
 .pv-testo.via { opacity: 0; transform: translateY(-85%); }
-.btn-filtri { position: relative; width: 44px; height: 42px; border-radius: 21px; display: grid; place-items: center; color: var(--g2); }
+/* Filtri: un cerchio che riempie la punta destra della pillola; tondo anche per il tocco (fuori dal cerchio vale la vista) */
+.btn-filtri { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--g2); }
+.btn-filtri::before { /* la semicirconferenza: bordo sopra e a sinistra, girato di 45°, va da sopra a sotto passando per sinistra */
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  border: 1px solid transparent; border-top-color: var(--arco); border-left-color: var(--arco); transform: rotate(-45deg);
+}
+.btn-filtri:focus-visible { border-radius: 50%; outline-offset: -4px; }
 .btn-filtri:active { background: var(--scelto); }
 .btn-filtri.attivi { color: var(--crema); }
-.btn-filtri.attivi::after { content: ''; position: absolute; top: 9px; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--crema); }
+.btn-filtri.attivi::after { content: ''; position: absolute; top: 9px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--crema); }
 
 /* ── 1 · elenco ─────────────────────────────────────────────────────────────── */
 .lista { transition: opacity .15s; }

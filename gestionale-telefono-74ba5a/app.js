@@ -159,7 +159,7 @@ function disegnaPillola() {
   const sez = S.sez, box = $('#viste'), coppie = VISTE[sez], ora = S.vista[sez];
   if (box.dataset.sez !== sez) {
     box.dataset.sez = sez;
-    box.innerHTML = `<div class="pillola-vista"><button type="button" class="pv-nome" id="btn-vista">${testiPillola(coppie, ora)}</button><span class="divisore" aria-hidden="true"></span><button type="button" class="btn-filtri" id="btn-filtri" title="Filtri">${ic('i-filtri', 19)}</button></div>`;
+    box.innerHTML = `<div class="pillola-vista"><button type="button" class="pv-nome" id="btn-vista">${testiPillola(coppie, ora)}</button><button type="button" class="btn-filtri" id="btn-filtri" title="Filtri">${ic('i-filtri', 19)}</button></div>`;
   } else giraPillola(box, ora);
   const altra = altraDi(coppie, ora)[1], b = $('#btn-vista');
   b.setAttribute('aria-label', `${nomeDi(coppie, ora)}: tocca per vedere ${altra}`); b.title = `Tocca per vedere: ${altra}`;
@@ -620,8 +620,10 @@ $('#lista').addEventListener('keydown', (e) => {
 
 $('#viste').addEventListener('click', (e) => {
   const p = e.target.closest('.pillola-vista'); if (!p) return;
-  // anche un tocco sulla riga che divide vale: a sinistra della riga la vista, a destra i filtri
-  const filtri = e.target.closest('#btn-filtri') || (!e.target.closest('#btn-vista') && e.clientX > p.querySelector('.divisore').getBoundingClientRect().left);
+  // i filtri sono il cerchio a destra (tondo anche per il tocco); fuori dal cerchio vale la vista, che gli passa sotto.
+  // Sul bordo sottile della pillola: a destra del centro del cerchio i filtri, prima la vista.
+  const c = $('#btn-filtri').getBoundingClientRect();
+  const filtri = e.target.closest('#btn-filtri') || (e.target === p && e.clientX >= c.left + c.width / 2);
   if (filtri) { S.sez === 'dafare' ? apriFiltri() : prossimamente('I filtri di questa sezione'); return; }
   S.vista[S.sez] = altraDi(VISTE[S.sez], S.vista[S.sez])[0]; // i filtri restano: valgono in tutte e due le viste
   navigator.vibrate?.(6);
