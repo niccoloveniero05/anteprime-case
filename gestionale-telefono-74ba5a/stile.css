@@ -342,13 +342,41 @@ body.compatte .titolo { flex: 0 1 auto; }
 .chip.si { background: var(--g1); border-color: var(--g1); color: var(--su-accento); font-weight: 600; }
 .chip:active { transform: scale(.97); }
 
-/* filtri */
-.f-gruppo { margin-top: 16px; }
+/* filtri (Luca 12/12, come Linear): l'elenco dei filtri; dentro un filtro il foglio si allarga quasi fino in cima.
+   Il foglio è una colonna: in alto ricerca e chiudi, in mezzo l'elenco che scorre, in basso Togli · Mostra. */
 .f-nome { margin: 0 2px 8px; font-size: 13.5px; font-weight: 600; color: var(--g3); }
 .f-piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
 .testo-crema { min-height: 44px; padding: 0 4px; font-size: 15px; font-weight: 600; color: var(--crema); }
 .testo-crema:disabled { color: var(--g4); }
 .f-piede .pieno { flex: 1; max-width: 220px; }
+.foglio.f-filtri { display: flex; flex-direction: column; overflow: hidden; transition: transform .28s var(--curva), height .3s var(--curva); }
+.foglio.f-filtri.alto { height: 92dvh; }
+.foglio.f-filtri.trascina { transition: none; }
+.ff-testa { flex: none; display: flex; align-items: center; gap: 10px; padding: 2px 0 4px; }
+.ff-cerca { min-width: 0; }
+.ff-sx { flex: none; display: grid; place-items: center; color: var(--g3); }
+.ff-indietro { width: 34px; height: 34px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center; color: var(--g1); }
+.ff-indietro:active { background: var(--scelto); }
+.ff-chiudi { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); color: var(--g1); transition: background .15s, transform .15s; }
+.ff-chiudi:active { background: var(--scelto); transform: scale(.94); }
+.ff-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ff-corpo .f-nome { margin-top: 18px; }
+.ff-riga, .ff-opz { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 14px; font-size: 16px; color: var(--g1); text-align: left; transition: background .15s; }
+.ff-riga + .ff-riga, .ff-opz + .ff-opz { border-top: 1px solid var(--linea); }
+.ff-riga:active, .ff-opz:active { background: var(--scelto); }
+.ff-riga > .icona { color: var(--g2); }
+.ff-riga > .icona:last-child { color: var(--g4); }
+.ff-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-nome small { font-size: 14px; color: var(--g3); }
+.ff-valore { max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 600; color: var(--crema); }
+.ff-av { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; border: 1px solid var(--linea-forte); color: var(--g2); }
+.ff-n { flex: none; font-size: 13.5px; color: var(--g4); font-variant-numeric: tabular-nums; }
+.ff-spunta { flex: none; width: 20px; display: grid; place-items: center; color: var(--crema); opacity: 0; transition: opacity .15s; }
+.ff-opz.si .ff-spunta { opacity: 1; }
+.ff-opz.si .ff-nome { color: var(--inchiostro); font-weight: 600; }
+.ff-nota { margin: -2px 2px 8px; font-size: 13.5px; color: var(--g3); }
+.ff-vuoto { margin: 18px 2px; font-size: 14.5px; color: var(--g3); }
+.ff-piede { flex: none; margin-top: 14px; }
 
 /* nuova task */
 .nv-titolo, .nv-dettagli, .cerca-campo input {
@@ -390,7 +418,7 @@ body.compatte .titolo { flex: 0 1 auto; }
 .menu button .icona { width: 20px; height: 20px; color: var(--g2); }
 .menu button .fine { margin-left: auto; color: var(--g1); }
 .menu hr { height: 1px; margin: 4px 6px; border: 0; background: var(--linea-forte); }
-.menu .pillola-mini { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px; display: flex; align-items: center; overflow: hidden; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); font-size: 14px; font-weight: 600; color: var(--g1); }
+.menu .pillola-mini, .ff-tocca .pillola-mini { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px; display: flex; align-items: center; overflow: hidden; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); font-size: 14px; font-weight: 600; color: var(--g1); }
 .interruttore { position: relative; flex: none; margin-left: auto; width: 40px; height: 24px; border-radius: 12px; background: var(--g4); transition: background .2s; }
 .interruttore::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--g1); transition: transform .2s var(--curva); }
 .interruttore.si { background: var(--verde); }

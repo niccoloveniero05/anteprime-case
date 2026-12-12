@@ -85,7 +85,8 @@ function quando(t, inOggi) {
 
 /* ── stato (le scelte del menu restano anche ricaricando) ───────────────────── */
 const CHIAVE = 'gestionale-telefono-da-zero';
-const filtriVuoti = () => ({ tocca: 'noi', clienti: [], tipi: [] }); // tocca: 'noi' (di partenza) o 'cliente' (era la linguetta «Tocca al cliente»)
+// tocca: 'noi' (di partenza) o 'cliente' (era la linguetta «Tocca al cliente»); persone = chi fa la task (Luca 12/12)
+const filtriVuoti = () => ({ tocca: 'noi', persone: [], clienti: [], tipi: [] });
 const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'mese' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true }, novitaViste: false },
   (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
@@ -105,19 +106,26 @@ const tipoDi = (t) => t.tipo || (t.cliente === 0 ? 'Promemoria' : '');
 /* ── quali task si vedono ───────────────────────────────────────────────────── */
 /* «Tutte» = le task del team. Quelle che toccano al cliente si vedono col filtro «A chi tocca: Al cliente»:
    in «Tutte» tutte, in «Solo mie» quelle dei clienti per cui lavori tu. */
-const lavoroPer = (c) => TASK.some((t) => t.chi === IO && t.cliente === c);
-function taskDellaVista(conFiltri = true) {
-  const v = S.vista.dafare, F = S.filtri;
+const segue = (p, c) => TASK.some((t) => t.chi === p && t.cliente === c); // la persona p lavora per il cliente c
+const lavoroPer = (c) => segue(IO, c);
+// una task è «di» una persona se la fa lei; quelle del cliente, se lei segue quel cliente (come «Solo mie» con «Al cliente»)
+const diPersona = (t, p) => (t.chi === 'C' ? segue(p, t.cliente) : t.chi === p);
+// i filtri per persona, cliente e tipo; «salta» ne lascia fuori uno (serve a contare le scelte di quel filtro)
+function passaFiltri(t, salta) {
+  const F = S.filtri;
+  return (salta === 'persone' || !F.persone.length || F.persone.some((p) => diPersona(t, p)))
+    && (salta === 'clienti' || !F.clienti.length || F.clienti.includes(t.cliente))
+    && (salta === 'tipi' || !F.tipi.length || F.tipi.includes(t.tipo));
+}
+function taskDellaVista(conFiltri = true, v = S.vista.dafare) {
+  const F = S.filtri;
   return TASK.filter((t) => {
     if (F.tocca === 'cliente') { if (t.chi !== 'C' || (v === 'mie' && !lavoroPer(t.cliente))) return false; }
     else if (t.chi === 'C' || (v === 'mie' && t.chi !== IO)) return false;
-    if (!conFiltri) return true;
-    if (F.clienti.length && !F.clienti.includes(t.cliente)) return false;
-    if (F.tipi.length && !F.tipi.includes(t.tipo)) return false;
-    return true;
+    return !conFiltri || passaFiltri(t);
   });
 }
-const filtriAttivi = () => S.filtri.clienti.length + S.filtri.tipi.length + (S.filtri.tocca === 'cliente' ? 1 : 0);
+const filtriAttivi = () => S.filtri.persone.length + S.filtri.clienti.length + S.filtri.tipi.length + (S.filtri.tocca === 'cliente' ? 1 : 0);
 
 function gruppi(lista) {
   const aperte = lista.filter((t) => !t.fatta).sort(ordine);
@@ -271,6 +279,8 @@ function chiudiStrato(nome, daIndietro) {
 addEventListener('popstate', () => {
   if (popDaIgnorare) { popDaIgnorare--; return; }
   const cima = strati[strati.length - 1];
+  // dentro un filtro (o con una ricerca) Indietro torna all'elenco dei filtri, e il foglio resta aperto
+  if (cima === 'foglio' && dentroUnFiltro()) { history.pushState({ strato: 'foglio' }, ''); tornaAiFiltri(); return; }
   if (cima === 'foglio') chiudiFoglio(true);
   else if (cima === 'menu') chiudiMenu(true);
   else if (cima === 'cerca') chiudiCerca(true);
@@ -278,6 +288,7 @@ addEventListener('popstate', () => {
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   const cima = strati[strati.length - 1];
+  if (cima === 'foglio' && dentroUnFiltro()) { e.preventDefault(); tornaAiFiltri(); return; }
   if (cima === 'foglio') chiudiFoglio(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca();
 });
 
@@ -287,7 +298,7 @@ function apriFoglio(tipo, html, poi) {
   const f = $('#foglio'), v = $('#velo');
   const giaAperto = strati.includes('foglio');
   f.className = `foglio f-${tipo}${giaAperto ? ' su' : ''}`;
-  f.style.bottom = '';
+  f.style.bottom = ''; f.style.height = ''; clearTimeout(f.timerAltezza);
   f.innerHTML = '<div class="maniglia" aria-hidden="true"></div>' + html;
   f.scrollTop = 0;
   f.hidden = false; v.hidden = false; v.classList.remove('trasparente');
@@ -316,7 +327,7 @@ $('#velo').addEventListener('click', () => { if (strati[strati.length - 1] === '
   const f = $('#foglio');
   let y0 = null, dy = 0, t0 = 0, attivo = false;
   f.addEventListener('touchstart', (e) => {
-    if (f.scrollTop > 0 || e.target.closest('input, textarea')) { y0 = null; return; }
+    if (f.scrollTop > 0 || e.target.closest('input, textarea') || e.target.closest('.ff-corpo')?.scrollTop > 0) { y0 = null; return; } // nei filtri scorre l'elenco dentro
     y0 = e.touches[0].clientY; dy = 0; t0 = performance.now(); attivo = false;
   }, { passive: true });
   f.addEventListener('touchmove', (e) => {
@@ -414,37 +425,135 @@ function apriTask(t) {
   });
 }
 
-/* ── 5 · filtri ─────────────────────────────────────────────────────────────── */
+/* ── 5 · filtri (Luca 12/12, come Linear) ─────────────────────────────────────
+   Si apre l'elenco dei filtri: Collaboratori / Dipendenti, Clienti, Tipo di lavoro, più «A chi tocca» con la pillola che
+   gira. Toccandone uno il foglio si allarga quasi fino in cima con le sue scelte. La ricerca in alto cerca in tutti i
+   filtri (dall'elenco) o solo in quello aperto. Ogni scelta vale subito: l'elenco dietro si aggiorna. */
+const TOCCA = [['noi', 'A noi'], ['cliente', 'Al cliente']];
+const FILTRI = [
+  { k: 'persone', nome: 'Collaboratori / Dipendenti', icona: 'i-team', cerca: 'Cerca una persona', tanti: 'persone' },
+  { k: 'clienti', nome: 'Clienti', icona: 'i-valigetta', cerca: 'Cerca un cliente', tanti: 'clienti' },
+  { k: 'tipi', nome: 'Tipo di lavoro', icona: 'i-tipo', cerca: 'Cerca un tipo di lavoro', tanti: 'tipi' }
+];
+const filtroDi = (k) => FILTRI.find((x) => x.k === k);
+const piatto = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); // senza accenti: «niccolo» trova Niccolò
+const nomeScelta = (k, v) => (k === 'persone' ? PERSONE[v] : k === 'clienti' ? CLIENTI[v] : v);
+let FF = null; // il foglio dei filtri aperto: { k: il filtro aperto (null = l'elenco), q: il testo cercato }
+
+// le scelte di un filtro, ognuna con quante task aperte trova insieme agli altri filtri già messi
+function scelteDi(k) {
+  const F = S.filtri, conta = (base, campo, v) => base.filter((t) => t[campo] === v).length;
+  if (k === 'persone') { // scegliere qualcuno fa passare a «Tutte»: si conta lì
+    const base = taskDellaVista(false, 'tutte').filter((t) => !t.fatta && passaFiltri(t, 'persone'));
+    return [IO, ...Object.keys(PERSONE).filter((x) => x !== IO && x !== 'C')].map((v) => ({ v, nome: PERSONE[v], n: base.filter((t) => diPersona(t, v)).length, si: F.persone.includes(v) }));
+  }
+  const tutte = taskDellaVista(false), base = tutte.filter((t) => !t.fatta && passaFiltri(t, k));
+  if (k === 'clienti') {
+    return [...new Set([...tutte.map((t) => t.cliente), ...F.clienti])].sort((a, b) => CLIENTI[a].localeCompare(CLIENTI[b], 'it'))
+      .map((v) => ({ v, nome: CLIENTI[v], n: conta(base, 'cliente', v), si: F.clienti.includes(v) }));
+  }
+  return TIPI.filter((x) => F.tipi.includes(x) || tutte.some((t) => t.tipo === x)).map((v) => ({ v, nome: v, n: conta(base, 'tipo', v), si: F.tipi.includes(v) }));
+}
+const riassunto = (k) => { const l = S.filtri[k]; return !l.length ? '' : l.length === 1 ? nomeScelta(k, l[0]) : `${l.length} ${filtroDi(k).tanti}`; };
+function segnaTesto(nome, q) { // evidenzia il pezzo cercato (senza accenti gli indici restano quelli del nome)
+  const i = q ? piatto(nome).indexOf(q) : -1;
+  return i < 0 ? esc(nome) : `${esc(nome.slice(0, i))}<mark>${esc(nome.slice(i, i + q.length))}</mark>${esc(nome.slice(i + q.length))}`;
+}
+function sceltaHTML(k, s, q) {
+  const av = k === 'persone' ? `<span class="lettera">${s.v}</span>` : `<span class="ff-av">${ic(k === 'clienti' ? 'i-valigetta' : 'i-tipo', 15)}</span>`;
+  return `<button type="button" class="ff-opz${s.si ? ' si' : ''}" data-cat="${k}" data-v="${esc(s.v)}" aria-pressed="${s.si}">${av}<span class="ff-nome">${segnaTesto(s.nome, q)}${k === 'persone' && s.v === IO ? '<small> · tu</small>' : ''}</span><span class="ff-n" title="Task aperte">${s.n}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`;
+}
+function sezioneScelte(k, q, dentro) {
+  const x = filtroDi(k), l = scelteDi(k).filter((s) => !q || piatto(s.nome).includes(q));
+  if (!l.length) return dentro ? `<div class="f-nome">${esc(x.nome)}</div><p class="ff-vuoto">${q ? `Niente con «${esc(FF.q.trim())}».` : 'Niente da scegliere.'}</p>` : '';
+  const nota = k !== 'persone' ? '' : [S.vista.dafare === 'mie' && 'Scegliendo qualcuno la vista passa a «Tutte».', S.filtri.tocca === 'cliente' && 'Con «Al cliente»: le task dei clienti che segue.'].filter(Boolean).map((x) => `<p class="ff-nota">${x}</p>`).join('');
+  return `<div class="f-nome">${esc(x.nome)}</div>${nota}<div class="riquadro ff-elenco" role="group" aria-label="${esc(x.nome)}">${l.map((s) => sceltaHTML(k, s, q)).join('')}</div>`;
+}
+function piedeFiltri(f) {
+  const n = taskDellaVista().filter((t) => !t.fatta).length;
+  f.querySelector('[data-azione="togli"]').disabled = !filtriAttivi();
+  f.querySelector('[data-azione="mostra"]').textContent = !n ? 'Nessuna task' : n === 1 ? 'Mostra 1 task' : `Mostra ${n} task`;
+}
+function disegnaFiltri(f, soloCorpo) {
+  const k = FF.k, q = piatto(FF.q.trim());
+  f.classList.toggle('alto', !!(k || q));
+  if (!soloCorpo) {
+    f.querySelector('.ff-sx').innerHTML = k ? `<button type="button" class="ff-indietro" data-azione="indietro" aria-label="Torna a tutti i filtri" title="Tutti i filtri">${ic('i-indietro', 20)}</button>` : ic('i-filtri', 20);
+    const campo = f.querySelector('.ff-cerca input');
+    campo.placeholder = k ? filtroDi(k).cerca : 'Cerca tra i filtri';
+    campo.setAttribute('aria-label', campo.placeholder);
+    campo.value = FF.q;
+  }
+  const corpo = f.querySelector('.ff-corpo');
+  if (k) corpo.innerHTML = sezioneScelte(k, q, true);
+  else if (q) corpo.innerHTML = FILTRI.map((x) => sezioneScelte(x.k, q, false)).join('') || `<p class="ff-vuoto">Nessun filtro con «${esc(FF.q.trim())}».</p>`;
+  else {
+    const righe = FILTRI.map((x) => {
+      const r = riassunto(x.k);
+      return `<button type="button" class="ff-riga" data-cat="${x.k}" aria-label="${esc(x.nome)}${r ? ': ' + esc(r) : ''}">${ic(x.icona)}<span class="ff-nome">${esc(x.nome)}</span>${r ? `<span class="ff-valore">${esc(r)}</span>` : ''}${ic('i-avanti', 18)}</button>`;
+    }).join('');
+    corpo.innerHTML = `<div class="f-nome">Tutti i filtri</div><div class="riquadro ff-elenco">${righe}<button type="button" class="ff-riga ff-tocca" data-azione="tocca" aria-label="A chi tocca: ${nomeDi(TOCCA, S.filtri.tocca)}. Tocca per cambiare">${ic('i-passa')}<span class="ff-nome">A chi tocca</span><span class="pillola-mini">${testiPillola(TOCCA, S.filtri.tocca)}</span></button></div>`;
+  }
+  piedeFiltri(f);
+}
+// il foglio cambia altezza con un'animazione (elenco ⇄ allargato)
+function altezzaMorbida(f, cambia) {
+  const da = f.getBoundingClientRect().height;
+  cambia();
+  if (piano.matches) return;
+  clearTimeout(f.timerAltezza); f.style.height = '';
+  const a = f.getBoundingClientRect().height;
+  if (Math.abs(a - da) < 2) return;
+  f.style.height = `${da}px`; void f.offsetHeight; f.style.height = `${a}px`;
+  f.timerAltezza = setTimeout(() => { f.style.height = ''; }, 330);
+}
+const dentroUnFiltro = () => !!(FF && (FF.k || FF.q.trim()));
+function tornaAiFiltri() {
+  const f = $('#foglio');
+  FF.k = null; FF.q = '';
+  altezzaMorbida(f, () => disegnaFiltri(f));
+}
 function apriFiltri() {
-  const base = taskDellaVista(false); // già con «A chi tocca»: cambiandolo cambiano anche i clienti e i tipi qui sotto
-  const clienti = [...new Set([...base.map((t) => t.cliente), ...S.filtri.clienti])].sort((a, b) => CLIENTI[a].localeCompare(CLIENTI[b], 'it'));
-  const tipi = TIPI.filter((x) => S.filtri.tipi.includes(x) || base.some((t) => t.tipo === x));
-  const disegna = (f) => {
-    const n = taskDellaVista().filter((t) => !t.fatta).length;
-    f.querySelectorAll('[data-tocca]').forEach((c) => { const si = S.filtri.tocca === c.dataset.tocca; c.classList.toggle('si', si); c.setAttribute('aria-checked', si); });
-    f.querySelectorAll('[data-cliente]').forEach((c) => { const si = S.filtri.clienti.includes(Number(c.dataset.cliente)); c.classList.toggle('si', si); c.setAttribute('aria-pressed', si); });
-    f.querySelectorAll('[data-tipo]').forEach((c) => { const si = S.filtri.tipi.includes(c.dataset.tipo); c.classList.toggle('si', si); c.setAttribute('aria-pressed', si); });
-    f.querySelector('[data-azione="togli"]').disabled = !filtriAttivi();
-    f.querySelector('[data-azione="mostra"]').textContent = !n ? 'Nessuna task' : n === 1 ? 'Mostra 1 task' : `Mostra ${n} task`;
-  };
+  FF = { k: null, q: '' };
   apriFoglio('filtri', `
-    <h2 class="f-titolo">Filtri</h2>
-    <div class="f-gruppo fg-tocca"><div class="f-nome" id="fn-tocca">A chi tocca</div><div class="chips" role="radiogroup" aria-labelledby="fn-tocca"><button type="button" class="chip" role="radio" data-tocca="noi">A noi</button><button type="button" class="chip" role="radio" data-tocca="cliente">Al cliente</button></div></div>
-    ${clienti.length ? `<div class="f-gruppo fg-clienti"><div class="f-nome">Cliente</div><div class="chips">${clienti.map((c) => `<button type="button" class="chip" data-cliente="${c}">${esc(CLIENTI[c])}</button>`).join('')}</div></div>` : ''}
-    ${tipi.length ? `<div class="f-gruppo fg-tipi"><div class="f-nome">Tipo di lavoro</div><div class="chips">${tipi.map((x) => `<button type="button" class="chip" data-tipo="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>` : ''}
-    <div class="f-piede"><button type="button" class="testo-crema" data-azione="togli">Togli i filtri</button><button type="button" class="pieno" data-azione="mostra">Mostra</button></div>`, (f) => {
-    disegna(f);
+    <div class="ff-testa">
+      <label class="cerca-campo ff-cerca"><span class="ff-sx"></span><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+      <button type="button" class="ff-chiudi" data-azione="chiudi" aria-label="Chiudi i filtri" title="Chiudi">${ic('i-chiudi', 20)}</button>
+    </div>
+    <div class="ff-corpo"></div>
+    <div class="f-piede ff-piede"><button type="button" class="testo-crema" data-azione="togli">Togli i filtri</button><button type="button" class="pieno" data-azione="mostra">Mostra</button></div>`, (f) => {
+    disegnaFiltri(f);
+    const campo = f.querySelector('.ff-cerca input');
+    campo.addEventListener('input', () => {
+      const prima = f.classList.contains('alto');
+      FF.q = campo.value;
+      if (dentroUnFiltro() !== prima) altezzaMorbida(f, () => disegnaFiltri(f, true)); else disegnaFiltri(f, true);
+    });
     f.onclick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.tocca) { if (b.dataset.tocca !== S.filtri.tocca) { S.filtri.tocca = b.dataset.tocca; render(); apriFiltri(); } return; }
-      if (b.dataset.cliente) { const c = Number(b.dataset.cliente), l = S.filtri.clienti; l.includes(c) ? l.splice(l.indexOf(c), 1) : l.push(c); }
-      else if (b.dataset.tipo) { const x = b.dataset.tipo, l = S.filtri.tipi; l.includes(x) ? l.splice(l.indexOf(x), 1) : l.push(x); }
-      else if (b.dataset.azione === 'togli') { S.filtri = filtriVuoti(); render(); apriFiltri(); return; }
-      else if (b.dataset.azione === 'mostra') { chiudiFoglio(); return; }
-      else return;
-      render(); disegna(f);
+      const azione = b.dataset.azione;
+      if (azione === 'chiudi' || azione === 'mostra') { chiudiFoglio(); return; }
+      if (azione === 'indietro') { tornaAiFiltri(); return; }
+      if (azione === 'togli') { S.filtri = filtriVuoti(); render(); disegnaFiltri(f, true); return; }
+      if (azione === 'tocca') { // pillola che gira: A noi ⇄ Al cliente
+        S.filtri.tocca = altraDi(TOCCA, S.filtri.tocca)[0];
+        giraPillola(b, S.filtri.tocca);
+        b.setAttribute('aria-label', `A chi tocca: ${nomeDi(TOCCA, S.filtri.tocca)}. Tocca per cambiare`);
+        navigator.vibrate?.(6); render(); piedeFiltri(f);
+        return;
+      }
+      if (b.classList.contains('ff-riga')) { FF.k = b.dataset.cat; FF.q = ''; altezzaMorbida(f, () => disegnaFiltri(f)); f.querySelector('.ff-corpo').scrollTop = 0; return; }
+      if (b.classList.contains('ff-opz')) {
+        const k = b.dataset.cat, v = k === 'clienti' ? Number(b.dataset.v) : b.dataset.v, l = S.filtri[k], si = !l.includes(v);
+        if (si) l.push(v); else l.splice(l.indexOf(v), 1);
+        if (k === 'persone' && si && S.vista.dafare === 'mie') S.vista.dafare = 'tutte'; // in «Solo mie» ci sono solo le tue
+        navigator.vibrate?.(6); render();
+        const corpo = f.querySelector('.ff-corpo'), y = corpo.scrollTop;
+        disegnaFiltri(f, true); corpo.scrollTop = y;
+      }
     };
   });
+  alChiudere = () => { FF = null; };
 }
 
 /* ── 6 · nuova task (tasto fisso a destra) ──────────────────────────────────── */
