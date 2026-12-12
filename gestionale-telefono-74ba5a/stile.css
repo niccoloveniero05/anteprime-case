@@ -32,6 +32,14 @@
   --vetro: rgba(30, 30, 28, .74);
   --vetro-bordo: rgba(255, 255, 255, .08);
   --arco: rgba(255, 255, 255, .16); /* la semicirconferenza tra vista e filtri */
+  /* lettere delle persone (Luca 12/12): uno sfondo sfumato a testa, come gli avatar della sua schermata; in Account ognuno
+     sceglierà il suo. Niente arancione, giallo o rosso: qui vogliono già dire Claude, cliente e ritardo. */
+  --su-lettera: #fff;
+  --p-L: linear-gradient(135deg, #6d8bd9, #5a4fb0);
+  --p-N: linear-gradient(135deg, #4fb3a4, #2f6f8f);
+  --p-G: linear-gradient(135deg, #9a7be0, #6b3f99);
+  --p-B: linear-gradient(135deg, #79b37a, #3f7a63);
+  --p-E: linear-gradient(135deg, #d77fa8, #8a4a8f);
   --velo-chiaro: rgba(255, 255, 255, .07);
   --premuto: rgba(255, 255, 255, .045);
   --scelto: rgba(255, 255, 255, .1);
@@ -118,7 +126,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 .pv-testo.vis { opacity: 1; transform: none; }
 .pv-testo.via { opacity: 0; transform: translateY(-85%); }
 /* Filtri: un cerchio che riempie la punta destra della pillola; tondo anche per il tocco (fuori dal cerchio vale la vista) */
-.btn-filtri { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--g2); }
+.btn-filtri { position: relative; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 2px; color: var(--g2); }
 .btn-filtri::before { /* la semicirconferenza: bordo sopra e a sinistra, girato di 45°, va da sopra a sotto passando per sinistra */
   content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
   border: 1px solid transparent; border-top-color: var(--arco); border-left-color: var(--arco); transform: rotate(-45deg);
@@ -126,7 +134,10 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 .btn-filtri:focus-visible { border-radius: 50%; outline-offset: -4px; }
 .btn-filtri:active { background: var(--scelto); }
 .btn-filtri.attivi { color: var(--crema); }
-.btn-filtri.attivi::after { content: ''; position: absolute; top: 9px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--crema); }
+/* con filtri attivi, accanto all'icona il loro numero (come Linear «≡ 3», Luca 12/12; prima era un pallino) */
+.btn-filtri .n-filtri { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.btn-filtri:not(.attivi) .n-filtri { display: none; }
+.btn-filtri.attivi .icona { width: 16px; height: 16px; }
 
 /* ── 1 · elenco ─────────────────────────────────────────────────────────────── */
 .lista { transition: opacity .15s; }
@@ -184,6 +195,13 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
   background: var(--carta2); border: 1px solid var(--linea-forte);
 }
 .chi.c { color: var(--giallo); }
+/* lettere con il colore della persona (righe in «Tutte», filtro Collaboratori, Account nel menu) */
+.chi[data-p], .lettera[data-p] { background: var(--sf, var(--carta2)); border-color: transparent; color: var(--su-lettera); text-shadow: 0 1px 1px rgba(0, 0, 0, .25); }
+[data-p="L"] { --sf: var(--p-L); }
+[data-p="N"] { --sf: var(--p-N); }
+[data-p="G"] { --sf: var(--p-G); }
+[data-p="B"] { --sf: var(--p-B); }
+[data-p="E"] { --sf: var(--p-E); }
 .riga.chiusa .titolo { color: var(--g3); text-decoration: line-through; text-decoration-color: var(--g4); }
 .riga.chiusa .quando { color: var(--g4); }
 .riga.appena-fatta .cerchio { background: var(--verde); border-color: var(--verde); box-shadow: none; animation: scoppio .35s var(--curva); }
@@ -349,7 +367,8 @@ body.compatte .titolo { flex: 0 1 auto; }
 .testo-crema { min-height: 44px; padding: 0 4px; font-size: 15px; font-weight: 600; color: var(--crema); }
 .testo-crema:disabled { color: var(--g4); }
 .f-piede .pieno { flex: 1; max-width: 220px; }
-.foglio.f-filtri { display: flex; flex-direction: column; overflow: hidden; transition: transform .28s var(--curva), height .3s var(--curva); }
+/* altezza fissa come Linear: aggiungendo o togliendo filtri il foglio non salta e l'elenco dietro resta in vista */
+.foglio.f-filtri { display: flex; flex-direction: column; overflow: hidden; height: max(50dvh, 360px); transition: transform .28s var(--curva), height .3s var(--curva); }
 .foglio.f-filtri.alto { height: 92dvh; }
 .foglio.f-filtri.trascina { transition: none; }
 .ff-testa { flex: none; display: flex; align-items: center; gap: 10px; padding: 2px 0 4px; }
@@ -368,7 +387,6 @@ body.compatte .titolo { flex: 0 1 auto; }
 .ff-riga > .icona:last-child { color: var(--g4); }
 .ff-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ff-nome small { font-size: 14px; color: var(--g3); }
-.ff-valore { max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 600; color: var(--crema); }
 .ff-av { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; border: 1px solid var(--linea-forte); color: var(--g2); }
 .ff-av.ff-tipo { border: 0; } /* il simbolo del tipo di lavoro senza riquadro, come nella riga «Tipo di lavoro» */
 .ff-n { flex: none; font-size: 13.5px; color: var(--g4); font-variant-numeric: tabular-nums; }
@@ -377,7 +395,19 @@ body.compatte .titolo { flex: 0 1 auto; }
 .ff-opz.si .ff-nome { color: var(--inchiostro); font-weight: 600; }
 .ff-nota { margin: -2px 2px 8px; font-size: 13.5px; color: var(--g3); }
 .ff-vuoto { margin: 18px 2px; font-size: 14.5px; color: var(--g3); }
-.ff-piede { flex: none; margin-top: 14px; }
+/* filtri attivi (come Linear): «Cliente  è  [valigetta Hotel Belvedere]  ×» in un riquadro, una riga per filtro */
+.ff-messo { display: flex; align-items: center; min-height: 52px; }
+.ff-messo + .ff-messo { border-top: 1px solid var(--linea); }
+.ff-messo-apri { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 4px 0 14px; font-size: 15.5px; color: var(--g1); text-align: left; transition: background .15s; }
+button.ff-messo-apri:active { background: var(--scelto); }
+.ff-messo-nome { flex: none; font-weight: 600; }
+.ff-op { flex: none; height: 26px; padding: 0 9px; border-radius: 13px; display: grid; place-items: center; background: var(--velo-chiaro); font-size: 14px; color: var(--g3); }
+.ff-val { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 6px; border-radius: 15px; background: var(--velo-chiaro); font-size: 14.5px; font-weight: 600; color: var(--inchiostro); }
+.ff-val > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-val .icona { color: var(--g2); }
+.ff-val .lettera { width: 20px; height: 20px; margin: 0; font-size: 10px; }
+.ff-togli { flex: none; width: 50px; height: 52px; display: grid; place-items: center; color: var(--g2); transition: color .15s, background .15s; }
+.ff-togli:active { color: var(--g1); background: var(--scelto); }
 
 /* nuova task */
 .nv-titolo, .nv-dettagli, .cerca-campo input {

@@ -29,7 +29,7 @@
     ['#btn-cerca', '0c', 'Cerca (lente): task e clienti'],
     ['#btn-altro', '0d', 'Altro (tre puntini): raggruppa, righe compatte, completate, statistiche, account'],
     ['#btn-vista', '0e', 'La vista: un tocco la cambia (Solo mie ⇄ Tutte)'],
-    ['#btn-filtri', '0f', 'Filtri: a chi tocca (a noi o al cliente), cliente, tipo di lavoro'],
+    ['#btn-filtri', '0f', 'Filtri: il numero accanto all’icona = quanti filtri sono attivi'],
 
     ['#lista', '1', 'L’elenco delle task, in gruppi'],
     ['#lista .gruppo-testa', '1a', 'Il titolo di un gruppo (Scadute, Oggi, Prossimi 7 giorni…): tocco = chiude e riapre'],
@@ -38,7 +38,7 @@
     ['#lista .riga .titolo', '1d', 'Il titolo della task'],
     ['#lista .riga .sotto', '1e', 'Cliente e tipo di lavoro (con le subtask fatte, se ci sono)'],
     ['#lista .riga .quando', '1f', 'La scadenza, a parole fino a 3 giorni (rossa se scaduta)'],
-    ['#lista .riga .chi', '1g', 'Chi la fa (solo in «Tutte»)'],
+    ['#lista .riga .chi', '1g', 'Chi la fa (solo in «Tutte»): la lettera con lo sfondo sfumato della persona'],
     ['#lista .segnaposto', '1i', 'Riquadro di prova delle sezioni non ancora fatte'],
 
     ['#barra', '2', 'La barra in basso'],
@@ -71,7 +71,7 @@
     ['#foglio.f-filtri .ff-riga[data-cat="tipi"]', '5d', 'Tipo di lavoro (con un tipo scelto, al posto dell’etichetta c’è il suo simbolo)'],
     ['#foglio.f-filtri .ff-tocca', '5e', 'A chi tocca: «A Veniello» (di partenza) ⇄ «Al cliente», pillola che gira'],
     ['#foglio.f-filtri .ff-opz', '5f', 'Una scelta: tocco = la mette o la toglie; il numero = quante task aperte trova'],
-    ['#foglio.f-filtri .ff-piede', '5g', 'Togli i filtri · Mostra N task'],
+    ['#foglio.f-filtri .ff-messi', '5g', 'Filtri attivi (come Linear): tocco = lo cambi, × = lo togli; niente da confermare'],
     ['#foglio.f-filtri .ff-chiudi', '5h', 'Chiudi i filtri'],
 
     ['#foglio.f-nuova', '6', 'Nuova task (tasto fisso a destra)'],
