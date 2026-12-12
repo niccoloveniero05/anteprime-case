@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0c0c">
+<title>Lettere delle persone · alternative neutre</title>
+<style>
+  /* Gestionale Veniello · alternative per le lettere delle persone (Luca 12/12: «falli neutri e metti solo una sfumatura
+     di un colore»). Pagina a parte della prova «Telefono da zero», si apre dal telefono come una pagina normale. */
+  @font-face { font-family: 'Inter'; src: url('fonts/inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  * { box-sizing: border-box; }
+  html { background: #0c0c0c; -webkit-text-size-adjust: 100%; scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  body { max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 28px); font: 400 15px/1.4 'Inter', system-ui, sans-serif; color: #E3E3E0; -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  a { color: #d9cbb2; font-weight: 600; text-decoration: none; }
+  h1 { margin: 10px 0 4px; font-size: 26px; line-height: 1.15; font-weight: 720; letter-spacing: -.03em; color: #f3ecdf; }
+  .intro { margin: 0 0 16px; font-size: 14px; color: #8E908C; }
+  .alt { margin-bottom: 12px; padding: 14px 14px 8px; border-radius: 16px; background: #161615; border: 1px solid #2a2927; }
+  .testa { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .lett { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: #e6d9c2; color: #121212; font-size: 14px; font-weight: 700; }
+  .testa b { font-size: 17px; font-weight: 700; color: #f3ecdf; }
+  .testa span:last-child { font-size: 13px; color: #8E908C; }
+  .grandi { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .p { display: grid; justify-items: center; gap: 5px; width: 20%; }
+  .p small { font-size: 12px; color: #8E908C; }
+  .av { display: grid; place-items: center; border-radius: 50%; font-weight: 500; }
+  .av.g { width: 52px; height: 52px; font-size: 25px; }
+  .av.r { flex: none; width: 26px; height: 26px; font-size: 13.5px; }
+  .riga { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid #2a2927; }
+  .cerchio { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.75px solid #8E908C; }
+  .riga .t { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; color: #E3E3E0; white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+  .riga .q { flex: none; font-size: 13px; color: #8E908C; }
+  .riga .q.r { color: #F28B82; }
+  .nota { margin: 14px 2px 0; font-size: 13px; color: #8E908C; }
+
+  /* A · Grafite: grigio, chiaro in alto a sinistra e scuro in basso */
+  .a .av { background: linear-gradient(135deg, #5b5a57, #2a2927); color: #f3ecdf; }
+  /* B · Crema: il colore dei pulsanti di Veniello, lettera scura */
+  .b .av { background: linear-gradient(135deg, #f1e7d4, #b5a385); color: #1a1814; }
+  /* C · Vetro: come le pillole in alto (Cerca, tre puntini, filtri) */
+  .c .av { background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); color: #E3E3E0; }
+  /* D · Neutro con un tocco: grigio, con un filo del colore di ognuno in alto a sinistra */
+  .d .av { color: #f3ecdf; }
+  .d .L { background: linear-gradient(135deg, #4b5170, #2a2927 70%); }
+  .d .N { background: linear-gradient(135deg, #3f6560, #2a2927 70%); }
+  .d .G { background: linear-gradient(135deg, #5a4b70, #2a2927 70%); }
+  .d .B { background: linear-gradient(135deg, #4b6450, #2a2927 70%); }
+  .d .E { background: linear-gradient(135deg, #6a4b5e, #2a2927 70%); }
+</style>
+</head>
+<body>
+  <a href="./">‹ Torna alla prova</a>
+  <h1>Lettere delle persone</h1>
+  <p class="intro">Neutre, con al massimo una sfumatura di un colore. Lettera sottile e un po' più grande. Sotto ogni proposta, come stanno nelle righe di Da fare.</p>
+
+  <section class="alt a">
+    <div class="testa"><span class="lett">A</span><b>Grafite</b><span>grigio sfumato, uguale per tutti</span></div>
+    <div class="grandi"><div class="p"><div class="av g L">L</div><small>Luca</small></div><div class="p"><div class="av g N">N</div><small>Niccolò</small></div><div class="p"><div class="av g G">G</div><small>Giuseppe</small></div><div class="p"><div class="av g B">B</div><small>Barto</small></div><div class="p"><div class="av g E">E</div><small>Elia</small></div></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Mandare la v3 del sito</span><span class="q r">2 giorni fa</span><span class="av r L">L</span></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Registrare la voce</span><span class="q r">ieri</span><span class="av r N">N</span></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Mandare il preventivo</span><span class="q">11:00</span><span class="av r G">G</span></div>
+  </section>
+
+  <section class="alt b">
+    <div class="testa"><span class="lett">B</span><b>Crema</b><span>il colore dei pulsanti, uguale per tutti</span></div>
+    <div class="grandi"><div class="p"><div class="av g L">L</div><small>Luca</small></div><div class="p"><div class="av g N">N</div><small>Niccolò</small></div><div class="p"><div class="av g G">G</div><small>Giuseppe</small></div><div class="p"><div class="av g B">B</div><small>Barto</small></div><div class="p"><div class="av g E">E</div><small>Elia</small></div></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Mandare la v3 del sito</span><span class="q r">2 giorni fa</span><span class="av r L">L</span></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Montare lo spot</span><span class="q">domani</span><span class="av r B">B</span></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Locandina di Natale</span><span class="q">fra 2 giorni</span><span class="av r E">E</span></div>
+  </section>
+
+  <section class="alt c">
+    <div class="testa"><span class="lett">C</span><b>Vetro</b><span>come le pillole in alto</span></div>
+    <div class="grandi"><div class="p"><div class="av g L">L</div><small>Luca</small></div><div class="p"><div class="av g N">N</div><small>Niccolò</small></div><div class="p"><div class="av g G">G</div><small>Giuseppe</small></div><div class="p"><div class="av g B">B</div><small>Barto</small></div><div class="p"><div class="av g E">E</div><small>Elia</small></div></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Mandare la v3 del sito</span><span class="q r">2 giorni fa</span><span class="av r L">L</span></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Registrare la voce</span><span class="q r">ieri</span><span class="av r N">N</span></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Montare lo spot</span><span class="q">domani</span><span class="av r B">B</span></div>
+  </section>
+
+  <section class="alt d">
+    <div class="testa"><span class="lett">D</span><b>Neutro con un tocco</b><span>grigio, con un filo di colore a testa</span></div>
+    <div class="grandi"><div class="p"><div class="av g L">L</div><small>Luca</small></div><div class="p"><div class="av g N">N</div><small>Niccolò</small></div><div class="p"><div class="av g G">G</div><small>Giuseppe</small></div><div class="p"><div class="av g B">B</div><small>Barto</small></div><div class="p"><div class="av g E">E</div><small>Elia</small></div></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Mandare la v3 del sito</span><span class="q r">2 giorni fa</span><span class="av r L">L</span></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Mandare il preventivo</span><span class="q">11:00</span><span class="av r G">G</span></div>
+    <div class="riga"><span class="cerchio"></span><span class="t">Locandina di Natale</span><span class="q">fra 2 giorni</span><span class="av r E">E</span></div>
+  </section>
+
+  <p class="nota">Nella prova adesso c'è la A. Dimmi la lettera che preferisci e la metto.</p>
+</body>
+</html>
