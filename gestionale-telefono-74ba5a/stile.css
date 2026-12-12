@@ -354,13 +354,13 @@ button.rm-voce:active { background: var(--premuto); }
 .rm-segno { position: relative; z-index: 1; flex: none; width: 12px; height: 12px; margin: 3px; border-radius: 50%; border: 1.5px solid var(--g3); background: var(--carta); display: grid; place-items: center; }
 .rm-segno.claude { box-shadow: inset 0 0 0 1.5px var(--claude); }
 .rm-voce.ritardo .rm-segno { border-color: var(--rosso); }
-/* tocca al cliente: il cerchio tratteggiato è un disegno (il bordo tratteggiato del browser, a 12 px, veniva storto). Luca
-   12/12: meno trattini (4 invece di 8) che «simulassero il movimento», ma senza animazione vera («basta non siano simmetrici»):
-   dall'alto, in senso orario, un trattino lungo, uno medio, uno corto e uno piccolissimo, poi uno spazio grande. Sotto c'è
-   un disco del colore del foglio, così negli spazi tra i trattini non passa la riga */
-.rm-segno.cliente { border: 0; background: none; color: var(--giallo); }
-.rm-segno.cliente .icona { fill: var(--carta); stroke-width: 1.5; stroke-linecap: butt; }
-.rm-voce.ritardo .rm-segno.cliente { color: var(--rosso); }
+/* tocca al cliente: anello sfumato come il riferimento di Luca (12/12, «usiamo questa»; prima tratteggiato): pieno appena
+   prima di mezzogiorno, sfuma all'indietro fino a quasi sparire, taglio netto a mezzogiorno; sembra che giri, ma è fermo.
+   Il disco dentro, del colore del foglio, copre la riga di collegamento */
+.rm-segno.cliente { --c: var(--giallo); border: 0; background:
+  radial-gradient(closest-side, var(--carta) calc(100% - 1.75px), transparent calc(100% - 1.25px)),
+  conic-gradient(color-mix(in srgb, var(--c) 10%, transparent), var(--c)); }
+.rm-voce.ritardo .rm-segno.cliente { --c: var(--rosso); }
 /* rombo, orologio e doppia spunta: disegni da 18 senza bordo; rombo e orologio pieni del colore del foglio */
 .rm-segno.tappa, .rm-segno.fatto { width: 18px; height: 18px; margin: 0; border: 0; border-radius: 0; background: none; }
 .rm-segno.tappa { color: var(--g2); }
