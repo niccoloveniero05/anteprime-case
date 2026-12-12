@@ -300,7 +300,8 @@ function disegnaClienti() {
 }
 
 /* il tasto «modifica» della scheda del cliente (Luca 12/12): il simbolo di Linear (quadrato con la matita) e il menu di
-   Google Keep (video di Luca): un tocco scurisce tutto, il tasto diventa ×, sopra salgono le pillole con icona e nome.
+   Google Keep (video di Luca): un tocco scurisce tutto e sopra salgono le pillole con icona e nome; il tasto tiene il suo
+   simbolo (Luca 13/12: «usa sempre il solito logo», niente ×).
    Si sceglie cosa modificare: note, servizi, chi lo segue (Luca). Le note, le più usate, vicino al tasto. */
 const MODIFICA_CLIENTE = [['persone', 'Chi lo segue', 'i-team'], ['servizi', 'Servizi', 'i-valigetta'], ['note', 'Note', 'i-matita']];
 const STATI_SERVIZIO = ['Preventivo da mandare', 'In lavorazione', 'In attesa del cliente', 'Abbonamento', 'Consegnato'];
@@ -396,7 +397,7 @@ function chiudiPiu() {
   f.querySelector('.fc-piu-btn')?.setAttribute('aria-expanded', 'false');
   f.querySelectorAll('.fc-piu-menu button').forEach((x) => { x.tabIndex = -1; });
 }
-// come Google Keep: il tasto diventa × e sopra salgono le pillole (scheda del cliente e task aperta)
+// come Google Keep: sopra il tasto salgono le pillole (scheda del cliente e task aperta); il tasto tiene il suo simbolo
 function giraPiu(f, b) {
   const si = !f.classList.contains('piu-aperto');
   f.classList.toggle('piu-aperto', si); b.setAttribute('aria-expanded', si);
@@ -485,7 +486,7 @@ function schedaClienteHTML(c) {
       <div class="fc-collegamenti" role="group" aria-label="Collegamenti del cliente"><button type="button" data-azione="link" aria-label="Apri il Drive del cliente">${ic('i-drive', 18)}<span>Drive</span></button><button type="button" data-azione="link" aria-label="Apri l’area clienti, dove il cliente ci manda i file sul Drive">${ic('i-nuvola', 18)}<span>Area clienti</span></button></div>
       <div class="fc-piu">
         <div class="fc-piu-menu" role="menu" aria-label="Modifica ${esc(nome)}">${MODIFICA_CLIENTE.map(([k, nomeV, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nomeV}</span></button>`).join('')}</div>
-        <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica ${esc(nome)}" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 24)}${ic('i-chiudi', 24)}</span></button>
+        <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica ${esc(nome)}" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 24)}</span></button>
       </div>
     </div>`;
 }
@@ -531,7 +532,7 @@ function apriCliente(c, vista = 'scheda') {
       }
       if (b.dataset.servizio) { prossimamente('La scheda del servizio'); return; }
       const a = b.dataset.azione;
-      if (a === 'piu') { giraPiu(f, b); return; } // come Google Keep: il tasto diventa × e sopra salgono le pillole
+      if (a === 'piu') { giraPiu(f, b); return; } // come Google Keep: sopra il tasto salgono le pillole
       if (a === 'dafare') { // Da fare con il filtro di questo cliente, in «Tutte»: si vedono anche le task degli altri
         S.filtri = filtriVuoti(); S.filtri.clienti = [c]; S.vista.dafare = 'tutte'; S.sez = 'dafare';
         chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
@@ -634,7 +635,7 @@ function apriFoglio(tipo, html, poi) {
   const giaAperto = strati.includes('foglio');
   tornaAlCliente = null; // un foglio nuovo: se è una modifica della scheda del cliente, apriModifica lo rimette
   f.className = `foglio f-${tipo}${giaAperto ? ' su' : ''}`;
-  f.style.bottom = ''; f.style.height = ''; clearTimeout(f.timerAltezza);
+  f.style.bottom = ''; f.style.height = ''; f.style.maxHeight = ''; clearTimeout(f.timerAltezza);
   f.innerHTML = '<div class="maniglia" aria-hidden="true"></div>' + html;
   f.scrollTop = 0;
   f.hidden = false; v.hidden = false; v.classList.remove('trasparente');
@@ -691,8 +692,10 @@ $('#velo').addEventListener('click', () => { const cima = strati[strati.length -
 /* con la tastiera aperta il foglio «Nuova task» resta appena sopra */
 function seguiTastiera() {
   const f = $('#foglio'), vv = window.visualViewport;
-  if (!vv || !f.classList.contains('f-nuova')) { f.style.bottom = ''; return; }
+  const scrive = f.classList.contains('scrive'); // la scheda di una nota (Luca 13/12): Annulla e Salva restano sopra la tastiera
+  if (!vv || !(f.classList.contains('f-nuova') || scrive)) { f.style.bottom = ''; return; }
   f.style.bottom = Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px';
+  if (scrive) { f.style.maxHeight = Math.max(240, vv.height - 24) + 'px'; return; }
   f.style.height = Math.max(320, vv.height - 40) + 'px'; // la scheda alta resta tutta sopra la tastiera
 }
 window.visualViewport?.addEventListener('resize', seguiTastiera);
@@ -749,7 +752,17 @@ function rimanda(t, g, ora) {
    apre la sua scheda con la freccia per tornare alla task; Riprogramma, scelto il giorno, chiude con «Annulla» come prima.
    «Riprogramma», non «Rimanda» (Luca 12/12). */
 const MODIFICA_TASK = [['nota', 'Nota', 'i-matita'], ['chi', 'Chi la fa', 'i-persona'], ['riprogramma', 'Riprogramma', 'i-riprogramma']];
-const notaHTML = (n) => `<div class="ft-nota"><span class="lettera" data-p="${n.chi}">${n.chi}</span><div class="ft-nota-testo"><small>${esc(PERSONE[n.chi])} · ${dataPassata(n.g)}</small><p>${esc(n.testo)}</p></div></div>`;
+// le note di fila della stessa persona nello stesso giorno stanno sotto un solo cerchio, una sotto l'altra, con la riga come
+// le subtask (Luca 13/12: «per evitare troppi cerchi»); il testo resta uguale per tutte («con la stessa importanza»)
+function noteTaskHTML(note) {
+  const gruppi = [];
+  for (const n of note) {
+    const ultimo = gruppi[gruppi.length - 1];
+    if (ultimo && ultimo.chi === n.chi && ultimo.g === n.g) ultimo.testi.push(n.testo);
+    else gruppi.push({ chi: n.chi, g: n.g, testi: [n.testo] });
+  }
+  return gruppi.map((x) => `<div class="ft-nota${x.testi.length > 1 ? ' piu' : ''}"><span class="lettera" data-p="${x.chi}">${x.chi}</span><div class="ft-nota-testo"><small>${esc(PERSONE[x.chi])} · ${dataPassata(x.g)}</small>${x.testi.map((s) => `<p>${esc(s)}</p>`).join('')}</div></div>`).join('');
+}
 function apriTask(t) {
   const q = quando(t);
   const scadenza = t.fatta ? 'completata' : t.g == null ? 'nessuna' : q.testo;
@@ -764,12 +777,12 @@ function apriTask(t) {
     </div>
     ${t.dettagli ? `<p class="ft-dettagli">${esc(t.dettagli)}</p>` : ''}
     ${sub}
-    ${t.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${t.note.length}</div>${t.note.map(notaHTML).join('')}</div>` : ''}
+    ${t.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${t.note.length}</div>${noteTaskHTML(t.note)}</div>` : ''}
     <div class="ft-piede">
-      <button type="button" class="pieno ft-completa" data-azione="completa">${t.fatta ? 'Da rifare' : 'Completata'}</button>
+      <button type="button" class="ft-completa" data-azione="completa">${t.fatta ? 'Da rifare' : 'Completata'}</button>
       <div class="fc-piu ft-piu">
         <div class="fc-piu-menu" role="menu" aria-label="Modifica la task">${voci.map(([k, nome, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nome}</span></button>`).join('')}</div>
-        <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica la task" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 22)}${ic('i-chiudi', 22)}</span></button>
+        <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica la task" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 22)}</span></button>
       </div>
     </div>`, (f) => {
     f.dataset.task = t.id;
@@ -804,12 +817,13 @@ function apriModificaTask(t, titolo, html, poi) {
 // Nota: due righe per il team, con chi l'ha scritta e quando (niente telefoni, email o dati personali, regola del gestionale)
 function notaTask(t) {
   apriModificaTask(t, `Nota · ${esc(t.titolo)}`, `
-    <textarea class="fm-note" rows="5" placeholder="Scrivi una nota per il team" aria-label="Nota"></textarea>
+    <label class="fm-nota-campo">${ic('i-matita', 18)}<textarea class="fm-nota-testo" rows="6" placeholder="Aggiungi nota…" aria-label="Nota"></textarea></label>
     <p class="ff-nota">Niente telefoni, email o dati personali.</p>
     <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva" disabled>Salva</button></div>`, (f) => {
-    const testo = f.querySelector('.fm-note'), salva = f.querySelector('[data-azione="salva"]');
+    f.classList.add('scrive'); // con la tastiera aperta la scheda resta sopra (vedi seguiTastiera)
+    const testo = f.querySelector('.fm-nota-testo'), salva = f.querySelector('[data-azione="salva"]');
     testo.addEventListener('input', () => { salva.disabled = !testo.value.trim(); });
-    testo.focus();
+    testo.focus(); seguiTastiera();
     f.onclick = (e) => {
       const a = e.target.closest('button')?.dataset.azione;
       if (a === 'torna') tornaAllaScheda();

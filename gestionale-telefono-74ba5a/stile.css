@@ -21,6 +21,7 @@
   --g4: #5C5E5A;
   --linea: #2a2927;
   --linea-forte: #3b3936;
+  --linea-chiara: #807e7c;    /* il bordo di «Completata», un filo più chiaro: è il tasto principale (Luca 13/12) */
   --accento: #e6d9c2;        /* pulsante pieno */
   --su-accento: #121212;
   --crema: #d9cbb2;          /* azioni scritte */
@@ -304,15 +305,12 @@ button.fc-riga:active { background: var(--scelto); }
 .fc-collegamenti button:active { background: var(--scelto); }
 .fc-collegamenti .icona { width: 18px; height: 18px; color: var(--g2); }
 .fc-piu { position: relative; z-index: 2; flex: none; }
-/* il tasto: quadrato con la matita (come Linear); aperto diventa la × (come Google Keep) ma resta di vetro nero, con le icone
+/* il tasto: quadrato con la matita (come Linear), sempre col suo simbolo anche col menu aperto (Luca 13/12: «usa sempre il
+   solito logo», niente ×); di vetro nero, con le icone
    crema (Luca 13/12: «i tasti lasciamoli neri con le icone crema», «con effetto vetro come su Linear») */
 .fc-piu .fc-piu-btn { color: var(--accento); transition: transform .15s, border-color .2s; } /* più forte di .tondo, che ha le icone bianche */
 .foglio.piu-aperto .fc-piu-btn { border-color: var(--arco); }
 .fc-piu-icone { display: grid; }
-.fc-piu-icone .icona { grid-area: 1 / 1; transition: opacity .18s, transform .25s var(--curva); }
-.fc-piu-icone .icona:last-child { opacity: 0; transform: rotate(-90deg) scale(.6); }
-.foglio.piu-aperto .fc-piu-icone .icona:first-child { opacity: 0; transform: rotate(90deg) scale(.6); }
-.foglio.piu-aperto .fc-piu-icone .icona:last-child { opacity: 1; transform: none; }
 /* il menu come Google Keep: pillole con icona e nome, una sopra l'altra, salgono una dopo l'altra dal tasto; di vetro nero
    con le icone crema, come il tasto (Luca 13/12) */
 .fc-piu-menu { position: absolute; right: 0; bottom: calc(100% + 12px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
@@ -550,24 +548,47 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .ft-sub .s .cerchio .icona { width: 12px; height: 12px; }
 .ft-sub .s.fatta span:last-child { color: var(--g3); text-decoration: line-through; }
 .pieno, .quieto { height: 50px; border-radius: 12px; font-size: 16px; font-weight: 600; transition: transform .15s, filter .15s; }
-.pieno { background: var(--accento); color: var(--su-accento); }
-.pieno:active { filter: brightness(1.08); transform: scale(.98); }
+/* il tasto principale come «Completata» (Luca 13/12): vetro nero, bordo un filo più chiaro, testo crema; niente più blocchi crema */
+.pieno { border-radius: 25px; background: var(--vetro); border: 1px solid var(--linea-chiara); color: var(--accento); -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); }
+.pieno:active { filter: brightness(1.25); transform: scale(.98); }
 .pieno:disabled { opacity: .4; }
 .quieto { background: var(--carta2); color: var(--g1); border: 1px solid var(--linea-forte); }
 .quieto:active { transform: scale(.98); }
 /* task aperta (Luca 13/12, scelta C su Figma): le note del team con chi e quando; in fondo «Completata» larga a pillola e il
    tasto modifica un filo più piccolo (46 px contro 50) */
-.ft-note { margin-top: 18px; }
+/* le note con più aria (Luca 13/12: «lascerei più spazio alle note, tanto possiamo alzarla ancora la scheda») */
+.ft-note { margin-top: 24px; }
+.ft-note .f-nome { margin-bottom: 12px; }
 .ft-nota { display: flex; align-items: flex-start; gap: 10px; }
-.ft-nota + .ft-nota { margin-top: 12px; }
+.ft-nota + .ft-nota { margin-top: 18px; }
 .ft-nota .lettera { margin: 2px 0 0; }
 .ft-nota-testo { flex: 1; min-width: 0; }
 .ft-nota small { display: block; font-size: 12.5px; font-weight: 500; color: var(--g3); }
-.ft-nota p { margin: 2px 0 0; font-size: 15px; line-height: 1.4; color: var(--g1); overflow-wrap: anywhere; }
-.ft-piede { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
-.ft-completa { flex: 1; border-radius: 25px; }
-.ft-piu .fc-piu-btn { width: 46px; height: 46px; }
+.ft-nota p { position: relative; margin: 3px 0 0; font-size: 15px; line-height: 21px; color: var(--g1); overflow-wrap: anywhere; }
+/* più note di fila della stessa persona: un cerchio solo e la riga come le subtask (dal cerchio scende e va a ogni nota),
+   il testo uguale per tutte. La riga sta sotto il centro del cerchio (11 px), il testo parte a 32 px */
+.ft-nota.piu p + p { margin-top: 0; padding-top: 10px; }
+.ft-nota.piu p::before { content: ''; position: absolute; left: -21.75px; top: 0; bottom: 0; width: 1.5px; background: var(--linea-forte); }
+.ft-nota.piu p:first-of-type::before { top: 7px; } /* parte da sotto il cerchio */
+.ft-nota.piu p:last-child::before { bottom: auto; height: calc(10px + 10.5px + .75px); } /* si ferma sul ramo dell'ultima */
+.ft-nota.piu p + p::after { content: ''; position: absolute; left: -20.25px; top: calc(10px + 10.5px - .75px); width: 14px; height: 1.5px; background: var(--linea-forte); }
+/* in fondo (Luca 13/12, su Figma): «Completata» di vetro nero col bordo più chiaro e il testo crema, più corta; il tasto
+   modifica quadrato con gli angoli arrotondati, 48 px: più grande di prima ma un filo più basso di «Completata» (50) */
+.ft-piede { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 26px; }
+.ft-completa {
+  flex: none; width: 188px; height: 50px; border-radius: 25px;
+  background: var(--vetro); border: 1px solid var(--linea-chiara); color: var(--accento); font-size: 16px; font-weight: 600;
+  -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px);
+  transition: transform .15s, filter .15s;
+}
+.ft-completa:active { transform: scale(.98); filter: brightness(1.25); }
+.ft-piu .fc-piu-btn { width: 48px; height: 48px; border-radius: 12px; border-color: var(--linea-forte); box-shadow: none; }
 .ft-piu .fc-piu-icone .icona { width: 22px; height: 22px; }
+/* la nota da scrivere: niente riquadro, il simbolo e «Aggiungi nota…» (Luca 13/12) */
+.fm-nota-campo { display: flex; align-items: flex-start; gap: 10px; padding: 4px 2px 0; color: var(--g3); }
+.fm-nota-campo .icona { flex: none; margin-top: 2px; }
+.fm-nota-testo { flex: 1; min-width: 0; min-height: 168px; padding: 0; border: 0; outline: 0; background: none; resize: none; font: inherit; font-size: 16px; line-height: 1.45; color: var(--g1); }
+.fm-nota-testo::placeholder { color: var(--g4); }
 /* Riprogramma: le voci e il calendario di «Nuova task», allineati al titolo */
 .fm-scadenza { margin: 0 -8px; }
 
@@ -652,9 +673,9 @@ button.ff-messo-apri:active { background: var(--scelto); }
 .nv-testa { display: flex; align-items: center; justify-content: space-between; margin: 0 -6px 2px; }
 .nv-chiudi { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--g2); }
 .nv-chiudi:active { background: var(--scelto); }
-.nv-salva { width: 38px; height: 38px; margin-right: 4px; display: grid; place-items: center; border-radius: 50%; background: var(--accento); color: var(--su-accento); transition: background .2s, color .2s, transform .15s; }
+.nv-salva { width: 38px; height: 38px; margin-right: 4px; display: grid; place-items: center; border-radius: 50%; background: var(--vetro); border: 1px solid var(--linea-chiara); color: var(--accento); transition: background .2s, color .2s, border-color .2s, transform .15s; } /* come i tasti principali (Luca 13/12) */
 .nv-salva .icona { stroke-width: 2.3; }
-.nv-salva:disabled { background: var(--sopra); color: var(--g4); }
+.nv-salva:disabled { background: var(--sopra); border-color: transparent; color: var(--g4); }
 .nv-salva:not(:disabled):active { transform: scale(.92); }
 .foglio.f-nuova .nv-titolo { margin-top: 4px; font-size: 22px; }
 .nv-spazio { flex: 1; min-height: 12px; }
