@@ -15,7 +15,7 @@
     ['#0C0C0C', 1, 'fondo'], ['#161615', 1, 'carta (fogli)'], ['#1F1F1D', 1, 'carta 2 (riquadri)'], ['#262523', 1, 'menu'],
     ['#F3ECDF', 1, 'inchiostro (titoli grandi)'], ['#E3E3E0', 1, 'grigio g1 (titoli delle task)'], ['#C4C6C2', 1, 'grigio g2'],
     ['#8E908C', 1, 'grigio g3 (testo secondario)'], ['#5C5E5A', 1, 'grigio g4'], ['#D3423D', 1, 'rosso dei testi (ritardi)'],
-    ['#DD4741', 1, 'rosso dei segni (anello, numerino)'], ['#F1CB73', 1, 'giallo: tocca al cliente'], ['#8ED6A3', 1, 'verde: completata'],
+    ['#DD4741', 1, 'rosso dei segni (anello, numerino)'], ['#FFCC00', 1, 'giallo: tocca al cliente'], ['#8ED6A3', 1, 'verde: completata'],
     ['#FF6A14', 1, 'arancione di Claude'], ['#E6D9C2', 1, 'pulsante pieno'], ['#D9CBB2', 1, 'crema (azioni scritte)'],
     ['#E8E9E4', 1, 'barra degli avvisi'], ['#39FF14', 1, 'verde delle prove']
   ];

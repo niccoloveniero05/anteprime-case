@@ -28,7 +28,7 @@
   /* i rossi sono solo due (Luca 12/12, scelti su Figma; prima c'erano anche #ff4f63 e #F28B82) */
   --rosso: #DD4741;          /* segni: l'anello in ritardo, il numerino */
   --rosso-testo: #D3423D;    /* testi in ritardo: date, «Scadute», scadenza; un filo più scuro dell'anello */
-  --giallo: #f1cb73;         /* tocca al cliente */
+  --giallo: #FFCC00;         /* tocca al cliente (Luca 12/12; prima #f1cb73) */
   --verde: #8ed6a3;          /* completata */
   --vetro: rgba(30, 30, 28, .74);
   --vetro-bordo: rgba(255, 255, 255, .08);
