@@ -328,6 +328,39 @@ button.fc-riga:active { background: var(--scelto); }
 /* con il menu aperto il resto della scheda si scurisce */
 .foglio.f-cliente::after { content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(12, 12, 12, .72); opacity: 0; pointer-events: none; transition: opacity .2s; }
 .foglio.f-cliente.piu-aperto::after { opacity: 1; }
+/* lo switch Scheda | Roadmap in alto a destra (Luca 12/12, disegnato su Figma): riquadro di vetro, due parti uguali, la
+   scelta piena in crema che scorre sull'altra; il foglio cambia altezza piano */
+.foglio.f-cliente { transition: transform .28s var(--curva), height .3s var(--curva); }
+.fc-sopra { display: flex; justify-content: flex-end; margin: 0 0 2px; }
+.sw-vista { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--velo-chiaro); box-shadow: inset 0 0 0 1px var(--vetro-bordo); }
+.sw-vista::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9px; background: var(--accento); transition: transform .28s var(--curva); }
+.sw-vista[data-scelta="roadmap"]::before { transform: translateX(100%); }
+.sw-vista button { position: relative; width: 92px; height: 32px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--g3); transition: color .2s, transform .15s; }
+.sw-vista button[aria-selected="true"] { color: var(--su-accento); font-weight: 600; }
+.sw-vista button:active { transform: scale(.96); }
+.fc-corpo.entra { animation: fc-entra .24s var(--curva); }
+@keyframes fc-entra { from { opacity: 0; transform: translateY(6px); } }
+.fc-corpo > .f-nome:first-child { margin-top: 4px; }
+/* la Roadmap: il segno a sinistra sta sulla riga della data */
+.rm-elenco { display: flex; flex-direction: column; }
+.rm-voce { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 8px 4px; border-radius: 10px; text-align: left; }
+button.rm-voce:active { background: var(--premuto); }
+.rm-segno { flex: none; width: 22px; height: 22px; margin-top: -2px; border-radius: 50%; border: 1.75px solid var(--g3); display: grid; place-items: center; }
+.rm-segno.claude { box-shadow: inset 0 0 0 1.5px var(--claude); }
+.rm-segno.cliente { border-style: dashed; border-color: var(--giallo); }
+.rm-voce.ritardo .rm-segno { border-color: var(--rosso-tenue); }
+.rm-segno.tappa { border: 0; border-radius: 0; color: var(--g2); }
+.rm-segno.fatto { background: var(--verde); border-color: var(--verde); }
+.rm-segno.fatto .icona { stroke-width: 2.6; color: var(--sfondo); }
+.rm-testo { min-width: 0; display: flex; flex-direction: column; }
+.rm-data { font-size: 13px; line-height: 18px; color: var(--g3); }
+.rm-voce.ritardo .rm-data { color: var(--rosso-tenue); }
+.rm-testo b { font-size: 15.5px; line-height: 1.3; font-weight: 500; color: var(--g1); }
+.rm-testo small { margin-top: 1px; font-size: 13px; color: var(--g4); }
+.rm-fatti .rm-testo b { color: var(--g3); }
+.rm-oggi { display: flex; align-items: center; gap: 10px; margin: 14px 4px 0; font-size: 13.5px; font-weight: 600; color: var(--crema); }
+.rm-oggi::after { content: ''; flex: 1; height: 1px; background: var(--linea-forte); }
+.rm-vuoto { margin: 0 4px; font-size: 14px; color: var(--g4); }
 
 /* ── 2 · barra in basso: capsula delle sezioni + tasto fisso a destra ─────── */
 .barra {

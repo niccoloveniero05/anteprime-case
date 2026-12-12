@@ -375,17 +375,63 @@ function chiudiPiu() {
   f.querySelectorAll('.fc-piu-menu button').forEach((x) => { x.tabIndex = -1; });
 }
 
+/* tappe del cliente oltre alle task, per la Roadmap (dati inventati): g = giorni da oggi, cosa = di che si tratta */
+const TAPPE_CLIENTI = {
+  1: [{ g: -20, titolo: 'Contratto firmato', cosa: 'Inizio' }, { g: -9, titolo: 'Anteprima r2 mandata', cosa: 'Anteprima · Sito' }, { g: 6, titolo: 'Consegna del sito', cosa: 'Traguardo' }],
+  2: [{ g: -14, titolo: 'Primo carosello pubblicato', cosa: 'Social' }, { g: 3, titolo: 'Riprese dei piatti', cosa: 'Appuntamento' }],
+  3: [{ g: -6, titolo: 'Idea del reel approvata', cosa: 'Video IA' }, { g: 1, titolo: 'Consegna del reel', cosa: 'Traguardo' }],
+  4: [{ g: -12, titolo: 'Preventivo accettato', cosa: 'Inizio' }, { g: 9, titolo: 'Riprese in palestra', cosa: 'Appuntamento' }],
+  5: [{ g: -30, titolo: 'Abbonamento iniziato', cosa: 'Inizio' }, { g: 19, titolo: "Rinnovo dell'abbonamento", cosa: 'Traguardo' }],
+  6: [{ g: -4, titolo: 'Primo contatto', cosa: 'Inizio' }],
+  7: [{ g: -15, titolo: 'Logo v1 mandato', cosa: 'Anteprima · Social' }],
+  8: [{ g: -3, titolo: 'Bozza della locandina', cosa: 'Anteprima · Social' }],
+  9: [{ g: -70, titolo: 'Contratto firmato', cosa: 'Inizio' }, { g: -40, titolo: 'Sito consegnato', cosa: 'Traguardo' }],
+  10: [{ g: -80, titolo: 'Riprese della vendemmia', cosa: 'Appuntamento' }, { g: -62, titolo: 'Video consegnato', cosa: 'Traguardo' }]
+};
+const VISTE_CLIENTE = [['scheda', 'Scheda'], ['roadmap', 'Roadmap']];
+const dataPassata = (g) => (g === -1 ? 'ieri' : g === 0 ? 'oggi' : g >= -6 ? `${-g} giorni fa` : dataCorta(g));
+
+/* Roadmap del cliente (Luca 12/12, disegno su Figma): prima quello che arriva (il più vicino in cima, rosso se in ritardo),
+   poi la riga di oggi, sotto quello che è fatto (il più recente in cima). Dentro le task, di Veniello e del cliente (il
+   cerchio come in Da fare; il tocco apre la task), e le tappe: appuntamenti (orologio), traguardi (rombo, come le milestone
+   di Linear), anteprime e inizio. */
+function roadmapClienteHTML(c) {
+  const voci = [
+    ...TASK.filter((t) => t.cliente === c).map((t) => ({
+      // fatta: il giorno in cui è stata fatta (fattaG, 0 = oggi); per quelle dei dati finti, la scadenza se è passata
+      g: t.fatta ? (t.fattaG ?? (t.g != null && t.g < 0 ? t.g : 0)) : t.g, ora: t.ora, titolo: t.titolo, id: t.id, fatto: !!t.fatta,
+      cosa: `${tipoDi(t) || 'Lavoro'} · ${t.chi === 'C' ? 'tocca al cliente' : PERSONE[t.chi]}`,
+      classe: t.chi === 'C' ? 'cliente' : t.daClaude ? 'claude' : ''
+    })),
+    ...(TAPPE_CLIENTI[c] || []).map((x) => ({ ...x, fatto: x.g < 0, icona: x.cosa === 'Traguardo' ? 'i-traguardo' : x.cosa === 'Appuntamento' ? 'i-orologio' : '' }))
+  ];
+  const arrivo = voci.filter((v) => !v.fatto).sort((a, b) => (a.g ?? 9999) - (b.g ?? 9999));
+  const fatto = voci.filter((v) => v.fatto).sort((a, b) => b.g - a.g);
+  const voce = (v) => {
+    const q = v.fatto ? { testo: dataPassata(v.g), ritardo: false } : v.g == null ? { testo: 'senza data', ritardo: false } : quando({ g: v.g, ora: v.ora });
+    const segno = v.fatto ? `<span class="rm-segno fatto">${ic('i-spunta', 12)}</span>`
+      : v.icona ? `<span class="rm-segno tappa">${ic(v.icona, 22)}</span>`
+      : `<span class="rm-segno${v.classe ? ' ' + v.classe : ''}"></span>`;
+    const dentro = `${segno}<span class="rm-testo"><span class="rm-data">${q.testo}</span><b>${esc(v.titolo)}</b><small>${esc(v.cosa)}</small></span>`;
+    const classe = `rm-voce${q.ritardo ? ' ritardo' : ''}`;
+    return v.id != null ? `<button type="button" class="${classe}" data-task="${v.id}">${dentro}</button>` : `<div class="${classe}">${dentro}</div>`;
+  };
+  return `<div class="f-nome">In arrivo · ${arrivo.length}</div>
+    ${arrivo.length ? `<div class="rm-elenco">${arrivo.map(voce).join('')}</div>` : '<p class="rm-vuoto">Niente in arrivo.</p>'}
+    <div class="rm-oggi"><span>Oggi · ${giornoBreve(OGGI)}</span></div>
+    <div class="f-nome">Fatto · ${fatto.length}</div>
+    ${fatto.length ? `<div class="rm-elenco rm-fatti">${fatto.map(voce).join('')}</div>` : '<p class="rm-vuoto">Ancora niente.</p>'}`;
+}
+
 /* ── 9 · scheda del cliente (foglio dal basso, come la task aperta) ─────────────
-   In cima chi è e l'ultimo contatto, poi «In breve» scritto da Claude; sotto i servizi e i riassunti che portano altrove:
-   Da fare (quante task, il tocco apre Da fare con il filtro di questo cliente), Conti, chi lo segue; in fondo Sito e Drive. */
-function apriCliente(c) {
-  const s = SCHEDE[c];
-  if (!s) { prossimamente('La scheda di Veniello Studio'); return; }
-  const nome = CLIENTI[c], aperte = taskDelTeam(c), scadute = aperte.filter((t) => t.g != null && t.g < 0).length;
+   In alto a destra lo switch Scheda | Roadmap (Luca 12/12; disegnato su Figma nello stile del gestionale: riquadro di vetro,
+   la scelta piena in crema). Scheda: «In breve» scritto da Claude, note, servizi e i riassunti che portano altrove (Da fare
+   filtrata sul cliente, Conti, chi lo segue), in fondo Sito e Drive e il tasto modifica. Roadmap: le tappe del cliente. */
+function schedaClienteHTML(c) {
+  const s = SCHEDE[c], nome = CLIENTI[c], aperte = taskDelTeam(c), scadute = aperte.filter((t) => t.g != null && t.g < 0).length;
   const classeStato = (x) => (x.stato === 'In attesa del cliente' ? ' cliente' : x.stato === 'Consegnato' ? ' fine' : '');
   const riga = (attr, icona, nomeRiga, valore, classe = '') => `<button type="button" class="fc-riga" ${attr}>${ic(icona)}<span class="ff-nome">${nomeRiga}</span><span class="fc-stato${classe}">${valore}</span>${ic('i-avanti', 18)}</button>`;
-  apriFoglio('cliente', `
-    <div class="fc-testa"><span class="av-cli grande">${esc(nome[0])}</span><div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc(s.citta)} · ultimo contatto ${contattoTesto(s.contatto)}</div></div></div>
+  return `
     <div class="riquadro fc-claude"><div class="fc-claude-testa">In breve · scritto da Claude stamattina</div><ul>${s.breve.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>
     ${s.note ? `<div class="f-nome">Note</div><button type="button" class="riquadro fc-note" data-modifica="note" aria-label="Note: ${esc(s.note)}. Tocca per modificare">${esc(s.note)}</button>` : ''}
     <div class="f-nome">Servizi · ${s.servizi.length}</div>
@@ -401,11 +447,36 @@ function apriCliente(c) {
         <div class="fc-piu-menu" role="menu" aria-label="Modifica ${esc(nome)}">${MODIFICA_CLIENTE.map(([k, nomeV, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nomeV}</span></button>`).join('')}</div>
         <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica ${esc(nome)}" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 24)}${ic('i-chiudi', 24)}</span></button>
       </div>
-    </div>`, (f) => {
+    </div>`;
+}
+function apriCliente(c, vista = 'scheda') {
+  const s = SCHEDE[c];
+  if (!s) { prossimamente('La scheda di Veniello Studio'); return; }
+  const nome = CLIENTI[c];
+  const corpoDi = (v) => (v === 'roadmap' ? roadmapClienteHTML(c) : schedaClienteHTML(c));
+  apriFoglio('cliente', `
+    <div class="fc-sopra"><div class="sw-vista" role="tablist" aria-label="Vista di ${esc(nome)}" data-scelta="${vista}">${VISTE_CLIENTE.map(([k, n]) => `<button type="button" role="tab" data-vista="${k}" aria-selected="${k === vista}">${n}</button>`).join('')}</div></div>
+    <div class="fc-testa"><span class="av-cli grande">${esc(nome[0])}</span><div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc(s.citta)} · ultimo contatto ${contattoTesto(s.contatto)}</div></div></div>
+    <div class="fc-corpo">${corpoDi(vista)}</div>`, (f) => {
+    f.dataset.cliente = c;
     f.onclick = (e) => {
       // con il menu aperto, un tocco fuori lo chiude e basta
       if (f.classList.contains('piu-aperto') && !e.target.closest('.fc-piu')) { chiudiPiu(); return; }
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.vista) { // Scheda | Roadmap: la parte crema scorre sull'altra, il foglio cambia altezza piano
+        const sw = b.parentElement, v = b.dataset.vista; if (v === sw.dataset.scelta) return;
+        sw.dataset.scelta = v;
+        sw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', x === b));
+        navigator.vibrate?.(6);
+        const corpo = f.querySelector('.fc-corpo');
+        altezzaMorbida(f, () => { corpo.innerHTML = corpoDi(v); corpo.classList.remove('entra'); void corpo.offsetWidth; corpo.classList.add('entra'); });
+        return;
+      }
+      if (b.dataset.task) { // dalla Roadmap alla task; Indietro torna alla Roadmap
+        const t = trova(b.dataset.task); if (!t) return;
+        apriTask(t); tornaAlCliente = () => apriCliente(c, 'roadmap');
+        return;
+      }
       if (b.dataset.modifica) { // cosa modificare: note, servizi, chi lo segue
         const k = b.dataset.modifica; chiudiPiu();
         if (k === 'note') modificaNote(c); else if (k === 'servizi') modificaServizi(c); else modificaPersone(c);
@@ -466,6 +537,13 @@ function render() {
   disegnaPillola();
   if (S.sez === 'dafare') disegnaDaFare(); else if (S.sez === 'clienti') disegnaClienti(); else disegnaSegnaposto();
   aggiornaBarra();
+  ridisegnaRoadmapAperta();
+}
+// la Roadmap aperta segue le task: completata, rimandata o rimessa da fare (anche con «Annulla»), si sposta subito
+function ridisegnaRoadmapAperta() {
+  const f = $('#foglio'), sw = f.querySelector('.sw-vista');
+  if (f.hidden || !f.classList.contains('f-cliente') || sw?.dataset.scelta !== 'roadmap') return;
+  f.querySelector('.fc-corpo').innerHTML = roadmapClienteHTML(Number(f.dataset.cliente));
 }
 function renderMorbido(inCima) {
   const l = $('#lista');
@@ -589,7 +667,7 @@ const prossimamente = (cosa) => avviso(`${cosa}: arriva in un prossimo giro`);
 /* ── azioni sulle task ──────────────────────────────────────────────────────── */
 const trova = (id) => TASK.find((t) => t.id === Number(id));
 function completa(t, riga) {
-  t.fatta = true;
+  t.fatta = true; t.fattaG = 0; // fatta oggi: la Roadmap del cliente la mette in cima a «Fatto»
   navigator.vibrate?.(10);
   if (riga) riga.classList.add('appena-fatta');
   dopo(riga ? 650 : 0, render);
@@ -602,7 +680,8 @@ function rifai(t) {
 function rimanda(t, g) {
   const prima = t.g;
   t.g = g;
-  chiudiFoglio(); render();
+  if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio(); // aperta dalla Roadmap: si torna lì
+  render();
   avviso(`Rimandata a ${g === 1 ? 'domani' : g === finoALunedi() ? 'lunedì' : 'fra una settimana'}`, () => { t.g = prima; render(); });
 }
 
@@ -631,7 +710,10 @@ function apriTask(t) {
     </div>`, (f) => {
     f.onclick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.azione === 'completa') { chiudiFoglio(); t.fatta ? rifai(t) : completa(t); }
+      if (b.dataset.azione === 'completa') { // aperta dalla Roadmap del cliente: si torna lì e la task cambia posto
+        if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio();
+        t.fatta ? rifai(t) : completa(t);
+      }
       else if (b.dataset.azione === 'rimanda') { const r = f.querySelector('.ft-rimanda'); r.hidden = !r.hidden; }
       else if (b.dataset.g) rimanda(t, Number(b.dataset.g));
       else if (b.dataset.azione === 'cliente') apriCliente(t.cliente); // dalla task alla scheda del suo cliente

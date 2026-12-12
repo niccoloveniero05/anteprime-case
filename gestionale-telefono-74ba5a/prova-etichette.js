@@ -98,6 +98,8 @@
     ['#foglio.f-cliente .fc-collegamenti', '9f', 'Sito e Drive'],
     ['#foglio.f-cliente .fc-piu-btn', '9g', 'Modifica (simbolo di Linear, menu di Google Keep): Note · Servizi · Chi lo segue'],
     ['#foglio.f-cliente .fc-note', '9h', 'Le note del cliente (tocco = modifica)'],
+    ['#foglio.f-cliente .sw-vista', '9i', 'Switch Scheda | Roadmap (disegnato su Figma): la parte crema scorre sulla scelta'],
+    ['#foglio.f-cliente .rm-elenco', '9j', 'Roadmap: prima quello che arriva (rosso = in ritardo, rombo = traguardo, orologio = appuntamento), poi la riga di oggi e quello che è fatto; tocco su una task = la apre, Indietro o Completata tornano alla Roadmap'],
     ['#foglio.f-modifica', '10', 'Modifica dalla scheda del cliente: note, servizi (stato e aggiungi), chi lo segue; ‹ o Indietro tornano alla scheda']
   ];
 
