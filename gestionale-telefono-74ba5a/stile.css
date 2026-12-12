@@ -32,16 +32,11 @@
   --vetro: rgba(30, 30, 28, .74);
   --vetro-bordo: rgba(255, 255, 255, .08);
   --arco: rgba(255, 255, 255, .16); /* la semicirconferenza tra vista e filtri */
-  /* lettere delle persone. Luca 12/12, dopo le prove a colori: «i colori agli sfondi dei nomi non ci stanno bene, falli
-     neutri e metti solo una sfumatura di un colore». Per ora tutte «Grafite» (A in lettere.html); le variabili a testa
-     restano per l'alternativa D (neutro con un tocco di colore). */
-  --su-lettera: #f3ecdf;
-  --lettera-neutra: linear-gradient(135deg, #5b5a57, #2a2927);
-  --p-L: var(--lettera-neutra);
-  --p-N: var(--lettera-neutra);
-  --p-G: var(--lettera-neutra);
-  --p-B: var(--lettera-neutra);
-  --p-E: var(--lettera-neutra);
+  /* lettere delle persone: «Vetro», come le pillole in alto (Luca 12/12 ha scelto la C di lettere.html, dopo aver scartato
+     i colori: «non ci stanno bene, falli neutri»). Uguali per tutti. */
+  --su-lettera: #E3E3E0;
+  --lettera-sf: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05));
+  --lettera-bordo: rgba(255, 255, 255, .12);
   --velo-chiaro: rgba(255, 255, 255, .07);
   --premuto: rgba(255, 255, 255, .045);
   --scelto: rgba(255, 255, 255, .1);
@@ -204,14 +199,9 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 .chi.c { color: var(--giallo); }
 /* lettere con il colore della persona (righe in «Tutte», filtro Collaboratori, Account nel menu) */
 /* lettera più sottile e un po' più grande (Luca 12/12) */
-.chi[data-p], .lettera[data-p] { background: var(--sf, var(--carta2)); border-color: transparent; color: var(--su-lettera); font-weight: 500; text-shadow: 0 1px 1px rgba(0, 0, 0, .18); }
+.chi[data-p], .lettera[data-p] { background: var(--lettera-sf); border-color: transparent; box-shadow: inset 0 0 0 1px var(--lettera-bordo); color: var(--su-lettera); font-weight: 500; }
 .chi[data-p] { font-size: 13.5px; }
 .lettera[data-p] { font-size: 12.5px; }
-[data-p="L"] { --sf: var(--p-L); }
-[data-p="N"] { --sf: var(--p-N); }
-[data-p="G"] { --sf: var(--p-G); }
-[data-p="B"] { --sf: var(--p-B); }
-[data-p="E"] { --sf: var(--p-E); }
 .riga.chiusa .titolo { color: var(--g3); text-decoration: line-through; text-decoration-color: var(--g4); }
 .riga.chiusa .quando { color: var(--g4); }
 .riga.appena-fatta .cerchio { background: var(--verde); border-color: var(--verde); box-shadow: none; animation: scoppio .35s var(--curva); }
