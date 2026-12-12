@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gestionale">
+<meta name="robots" content="noindex, nofollow">
+<title>Anteprima · Gestionale da telefono, da zero</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<!-- Gestionale Veniello, anteprima «Telefono da zero» (Luca 12/12/2026, chat «VenS - gestionale - L»).
+     Solo la prima pagina (Da fare) con dati inventati; Novità, Clienti e Conti sono segnaposto. Niente server. -->
+
+<!-- Icone: ognuna una volta sola, richiamata con <use> (griglia 24, a contorno, colore del testo). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-dafare" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8.3 12.3l2.6 2.6 4.9-5.4"/></symbol>
+    <symbol id="i-novita" viewBox="0 0 24 24"><path d="M3.5 13.5h4.6l1.4 2.5h5l1.4-2.5h4.6"/><path d="M5.6 6.2 3.5 13.5v4a2.5 2.5 0 0 0 2.5 2.5h12a2.5 2.5 0 0 0 2.5-2.5v-4l-2.1-7.3A2.5 2.5 0 0 0 16 4.5H8a2.5 2.5 0 0 0-2.4 1.7z"/></symbol>
+    <symbol id="i-clienti" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16.5 4.9a4.6 4.6 0 0 1 0 6.2"/><path d="M19 2.9a8 8 0 0 1 0 10.2"/></symbol>
+    <symbol id="i-conti" viewBox="0 0 24 24"><rect x="2.75" y="5.25" width="18.5" height="13.5" rx="2.5"/><path d="M2.75 9.75h18.5"/><path d="M6.5 14.75h3.5"/></symbol>
+    <symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-lente" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.6 4.6"/></symbol>
+    <symbol id="i-altro" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></g></symbol>
+    <symbol id="i-filtri" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+    <symbol id="i-giu" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="i-spunta" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></symbol>
+    <symbol id="i-orologio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-valigetta" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M8.5 7V5.8A1.8 1.8 0 0 1 10.3 4h3.4a1.8 1.8 0 0 1 1.8 1.8V7"/><path d="M3.5 12.5h17"/></symbol>
+    <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.8-3.6 3.7-5.6 7.2-5.6s6.4 2 7.2 5.6"/></symbol>
+    <symbol id="i-righe" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+    <symbol id="i-barre" viewBox="0 0 24 24"><path d="M6 19.5V13M12 19.5V5M18 19.5v-9"/></symbol>
+    <symbol id="i-completate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.5 2.5 4.8-5.2"/></symbol>
+    <symbol id="i-scintilla" viewBox="0 0 24 24"><path d="M12 3.5c.7 4.6 3.9 7.8 8.5 8.5-4.6.7-7.8 3.9-8.5 8.5-.7-4.6-3.9-7.8-8.5-8.5 4.6-.7 7.8-3.9 8.5-8.5z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <header class="testata" id="testata">
+    <div class="testa-riga">
+      <h1 id="titolo">Da fare</h1>
+      <div class="pillola-azioni" id="testa-azioni">
+        <button type="button" id="btn-cerca" aria-label="Cerca" title="Cerca"><svg class="icona" width="22" height="22" aria-hidden="true"><use href="#i-lente"/></svg></button>
+        <button type="button" id="btn-altro" aria-label="Altro" title="Altro" aria-haspopup="menu" aria-expanded="false"><svg class="icona" width="22" height="22" aria-hidden="true"><use href="#i-altro"/></svg></button>
+      </div>
+    </div>
+    <div class="linguette" id="linguette" role="tablist" aria-label="Viste"></div>
+  </header>
+
+  <main class="lista" id="lista" aria-live="polite"></main>
+</div>
+
+<nav class="barra" id="barra" aria-label="Sezioni">
+  <div class="sezioni" id="sezioni">
+    <button type="button" data-sez="novita" aria-label="Novità" title="Novità"><svg class="icona" width="24" height="24" aria-hidden="true"><use href="#i-novita"/></svg><span class="pallino-nuovo" id="pallino-novita"></span></button>
+    <button type="button" data-sez="dafare" aria-label="Da fare" title="Da fare"><svg class="icona" width="24" height="24" aria-hidden="true"><use href="#i-dafare"/></svg><span class="numerino" id="numerino" hidden></span></button>
+    <button type="button" data-sez="clienti" aria-label="Clienti" title="Clienti"><svg class="icona" width="24" height="24" aria-hidden="true"><use href="#i-clienti"/></svg></button>
+    <button type="button" data-sez="conti" aria-label="Conti" title="Conti"><svg class="icona" width="24" height="24" aria-hidden="true"><use href="#i-conti"/></svg></button>
+  </div>
+  <button type="button" class="tondo" id="btn-nuova" aria-label="Nuova task" title="Nuova task"><svg class="icona" width="26" height="26" aria-hidden="true"><use href="#i-piu"/></svg></button>
+</nav>
+
+<div class="velo" id="velo" hidden></div>
+<section class="foglio" id="foglio" role="dialog" aria-modal="true" hidden></section>
+<div class="menu" id="menu-altro" role="menu" aria-label="Altro" hidden></div>
+<section class="cerca" id="cerca" role="dialog" aria-modal="true" aria-label="Cerca" hidden></section>
+<div class="avviso" id="avviso" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+
+<!-- STRUMENTI DI PROVA: numeri verdi, righello e Ispeziona. Si tolgono nella versione vera (o con ?etichette=0). -->
+<div id="righello" aria-hidden="true" style="position:fixed;left:0;right:0;top:50%;height:0;border-top:1px solid rgba(57,255,20,.8);z-index:2147483646;pointer-events:none"><span style="position:absolute;left:6px;top:3px;font:500 11px/1 ui-monospace,monospace;color:#39FF14;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap"></span></div>
+<script>(function(){var r=document.getElementById('righello');if(/[?&]etichette=0/.test(location.search)){r.remove();return}var t=r.firstChild,f=0;function m(){f=0;t.textContent=Math.round(scrollY+innerHeight/2)+' px'}addEventListener('scroll',function(){if(!f){f=1;requestAnimationFrame(m)}},{passive:true});addEventListener('resize',m);m()})();</script>
+<script src="prova-etichette.js"></script>
+<script src="prova-ispettore.js"></script>
+</body>
+</html>
