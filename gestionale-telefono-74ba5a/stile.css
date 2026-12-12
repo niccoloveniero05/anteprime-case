@@ -28,6 +28,7 @@
   --allarme: #ff4f63;        /* numerino rosso */
   --rosso-tenue: #F28B82;    /* ritardi */
   --rosso-segno: #DD4741;    /* l'anello delle task in ritardo nella Roadmap (Luca 12/12, su Figma; prima #ED6B5A) */
+  --rosso-data: #D3423D;     /* la data in ritardo nella Roadmap: un filo più scura dell'anello (Luca 12/12); sul foglio 4:1 */
   --giallo: #f1cb73;         /* tocca al cliente */
   --verde: #8ed6a3;          /* completata */
   --vetro: rgba(30, 30, 28, .74);
@@ -357,7 +358,7 @@ button.rm-voce:active { background: var(--premuto); }
 /* fatto: la doppia spunta di Luca (12/12, su Figma), due verdi sfalsati, al posto del pallino */
 .rm-testo { min-width: 0; display: flex; flex-direction: column; }
 .rm-data { font-size: 13px; line-height: 18px; color: var(--g3); }
-.rm-voce.ritardo .rm-data { color: var(--rosso-tenue); }
+.rm-voce.ritardo .rm-data { color: var(--rosso-data); }
 .rm-testo b { font-size: 15.5px; line-height: 1.3; font-weight: 500; color: var(--g1); }
 .rm-testo small { margin-top: 1px; font-size: 13px; color: var(--g4); }
 .rm-fatti .rm-testo b { color: var(--g3); }
