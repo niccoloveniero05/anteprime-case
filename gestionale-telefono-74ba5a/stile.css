@@ -297,6 +297,12 @@ button.fc-riga:active { background: var(--scelto); }
 .fc-lettere { flex: none; display: flex; gap: 6px; }
 /* in fondo Sito e Drive a sinistra, il tasto «modifica» a destra: il pannello sale un po' per fargli posto (Luca 12/12) */
 .fc-piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+/* Drive e Area clienti (Luca 12/12, prova C su Figma, senza il sito: andrà nella scheda del servizio «Sito»): una capsula di
+   vetro come la barra in basso, icona e nome; Drive col logo di Google Drive */
+.fc-collegamenti { display: flex; gap: 2px; padding: 4px; border-radius: 26px; background: var(--vetro); box-shadow: inset 0 0 0 1px var(--vetro-bordo), var(--ombra); }
+.fc-collegamenti button { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 11px; border-radius: 20px; font-size: 14.5px; font-weight: 500; color: var(--g1); }
+.fc-collegamenti button:active { background: var(--scelto); }
+.fc-collegamenti .icona { width: 18px; height: 18px; color: var(--g2); }
 .fc-piu { position: relative; z-index: 2; flex: none; }
 /* il tasto: quadrato con la matita (come Linear); aperto diventa un cerchio chiaro con la × (come Google Keep) */
 .fc-piu-btn { transition: transform .15s, background .2s, color .2s; }

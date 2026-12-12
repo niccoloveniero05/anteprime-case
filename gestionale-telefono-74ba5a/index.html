@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Anteprima · Gestionale da telefono, da zero</title>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stile.css?v=1212ak">
+<link rel="stylesheet" href="stile.css?v=1212al">
 </head>
 <body>
 <!-- Gestionale Veniello, anteprima «Telefono da zero» (Luca 12/12/2026, chat «VenS - gestionale - L»).
@@ -28,6 +28,7 @@
     <symbol id="i-su" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></symbol>
     <symbol id="i-nessuna" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.5 2.5"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><path d="M8 3.5L1.5 14.5L5 20.5L11.5 9.5Z" fill="#0F9D58" stroke="none"/><path d="M8 3.5H16L22.5 14.5H14.5Z" fill="#F4B400" stroke="none"/><path d="M5 20.5H19L22.5 14.5H8.5Z" fill="#4285F4" stroke="none"/></symbol>
     <symbol id="i-nuvola" viewBox="0 0 24 24"><path d="M7.5 18.5h9a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6.6 9.2a4.7 4.7 0 0 0 .9 9.3z"/><path d="M12 15.5v-5M9.8 12.6 12 10.4l2.2 2.2"/></symbol>
     <symbol id="i-entra" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
     <symbol id="i-esce" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></symbol>
@@ -101,13 +102,13 @@
 <section class="cerca" id="cerca" role="dialog" aria-modal="true" aria-label="Cerca" hidden></section>
 <div class="avviso" id="avviso" role="status" aria-live="polite" hidden></div>
 
-<script src="app.js?v=1212ak"></script>
+<script src="app.js?v=1212al"></script>
 
 <!-- STRUMENTI DI PROVA: numeri verdi, righello e Ispeziona. Si tolgono nella versione vera (o con ?etichette=0).
      Il righello è sospeso (Luca 12/12: «la riga verde per ora non serve»): per riaccenderlo togliere «hidden». -->
 <div id="righello" hidden aria-hidden="true" style="position:fixed;left:0;right:0;top:50%;height:0;border-top:1px solid rgba(57,255,20,.8);z-index:2147483646;pointer-events:none"><span style="position:absolute;left:6px;top:3px;font:500 11px/1 ui-monospace,monospace;color:#39FF14;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap"></span></div>
 <script>(function(){var r=document.getElementById('righello');if(/[?&]etichette=0/.test(location.search)){r.remove();return}var t=r.firstChild,f=0;function m(){f=0;t.textContent=Math.round(scrollY+innerHeight/2)+' px'}addEventListener('scroll',function(){if(!f){f=1;requestAnimationFrame(m)}},{passive:true});addEventListener('resize',m);m()})();</script>
-<script src="prova-etichette.js?v=1212ak"></script>
-<script src="prova-ispettore.js?v=1212ak"></script>
+<script src="prova-etichette.js?v=1212al"></script>
+<script src="prova-ispettore.js?v=1212al"></script>
 </body>
 </html>

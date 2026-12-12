@@ -96,7 +96,7 @@
     ['#foglio.f-cliente [data-azione="dafare"]', '9c', 'Da fare: quante task; tocco = Da fare con il filtro di questo cliente'],
     ['#foglio.f-cliente [data-azione="conti"]', '9d', 'Conti: quanto manca da incassare (prossimo giro)'],
     ['#foglio.f-cliente .fc-persone', '9e', 'Chi lo segue'],
-    ['#foglio.f-cliente .fc-collegamenti', '9f', 'Sito, Drive e Area clienti (Luca 12/12: l’area dove il cliente ci manda i file sul Drive; il setup si fa lì)'],
+    ['#foglio.f-cliente .fc-collegamenti', '9f', 'Drive e Area clienti (Luca 12/12): capsula come la barra, icona e nome; il sito andrà nella scheda del servizio «Sito»'],
     ['#foglio.f-cliente .fc-piu-btn', '9g', 'Modifica (simbolo di Linear, menu di Google Keep): Note · Servizi · Chi lo segue'],
     ['#foglio.f-cliente .fc-note', '9h', 'Le note del cliente (tocco = modifica)'],
     ['#foglio.f-cliente .sw-vista', '9i', 'Switch Scheda | Roadmap (disegnato su Figma): la parte crema scorre sulla scelta'],

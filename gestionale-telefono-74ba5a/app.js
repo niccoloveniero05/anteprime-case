@@ -475,7 +475,7 @@ function schedaClienteHTML(c) {
       <div class="fc-riga fc-persone">${ic('i-team')}<span class="ff-nome">Lo seguono</span><span class="fc-lettere">${lettereHTML(s.persone, 'lettera')}</span></div>
     </div>
     <div class="fc-piede">
-      <div class="chips fc-collegamenti"><button type="button" class="chip" data-azione="link">Sito ↗</button><button type="button" class="chip" data-azione="link">Drive ↗</button><button type="button" class="chip" data-azione="link" title="L’area dove il cliente ci manda i file sul Drive">Area clienti ↗</button></div>
+      <div class="fc-collegamenti" role="group" aria-label="Collegamenti del cliente"><button type="button" data-azione="link" aria-label="Apri il Drive del cliente">${ic('i-drive', 18)}<span>Drive</span></button><button type="button" data-azione="link" aria-label="Apri l’area clienti, dove il cliente ci manda i file sul Drive">${ic('i-nuvola', 18)}<span>Area clienti</span></button></div>
       <div class="fc-piu">
         <div class="fc-piu-menu" role="menu" aria-label="Modifica ${esc(nome)}">${MODIFICA_CLIENTE.map(([k, nomeV, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nomeV}</span></button>`).join('')}</div>
         <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica ${esc(nome)}" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 24)}${ic('i-chiudi', 24)}</span></button>
