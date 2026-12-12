@@ -11,13 +11,14 @@ const PERSONE = { N: 'Niccolò', L: 'Luca', G: 'Giuseppe', B: 'Barto', E: 'Elia'
 const CLIENTI = { 1: 'Hotel Belvedere', 2: 'Pizzeria Da Gino', 3: 'Bar Centrale', 4: 'Palestra FitZone', 5: 'Fiori di Lu', 6: 'Autofficina Neri', 7: 'Studio Rossi', 8: 'Gelateria Polo', 0: 'Veniello Studio' };
 const TIPI = ['Sito', 'Landing', 'Social', 'Video IA', 'Video reale', 'Google'];
 
-/* g = giorni da oggi (negativo = scaduta, null = senza scadenza). daClaude = anello arancione, nuova = pallino (mai vista) */
+/* g = giorni da oggi (negativo = scaduta, null = senza scadenza). daClaude = anello arancione, l'unico segno di Claude nelle task
+   (Luca 12/12: tolto il pallino arancione a destra del titolo, «nuova da Claude, non ancora vista»: le novità stanno in Novità) */
 const TASK = [
   { id: 1, titolo: 'Mandare la v3 del sito', cliente: 1, tipo: 'Sito', chi: 'L', g: -2, dettagli: 'Con le foto nuove delle camere e il modulo per prenotare. Il link è sempre lo stesso.' },
   { id: 2, titolo: 'Foto dei piatti nuovi', cliente: 2, tipo: 'Social', chi: 'L', g: -1, dettagli: 'Servono per il carosello di gennaio: 8 piatti, luce del giorno.' },
   { id: 3, titolo: 'Montare il reel di Natale', cliente: 3, tipo: 'Video IA', chi: 'L', g: 0, ora: '15:30', dettagli: '30 secondi, musica di Natale senza diritti. La prima versione va a Niccolò.', sub: [{ titolo: 'Scegliere la musica', fatta: true }, { titolo: 'Prima versione', fatta: false }, { titolo: 'Copertina', fatta: false }] },
   { id: 4, titolo: 'Fissare il giorno delle riprese', cliente: 4, tipo: 'Video reale', chi: 'L', g: 0, dettagli: 'Sentire il titolare: meglio di mattina, con la sala vuota.' },
-  { id: 5, titolo: 'Calendario dei post di gennaio', cliente: 5, tipo: 'Social', chi: 'L', g: 0, daClaude: true, nuova: true, dettagli: 'Proposta di Claude dal gruppo WhatsApp di ieri sera: 12 post e 4 reel.' },
+  { id: 5, titolo: 'Calendario dei post di gennaio', cliente: 5, tipo: 'Social', chi: 'L', g: 0, daClaude: true, dettagli: 'Proposta di Claude dal gruppo WhatsApp di ieri sera: 12 post e 4 reel.' },
   { id: 6, titolo: 'Preventivo per la landing', cliente: 6, tipo: 'Landing', chi: 'L', g: 2 },
   { id: 7, titolo: 'Caricare il menu sul sito', cliente: 2, tipo: 'Sito', chi: 'L', g: 3 },
   { id: 8, titolo: 'Revisione del logo', cliente: 7, tipo: 'Social', chi: 'L', g: 5, daClaude: true, dettagli: 'Il cliente vuole il nero più caldo e la scritta più piccola.' },
@@ -31,7 +32,7 @@ const TASK = [
   { id: 22, titolo: 'Montare lo spot', cliente: 4, tipo: 'Video reale', chi: 'B', g: 1 },
   { id: 23, titolo: 'Foto del locale', cliente: 3, tipo: 'Social', chi: 'E', g: 3 },
   { id: 24, titolo: 'Sentire il commercialista', cliente: 0, tipo: null, chi: 'G', g: 6 },
-  { id: 25, titolo: 'Scheda Google aggiornata', cliente: 2, tipo: 'Google', chi: 'N', g: null, daClaude: true, nuova: true },
+  { id: 25, titolo: 'Scheda Google aggiornata', cliente: 2, tipo: 'Google', chi: 'N', g: null, daClaude: true },
   { id: 26, titolo: 'Locandina di Natale', cliente: 8, tipo: 'Social', chi: 'E', g: 2 }, // Gelateria Polo la segue solo Elia: serve a provare «Solo mie» e «Tutte»
 
   { id: 30, titolo: 'Mandare il logo in alta qualità', cliente: 6, tipo: 'Landing', chi: 'C', g: -4 },
@@ -180,7 +181,7 @@ function rigaHTML(t, gr = {}) {
   return `<div class="riga${t.fatta ? ' chiusa' : ''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}">
     <button type="button" class="cerchio-btn" data-azione="spunta" aria-label="${t.fatta ? 'Da rifare' : 'Completata'}: ${esc(t.titolo)}"><span class="${cerchio}">${ic('i-spunta', 14)}</span></button>
     <div class="corpo">
-      <div class="linea1"><span class="titolo">${esc(t.titolo)}</span>${t.nuova ? '<span class="nuova" title="Nuova: l’ha proposta Claude"></span>' : ''}${gr.perCliente ? '' : `<span class="cli-inline">${esc(cli)}</span>`}${q.testo ? `<span class="quando${q.ritardo ? ' ritardo' : ''}">${q.testo}</span>` : ''}</div>
+      <div class="linea1"><span class="titolo">${esc(t.titolo)}</span>${gr.perCliente ? '' : `<span class="cli-inline">${esc(cli)}</span>`}${q.testo ? `<span class="quando${q.ritardo ? ' ritardo' : ''}">${q.testo}</span>` : ''}</div>
       <div class="sotto">${esc(pezzi.join(' · '))}</div>
     </div>${chi}
   </div>`;
@@ -363,7 +364,7 @@ const prossimamente = (cosa) => avviso(`${cosa}: arriva in un prossimo giro`);
 /* ── azioni sulle task ──────────────────────────────────────────────────────── */
 const trova = (id) => TASK.find((t) => t.id === Number(id));
 function completa(t, riga) {
-  t.fatta = true; t.nuova = false;
+  t.fatta = true;
   navigator.vibrate?.(10);
   if (riga) riga.classList.add('appena-fatta');
   dopo(riga ? 650 : 0, render);
@@ -375,7 +376,7 @@ function rifai(t) {
 }
 function rimanda(t, g) {
   const prima = t.g;
-  t.g = g; t.nuova = false;
+  t.g = g;
   chiudiFoglio(); render();
   avviso(`Rimandata a ${g === 1 ? 'domani' : g === finoALunedi() ? 'lunedì' : 'fra una settimana'}`, () => { t.g = prima; render(); });
 }
@@ -387,7 +388,7 @@ function apriTask(t) {
   const sub = t.sub?.length ? `<div class="ft-sub"><div class="sez">Subtask · ${t.sub.filter((s) => s.fatta).length}/${t.sub.length}</div>${t.sub.map((s) => `<div class="s${s.fatta ? ' fatta' : ''}"><span class="cerchio${s.fatta ? ' fatta' : ''}">${ic('i-spunta', 12)}</span><span>${esc(s.titolo)}</span></div>`).join('')}</div>` : '';
   apriFoglio('task', `
     <div class="ft-testa"><button type="button" class="ft-cliente" data-azione="cliente">${esc(nomeCliente(t))}${tipoDi(t) ? ' · ' + esc(tipoDi(t)) : ''} <span aria-hidden="true">›</span></button></div>
-    <h2 class="ft-titolo">${esc(t.titolo)}${t.nuova ? '<span class="nuova" title="Nuova: l’ha proposta Claude"></span>' : ''}</h2>
+    <h2 class="ft-titolo">${esc(t.titolo)}</h2>
     <div class="riquadro ft-righe">
       <div class="r"><span>Chi la fa</span><b>${PERSONE[t.chi]}</b></div>
       <div class="r"><span>Scadenza</span><b class="${q.ritardo ? 'ritardo' : ''}">${esc(scadenza)}</b></div>
@@ -411,7 +412,6 @@ function apriTask(t) {
       else if (b.dataset.azione === 'cliente') prossimamente('La scheda del cliente');
     };
   });
-  if (t.nuova) { alChiudere = () => { t.nuova = false; render(); }; }
 }
 
 /* ── 5 · filtri ─────────────────────────────────────────────────────────────── */

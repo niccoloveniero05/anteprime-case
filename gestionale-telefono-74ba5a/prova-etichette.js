@@ -39,7 +39,6 @@
     ['#lista .riga .sotto', '1e', 'Cliente e tipo di lavoro (con le subtask fatte, se ci sono)'],
     ['#lista .riga .quando', '1f', 'La scadenza, a parole fino a 3 giorni (rossa se scaduta)'],
     ['#lista .riga .chi', '1g', 'Chi la fa (solo in «Tutte»)'],
-    ['#lista .riga .nuova', '1h', 'Pallino arancione: nuova da Claude, non ancora vista'],
     ['#lista .segnaposto', '1i', 'Riquadro di prova delle sezioni non ancora fatte'],
 
     ['#barra', '2', 'La barra in basso'],
