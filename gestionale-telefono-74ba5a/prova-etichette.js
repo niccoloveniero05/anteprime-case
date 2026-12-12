@@ -23,13 +23,13 @@
        riq       [sinistra, su, destra, giù] in frazioni del riquadro: dove sta davvero il disegno (la V grande) o dove il
                  pannello si vede ancora (i pannelli del Virtual Assistant e della Campagna sfumano nel fondo: sotto c'è il titolo). */
   var TABELLA = [
-    ['#testata', '0', 'La testata: titolo, pulsanti in alto a destra, linguette'],
+    ['#testata', '0', 'La testata: titolo, pulsanti in alto a destra, vista e filtri'],
     ['#titolo', '0a', 'Il titolo della sezione («Da fare»)'],
     ['#testa-azioni', '0b', 'La pillola in alto a destra: Cerca e Altro'],
     ['#btn-cerca', '0c', 'Cerca (lente): task e clienti'],
     ['#btn-altro', '0d', 'Altro (tre puntini): raggruppa, righe compatte, completate, statistiche, account'],
-    ['#linguette', '0e', 'Le linguette: Solo mie · Tutte · Tocca al cliente'],
-    ['#btn-filtri', '0f', 'Filtri (dentro la linguetta scelta): cliente e tipo di lavoro'],
+    ['#btn-vista', '0e', 'La vista: un tocco la cambia (Solo mie ⇄ Tutte)'],
+    ['#btn-filtri', '0f', 'Filtri: a chi tocca (a noi o al cliente), cliente, tipo di lavoro'],
 
     ['#lista', '1', 'L’elenco delle task, in gruppi'],
     ['#lista .gruppo-testa', '1a', 'Il titolo di un gruppo (Scadute, Oggi, Prossimi 7 giorni…): tocco = chiude e riapre'],
@@ -53,22 +53,23 @@
     ['#foglio.f-task', '3', 'La task aperta'],
     ['#foglio.f-task .ft-cliente', '3a', 'Cliente e tipo di lavoro: porterà alla scheda del cliente'],
     ['#foglio.f-task .ft-titolo', '3b', 'Il titolo'],
-    ['#foglio.f-task .ft-righe', '3c', 'Chi la fa, Scadenza, Cliente'],
+    ['#foglio.f-task .ft-righe', '3c', 'Chi la fa e Scadenza'],
     ['#foglio.f-task .ft-dettagli', '3d', 'I dettagli'],
     ['#foglio.f-task .ft-sub', '3e', 'Le subtask'],
     ['#foglio.f-task [data-azione="completa"]', '3f', 'Completata (o Da rifare, se è già completata)'],
     ['#foglio.f-task [data-azione="rimanda"]', '3g', 'Rimanda: domani, lunedì, fra una settimana'],
 
     ['#menu-altro', '4', 'Il menu dei tre puntini'],
-    ['#menu-altro .m-gruppo', '4a', 'Raggruppa per scadenza o per cliente'],
+    ['#menu-altro .m-gruppo', '4a', 'Raggruppa per: un tocco cambia (Data ⇄ Cliente)'],
     ['#menu-altro [data-toggle="compatte"]', '4b', 'Righe compatte: una riga sola per task'],
     ['#menu-altro [data-toggle="completate"]', '4c', 'Mostra completate'],
     ['#menu-altro .m-altro', '4d', 'Statistiche e Account (segnaposto)'],
 
     ['#foglio.f-filtri', '5', 'Filtri'],
-    ['#foglio.f-filtri .fg-clienti', '5a', 'Cliente'],
-    ['#foglio.f-filtri .fg-tipi', '5b', 'Tipo di lavoro'],
-    ['#foglio.f-filtri .f-piede', '5c', 'Togli i filtri · Mostra N task'],
+    ['#foglio.f-filtri .fg-tocca', '5a', 'A chi tocca: a noi (di partenza) o al cliente (era la linguetta «Tocca al cliente»)'],
+    ['#foglio.f-filtri .fg-clienti', '5b', 'Cliente'],
+    ['#foglio.f-filtri .fg-tipi', '5c', 'Tipo di lavoro'],
+    ['#foglio.f-filtri .f-piede', '5d', 'Togli i filtri · Mostra N task'],
 
     ['#foglio.f-nuova', '6', 'Nuova task (tasto fisso a destra)'],
     ['#foglio.f-nuova .nv-titolo', '6a', 'Il titolo'],

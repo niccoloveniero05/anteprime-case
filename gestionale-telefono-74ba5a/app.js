@@ -1,13 +1,14 @@
 /* Gestionale Veniello · anteprima «Telefono da zero» (Luca 12/12/2026, chat «VenS - gestionale - L»).
    Prima pagina = Da fare. In basso, come Linear: una capsula con le sezioni (Novità · Da fare · Clienti · Conti) e un tasto
-   fisso a destra (nuova task). In alto: titolo, pillola con Cerca e Altro (tre puntini), linguette con i Filtri.
+   fisso a destra (nuova task). In alto: titolo, pillola con Cerca e Altro (tre puntini) e, sotto, una sola pillola in due
+   parti (Luca 12/12): a sinistra la vista, che gira a ogni tocco (Solo mie ⇄ Tutte), a destra i Filtri.
    Dati inventati, tutto in memoria: ricaricando la pagina si riparte da capo (restano solo le scelte del menu). */
 'use strict';
 
 /* ── dati di prova ──────────────────────────────────────────────────────────── */
 const IO = 'L';
 const PERSONE = { N: 'Niccolò', L: 'Luca', G: 'Giuseppe', B: 'Barto', E: 'Elia', C: 'Il cliente' };
-const CLIENTI = { 1: 'Hotel Belvedere', 2: 'Pizzeria Da Gino', 3: 'Bar Centrale', 4: 'Palestra FitZone', 5: 'Fiori di Lu', 6: 'Autofficina Neri', 7: 'Studio Rossi', 0: 'Veniello Studio' };
+const CLIENTI = { 1: 'Hotel Belvedere', 2: 'Pizzeria Da Gino', 3: 'Bar Centrale', 4: 'Palestra FitZone', 5: 'Fiori di Lu', 6: 'Autofficina Neri', 7: 'Studio Rossi', 8: 'Gelateria Polo', 0: 'Veniello Studio' };
 const TIPI = ['Sito', 'Landing', 'Social', 'Video IA', 'Video reale', 'Google'];
 
 /* g = giorni da oggi (negativo = scaduta, null = senza scadenza). daClaude = anello arancione, nuova = pallino (mai vista) */
@@ -31,28 +32,22 @@ const TASK = [
   { id: 23, titolo: 'Foto del locale', cliente: 3, tipo: 'Social', chi: 'E', g: 3 },
   { id: 24, titolo: 'Sentire il commercialista', cliente: 0, tipo: null, chi: 'G', g: 6 },
   { id: 25, titolo: 'Scheda Google aggiornata', cliente: 2, tipo: 'Google', chi: 'N', g: null, daClaude: true, nuova: true },
+  { id: 26, titolo: 'Locandina di Natale', cliente: 8, tipo: 'Social', chi: 'E', g: 2 }, // Gelateria Polo la segue solo Elia: serve a provare «Solo mie» e «Tutte»
 
   { id: 30, titolo: 'Mandare il logo in alta qualità', cliente: 6, tipo: 'Landing', chi: 'C', g: -4 },
   { id: 31, titolo: 'Mandare le foto dei piatti', cliente: 2, tipo: 'Social', chi: 'C', g: 0 },
   { id: 32, titolo: 'Approvare la bozza', cliente: 1, tipo: 'Sito', chi: 'C', g: 1 },
-  { id: 33, titolo: 'Scegliere la musica dello spot', cliente: 4, tipo: 'Video reale', chi: 'C', g: 4 }
+  { id: 33, titolo: 'Scegliere la musica dello spot', cliente: 4, tipo: 'Video reale', chi: 'C', g: 4 },
+  { id: 34, titolo: 'Mandare il listino dei gusti', cliente: 8, tipo: 'Social', chi: 'C', g: 2 }
 ];
 let prossimoId = 100;
 
-const NOVITA = [
-  { da: 'claude', testo: 'Hotel Belvedere: la consegna del sito passa al 18/12', quando: '10 minuti fa', nuova: true },
-  { da: 'cliente', testo: 'Pizzeria Da Gino ha condiviso 6 file', quando: '1 ora fa', nuova: true },
-  { da: 'G', testo: 'Giuseppe ti ha dato una task: Preventivo per la landing', quando: 'ieri' },
-  { da: 'claude', testo: 'Bar Centrale: 2 task nuove dal gruppo WhatsApp', quando: 'ieri' }
+const NOVITA = [ // mia = riguarda Luca (le sue task o i suoi clienti)
+  { da: 'claude', testo: 'Hotel Belvedere: la consegna del sito passa al 18/12', quando: '10 minuti fa', nuova: true, mia: true },
+  { da: 'cliente', testo: 'Pizzeria Da Gino ha condiviso 6 file', quando: '1 ora fa', nuova: true, mia: true },
+  { da: 'G', testo: 'Giuseppe ti ha dato una task: Preventivo per la landing', quando: 'ieri', mia: true },
+  { da: 'claude', testo: 'Gelateria Polo: 1 task nuova dal gruppo WhatsApp', quando: 'ieri' }
 ];
-
-const VISTE = {
-  dafare: [['mie', 'Solo mie'], ['tutte', 'Tutte'], ['cliente', 'Tocca al cliente']],
-  novita: [['tutte', 'Tutte'], ['claude', 'Da Claude'], ['clienti', 'Dai clienti']],
-  clienti: [['miei', 'Miei'], ['tutti', 'Tutti'], ['chiusi', 'Chiusi']],
-  conti: [['mese', 'Mese'], ['transazioni', 'Transazioni'], ['spese', 'Spese']]
-};
-const TITOLI = { dafare: 'Da fare', novita: 'Novità', clienti: 'Clienti', conti: 'Conti' };
 
 /* ── date ───────────────────────────────────────────────────────────────────── */
 const OGGI = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
@@ -63,6 +58,18 @@ const due = (n) => String(n).padStart(2, '0');
 const dataCorta = (g) => { const d = giorno(g); return `${due(d.getDate())}/${due(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`; };
 const giornoBreve = (d) => `${GIORNI[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]}`;
 const finoALunedi = () => { const n = (8 - OGGI.getDay()) % 7; return n === 0 ? 7 : n; };
+
+/* la pillola in alto: due viste per sezione, un tocco passa all'altra (la prima è quella di partenza).
+   «Tocca al cliente» non è più una vista: è nei Filtri (Luca 12/12). Le viste di Novità, Clienti e Conti sono proposte. */
+const MESI_LUNGHI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+const VISTE = {
+  dafare: [['mie', 'Solo mie'], ['tutte', 'Tutte']],
+  novita: [['tutte', 'Tutte'], ['mie', 'Solo mie']],
+  clienti: [['miei', 'Solo miei'], ['tutti', 'Tutti']],
+  conti: [['mese', MESI_LUNGHI[OGGI.getMonth()]], ['anno', String(OGGI.getFullYear())]]
+};
+const TITOLI = { dafare: 'Da fare', novita: 'Novità', clienti: 'Clienti', conti: 'Conti' };
+const GRUPPI = [['scadenza', 'Data'], ['cliente', 'Cliente']]; // «Raggruppa per» nel menu dei tre puntini: anche lì una pillola che gira (Luca 12/12)
 
 /* a parole fino a 3 giorni, poi gg/mm/aa (regola del gestionale); in «Oggi» solo l'ora */
 function quando(t, inOggi) {
@@ -77,7 +84,8 @@ function quando(t, inOggi) {
 
 /* ── stato (le scelte del menu restano anche ricaricando) ───────────────────── */
 const CHIAVE = 'gestionale-telefono-da-zero';
-const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'mese' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: { clienti: [], tipi: [] }, chiusi: { fatte: true }, novitaViste: false },
+const filtriVuoti = () => ({ tocca: 'noi', clienti: [], tipi: [] }); // tocca: 'noi' (di partenza) o 'cliente' (era la linguetta «Tocca al cliente»)
+const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'mese' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true }, novitaViste: false },
   (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate })); } catch (e) { /* niente */ } };
@@ -94,19 +102,21 @@ const nomeCliente = (t) => CLIENTI[t.cliente] ?? 'Veniello Studio';
 const tipoDi = (t) => t.tipo || (t.cliente === 0 ? 'Promemoria' : '');
 
 /* ── quali task si vedono ───────────────────────────────────────────────────── */
+/* «Tutte» = le task del team. Quelle che toccano al cliente si vedono col filtro «A chi tocca: Al cliente»:
+   in «Tutte» tutte, in «Solo mie» quelle dei clienti per cui lavori tu. */
+const lavoroPer = (c) => TASK.some((t) => t.chi === IO && t.cliente === c);
 function taskDellaVista(conFiltri = true) {
-  const v = S.vista.dafare;
+  const v = S.vista.dafare, F = S.filtri;
   return TASK.filter((t) => {
-    if (v === 'mie' && t.chi !== IO) return false;
-    if (v === 'tutte' && t.chi === 'C') return false;
-    if (v === 'cliente' && t.chi !== 'C') return false;
+    if (F.tocca === 'cliente') { if (t.chi !== 'C' || (v === 'mie' && !lavoroPer(t.cliente))) return false; }
+    else if (t.chi === 'C' || (v === 'mie' && t.chi !== IO)) return false;
     if (!conFiltri) return true;
-    if (S.filtri.clienti.length && !S.filtri.clienti.includes(t.cliente)) return false;
-    if (S.filtri.tipi.length && !S.filtri.tipi.includes(t.tipo)) return false;
+    if (F.clienti.length && !F.clienti.includes(t.cliente)) return false;
+    if (F.tipi.length && !F.tipi.includes(t.tipo)) return false;
     return true;
   });
 }
-const filtriAttivi = () => S.filtri.clienti.length + S.filtri.tipi.length;
+const filtriAttivi = () => S.filtri.clienti.length + S.filtri.tipi.length + (S.filtri.tocca === 'cliente' ? 1 : 0);
 
 function gruppi(lista) {
   const aperte = lista.filter((t) => !t.fatta).sort(ordine);
@@ -129,12 +139,32 @@ function gruppi(lista) {
 }
 
 /* ── disegno ────────────────────────────────────────────────────────────────── */
-function disegnaLinguette() {
-  const sez = S.sez, scelta = S.vista[sez];
-  const filtri = sez === 'dafare' && filtriAttivi() ? ' attivi' : '';
-  $('#linguette').innerHTML = VISTE[sez].map(([k, nome]) => k === scelta
-    ? `<div class="linguetta scelta" role="presentation"><button type="button" class="lg-nome" role="tab" aria-selected="true" data-vista="${k}">${nome}</button><span class="divisore"></span><button type="button" class="btn-filtri${filtri}" id="btn-filtri" aria-label="Filtri${filtri ? ' (attivi)' : ''}" title="Filtri">${ic('i-filtri', 19)}</button></div>`
-    : `<div class="linguetta" role="presentation"><button type="button" class="lg-nome" role="tab" aria-selected="false" data-vista="${k}">${nome}</button></div>`).join('');
+/* pillola che gira: le scritte stanno una sopra l'altra (così la larghezza non salta) e si vede solo quella scelta;
+   al cambio la vecchia sale e sparisce, la nuova arriva da sotto. */
+const altraDi = (coppie, k) => coppie.find(([x]) => x !== k);
+const nomeDi = (coppie, k) => coppie.find(([x]) => x === k)[1];
+const testiPillola = (coppie, scelta) => `<span class="pv-testi">${coppie.map(([k, nome]) => `<span class="pv-testo${k === scelta ? ' vis' : ''}" data-v="${k}"${k === scelta ? '' : ' aria-hidden="true"'}>${esc(nome)}</span>`).join('')}</span>`;
+function giraPillola(box, scelta) {
+  box.querySelectorAll('.pv-testo').forEach((s) => {
+    if (s.dataset.v === scelta) {
+      if (s.classList.contains('vis')) return;
+      s.classList.remove('via'); s.style.transition = 'none'; void s.offsetWidth; s.style.transition = ''; // riparte da sotto
+      s.classList.add('vis'); s.removeAttribute('aria-hidden');
+    } else if (s.classList.contains('vis')) { s.classList.replace('vis', 'via'); s.setAttribute('aria-hidden', 'true'); }
+  });
+}
+
+/* 0e-0f · sotto il titolo: [vista | filtri] */
+function disegnaPillola() {
+  const sez = S.sez, box = $('#viste'), coppie = VISTE[sez], ora = S.vista[sez];
+  if (box.dataset.sez !== sez) {
+    box.dataset.sez = sez;
+    box.innerHTML = `<div class="pillola-vista"><button type="button" class="pv-nome" id="btn-vista">${testiPillola(coppie, ora)}</button><span class="divisore" aria-hidden="true"></span><button type="button" class="btn-filtri" id="btn-filtri" title="Filtri">${ic('i-filtri', 19)}</button></div>`;
+  } else giraPillola(box, ora);
+  const altra = altraDi(coppie, ora)[1], b = $('#btn-vista');
+  b.setAttribute('aria-label', `${nomeDi(coppie, ora)}: tocca per vedere ${altra}`); b.title = `Tocca per vedere: ${altra}`;
+  const n = sez === 'dafare' ? filtriAttivi() : 0, f = $('#btn-filtri');
+  f.classList.toggle('attivi', n > 0); f.setAttribute('aria-label', n ? `Filtri: ${n} attiv${n === 1 ? 'o' : 'i'}` : 'Filtri');
 }
 
 function rigaHTML(t, gr = {}) {
@@ -145,7 +175,7 @@ function rigaHTML(t, gr = {}) {
   if (t.fatta) pezzi.push('completata');
   if (gr.perCliente && q.testo === '' && t.g === 0) pezzi.push('oggi');
   const cerchio = ['cerchio', t.fatta && 'fatta', !t.fatta && t.daClaude && 'claude', !t.fatta && t.chi === 'C' && 'cliente'].filter(Boolean).join(' ');
-  const chi = S.vista.dafare === 'tutte' ? `<span class="chi" title="${PERSONE[t.chi]}">${t.chi}</span>` : '';
+  const chi = S.vista.dafare === 'tutte' && S.filtri.tocca !== 'cliente' ? `<span class="chi" title="${PERSONE[t.chi]}">${t.chi}</span>` : ''; // con «Al cliente» sarebbe sempre C: lo dice già il cerchio giallo
   const nome = `${t.titolo}, ${cli}${q.testo ? (q.ritardo ? ', scaduta ' : ', ') + q.testo : ''}`;
   return `<div class="riga${t.fatta ? ' chiusa' : ''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}">
     <button type="button" class="cerchio-btn" data-azione="spunta" aria-label="${t.fatta ? 'Da rifare' : 'Completata'}: ${esc(t.titolo)}"><span class="${cerchio}">${ic('i-spunta', 14)}</span></button>
@@ -160,7 +190,9 @@ function disegnaDaFare() {
   const lista = taskDellaVista();
   const gg = gruppi(lista);
   if (!gg.some((g) => g.k !== 'fatte')) {
-    $('#lista').innerHTML = `<div class="vuoto"><b>Niente da fare.</b>${filtriAttivi() ? 'Con questi filtri non c’è niente: toccali per toglierli.' : S.vista.dafare === 'cliente' ? 'Non aspettiamo niente dai clienti.' : 'Ben fatto!'}</div>` +
+    const n = filtriAttivi();
+    const testo = !n ? '<b>Niente da fare.</b>Ben fatto!' : S.filtri.tocca === 'cliente' && n === 1 ? '<b>Non aspettiamo niente dai clienti.</b>' : '<b>Nessuna task con questi filtri.</b>';
+    $('#lista').innerHTML = `<div class="vuoto">${testo}${n ? '<button type="button" class="testo-crema" data-azione="togli-filtri">Togli i filtri</button>' : ''}</div>` +
       gg.map(gruppoHTML).join('');
     return;
   }
@@ -177,15 +209,14 @@ function gruppoHTML(g) {
 /* sezioni non ancora fatte: segnaposto, solo per vedere la barra e la testata */
 function disegnaSegnaposto() {
   const sez = S.sez;
-  const nota = `<div class="segnaposto"><b>Prova.</b> ${TITOLI[sez]} la rifacciamo dopo Da fare: per ora servono solo a vedere la barra in basso e la testata.</div>`;
+  const nota = `<div class="segnaposto"><b>Prova.</b> ${TITOLI[sez]} la rifacciamo dopo Da fare: per ora serve solo a vedere la barra in basso e la testata. Le due viste della pillola in alto sono una proposta.</div>`;
   if (sez === 'novita') {
-    const v = S.vista.novita;
-    const righe = NOVITA.filter((n) => v === 'tutte' || (v === 'claude' && n.da === 'claude') || (v === 'clienti' && n.da === 'cliente'));
+    const righe = NOVITA.filter((n) => S.vista.novita === 'tutte' || n.mia);
     $('#lista').innerHTML = nota + righe.map((n) => `<div class="riga-nov">
       <span class="av${n.da === 'claude' ? ' claude' : n.da === 'cliente' ? ' cliente' : ''}">${n.da === 'claude' ? ic('i-scintilla', 16) : n.da === 'cliente' ? 'C' : esc(n.da)}</span>
       <div class="testo">${esc(n.testo)}<small>${esc(n.quando)}</small></div>${n.nuova ? '<span class="nuova"></span>' : ''}</div>`).join('');
   } else if (sez === 'clienti') {
-    const ids = Object.keys(CLIENTI).map(Number).filter((c) => c !== 0);
+    const ids = Object.keys(CLIENTI).map(Number).filter((c) => c !== 0 && (S.vista.clienti === 'tutti' || lavoroPer(c)));
     $('#lista').innerHTML = nota + ids.map((c) => {
       const aperte = TASK.filter((t) => t.cliente === c && !t.fatta && t.chi !== 'C');
       const scadute = aperte.filter((t) => t.g != null && t.g < 0).length;
@@ -193,8 +224,10 @@ function disegnaSegnaposto() {
       return `<button type="button" class="riga-cli" data-cliente="${c}"><span class="av">${ic('i-valigetta', 17)}</span><span><b>${esc(CLIENTI[c])}</b><small>${frase}</small></span></button>`;
     }).join('');
   } else {
-    $('#lista').innerHTML = nota + `<div class="f-nome" style="margin:14px var(--lato) 2px">Dicembre 2026 · numeri inventati</div>
-      <div class="caselle">${[['Incassato', 3450], ['Crediti', 1200], ['Spese', 640], ['P/L', 2810]].map(([n, v]) => `<div class="casella"><small>${n}</small><b>${euro(v)}</b></div>`).join('')}</div>`;
+    const anno = S.vista.conti === 'anno';
+    const numeri = anno ? [['Incassato', 38400], ['Crediti', 1200], ['Spese', 7950], ['P/L', 30450]] : [['Incassato', 3450], ['Crediti', 1200], ['Spese', 640], ['P/L', 2810]];
+    $('#lista').innerHTML = nota + `<div class="f-nome" style="margin:14px var(--lato) 2px">${anno ? 'Tutto il ' : nomeDi(VISTE.conti, 'mese') + ' '}${OGGI.getFullYear()} · numeri inventati</div>
+      <div class="caselle">${numeri.map(([n, v]) => `<div class="casella"><small>${n}</small><b>${euro(v)}</b></div>`).join('')}</div>`;
   }
 }
 
@@ -214,14 +247,14 @@ function aggiornaBarra() {
 function render() {
   document.body.classList.toggle('compatte', S.compatte);
   $('#titolo').textContent = TITOLI[S.sez];
-  disegnaLinguette();
+  disegnaPillola();
   if (S.sez === 'dafare') disegnaDaFare(); else disegnaSegnaposto();
   aggiornaBarra();
 }
-function renderMorbido() {
+function renderMorbido(inCima) {
   const l = $('#lista');
   l.classList.add('cambia');
-  dopo(120, () => { render(); l.classList.remove('cambia'); });
+  dopo(120, () => { render(); if (inCima) scrollTo(0, 0); l.classList.remove('cambia'); });
 }
 
 /* ── strati (fogli, menu, cerca) e tasto Indietro del telefono ─────────────── */
@@ -383,27 +416,30 @@ function apriTask(t) {
 
 /* ── 5 · filtri ─────────────────────────────────────────────────────────────── */
 function apriFiltri() {
-  const base = taskDellaVista(false);
-  const clienti = [...new Set(base.map((t) => t.cliente))].sort((a, b) => CLIENTI[a].localeCompare(CLIENTI[b], 'it'));
-  const tipi = TIPI.filter((x) => base.some((t) => t.tipo === x));
+  const base = taskDellaVista(false); // già con «A chi tocca»: cambiandolo cambiano anche i clienti e i tipi qui sotto
+  const clienti = [...new Set([...base.map((t) => t.cliente), ...S.filtri.clienti])].sort((a, b) => CLIENTI[a].localeCompare(CLIENTI[b], 'it'));
+  const tipi = TIPI.filter((x) => S.filtri.tipi.includes(x) || base.some((t) => t.tipo === x));
   const disegna = (f) => {
     const n = taskDellaVista().filter((t) => !t.fatta).length;
+    f.querySelectorAll('[data-tocca]').forEach((c) => { const si = S.filtri.tocca === c.dataset.tocca; c.classList.toggle('si', si); c.setAttribute('aria-checked', si); });
     f.querySelectorAll('[data-cliente]').forEach((c) => { const si = S.filtri.clienti.includes(Number(c.dataset.cliente)); c.classList.toggle('si', si); c.setAttribute('aria-pressed', si); });
     f.querySelectorAll('[data-tipo]').forEach((c) => { const si = S.filtri.tipi.includes(c.dataset.tipo); c.classList.toggle('si', si); c.setAttribute('aria-pressed', si); });
     f.querySelector('[data-azione="togli"]').disabled = !filtriAttivi();
-    f.querySelector('[data-azione="mostra"]').textContent = n === 1 ? 'Mostra 1 task' : `Mostra ${n} task`;
+    f.querySelector('[data-azione="mostra"]').textContent = !n ? 'Nessuna task' : n === 1 ? 'Mostra 1 task' : `Mostra ${n} task`;
   };
   apriFoglio('filtri', `
     <h2 class="f-titolo">Filtri</h2>
-    <div class="f-gruppo fg-clienti"><div class="f-nome">Cliente</div><div class="chips">${clienti.map((c) => `<button type="button" class="chip" data-cliente="${c}">${esc(CLIENTI[c])}</button>`).join('')}</div></div>
-    <div class="f-gruppo fg-tipi"><div class="f-nome">Tipo di lavoro</div><div class="chips">${tipi.map((x) => `<button type="button" class="chip" data-tipo="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+    <div class="f-gruppo fg-tocca"><div class="f-nome" id="fn-tocca">A chi tocca</div><div class="chips" role="radiogroup" aria-labelledby="fn-tocca"><button type="button" class="chip" role="radio" data-tocca="noi">A noi</button><button type="button" class="chip" role="radio" data-tocca="cliente">Al cliente</button></div></div>
+    ${clienti.length ? `<div class="f-gruppo fg-clienti"><div class="f-nome">Cliente</div><div class="chips">${clienti.map((c) => `<button type="button" class="chip" data-cliente="${c}">${esc(CLIENTI[c])}</button>`).join('')}</div></div>` : ''}
+    ${tipi.length ? `<div class="f-gruppo fg-tipi"><div class="f-nome">Tipo di lavoro</div><div class="chips">${tipi.map((x) => `<button type="button" class="chip" data-tipo="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>` : ''}
     <div class="f-piede"><button type="button" class="testo-crema" data-azione="togli">Togli i filtri</button><button type="button" class="pieno" data-azione="mostra">Mostra</button></div>`, (f) => {
     disegna(f);
     f.onclick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.tocca) { if (b.dataset.tocca !== S.filtri.tocca) { S.filtri.tocca = b.dataset.tocca; render(); apriFiltri(); } return; }
       if (b.dataset.cliente) { const c = Number(b.dataset.cliente), l = S.filtri.clienti; l.includes(c) ? l.splice(l.indexOf(c), 1) : l.push(c); }
       else if (b.dataset.tipo) { const x = b.dataset.tipo, l = S.filtri.tipi; l.includes(x) ? l.splice(l.indexOf(x), 1) : l.push(x); }
-      else if (b.dataset.azione === 'togli') { S.filtri = { clienti: [], tipi: [] }; }
+      else if (b.dataset.azione === 'togli') { S.filtri = filtriVuoti(); render(); apriFiltri(); return; }
       else if (b.dataset.azione === 'mostra') { chiudiFoglio(); return; }
       else return;
       render(); disegna(f);
@@ -442,9 +478,9 @@ function apriNuova() {
       const testo = titolo.value.trim(); if (!testo) return;
       const t = { id: prossimoId++, titolo: testo, cliente: bozza.cliente ?? 0, tipo: null, chi: bozza.chi, g: bozza.g, dettagli: f.querySelector('#nv-dettagli').value.trim() };
       TASK.push(t);
-      if (S.vista.dafare === 'mie' && t.chi !== IO) S.vista.dafare = 'tutte';
-      if (t.chi === 'C') S.vista.dafare = 'cliente';
-      S.filtri = { clienti: [], tipi: [] };
+      S.filtri = filtriVuoti(); // la task nuova deve vedersi
+      if (t.chi === 'C') { S.filtri.tocca = 'cliente'; if (S.vista.dafare === 'mie' && !lavoroPer(t.cliente)) S.vista.dafare = 'tutte'; }
+      else if (S.vista.dafare === 'mie' && t.chi !== IO) S.vista.dafare = 'tutte';
       chiudiFoglio(); render();
       const riga = document.querySelector(`.riga[data-id="${t.id}"]`);
       if (riga) { riga.classList.add('aggiunta'); riga.scrollIntoView({ block: 'center', behavior: piano.matches ? 'auto' : 'smooth' }); }
@@ -479,12 +515,9 @@ function apriNuova() {
 function apriMenu() {
   const m = $('#menu-altro'), v = $('#velo');
   const voce = (attr, icona, nome, fine) => `<button type="button" role="menuitem" ${attr}>${ic(icona, 20)}<span>${nome}</span>${fine || ''}</button>`;
-  const spunta = (si) => si ? `<span class="fine">${ic('i-spunta', 18)}</span>` : '';
   const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
   m.innerHTML = `
-    <div class="m-gruppo"><div class="m-titolo">Raggruppa per</div>
-      ${voce('data-gruppo="scadenza"', 'i-orologio', 'Scadenza', spunta(S.gruppo === 'scadenza'))}
-      ${voce('data-gruppo="cliente"', 'i-valigetta', 'Cliente', spunta(S.gruppo === 'cliente'))}</div>
+    <button type="button" role="menuitem" class="m-gruppo" data-azione="gruppo" aria-label="Raggruppa per ${nomeDi(GRUPPI, S.gruppo)}: tocca per ${altraDi(GRUPPI, S.gruppo)[1]}">${ic('i-raggruppa', 20)}<span>Raggruppa per</span><span class="pillola-mini">${testiPillola(GRUPPI, S.gruppo)}</span></button>
     <hr>
     ${voce(`data-toggle="compatte" role="menuitemcheckbox" aria-checked="${S.compatte}"`, 'i-righe', 'Righe compatte', leva(S.compatte))}
     ${voce(`data-toggle="completate" role="menuitemcheckbox" aria-checked="${S.completate}"`, 'i-completate', 'Mostra completate', leva(S.completate))}
@@ -493,7 +526,7 @@ function apriMenu() {
       ${voce('data-azione="statistiche"', 'i-barre', 'Statistiche')}
       <button type="button" role="menuitem" data-azione="account"><span class="lettera">${IO}</span><span>Account · ${PERSONE[IO]}</span></button>
     </div>`;
-  if (S.sez !== 'dafare') m.querySelectorAll('.m-gruppo, [data-toggle], hr:first-of-type').forEach((x) => { x.hidden = true; });
+  if (S.sez !== 'dafare') m.querySelectorAll('.m-gruppo, [data-toggle], hr').forEach((x) => { x.hidden = true; });
   m.hidden = false; v.hidden = false; v.classList.add('trasparente');
   void m.offsetHeight; m.classList.add('su'); v.classList.add('su');
   $('#btn-altro').setAttribute('aria-expanded', 'true');
@@ -510,8 +543,14 @@ function chiudiMenu(daIndietro) {
 }
 $('#menu-altro').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.gruppo) { S.gruppo = b.dataset.gruppo; }
-  else if (b.dataset.toggle) { S[b.dataset.toggle] = !S[b.dataset.toggle]; }
+  if (b.dataset.azione === 'gruppo') { // la pillola gira (Data ⇄ Cliente), poi il menu si chiude e l'elenco si raggruppa
+    S.gruppo = altraDi(GRUPPI, S.gruppo)[0]; salva();
+    giraPillola(b, S.gruppo); navigator.vibrate?.(6);
+    b.setAttribute('aria-label', `Raggruppa per ${nomeDi(GRUPPI, S.gruppo)}: tocca per ${altraDi(GRUPPI, S.gruppo)[1]}`);
+    dopo(280, () => { chiudiMenu(); renderMorbido(); });
+    return;
+  }
+  if (b.dataset.toggle) { S[b.dataset.toggle] = !S[b.dataset.toggle]; }
   else if (b.dataset.azione === 'statistiche') { chiudiMenu(); prossimamente('Statistiche'); return; }
   else if (b.dataset.azione === 'account') { chiudiMenu(); prossimamente('Account'); return; }
   salva(); chiudiMenu(); renderMorbido();
@@ -561,6 +600,7 @@ $('#cerca').addEventListener('click', (e) => {
 
 /* ── tocchi sulla pagina ────────────────────────────────────────────────────── */
 $('#lista').addEventListener('click', (e) => {
+  if (e.target.closest('[data-azione="togli-filtri"]')) { S.filtri = filtriVuoti(); renderMorbido(); return; }
   const testa = e.target.closest('.gruppo-testa');
   if (testa && S.sez === 'dafare') {
     const g = testa.closest('.gruppo'), k = g.dataset.gruppo;
@@ -578,13 +618,15 @@ $('#lista').addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('riga')) { e.preventDefault(); apriTask(trova(e.target.dataset.id)); }
 });
 
-$('#linguette').addEventListener('click', (e) => {
-  if (e.target.closest('#btn-filtri')) { S.sez === 'dafare' ? apriFiltri() : prossimamente('I filtri di questa sezione'); return; }
-  const b = e.target.closest('[data-vista]'); if (!b || b.getAttribute('aria-selected') === 'true') return;
-  S.vista[S.sez] = b.dataset.vista;
-  if (S.sez === 'dafare') S.filtri = { clienti: [], tipi: [] };
-  renderMorbido();
-  b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+$('#viste').addEventListener('click', (e) => {
+  const p = e.target.closest('.pillola-vista'); if (!p) return;
+  // anche un tocco sulla riga che divide vale: a sinistra della riga la vista, a destra i filtri
+  const filtri = e.target.closest('#btn-filtri') || (!e.target.closest('#btn-vista') && e.clientX > p.querySelector('.divisore').getBoundingClientRect().left);
+  if (filtri) { S.sez === 'dafare' ? apriFiltri() : prossimamente('I filtri di questa sezione'); return; }
+  S.vista[S.sez] = altraDi(VISTE[S.sez], S.vista[S.sez])[0]; // i filtri restano: valgono in tutte e due le viste
+  navigator.vibrate?.(6);
+  disegnaPillola(); // la scritta gira subito, l'elenco segue
+  renderMorbido(true);
 });
 
 $('#sezioni').addEventListener('click', (e) => {

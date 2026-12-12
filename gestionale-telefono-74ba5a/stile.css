@@ -67,7 +67,7 @@ body.bloccato { overflow: hidden; }
   padding-bottom: calc(104px + env(safe-area-inset-bottom));
 }
 
-/* ── 0 · testata: titolo, pillola in alto a destra, linguette ──────────────── */
+/* ── 0 · testata: titolo, pillola in alto a destra, vista e filtri ─────────── */
 .testata {
   position: sticky;
   top: 0;
@@ -92,23 +92,23 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 .pillola-azioni button { width: 46px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--g1); transition: background .15s, transform .15s; }
 .pillola-azioni button:active { background: var(--scelto); transform: scale(.94); }
 
-.linguette {
-  display: flex; align-items: center; gap: 2px;
-  margin: 10px calc(-1 * var(--lato)) 0;
-  padding: 0 var(--lato);
-  overflow-x: auto; scrollbar-width: none;
-}
-.linguette::-webkit-scrollbar { display: none; }
-.linguetta {
+/* sotto il titolo una sola pillola in due parti (Luca 12/12): a sinistra la vista, che gira a ogni tocco; a destra i Filtri */
+.viste { display: flex; align-items: center; margin-top: 10px; }
+.pillola-vista {
   flex: none; display: flex; align-items: center;
-  height: 44px; border-radius: 22px;
-  border: 1px solid transparent;
+  height: 44px; border-radius: 22px; overflow: hidden; /* gli angoli li taglia la pillola: dentro, ogni punto è un tasto */
+  background: var(--velo-chiaro);
+  border: 1px solid var(--vetro-bordo);
 }
-.linguetta .lg-nome { height: 42px; padding: 0 14px; border-radius: 21px; font-size: 15px; font-weight: 520; color: var(--g3); white-space: nowrap; transition: color .15s; }
-.linguetta:not(.scelta) .lg-nome:active { color: var(--g1); }
-.linguetta.scelta { background: var(--velo-chiaro); border-color: var(--vetro-bordo); }
-.linguetta.scelta .lg-nome { color: var(--g1); font-weight: 600; padding-right: 10px; }
-.linguetta .divisore { width: 1px; height: 18px; background: var(--vetro-bordo); }
+.pv-nome { height: 42px; padding: 0 12px 0 16px; overflow: hidden; font-size: 15px; font-weight: 600; color: var(--g1); transition: background .15s; }
+.pillola-vista .btn-filtri { border-radius: 0; }
+.pv-nome:active { background: var(--scelto); }
+.pillola-vista .divisore { width: 1px; height: 18px; background: var(--vetro-bordo); }
+/* pillola che gira: le scritte stanno una sopra l'altra (larga quanto la più lunga, non salta); la vecchia sale, la nuova arriva da sotto */
+.pv-testi { display: grid; }
+.pv-testo { grid-area: 1 / 1; text-align: center; white-space: nowrap; opacity: 0; transform: translateY(85%); transition: transform .26s var(--curva), opacity .18s; }
+.pv-testo.vis { opacity: 1; transform: none; }
+.pv-testo.via { opacity: 0; transform: translateY(-85%); }
 .btn-filtri { position: relative; width: 44px; height: 42px; border-radius: 21px; display: grid; place-items: center; color: var(--g2); }
 .btn-filtri:active { background: var(--scelto); }
 .btn-filtri.attivi { color: var(--crema); }
@@ -191,6 +191,7 @@ body.compatte .titolo { flex: 0 1 auto; }
 
 .vuoto { padding: 56px var(--lato); text-align: center; color: var(--g3); font-size: 15px; }
 .vuoto b { display: block; margin-bottom: 4px; color: var(--g1); font-size: 17px; font-weight: 600; }
+.vuoto .testo-crema { display: block; margin: 6px auto 0; }
 
 /* sezioni non ancora fatte */
 .segnaposto {
@@ -370,12 +371,12 @@ body.compatte .titolo { flex: 0 1 auto; }
   transition: transform .2s var(--curva), opacity .15s;
 }
 .menu.su { transform: none; opacity: 1; }
-.menu .m-titolo { padding: 8px 10px 4px; font-size: 12.5px; font-weight: 600; color: var(--g3); }
 .menu button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: 15px; color: var(--g1); text-align: left; }
 .menu button:active { background: var(--scelto); }
 .menu button .icona { width: 20px; height: 20px; color: var(--g2); }
 .menu button .fine { margin-left: auto; color: var(--g1); }
 .menu hr { height: 1px; margin: 4px 6px; border: 0; background: var(--linea-forte); }
+.menu .pillola-mini { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px; display: flex; align-items: center; overflow: hidden; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); font-size: 14px; font-weight: 600; color: var(--g1); }
 .interruttore { position: relative; flex: none; margin-left: auto; width: 40px; height: 24px; border-radius: 12px; background: var(--g4); transition: background .2s; }
 .interruttore::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--g1); transition: transform .2s var(--curva); }
 .interruttore.si { background: var(--verde); }
