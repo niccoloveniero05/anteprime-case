@@ -370,6 +370,7 @@ body.compatte .titolo { flex: 0 1 auto; }
 .ff-nome small { font-size: 14px; color: var(--g3); }
 .ff-valore { max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 600; color: var(--crema); }
 .ff-av { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; border: 1px solid var(--linea-forte); color: var(--g2); }
+.ff-av.ff-tipo { border: 0; } /* il simbolo del tipo di lavoro senza riquadro, come nella riga «Tipo di lavoro» */
 .ff-n { flex: none; font-size: 13.5px; color: var(--g4); font-variant-numeric: tabular-nums; }
 .ff-spunta { flex: none; width: 20px; display: grid; place-items: center; color: var(--crema); opacity: 0; transition: opacity .15s; }
 .ff-opz.si .ff-spunta { opacity: 1; }

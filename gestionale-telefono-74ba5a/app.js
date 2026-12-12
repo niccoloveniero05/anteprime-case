@@ -429,7 +429,10 @@ function apriTask(t) {
    Si apre l'elenco dei filtri: Collaboratori / Dipendenti, Clienti, Tipo di lavoro, più «A chi tocca» con la pillola che
    gira. Toccandone uno il foglio si allarga quasi fino in cima con le sue scelte. La ricerca in alto cerca in tutti i
    filtri (dall'elenco) o solo in quello aperto. Ogni scelta vale subito: l'elenco dietro si aggiorna. */
-const TOCCA = [['noi', 'A noi'], ['cliente', 'Al cliente']];
+const TOCCA = [['noi', 'A Veniello'], ['cliente', 'Al cliente']]; // «A Veniello» al posto di «A noi» (Luca 12/12)
+// un simbolo per ogni tipo di lavoro (Luca 12/12); l'etichetta resta per la riga «Tipo di lavoro» senza filtro
+const ICONE_TIPO = { Sito: 'i-sito', Landing: 'i-landing', Social: 'i-social', 'Video IA': 'i-video-ia', 'Video reale': 'i-video', Google: 'i-google' };
+const iconaTipo = (x) => ICONE_TIPO[x] || 'i-tipo';
 const FILTRI = [
   { k: 'persone', nome: 'Collaboratori / Dipendenti', icona: 'i-team', cerca: 'Cerca una persona', tanti: 'persone' },
   { k: 'clienti', nome: 'Clienti', icona: 'i-valigetta', cerca: 'Cerca un cliente', tanti: 'clienti' },
@@ -460,7 +463,7 @@ function segnaTesto(nome, q) { // evidenzia il pezzo cercato (senza accenti gli 
   return i < 0 ? esc(nome) : `${esc(nome.slice(0, i))}<mark>${esc(nome.slice(i, i + q.length))}</mark>${esc(nome.slice(i + q.length))}`;
 }
 function sceltaHTML(k, s, q) {
-  const av = k === 'persone' ? `<span class="lettera">${s.v}</span>` : `<span class="ff-av">${ic(k === 'clienti' ? 'i-valigetta' : 'i-tipo', 15)}</span>`;
+  const av = k === 'persone' ? `<span class="lettera">${s.v}</span>` : k === 'clienti' ? `<span class="ff-av">${ic('i-valigetta', 15)}</span>` : `<span class="ff-av ff-tipo">${ic(iconaTipo(s.v), 20)}</span>`;
   return `<button type="button" class="ff-opz${s.si ? ' si' : ''}" data-cat="${k}" data-v="${esc(s.v)}" aria-pressed="${s.si}">${av}<span class="ff-nome">${segnaTesto(s.nome, q)}${k === 'persone' && s.v === IO ? '<small> · tu</small>' : ''}</span><span class="ff-n" title="Task aperte">${s.n}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`;
 }
 function sezioneScelte(k, q, dentro) {
@@ -490,7 +493,8 @@ function disegnaFiltri(f, soloCorpo) {
   else {
     const righe = FILTRI.map((x) => {
       const r = riassunto(x.k);
-      return `<button type="button" class="ff-riga" data-cat="${x.k}" aria-label="${esc(x.nome)}${r ? ': ' + esc(r) : ''}">${ic(x.icona)}<span class="ff-nome">${esc(x.nome)}</span>${r ? `<span class="ff-valore">${esc(r)}</span>` : ''}${ic('i-avanti', 18)}</button>`;
+      const icona = x.k === 'tipi' && S.filtri.tipi.length === 1 ? iconaTipo(S.filtri.tipi[0]) : x.icona; // un tipo scelto: il suo simbolo
+      return `<button type="button" class="ff-riga" data-cat="${x.k}" aria-label="${esc(x.nome)}${r ? ': ' + esc(r) : ''}">${ic(icona)}<span class="ff-nome">${esc(x.nome)}</span>${r ? `<span class="ff-valore">${esc(r)}</span>` : ''}${ic('i-avanti', 18)}</button>`;
     }).join('');
     corpo.innerHTML = `<div class="f-nome">Tutti i filtri</div><div class="riquadro ff-elenco">${righe}<button type="button" class="ff-riga ff-tocca" data-azione="tocca" aria-label="A chi tocca: ${nomeDi(TOCCA, S.filtri.tocca)}. Tocca per cambiare">${ic('i-passa')}<span class="ff-nome">A chi tocca</span><span class="pillola-mini">${testiPillola(TOCCA, S.filtri.tocca)}</span></button></div>`;
   }
@@ -535,7 +539,7 @@ function apriFiltri() {
       if (azione === 'chiudi' || azione === 'mostra') { chiudiFoglio(); return; }
       if (azione === 'indietro') { tornaAiFiltri(); return; }
       if (azione === 'togli') { S.filtri = filtriVuoti(); render(); disegnaFiltri(f, true); return; }
-      if (azione === 'tocca') { // pillola che gira: A noi ⇄ Al cliente
+      if (azione === 'tocca') { // pillola che gira: A Veniello ⇄ Al cliente
         S.filtri.tocca = altraDi(TOCCA, S.filtri.tocca)[0];
         giraPillola(b, S.filtri.tocca);
         b.setAttribute('aria-label', `A chi tocca: ${nomeDi(TOCCA, S.filtri.tocca)}. Tocca per cambiare`);
