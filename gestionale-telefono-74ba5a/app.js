@@ -557,7 +557,7 @@ function render() {
   aggiornaBarra();
   ridisegnaRoadmapAperta();
 }
-// la Roadmap aperta segue le task: completata, rimandata o rimessa da fare (anche con «Annulla»), si sposta subito
+// la Roadmap aperta segue le task: completata, riprogrammata o rimessa da fare (anche con «Annulla»), si sposta subito
 function ridisegnaRoadmapAperta() {
   const f = $('#foglio'), sw = f.querySelector('.sw-vista');
   if (f.hidden || !f.classList.contains('f-cliente') || sw?.dataset.scelta !== 'roadmap') return;
@@ -700,7 +700,7 @@ function rimanda(t, g) {
   t.g = g;
   if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio(); // aperta dalla Roadmap: si torna lì
   render();
-  avviso(`Rimandata a ${g === 1 ? 'domani' : g === finoALunedi() ? 'lunedì' : 'fra una settimana'}`, () => { t.g = prima; render(); });
+  avviso(`Riprogrammata a ${g === 1 ? 'domani' : g === finoALunedi() ? 'lunedì' : 'fra una settimana'}`, () => { t.g = prima; render(); });
 }
 
 /* ── 3 · la task aperta ─────────────────────────────────────────────────────── */
@@ -719,7 +719,7 @@ function apriTask(t) {
     ${sub}
     <div class="ft-azioni">
       <button type="button" class="pieno" data-azione="completa">${t.fatta ? 'Da rifare' : 'Completata'}</button>
-      <button type="button" class="quieto" data-azione="rimanda"${t.fatta ? ' disabled' : ''}>Rimanda</button>
+      <button type="button" class="quieto" data-azione="rimanda"${t.fatta ? ' disabled' : ''}>Riprogramma</button> <!-- «Riprogramma», non «Rimanda» (Luca 12/12) -->
     </div>
     <div class="ft-rimanda chips" hidden>
       <button type="button" class="chip" data-g="1">Domani</button>

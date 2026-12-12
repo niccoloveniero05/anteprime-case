@@ -56,7 +56,7 @@
     ['#foglio.f-task .ft-dettagli', '3d', 'I dettagli'],
     ['#foglio.f-task .ft-sub', '3e', 'Le subtask'],
     ['#foglio.f-task [data-azione="completa"]', '3f', 'Completata (o Da rifare, se è già completata)'],
-    ['#foglio.f-task [data-azione="rimanda"]', '3g', 'Rimanda: domani, lunedì, fra una settimana'],
+    ['#foglio.f-task [data-azione="rimanda"]', '3g', 'Riprogramma (prima «Rimanda», Luca 12/12): domani, lunedì, fra una settimana'],
 
     ['#menu-altro', '4', 'Il menu dei tre puntini'],
     ['#menu-altro .m-gruppo', '4a', 'Raggruppa per: un tocco cambia (Data ⇄ Cliente)'],
