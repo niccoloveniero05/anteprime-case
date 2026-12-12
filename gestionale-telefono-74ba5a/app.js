@@ -65,6 +65,28 @@ const SCHEDE = {
   10: { citta: 'Vinci', persone: ['B', 'L'], tocca: 'fine', contatto: -62, manca: 0, breve: ['Video della vendemmia consegnato a ottobre.'], servizi: [{ tipo: 'Video reale', nome: 'Video della vendemmia', stato: 'Consegnato' }] }
 };
 
+/* caselle dei clienti (Luca 12/12, scelta B su Figma): niente iniziale. Nella lista una sfumatura dei due colori principali
+   del logo, senza nero e bianco puri (se il logo ha un colore solo, due toni di quello: così due loghi simili hanno quadrati
+   diversi); nella scheda del cliente il logo, grande. Loghi e colori inventati come i clienti; Hotel e Pizzeria li ha scelti Luca. */
+const MARCHI = {
+  1: { colori: ['#A0BC27', '#12233B'], logo: '<rect width="20" height="20" rx="5" fill="#1F3B63"/><path d="M4 14L6.5 7L10 11L13.5 7L16 14Z" fill="#D4AF37"/>' },
+  2: { colori: ['#FF4638', '#8E1F1F'], logo: '<circle cx="10" cy="10" r="10" fill="#D32F2F"/><path d="M10 4L15 15H5Z" fill="#FFF3E0"/><circle cx="10" cy="11" r="1.2" fill="#D32F2F"/><circle cx="8" cy="13.2" r="1" fill="#D32F2F"/><circle cx="12" cy="13.4" r="1" fill="#D32F2F"/>' },
+  3: { colori: ['#F5A623', '#A8661A'], logo: '<circle cx="10" cy="10" r="10" fill="#F5A623"/><rect x="5.5" y="7" width="7" height="7" rx="1.5" fill="#1A1A1A"/><path d="M12.5 8.5h1.2a1.8 1.8 0 0 1 0 3.6h-1.2" stroke="#1A1A1A" stroke-width="1.4" fill="none"/>' },
+  4: { colori: ['#8BC34A', '#33691E'], logo: '<circle cx="10" cy="10" r="10" fill="#33691E"/><path d="M11 3L5.5 11H9.5L8.5 17L14.5 8.5H10.5Z" fill="#8BC34A"/>' },
+  5: { colori: ['#EC6A9C', '#F9C74F'], logo: '<rect width="20" height="20" rx="10" fill="#FFF0F5"/><g fill="#EC6A9C"><circle cx="10" cy="5.8" r="3"/><circle cx="14" cy="8.8" r="3"/><circle cx="12.5" cy="13.6" r="3"/><circle cx="7.5" cy="13.6" r="3"/><circle cx="6" cy="8.8" r="3"/></g><circle cx="10" cy="10.3" r="2" fill="#F9C74F"/>' },
+  6: { colori: ['#F57C00', '#546E7A'], logo: '<path d="M10 1L18 5.5V14.5L10 19L2 14.5V5.5Z" fill="#F57C00"/><rect x="5" y="8.8" width="10" height="2.4" rx="1.2" fill="#546E7A" transform="rotate(-35 10 10)"/>' },
+  7: { colori: ['#C62828', '#E0C9A6'], logo: '<rect width="20" height="20" rx="4" fill="#E0C9A6"/><path d="M13.5 6.5c-1-1.2-5.5-1.5-5.5 1.2 0 2.8 6 1.6 6 4.6 0 2.8-4.8 2.6-6.2 1.2" stroke="#C62828" stroke-width="2" fill="none" stroke-linecap="round"/>' },
+  8: { colori: ['#7EC8E3', '#F7A1C4'], logo: '<circle cx="10" cy="10" r="10" fill="#7EC8E3"/><circle cx="10" cy="8" r="3.6" fill="#F7A1C4"/><path d="M6.8 9.6L10 16.5L13.2 9.6Z" fill="#E8B77D"/>' },
+  9: { colori: ['#2B6CB0', '#4FD1C5'], logo: '<rect width="20" height="20" rx="5" fill="#2B6CB0"/><circle cx="6.5" cy="10.5" r="3" stroke="#4FD1C5" stroke-width="1.6" fill="none"/><circle cx="13.5" cy="10.5" r="3" stroke="#4FD1C5" stroke-width="1.6" fill="none"/><path d="M9.5 10.3h1" stroke="#4FD1C5" stroke-width="1.6"/>' },
+  10: { colori: ['#7C8B3A', '#C1693C'], logo: '<rect width="20" height="20" rx="10" fill="#F3E9D2"/><circle cx="13" cy="7.5" r="3" fill="#C1693C"/><path d="M1 15C5 9 10 9 19 14V20H1Z" fill="#7C8B3A"/>' }
+};
+const casellaCliente = (c, grande) => {
+  const m = MARCHI[c];
+  if (!m) return `<span class="av-cli${grande ? ' grande' : ''}">${esc((CLIENTI[c] || '?')[0])}</span>`;
+  return grande ? `<span class="av-cli grande logo" aria-hidden="true"><svg viewBox="0 0 20 20">${m.logo}</svg></span>`
+    : `<span class="av-cli colore" style="--c1:${m.colori[0]};--c2:${m.colori[1]}" aria-hidden="true"></span>`;
+};
+
 /* ── date ───────────────────────────────────────────────────────────────────── */
 const OGGI = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
 const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
@@ -256,7 +278,7 @@ function rigaClienteHTML(c) {
   const chi = S.vista.clienti === 'tutti' ? `<span class="chi-gruppo">${lettereHTML(s.persone, 'chi')}</span>` : '';
   const detto = `${nome}: ${tipi}, ${stato.toLowerCase()}${q.testo ? (q.ritardo ? '. In ritardo: ' : '. Prossima scadenza: ') + q.testo : ''}`;
   return `<div class="riga riga-cliente" data-cliente="${c}" role="button" tabindex="0" aria-label="${esc(detto)}">
-    <span class="cli-av-posto"><span class="av-cli">${esc(nome[0])}</span></span>
+    <span class="cli-av-posto">${casellaCliente(c)}</span>
     <div class="corpo">
       <div class="linea1"><span class="titolo">${esc(nome)}</span>${q.testo ? `<span class="quando${q.ritardo ? ' ritardo' : ''}">${q.testo}</span>` : ''}</div>
       <div class="sotto">${esc(tipi)} · ${esc(stato)}</div>
@@ -467,7 +489,7 @@ function apriCliente(c, vista = 'scheda') {
   const corpoDi = (v) => (v === 'roadmap' ? roadmapClienteHTML(c) : schedaClienteHTML(c));
   apriFoglio('cliente', `
     <div class="fc-sopra"><div class="sw-vista" role="tablist" aria-label="Vista di ${esc(nome)}" data-scelta="${vista}">${VISTE_CLIENTE.map(([k, n]) => `<button type="button" role="tab" data-vista="${k}" aria-selected="${k === vista}">${n}</button>`).join('')}</div></div>
-    <div class="fc-testa"><span class="av-cli grande">${esc(nome[0])}</span><div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc(s.citta)} · ultimo contatto ${contattoTesto(s.contatto)}</div></div></div>
+    <div class="fc-testa">${casellaCliente(c, true)}<div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc(s.citta)} · ultimo contatto ${contattoTesto(s.contatto)}</div></div></div>
     <div class="fc-corpo">${corpoDi(vista)}</div>`, (f) => {
     f.dataset.cliente = c;
     f.onclick = (e) => {

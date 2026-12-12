@@ -270,6 +270,11 @@ body.compatte .cli-av-posto { margin-top: 0; }
 /* ── 9 · scheda del cliente ─────────────────────────────────────────────────── */
 .fc-testa { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
 .av-cli.grande { flex: none; width: 52px; height: 52px; border-radius: 15px; font-size: 24px; }
+/* le caselle dei clienti (Luca 12/12, scelta B su Figma): nella lista la sfumatura dei due colori principali del logo, niente
+   iniziale; nella scheda del cliente il logo, grande, nel riquadro con solo il bordo */
+.av-cli.colore { background: linear-gradient(135deg, var(--c1), var(--c2)); }
+.av-cli.logo { background: none; }
+.av-cli.logo svg { width: 34px; height: 34px; display: block; }
 .fc-chi-e { min-width: 0; }
 .fc-testa .ft-titolo { margin: 0; }
 .fc-sotto { margin-top: 3px; font-size: 14px; color: var(--g3); }
