@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Anteprima · Gestionale da telefono, da zero</title>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stile.css?v=1212af">
+<link rel="stylesheet" href="stile.css?v=1212ag">
 </head>
 <body>
 <!-- Gestionale Veniello, anteprima «Telefono da zero» (Luca 12/12/2026, chat «VenS - gestionale - L»).
@@ -25,6 +25,8 @@
     <symbol id="i-clienti" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M16.5 4.9a4.6 4.6 0 0 1 0 6.2"/><path d="M19 2.9a8 8 0 0 1 0 10.2"/></symbol>
     <symbol id="i-conti" viewBox="0 0 24 24"><rect x="2.75" y="5.25" width="18.5" height="13.5" rx="2.5"/><path d="M2.75 9.75h18.5"/><path d="M6.5 14.75h3.5"/></symbol>
     <symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-entra" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-esce" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></symbol>
     <symbol id="i-lente" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.6 4.6"/></symbol>
     <symbol id="i-altro" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></g></symbol>
     <symbol id="i-filtri" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
@@ -82,7 +84,11 @@
     <button type="button" data-sez="clienti" aria-label="Clienti" title="Clienti"><svg class="icona" width="24" height="24" aria-hidden="true"><use href="#i-clienti"/></svg></button>
     <button type="button" data-sez="conti" aria-label="Conti" title="Conti"><svg class="icona" width="24" height="24" aria-hidden="true"><use href="#i-conti"/></svg></button>
   </div>
-  <button type="button" class="tondo" id="btn-nuova" aria-label="Nuova task" title="Nuova task"><svg class="icona" width="26" height="26" aria-hidden="true"><use href="#i-piu"/></svg></button>
+  <!-- il «+» cambia con la sezione (Luca 12/12): con più cose da aggiungere sopra salgono le pillole, come Google Keep -->
+  <div class="piu-posto">
+    <div class="aggiungi-menu" id="aggiungi-menu" role="menu" aria-label="Aggiungi" hidden></div>
+    <button type="button" class="tondo" id="btn-nuova" aria-label="Nuova task" title="Nuova task" aria-haspopup="menu" aria-expanded="false"><svg class="icona" width="26" height="26" aria-hidden="true"><use href="#i-piu"/></svg></button>
+  </div>
 </nav>
 
 <div class="velo" id="velo" hidden></div>
@@ -91,13 +97,13 @@
 <section class="cerca" id="cerca" role="dialog" aria-modal="true" aria-label="Cerca" hidden></section>
 <div class="avviso" id="avviso" role="status" aria-live="polite" hidden></div>
 
-<script src="app.js?v=1212af"></script>
+<script src="app.js?v=1212ag"></script>
 
 <!-- STRUMENTI DI PROVA: numeri verdi, righello e Ispeziona. Si tolgono nella versione vera (o con ?etichette=0).
      Il righello è sospeso (Luca 12/12: «la riga verde per ora non serve»): per riaccenderlo togliere «hidden». -->
 <div id="righello" hidden aria-hidden="true" style="position:fixed;left:0;right:0;top:50%;height:0;border-top:1px solid rgba(57,255,20,.8);z-index:2147483646;pointer-events:none"><span style="position:absolute;left:6px;top:3px;font:500 11px/1 ui-monospace,monospace;color:#39FF14;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap"></span></div>
 <script>(function(){var r=document.getElementById('righello');if(/[?&]etichette=0/.test(location.search)){r.remove();return}var t=r.firstChild,f=0;function m(){f=0;t.textContent=Math.round(scrollY+innerHeight/2)+' px'}addEventListener('scroll',function(){if(!f){f=1;requestAnimationFrame(m)}},{passive:true});addEventListener('resize',m);m()})();</script>
-<script src="prova-etichette.js?v=1212af"></script>
-<script src="prova-ispettore.js?v=1212af"></script>
+<script src="prova-etichette.js?v=1212ag"></script>
+<script src="prova-ispettore.js?v=1212ag"></script>
 </body>
 </html>

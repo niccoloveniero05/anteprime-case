@@ -456,6 +456,31 @@ button.rm-voce:active { background: var(--premuto); }
 }
 .tondo:active { transform: scale(.92); }
 .tondo .icona { stroke-width: 2; }
+/* il «+» cambia con la sezione (Luca 12/12): con più cose da aggiungere il menu come Google Keep, pillole chiare che salgono
+   dal tasto; il tasto diventa chiaro con la × (il + gira di 45°), la barra sale sopra il velo scuro e le sezioni si spengono */
+.piu-posto { position: relative; flex: none; }
+#btn-nuova { transition: transform .15s, background .2s, color .2s, border-color .2s; }
+#btn-nuova .icona { transition: transform .25s var(--curva); }
+body.aggiungi-aperto .barra { z-index: 42; }
+body.aggiungi-aperto .sezioni { opacity: .3; pointer-events: none; }
+.sezioni { transition: opacity .2s; }
+body.aggiungi-aperto #btn-nuova { background: var(--g1); color: var(--su-accento); border-color: transparent; }
+body.aggiungi-aperto #btn-nuova .icona { transform: rotate(45deg); }
+.aggiungi-menu { position: absolute; right: 0; bottom: calc(100% + 14px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.aggiungi-menu button {
+  display: flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 18px 0 14px; border-radius: 22px;
+  background: var(--g1); color: var(--su-accento); font-size: 15.5px; font-weight: 600; white-space: nowrap;
+  box-shadow: var(--ombra);
+  opacity: 0; transform: translateY(12px) scale(.9); transform-origin: right center;
+  transition: opacity .16s, transform .22s var(--curva), filter .15s;
+}
+.aggiungi-menu button .icona { width: 18px; height: 18px; stroke-width: 2; }
+.aggiungi-menu button:active { filter: brightness(.88); }
+body.aggiungi-aperto .aggiungi-menu { pointer-events: auto; }
+body.aggiungi-aperto .aggiungi-menu button { opacity: 1; transform: none; }
+body.aggiungi-aperto .aggiungi-menu button:nth-last-child(2) { transition-delay: 35ms; }
+body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay: 70ms; }
 
 /* ── fogli che salgono dal basso ────────────────────────────────────────────── */
 .velo { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .5); opacity: 0; transition: opacity .24s; }

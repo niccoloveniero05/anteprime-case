@@ -559,6 +559,7 @@ function disegnaSegnaposto() {
 }
 
 function aggiornaBarra() {
+  aggiornaPiu();
   document.querySelectorAll('#sezioni button').forEach((b) => {
     const si = b.dataset.sez === S.sez;
     b.classList.toggle('attiva', si);
@@ -612,6 +613,7 @@ addEventListener('popstate', () => {
   if (cima === 'foglio') chiudiFoglio(true);
   else if (cima === 'menu') chiudiMenu(true);
   else if (cima === 'cerca') chiudiCerca(true);
+  else if (cima === 'aggiungi') chiudiAggiungi(true);
 });
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -619,7 +621,7 @@ addEventListener('keydown', (e) => {
   if (cima === 'foglio' && dentroUnFiltro()) { e.preventDefault(); tornaAiFiltri(); return; }
   if (cima === 'foglio' && piuAperto()) { chiudiPiu(); return; }
   if (cima === 'foglio' && tornaAlCliente) { tornaAllaScheda(); return; }
-  if (cima === 'foglio') chiudiFoglio(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca();
+  if (cima === 'foglio') chiudiFoglio(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else if (cima === 'aggiungi') chiudiAggiungi();
 });
 
 /* ── foglio dal basso ───────────────────────────────────────────────────────── */
@@ -652,7 +654,7 @@ function chiudiFoglio(daIndietro) {
   dopo(280, () => { if (!strati.includes('foglio')) { f.hidden = true; f.innerHTML = ''; if (!strati.includes('menu')) v.hidden = true; } });
   const fn = alChiudere; alChiudere = null; fn && fn();
 }
-$('#velo').addEventListener('click', () => { if (strati[strati.length - 1] === 'menu') chiudiMenu(); else chiudiFoglio(); });
+$('#velo').addEventListener('click', () => { const cima = strati[strati.length - 1]; if (cima === 'aggiungi') chiudiAggiungi(); else if (cima === 'menu') chiudiMenu(); else chiudiFoglio(); });
 
 /* trascinare giù il foglio lo chiude (oltre 120 px, o 50 px se veloce) */
 (function trascina() {
@@ -1113,7 +1115,57 @@ $('#sezioni').addEventListener('click', (e) => {
   scrollTo(0, 0);
   renderMorbido();
 });
-$('#btn-nuova').addEventListener('click', () => apriNuova());
+/* ── il «+» in basso a destra cambia con la sezione (Luca 12/12) ──────────────
+   Una cosa sola da aggiungere: il tocco la apre subito. Più cose: il menu come Google Keep (come il tasto modifica della
+   scheda del cliente): pillole chiare che salgono dal tasto, la più usata vicino al tasto, il tasto diventa chiaro con la ×,
+   il resto si scurisce; Indietro o un tocco fuori lo chiudono. Per ora solo «Task» apre qualcosa: gli altri fogli
+   (appuntamento, cliente, servizio, spesa, entrata) arrivano nei prossimi giri. */
+const AGGIUNGI = { // [chiave, nome, icona]; la prima è la più usata
+  dafare: [['task', 'Task', 'i-dafare'], ['appuntamento', 'Appuntamento', 'i-orologio']],
+  clienti: [['cliente', 'Cliente', 'i-valigetta'], ['servizio', 'Servizio', 'i-tipo']],
+  novita: [['task', 'Task', 'i-dafare']],
+  conti: [['spesa', 'Spesa', 'i-esce'], ['entrata', 'Entrata', 'i-entra']]
+};
+const IN_ARRIVO = { appuntamento: 'Il nuovo appuntamento', cliente: 'Il nuovo cliente', servizio: 'Il nuovo servizio', spesa: 'La nuova spesa', entrata: 'La nuova entrata' };
+const aggiungiAperto = () => strati.includes('aggiungi');
+const vociAggiungi = () => AGGIUNGI[S.sez] || AGGIUNGI.dafare;
+function aggiornaPiu() { // il nome del tasto dice cosa fa, sezione per sezione
+  const voci = vociAggiungi(), b = $('#btn-nuova');
+  const nome = voci.length === 1 ? `Nuova ${voci[0][1].toLowerCase()}` : `Aggiungi: ${voci.map((v) => v[1]).join(', ')}`;
+  b.setAttribute('aria-label', nome); b.title = nome;
+  if (voci.length === 1) b.removeAttribute('aria-haspopup'); else b.setAttribute('aria-haspopup', 'menu');
+}
+function faiAggiungi(k) {
+  if (k === 'task') apriNuova(); else prossimamente(IN_ARRIVO[k] || 'Questa aggiunta');
+}
+function apriAggiungi() {
+  const voci = vociAggiungi();
+  if (voci.length === 1) { faiAggiungi(voci[0][0]); return; }
+  const m = $('#aggiungi-menu'), v = $('#velo');
+  m.innerHTML = [...voci].reverse().map(([k, nome, icona]) => `<button type="button" role="menuitem" data-aggiungi="${k}">${ic(icona, 18)}<span>${nome}</span></button>`).join('');
+  m.hidden = false; v.hidden = false; v.classList.remove('trasparente');
+  void m.offsetHeight;
+  document.body.classList.add('aggiungi-aperto'); v.classList.add('su');
+  $('#btn-nuova').setAttribute('aria-expanded', 'true');
+  navigator.vibrate?.(6);
+  apriStrato('aggiungi');
+}
+function chiudiAggiungi(daIndietro) {
+  if (!aggiungiAperto()) return;
+  chiudiStrato('aggiungi', daIndietro);
+  document.body.classList.remove('aggiungi-aperto');
+  $('#btn-nuova').setAttribute('aria-expanded', 'false');
+  const v = $('#velo');
+  if (!strati.includes('foglio') && !strati.includes('menu')) v.classList.remove('su');
+  dopo(220, () => { if (!aggiungiAperto()) { $('#aggiungi-menu').hidden = true; if (!strati.includes('foglio') && !strati.includes('menu')) v.hidden = true; } });
+}
+$('#aggiungi-menu').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-aggiungi]'); if (!b) return;
+  const k = b.dataset.aggiungi;
+  chiudiAggiungi();
+  dopo(140, () => faiAggiungi(k)); // prima si chiude il menu (anche nella cronologia), poi si apre il foglio
+});
+$('#btn-nuova').addEventListener('click', () => (aggiungiAperto() ? chiudiAggiungi() : apriAggiungi()));
 $('#btn-cerca').addEventListener('click', apriCerca);
 $('#btn-altro').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenu()));
 
