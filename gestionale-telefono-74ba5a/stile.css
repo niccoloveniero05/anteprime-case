@@ -27,7 +27,7 @@
   --claude: #ff6a14;         /* solo: l'ha fatto Claude */
   --allarme: #ff4f63;        /* numerino rosso */
   --rosso-tenue: #F28B82;    /* ritardi */
-  --rosso-segno: #ED6B5A;    /* l'anello delle task in ritardo nella Roadmap (Luca 12/12, su Figma) */
+  --rosso-segno: #DD4741;    /* l'anello delle task in ritardo nella Roadmap (Luca 12/12, su Figma; prima #ED6B5A) */
   --giallo: #f1cb73;         /* tocca al cliente */
   --verde: #8ed6a3;          /* completata */
   --vetro: rgba(30, 30, 28, .74);
