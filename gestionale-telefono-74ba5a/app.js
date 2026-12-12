@@ -409,7 +409,7 @@ function roadmapClienteHTML(c) {
   const fatto = voci.filter((v) => v.fatto).sort((a, b) => b.g - a.g);
   const voce = (v) => {
     const q = v.fatto ? { testo: dataPassata(v.g), ritardo: false } : v.g == null ? { testo: 'senza data', ritardo: false } : quando({ g: v.g, ora: v.ora });
-    const segno = v.fatto ? `<span class="rm-segno fatto">${ic('i-spunta', 12)}</span>`
+    const segno = v.fatto ? `<span class="rm-segno fatto">${ic('i-spunta', 22)}</span>`
       : v.icona ? `<span class="rm-segno tappa">${ic(v.icona, 22)}</span>`
       : `<span class="rm-segno${v.classe ? ' ' + v.classe : ''}"></span>`;
     const dentro = `${segno}<span class="rm-testo"><span class="rm-data">${q.testo}</span><b>${esc(v.titolo)}</b><small>${esc(v.cosa)}</small></span>`;

@@ -27,6 +27,7 @@
   --claude: #ff6a14;         /* solo: l'ha fatto Claude */
   --allarme: #ff4f63;        /* numerino rosso */
   --rosso-tenue: #F28B82;    /* ritardi */
+  --rosso-segno: #ED6B5A;    /* l'anello delle task in ritardo nella Roadmap (Luca 12/12, su Figma) */
   --giallo: #f1cb73;         /* tocca al cliente */
   --verde: #8ed6a3;          /* completata */
   --vetro: rgba(30, 30, 28, .74);
@@ -348,10 +349,11 @@ button.rm-voce:active { background: var(--premuto); }
 .rm-segno { flex: none; width: 22px; height: 22px; margin-top: -2px; border-radius: 50%; border: 1.75px solid var(--g3); display: grid; place-items: center; }
 .rm-segno.claude { box-shadow: inset 0 0 0 1.5px var(--claude); }
 .rm-segno.cliente { border-style: dashed; border-color: var(--giallo); }
-.rm-voce.ritardo .rm-segno { border-color: var(--rosso-tenue); }
+.rm-voce.ritardo .rm-segno { border-color: var(--rosso-segno); }
 .rm-segno.tappa { border: 0; border-radius: 0; color: var(--g2); }
-.rm-segno.fatto { background: var(--verde); border-color: var(--verde); }
-.rm-segno.fatto .icona { stroke-width: 2.6; color: var(--sfondo); }
+/* fatto: la spunta verde da sola, al posto del pallino (Luca 12/12) */
+.rm-segno.fatto { border: 0; }
+.rm-segno.fatto .icona { stroke-width: 2.2; color: var(--verde); }
 .rm-testo { min-width: 0; display: flex; flex-direction: column; }
 .rm-data { font-size: 13px; line-height: 18px; color: var(--g3); }
 .rm-voce.ritardo .rm-data { color: var(--rosso-tenue); }
