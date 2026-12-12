@@ -973,7 +973,7 @@ function apriNuova(da = {}) {
       scheda.querySelector('.nv-elenco').innerHTML = voci.length ? voci.map((x) => x.html).join('') : '<p class="nv-vuoto">Nessun risultato.</p>';
     };
     const schedaScadenza = () => {
-      const veloci = [[0, 'Oggi'], [1, 'Domani'], [finoALunedi(), 'Lunedì'], [7, 'Fra una settimana']];
+      const veloci = [[0, 'Oggi'], [1, 'Domani'], [finoALunedi(), 'Lunedì']]; // «Fra una settimana» tolto (Luca 12/12): per i giorni più in là c'è il calendario
       let html = veloci.map(([g, n]) => voceHTML(g, ic(g < 2 ? 'i-orologio' : 'i-calendario', 20), n, bozza.g === g, giornoBreve(giorno(g)))).join('') +
         voceHTML('', ic('i-nessuna', 20), 'Senza scadenza', bozza.g == null);
       const y = mese.getFullYear(), m = mese.getMonth(), primo = (new Date(y, m, 1).getDay() + 6) % 7, nGiorni = new Date(y, m + 1, 0).getDate();
