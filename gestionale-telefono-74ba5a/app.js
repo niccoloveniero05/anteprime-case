@@ -233,11 +233,11 @@ function gruppoHTML(g) {
 }
 
 /* ── 8 · Clienti (Luca 12/12: «facciamo clienti») ──────────────────────────────
-   Tutti i clienti in tre gruppi: Tocca a Veniello · Tocca al cliente · Finiti (chiuso). La riga è quella di Da fare:
+   Tutti i clienti in tre gruppi: Tocca a Veniello · Tocca al cliente · Completati (chiuso). La riga è quella di Da fare:
    l'iniziale del cliente (quadrata: le persone sono tonde), il nome, al massimo due cose (tipi di lavoro · stato, regola di
    Luca del 05/12), a destra la prossima scadenza (rossa se passata, scelta di Luca del 06/12), le lettere di chi lo segue
    solo in «Tutti». Niente task ripetute: nella scheda c'è solo quante sono, e il tocco porta a Da fare. */
-const GRUPPI_CLIENTI = [['noi', 'Tocca a Veniello'], ['cliente', 'Tocca al cliente'], ['fine', 'Finiti']];
+const GRUPPI_CLIENTI = [['noi', 'Tocca a Veniello'], ['cliente', 'Tocca al cliente'], ['fine', 'Completati']]; // «Completati» e non «Finiti» (Luca 12/12): dentro solo lavori consegnati
 const taskDelTeam = (c) => TASK.filter((t) => t.cliente === c && !t.fatta && t.chi !== 'C');
 // la prossima scadenza di chi deve muoversi: le nostre task, o quelle del cliente se tocca a lui
 function scadenzaDi(c) {

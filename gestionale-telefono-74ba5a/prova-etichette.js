@@ -84,7 +84,7 @@
     ['#cerca .cerca-campo', '7a', 'Il campo'],
     ['#cerca .cerca-risultati', '7b', 'I risultati: task e clienti (tocco su un cliente = la sua scheda)'],
 
-    ['#lista .gruppo[data-gruppo^="cl-"] .gruppo-testa', '8', 'Clienti in tre gruppi: Tocca a Veniello · Tocca al cliente · Finiti (chiuso)'],
+    ['#lista .gruppo[data-gruppo^="cl-"] .gruppo-testa', '8', 'Clienti in tre gruppi: Tocca a Veniello · Tocca al cliente · Completati (chiuso)'],
     ['#lista .riga-cliente', '8a', 'Un cliente: nome, tipi di lavoro · stato; a destra la prossima scadenza (rossa se passata); tocco = scheda'],
     ['#lista .riga-cliente .av-cli', '8b', 'L’iniziale del cliente: quadrata, le persone sono tonde'],
     ['#lista .riga-cliente .chi-gruppo', '8c', 'Chi lo segue (solo in «Tutti»)'],
