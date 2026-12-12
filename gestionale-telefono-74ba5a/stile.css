@@ -342,18 +342,19 @@ button.fc-riga:active { background: var(--scelto); }
 .fc-corpo.entra { animation: fc-entra .24s var(--curva); }
 @keyframes fc-entra { from { opacity: 0; transform: translateY(6px); } }
 .fc-corpo > .f-nome:first-child { margin-top: 4px; }
-/* la Roadmap: il segno a sinistra sta sulla riga della data */
+/* la Roadmap: il segno a sinistra sta sulla riga della data. Segni più piccoli (Luca 12/12, su Figma): le misure sono
+   quelle di Figma, ogni segno di 12 px dentro un posto fisso di 18, così il testo non si sposta */
 .rm-elenco { display: flex; flex-direction: column; }
 .rm-voce { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 8px 4px; border-radius: 10px; text-align: left; }
 button.rm-voce:active { background: var(--premuto); }
-.rm-segno { flex: none; width: 22px; height: 22px; margin-top: -2px; border-radius: 50%; border: 1.75px solid var(--g3); display: grid; place-items: center; }
+.rm-segno { flex: none; width: 12px; height: 12px; margin: 3px; border-radius: 50%; border: 1.5px solid var(--g3); display: grid; place-items: center; }
 .rm-segno.claude { box-shadow: inset 0 0 0 1.5px var(--claude); }
 .rm-segno.cliente { border-style: dashed; border-color: var(--giallo); }
 .rm-voce.ritardo .rm-segno { border-color: var(--rosso-segno); }
-.rm-segno.tappa { border: 0; border-radius: 0; color: var(--g2); }
-/* fatto: la spunta verde da sola, al posto del pallino (Luca 12/12) */
-.rm-segno.fatto { border: 0; }
-.rm-segno.fatto .icona { stroke-width: 2.2; color: var(--verde); }
+/* rombo, orologio e doppia spunta: disegni da 18 senza bordo */
+.rm-segno.tappa, .rm-segno.fatto { width: 18px; height: 18px; margin: 0; border: 0; border-radius: 0; }
+.rm-segno.tappa { color: var(--g2); }
+/* fatto: la doppia spunta di Luca (12/12, su Figma), due verdi sfalsati, al posto del pallino */
 .rm-testo { min-width: 0; display: flex; flex-direction: column; }
 .rm-data { font-size: 13px; line-height: 18px; color: var(--g3); }
 .rm-voce.ritardo .rm-data { color: var(--rosso-tenue); }
