@@ -280,7 +280,54 @@ button.fc-riga:active { background: var(--scelto); }
 .fc-stato.fine { color: var(--g4); }
 .fc-stato.ritardo { color: var(--rosso-tenue); }
 .fc-lettere { flex: none; display: flex; gap: 6px; }
-.fc-collegamenti { margin-top: 14px; }
+/* in fondo Sito e Drive a sinistra, il tasto «modifica» a destra: il pannello sale un po' per fargli posto (Luca 12/12) */
+.fc-piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.fc-piu { position: relative; z-index: 2; flex: none; }
+/* il tasto: quadrato con la matita (come Linear); aperto diventa un cerchio chiaro con la × (come Google Keep) */
+.fc-piu-btn { transition: transform .15s, background .2s, color .2s; }
+.foglio.piu-aperto .fc-piu-btn { background: var(--g1); color: var(--su-accento); border-color: transparent; }
+.fc-piu-icone { display: grid; }
+.fc-piu-icone .icona { grid-area: 1 / 1; transition: opacity .18s, transform .25s var(--curva); }
+.fc-piu-icone .icona:last-child { opacity: 0; transform: rotate(-90deg) scale(.6); }
+.foglio.piu-aperto .fc-piu-icone .icona:first-child { opacity: 0; transform: rotate(90deg) scale(.6); }
+.foglio.piu-aperto .fc-piu-icone .icona:last-child { opacity: 1; transform: none; }
+/* il menu come Google Keep: pillole chiare con icona e nome, una sopra l'altra, salgono una dopo l'altra dal tasto */
+.fc-piu-menu { position: absolute; right: 0; bottom: calc(100% + 12px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.fc-piu-menu button {
+  display: flex; align-items: center; gap: 8px;
+  height: 42px; padding: 0 18px 0 14px; border-radius: 21px;
+  background: var(--g1); color: var(--su-accento); font-size: 15.5px; font-weight: 600; white-space: nowrap;
+  box-shadow: var(--ombra);
+  opacity: 0; transform: translateY(12px) scale(.9); transform-origin: right center;
+  transition: opacity .16s, transform .22s var(--curva), filter .15s;
+}
+.fc-piu-menu button .icona { width: 18px; height: 18px; stroke-width: 2; }
+.fc-piu-menu button:active { filter: brightness(.88); }
+.foglio.piu-aperto .fc-piu-menu { pointer-events: auto; }
+.foglio.piu-aperto .fc-piu-menu button { opacity: 1; transform: none; }
+.foglio.piu-aperto .fc-piu-menu button:nth-last-child(2) { transition-delay: 35ms; }
+.foglio.piu-aperto .fc-piu-menu button:nth-last-child(3) { transition-delay: 70ms; }
+/* le note del cliente: un riquadro di testo, il tocco apre la modifica */
+.fc-note { display: block; width: 100%; padding: 12px 14px; font-size: 15px; line-height: 1.45; color: var(--g1); text-align: left; white-space: pre-wrap; }
+.fc-note:active { background: var(--scelto); }
+/* le modifiche aperte dal tasto: testata con ‹ e titolo, poi l'elenco */
+.fm-testa { display: flex; align-items: center; gap: 6px; margin: 4px 0 12px; }
+.fm-testa .f-titolo { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm-note { display: block; width: 100%; min-height: 150px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--linea-forte); background: var(--carta2); color: var(--g1); font: inherit; font-size: 16px; line-height: 1.45; resize: vertical; outline: 0; }
+.fm-note:focus { border-color: var(--g4); }
+.fm-note::placeholder { color: var(--g4); }
+.fm-servizio + .fm-servizio { border-top: 1px solid var(--linea); }
+.fm-riga { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 10px 0 14px; font-size: 15.5px; color: var(--g1); }
+.fm-riga > .icona { flex: none; color: var(--g2); }
+.fm-stato { flex: none; height: 32px; padding: 0 10px; font-size: 13.5px; }
+.fm-scelte { padding: 0 14px 12px; }
+.fm-scelte .chip { height: 34px; font-size: 13.5px; }
+.fm-tipi { margin-bottom: 10px; }
+.fm-nome { border-bottom: 1px solid var(--linea); }
+.foglio.f-modifica .f-nome { margin-top: 18px; }
+/* con il menu aperto il resto della scheda si scurisce */
+.foglio.f-cliente::after { content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(12, 12, 12, .72); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.foglio.f-cliente.piu-aperto::after { opacity: 1; }
 
 /* ── 2 · barra in basso: capsula delle sezioni + tasto fisso a destra ─────── */
 .barra {

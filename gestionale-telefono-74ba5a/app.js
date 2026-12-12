@@ -53,7 +53,7 @@ const NOVITA = [ // mia = riguarda Luca (le sue task o i suoi clienti)
 /* schede dei clienti (dati inventati). tocca = a chi tocca la prossima mossa: 'noi' (Veniello), 'cliente', 'fine' (lavori
    finiti); contatto = giorni dall'ultimo messaggio; breve = il riassunto di Claude dal gruppo WhatsApp; manca = euro da incassare. */
 const SCHEDE = {
-  1: { citta: 'Montecatini Terme', persone: ['L', 'N'], tocca: 'noi', contatto: -1, manca: 900, breve: ['Aspettano la v3 del sito con il modulo per prenotare.', 'Il report di dicembre lo vogliono entro il 24.'], servizi: [{ tipo: 'Sito', nome: 'Sito con prenotazioni', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Report e post ogni mese', stato: 'Abbonamento' }] },
+  1: { citta: 'Montecatini Terme', persone: ['L', 'N'], tocca: 'noi', contatto: -1, manca: 900, note: 'Per le foto e i testi si parla con la reception; per i pagamenti con il titolare. Le foto nuove delle camere arrivano a gennaio.', breve: ['Aspettano la v3 del sito con il modulo per prenotare.', 'Il report di dicembre lo vogliono entro il 24.'], servizi: [{ tipo: 'Sito', nome: 'Sito con prenotazioni', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Report e post ogni mese', stato: 'Abbonamento' }] },
   2: { citta: 'Pescia', persone: ['L', 'N'], tocca: 'noi', contatto: 0, manca: 0, breve: ['Oggi mandano le foto dei piatti nuovi.', 'Il menu va sul sito appena arrivano i prezzi.'], servizi: [{ tipo: 'Social', nome: 'Carosello di gennaio', stato: 'In lavorazione' }, { tipo: 'Sito', nome: 'Menu sul sito', stato: 'In lavorazione' }, { tipo: 'Google', nome: 'Scheda Google', stato: 'In lavorazione' }] },
   3: { citta: 'Montecatini Terme', persone: ['L', 'N', 'E'], tocca: 'noi', contatto: -2, manca: 350, breve: ['Reel di Natale di 30 secondi: la prima versione esce oggi.', 'Elia passa a fare le foto del locale giovedì.'], servizi: [{ tipo: 'Video IA', nome: 'Reel di Natale', stato: 'In lavorazione' }, { tipo: 'Social', nome: 'Foto del locale', stato: 'In lavorazione' }] },
   4: { citta: 'Monsummano Terme', persone: ['L', 'B'], tocca: 'cliente', contatto: -5, manca: 600, breve: ['Devono scegliere la musica dello spot.', 'Riprese di mattina, con la sala vuota: il giorno è da fissare.'], servizi: [{ tipo: 'Video reale', nome: 'Spot con riprese', stato: 'In attesa del cliente' }] },
@@ -277,6 +277,104 @@ function disegnaClienti() {
   }).join('');
 }
 
+/* il tasto «modifica» della scheda del cliente (Luca 12/12): il simbolo di Linear (quadrato con la matita) e il menu di
+   Google Keep (video di Luca): un tocco scurisce tutto, il tasto diventa ×, sopra salgono le pillole con icona e nome.
+   Si sceglie cosa modificare: note, servizi, chi lo segue (Luca). Le note, le più usate, vicino al tasto. */
+const MODIFICA_CLIENTE = [['persone', 'Chi lo segue', 'i-team'], ['servizi', 'Servizi', 'i-valigetta'], ['note', 'Note', 'i-matita']];
+const STATI_SERVIZIO = ['Preventivo da mandare', 'In lavorazione', 'In attesa del cliente', 'Abbonamento', 'Consegnato'];
+let tornaAlCliente = null; // aperta una modifica dalla scheda: Indietro e «Fatto» riportano alla scheda
+// a chi tocca si legge dai servizi: tutti consegnati = finito; il principale in attesa del cliente = tocca a lui
+function aggiornaTocca(c) {
+  const sv = SCHEDE[c].servizi;
+  SCHEDE[c].tocca = sv.every((x) => x.stato === 'Consegnato') ? 'fine' : sv[0]?.stato === 'In attesa del cliente' ? 'cliente' : 'noi';
+}
+function apriModifica(c, titolo, html, poi) {
+  apriFoglio('modifica', `<div class="fm-testa"><button type="button" class="ff-indietro" data-azione="torna" aria-label="Torna alla scheda di ${esc(CLIENTI[c])}" title="Indietro">${ic('i-indietro', 20)}</button><h2 class="f-titolo">${titolo}</h2></div>${html}`, poi);
+  tornaAlCliente = () => apriCliente(c);
+}
+function tornaAllaScheda() { const f = tornaAlCliente; tornaAlCliente = null; f && f(); }
+
+// Note: un testo libero sul cliente (niente telefoni, email o dati personali, regola del gestionale)
+function modificaNote(c) {
+  apriModifica(c, `Note · ${esc(CLIENTI[c])}`, `
+    <textarea class="fm-note" rows="6" placeholder="Cosa sapere di questo cliente" aria-label="Note">${esc(SCHEDE[c].note || '')}</textarea>
+    <p class="ff-nota">Niente telefoni, email o dati personali.</p>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva">Salva</button></div>`, (f) => {
+    const t = f.querySelector('.fm-note'); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+    f.onclick = (e) => {
+      const a = e.target.closest('button')?.dataset.azione;
+      if (a === 'torna') tornaAllaScheda();
+      else if (a === 'salva') { SCHEDE[c].note = t.value.trim(); tornaAllaScheda(); avviso('Note salvate'); }
+    };
+  });
+}
+
+// Chi lo segue: un tocco mette o toglie una persona (vale subito), almeno una resta
+function modificaPersone(c) {
+  const righe = () => [IO, ...Object.keys(PERSONE).filter((x) => x !== IO && x !== 'C')].map((p) => {
+    const si = SCHEDE[c].persone.includes(p);
+    return `<button type="button" class="ff-opz${si ? ' si' : ''}" data-p="${p}" aria-pressed="${si}"><span class="lettera" data-p="${p}">${p}</span><span class="ff-nome">${esc(PERSONE[p])}${p === IO ? '<small> · tu</small>' : ''}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`;
+  }).join('');
+  apriModifica(c, `Chi segue ${esc(CLIENTI[c])}`, `<div class="riquadro fm-elenco">${righe()}</div><div class="f-piede"><span></span><button type="button" class="pieno" data-azione="torna">Fatto</button></div>`, (f) => {
+    f.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.azione === 'torna') { tornaAllaScheda(); return; }
+      const p = b.dataset.p; if (!p || b.classList.contains('lettera')) return;
+      const l = SCHEDE[c].persone;
+      if (l.includes(p)) { if (l.length === 1) { avviso('Almeno una persona deve seguirlo'); return; } l.splice(l.indexOf(p), 1); } else l.push(p);
+      navigator.vibrate?.(6); render();
+      f.querySelector('.fm-elenco').innerHTML = righe();
+    };
+  });
+}
+
+// Servizi: cambiare lo stato (tocco sullo stato = le scelte sotto) e aggiungerne uno (tipo + nome)
+function modificaServizi(c) {
+  let aperto = null; // il servizio con le scelte dello stato aperte
+  const corpo = () => SCHEDE[c].servizi.map((x, i) => `<div class="fm-servizio">
+      <div class="fm-riga">${ic(iconaTipo(x.tipo))}<span class="ff-nome">${esc(x.nome)}</span><button type="button" class="chip fm-stato" data-stato="${i}" aria-expanded="${aperto === i}">${esc(x.stato)}</button></div>
+      ${aperto === i ? `<div class="chips fm-scelte">${STATI_SERVIZIO.map((st) => `<button type="button" class="chip${st === x.stato ? ' si' : ''}" data-i="${i}" data-nuovo="${esc(st)}">${esc(st)}</button>`).join('')}</div>` : ''}
+    </div>`).join('');
+  apriModifica(c, `Servizi · ${esc(CLIENTI[c])}`, `
+    <div class="riquadro fm-elenco">${corpo()}</div>
+    <div class="f-nome">Aggiungi un servizio</div>
+    <div class="chips fm-tipi">${TIPI.map((x) => `<button type="button" class="chip" data-tipo="${esc(x)}">${ic(iconaTipo(x), 18)}${esc(x)}</button>`).join('')}</div>
+    <input class="nv-dettagli fm-nome" placeholder="Nome del servizio (es. Sito con prenotazioni)" aria-label="Nome del servizio" autocomplete="off">
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="aggiungi" disabled>Aggiungi</button><button type="button" class="pieno" data-azione="torna">Fatto</button></div>`, (f) => {
+    let tipo = null;
+    const nomeIn = f.querySelector('.fm-nome'), aggiungi = f.querySelector('[data-azione="aggiungi"]');
+    const puoi = () => { aggiungi.disabled = !(tipo && nomeIn.value.trim()); };
+    nomeIn.addEventListener('input', puoi);
+    f.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const a = b.dataset.azione;
+      if (a === 'torna') { tornaAllaScheda(); return; }
+      if (a === 'aggiungi') {
+        SCHEDE[c].servizi.push({ tipo, nome: nomeIn.value.trim(), stato: 'Preventivo da mandare' });
+        aggiornaTocca(c); render(); tornaAllaScheda(); avviso('Servizio aggiunto'); return;
+      }
+      if (b.dataset.stato) { const i = Number(b.dataset.stato); aperto = aperto === i ? null : i; f.querySelector('.fm-elenco').innerHTML = corpo(); return; }
+      if (b.dataset.nuovo) {
+        SCHEDE[c].servizi[Number(b.dataset.i)].stato = b.dataset.nuovo; aperto = null;
+        aggiornaTocca(c); render(); navigator.vibrate?.(6);
+        f.querySelector('.fm-elenco').innerHTML = corpo(); return;
+      }
+      if (b.dataset.tipo) {
+        tipo = tipo === b.dataset.tipo ? null : b.dataset.tipo;
+        f.querySelectorAll('.fm-tipi .chip').forEach((x) => x.classList.toggle('si', x.dataset.tipo === tipo));
+        puoi();
+      }
+    };
+  });
+}
+const piuAperto = () => $('#foglio').classList.contains('piu-aperto');
+function chiudiPiu() {
+  const f = $('#foglio');
+  f.classList.remove('piu-aperto');
+  f.querySelector('.fc-piu-btn')?.setAttribute('aria-expanded', 'false');
+  f.querySelectorAll('.fc-piu-menu button').forEach((x) => { x.tabIndex = -1; });
+}
+
 /* ── 9 · scheda del cliente (foglio dal basso, come la task aperta) ─────────────
    In cima chi è e l'ultimo contatto, poi «In breve» scritto da Claude; sotto i servizi e i riassunti che portano altrove:
    Da fare (quante task, il tocco apre Da fare con il filtro di questo cliente), Conti, chi lo segue; in fondo Sito e Drive. */
@@ -289,6 +387,7 @@ function apriCliente(c) {
   apriFoglio('cliente', `
     <div class="fc-testa"><span class="av-cli grande">${esc(nome[0])}</span><div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc(s.citta)} · ultimo contatto ${contattoTesto(s.contatto)}</div></div></div>
     <div class="riquadro fc-claude"><div class="fc-claude-testa">In breve · scritto da Claude stamattina</div><ul>${s.breve.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>
+    ${s.note ? `<div class="f-nome">Note</div><button type="button" class="riquadro fc-note" data-modifica="note" aria-label="Note: ${esc(s.note)}. Tocca per modificare">${esc(s.note)}</button>` : ''}
     <div class="f-nome">Servizi · ${s.servizi.length}</div>
     <div class="riquadro fc-servizi">${s.servizi.map((x, i) => riga(`data-servizio="${i}"`, iconaTipo(x.tipo), esc(x.nome), esc(x.stato), classeStato(x))).join('')}</div>
     <div class="riquadro fc-altro">
@@ -296,11 +395,31 @@ function apriCliente(c) {
       ${riga('data-azione="conti"', 'i-conti', 'Conti', s.manca ? `mancano ${euro(s.manca)}` : 'tutto pagato')}
       <div class="fc-riga fc-persone">${ic('i-team')}<span class="ff-nome">Lo seguono</span><span class="fc-lettere">${lettereHTML(s.persone, 'lettera')}</span></div>
     </div>
-    <div class="chips fc-collegamenti"><button type="button" class="chip" data-azione="link">Sito ↗</button><button type="button" class="chip" data-azione="link">Drive ↗</button></div>`, (f) => {
+    <div class="fc-piede">
+      <div class="chips fc-collegamenti"><button type="button" class="chip" data-azione="link">Sito ↗</button><button type="button" class="chip" data-azione="link">Drive ↗</button></div>
+      <div class="fc-piu">
+        <div class="fc-piu-menu" role="menu" aria-label="Modifica ${esc(nome)}">${MODIFICA_CLIENTE.map(([k, nomeV, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nomeV}</span></button>`).join('')}</div>
+        <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica ${esc(nome)}" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 24)}${ic('i-chiudi', 24)}</span></button>
+      </div>
+    </div>`, (f) => {
     f.onclick = (e) => {
+      // con il menu aperto, un tocco fuori lo chiude e basta
+      if (f.classList.contains('piu-aperto') && !e.target.closest('.fc-piu')) { chiudiPiu(); return; }
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.modifica) { // cosa modificare: note, servizi, chi lo segue
+        const k = b.dataset.modifica; chiudiPiu();
+        if (k === 'note') modificaNote(c); else if (k === 'servizi') modificaServizi(c); else modificaPersone(c);
+        return;
+      }
       if (b.dataset.servizio) { prossimamente('La scheda del servizio'); return; }
       const a = b.dataset.azione;
+      if (a === 'piu') { // come Google Keep: il tasto diventa × e sopra salgono le pillole
+        const si = !f.classList.contains('piu-aperto');
+        f.classList.toggle('piu-aperto', si); b.setAttribute('aria-expanded', si);
+        f.querySelectorAll('.fc-piu-menu button').forEach((x) => { x.tabIndex = si ? 0 : -1; });
+        navigator.vibrate?.(6);
+        return;
+      }
       if (a === 'dafare') { // Da fare con il filtro di questo cliente, in «Tutte»: si vedono anche le task degli altri
         S.filtri = filtriVuoti(); S.filtri.clienti = [c]; S.vista.dafare = 'tutte'; S.sez = 'dafare';
         chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
@@ -369,6 +488,9 @@ addEventListener('popstate', () => {
   const cima = strati[strati.length - 1];
   // dentro un filtro (o con una ricerca) Indietro torna all'elenco dei filtri, e il foglio resta aperto
   if (cima === 'foglio' && dentroUnFiltro()) { history.pushState({ strato: 'foglio' }, ''); tornaAiFiltri(); return; }
+  // con il menu del tasto modifica aperto, Indietro chiude solo il menu; dentro una modifica, torna alla scheda del cliente
+  if (cima === 'foglio' && piuAperto()) { history.pushState({ strato: 'foglio' }, ''); chiudiPiu(); return; }
+  if (cima === 'foglio' && tornaAlCliente) { history.pushState({ strato: 'foglio' }, ''); tornaAllaScheda(); return; }
   if (cima === 'foglio') chiudiFoglio(true);
   else if (cima === 'menu') chiudiMenu(true);
   else if (cima === 'cerca') chiudiCerca(true);
@@ -377,6 +499,8 @@ addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   const cima = strati[strati.length - 1];
   if (cima === 'foglio' && dentroUnFiltro()) { e.preventDefault(); tornaAiFiltri(); return; }
+  if (cima === 'foglio' && piuAperto()) { chiudiPiu(); return; }
+  if (cima === 'foglio' && tornaAlCliente) { tornaAllaScheda(); return; }
   if (cima === 'foglio') chiudiFoglio(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca();
 });
 
@@ -385,6 +509,7 @@ let alChiudere = null;
 function apriFoglio(tipo, html, poi) {
   const f = $('#foglio'), v = $('#velo');
   const giaAperto = strati.includes('foglio');
+  tornaAlCliente = null; // un foglio nuovo: se è una modifica della scheda del cliente, apriModifica lo rimette
   f.className = `foglio f-${tipo}${giaAperto ? ' su' : ''}`;
   f.style.bottom = ''; f.style.height = ''; clearTimeout(f.timerAltezza);
   f.innerHTML = '<div class="maniglia" aria-hidden="true"></div>' + html;
@@ -401,6 +526,7 @@ function apriFoglio(tipo, html, poi) {
 function chiudiFoglio(daIndietro) {
   if (!strati.includes('foglio')) return;
   chiudiStrato('foglio', daIndietro);
+  tornaAlCliente = null;
   const f = $('#foglio'), v = $('#velo');
   f.classList.remove('su'); v.classList.remove('su');
   document.activeElement?.blur?.();
@@ -660,8 +786,9 @@ function apriFiltri() {
 }
 
 /* ── 6 · nuova task (tasto fisso a destra) ──────────────────────────────────── */
-function apriNuova() {
-  const bozza = { cliente: null, g: 0, chi: IO };
+// da.cliente = cliente già scelto, da.poi = dove tornare dopo il salvataggio (dal + della scheda del cliente)
+function apriNuova(da = {}) {
+  const bozza = { cliente: da.cliente ?? null, g: 0, chi: IO };
   const etichetta = { cliente: () => bozza.cliente == null ? 'Cliente' : CLIENTI[bozza.cliente], quando: () => bozza.g == null ? 'Senza scadenza' : bozza.g === 0 ? 'Oggi' : bozza.g === 1 ? 'Domani' : 'Lunedì', chi: () => PERSONE[bozza.chi] };
   const opzioni = {
     cliente: () => Object.keys(CLIENTI).map(Number).sort((a, b) => (a === 0) - (b === 0) || CLIENTI[a].localeCompare(CLIENTI[b], 'it')).map((c) => [c, c === 0 ? 'Veniello Studio (interno)' : CLIENTI[c]]),
@@ -690,6 +817,11 @@ function apriNuova() {
       const testo = titolo.value.trim(); if (!testo) return;
       const t = { id: prossimoId++, titolo: testo, cliente: bozza.cliente ?? 0, tipo: null, chi: bozza.chi, g: bozza.g, dettagli: f.querySelector('#nv-dettagli').value.trim() };
       TASK.push(t);
+      if (da.poi) { // aggiunta dalla scheda del cliente: si torna lì, con il conto delle task già aggiornato
+        render(); da.poi();
+        avviso('Task aggiunta', () => { TASK.splice(TASK.indexOf(t), 1); render(); if ($('#foglio').classList.contains('f-cliente')) da.poi(); });
+        return;
+      }
       S.filtri = filtriVuoti(); // la task nuova deve vedersi
       if (t.chi === 'C') { S.filtri.tocca = 'cliente'; if (S.vista.dafare === 'mie' && !lavoroPer(t.cliente)) S.vista.dafare = 'tutte'; }
       else if (S.vista.dafare === 'mie' && t.chi !== IO) S.vista.dafare = 'tutte';
@@ -859,7 +991,7 @@ $('#sezioni').addEventListener('click', (e) => {
   scrollTo(0, 0);
   renderMorbido();
 });
-$('#btn-nuova').addEventListener('click', apriNuova);
+$('#btn-nuova').addEventListener('click', () => apriNuova());
 $('#btn-cerca').addEventListener('click', apriCerca);
 $('#btn-altro').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenu()));
 

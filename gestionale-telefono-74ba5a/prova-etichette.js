@@ -95,7 +95,10 @@
     ['#foglio.f-cliente [data-azione="dafare"]', '9c', 'Da fare: quante task; tocco = Da fare con il filtro di questo cliente'],
     ['#foglio.f-cliente [data-azione="conti"]', '9d', 'Conti: quanto manca da incassare (prossimo giro)'],
     ['#foglio.f-cliente .fc-persone', '9e', 'Chi lo segue'],
-    ['#foglio.f-cliente .fc-collegamenti', '9f', 'Sito e Drive']
+    ['#foglio.f-cliente .fc-collegamenti', '9f', 'Sito e Drive'],
+    ['#foglio.f-cliente .fc-piu-btn', '9g', 'Modifica (simbolo di Linear, menu di Google Keep): Note · Servizi · Chi lo segue'],
+    ['#foglio.f-cliente .fc-note', '9h', 'Le note del cliente (tocco = modifica)'],
+    ['#foglio.f-modifica', '10', 'Modifica dalla scheda del cliente: note, servizi (stato e aggiungi), chi lo segue; ‹ o Indietro tornano alla scheda']
   ];
 
   var ATTESA_LENTA = 150;     /* ogni quanto si ricontrolla se un elemento è nascosto (ms) */
