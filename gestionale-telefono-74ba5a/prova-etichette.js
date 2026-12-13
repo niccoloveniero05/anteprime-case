@@ -43,7 +43,7 @@
 
     ['#barra', '2', 'La barra in basso'],
     ['#sezioni', '2a', 'Le sezioni: Novità · Da fare · Clienti · Conti'],
-    ['#sezioni [data-sez="novita"]', '2b', 'Novità (pallino = c’è qualcosa di nuovo)'],
+    ['#sezioni [data-sez="novita"]', '2b', 'Novità (pallino blu #0088FF = c’è qualcosa da vedere; Luca 13/12, prima arancione)'],
     ['#sezioni [data-sez="dafare"]', '2c', 'Da fare (numero rosso = le tue task scadute)'],
     ['#sezioni [data-sez="clienti"]', '2d', 'Clienti'],
     ['#sezioni [data-sez="conti"]', '2e', 'Conti'],
@@ -105,7 +105,7 @@
     ['#foglio.f-cliente:not(.f-servizio):not(.f-studio) .fc-piu-btn', '9g', 'Modifica (simbolo di Linear, sempre quello anche col menu aperto; menu di Google Keep di vetro nero con le icone crema, Luca 13/12): Note · Servizi · Chi lo segue'],
     ['#lista .riga-nov', '11', 'Novità (13/12 notte): gruppi per giorno, la riga di Clienti; tocco = segna vista e apre la task, il cliente o i Conti'],
     ['#lista .riga-nov .cli-av-posto', '11a', 'Chi l’ha fatta: la stella di Claude, la casella del cliente, la lettera della persona'],
-    ['#lista .nov-punto', '11b', 'Da vedere: puntino crema e titolo più forte; «Segna tutte come viste» nei tre puntini'],
+    ['#lista .nov-punto', '11b', 'Da vedere: pallino blu #0088FF (Luca 13/12, prima crema) e titolo più forte; «Segna tutte come viste» nei tre puntini'],
     ['#lista .conti-riassunto', '12', 'Conti, in alto (Luca 13/12, scelta B, come Hype): Entrate e Spese si toccano e i movimenti mostrano solo quelle (un altro tocco le toglie); sotto, larga, il P/L col confronto; «Crediti» tolto, è il totale di Da incassare'],
     ['#lista .riga-conto[data-pag]', '12a', 'Da incassare nei tre gruppi del gestionale (In ritardo, In attesa, Da verificare); tocco = scheda con «Incassato»'],
     ['#lista .riga-conto[data-mov]', '12b', 'I movimenti come la banca (legenda dei Conti, Luca 13/12): niente verde, il + solo sulle entrate; sotto l’importo il giorno con ✓✓ (contabilizzato) o ✓ (da contabilizzare), niente per i contanti; un simbolo per categoria di spesa; la scheda ha lavoro, fattura o ricevuta, nome in banca, ora e note'],

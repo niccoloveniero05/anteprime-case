@@ -41,6 +41,7 @@
   --rosso: #DD4741;          /* segni: l'anello in ritardo, il numerino */
   --rosso-testo: #D3423D;    /* testi in ritardo: date, «Scadute», scadenza; un filo più scuro dell'anello */
   --giallo: #FFCC00;         /* tocca al cliente (Luca 12/12; prima #f1cb73) */
+  --da-vedere: #0088FF;     /* i pallini «da vedere» delle Novità, nella riga e sulla barra (Luca 13/12: «blu 0088FF»; prima crema e arancione) */
   --verde: #55B248;          /* completata (Luca 12/12, nella legenda su Figma; prima #8ed6a3): il verde chiaro della doppia spunta */
   --vetro: rgba(30, 30, 28, .74);
   --vetro-bordo: rgba(255, 255, 255, .08);
@@ -250,12 +251,12 @@ body.compatte .titolo { flex: 0 1 auto; }
 .vuoto b { display: block; margin-bottom: 4px; color: var(--g1); font-size: 17px; font-weight: 600; }
 .vuoto .testo-crema { display: block; margin: 6px auto 0; }
 
-/* ── 10 · Novità (13/12 notte): la riga di Clienti, a sinistra chi l'ha fatta; da vedere = titolo più forte e puntino crema ── */
+/* ── 10 · Novità (13/12 notte): la riga di Clienti, a sinistra chi l'ha fatta; da vedere = titolo più forte e pallino blu (Luca 13/12) ── */
 .riga-nov .titolo { color: var(--g2); }
 .riga-nov.da-vedere .titolo { color: var(--g1); font-weight: 600; }
 .nov-testo { margin-top: 2px; font-size: 13.5px; line-height: 18px; color: var(--g3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .riga-nov.da-vedere .nov-testo { color: var(--g2); padding-right: 16px; }
-.nov-punto { position: absolute; right: var(--lato); top: 36px; width: 7px; height: 7px; border-radius: 50%; background: var(--accento); }
+.nov-punto { position: absolute; right: var(--lato); top: 36px; width: 7px; height: 7px; border-radius: 50%; background: var(--da-vedere); }
 .nov-claude, .mov-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--lettera-sf); box-shadow: inset 0 0 0 1px var(--lettera-bordo); }
 .nov-claude { color: var(--claude); }
 .nov-claude .icona, .mov-ic .icona { width: 16px; height: 16px; }
@@ -674,7 +675,7 @@ button.rm-voce:active { background: var(--premuto); }
 .sezioni[data-pronta]::before { transition: transform .34s var(--curva); }
 .sezioni button.attiva .icona { stroke-width: 2.1; }
 .sezioni button:active { transform: scale(.92); }
-.pallino-nuovo { position: absolute; top: 10px; right: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--claude); box-shadow: 0 0 0 2px #1c1c1a; }
+.pallino-nuovo { position: absolute; top: 10px; right: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--da-vedere); box-shadow: 0 0 0 2px #1c1c1a; }
 .numerino {
   position: absolute; top: 5px; right: 8px;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
