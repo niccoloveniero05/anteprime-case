@@ -237,25 +237,32 @@ body.compatte .titolo { flex: 0 1 auto; }
 .vuoto b { display: block; margin-bottom: 4px; color: var(--g1); font-size: 17px; font-weight: 600; }
 .vuoto .testo-crema { display: block; margin: 6px auto 0; }
 
-/* sezioni non ancora fatte */
-.segnaposto {
-  margin: 8px var(--lato) 6px; padding: 12px 14px;
-  border: 1px dashed var(--linea-forte); border-radius: 12px;
-  color: var(--g3); font-size: 13.5px; line-height: 1.45;
-}
-.segnaposto b { color: var(--g1); font-weight: 600; }
-.riga-nov { display: flex; align-items: flex-start; gap: 12px; padding: 10px var(--lato); min-height: 60px; }
-.riga-nov .av { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--carta2); border: 1px solid var(--linea-forte); font-size: 12.5px; font-weight: 700; color: var(--g2); }
-.riga-nov .av.claude { color: var(--claude); }
-.riga-nov .av.cliente { color: var(--giallo); }
-.riga-nov .av .icona { width: 16px; height: 16px; }
-.riga-nov .testo { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; color: var(--g1); }
-.riga-nov .testo small { display: block; margin-top: 2px; font-size: 13px; color: var(--g3); }
-.riga-nov .nuova { margin-top: 7px; }
-.caselle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px var(--lato) 10px; }
-.casella { padding: 12px 14px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); }
+/* ── 10 · Novità (13/12 notte): la riga di Clienti, a sinistra chi l'ha fatta; da vedere = titolo più forte e puntino crema ── */
+.riga-nov .titolo { color: var(--g2); }
+.riga-nov.da-vedere .titolo { color: var(--g1); font-weight: 600; }
+.nov-testo { margin-top: 2px; font-size: 13.5px; line-height: 18px; color: var(--g3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.riga-nov.da-vedere .nov-testo { color: var(--g2); padding-right: 16px; }
+.nov-punto { position: absolute; right: var(--lato); top: 36px; width: 7px; height: 7px; border-radius: 50%; background: var(--accento); }
+.nov-claude, .mov-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--lettera-sf); box-shadow: inset 0 0 0 1px var(--lettera-bordo); }
+.nov-claude { color: var(--claude); }
+.nov-claude .icona, .mov-ic .icona { width: 16px; height: 16px; }
+.nov-lettera { width: 30px; height: 30px; margin: 0; font-size: 13.5px; }
+
+/* ── 11 · Conti (13/12 notte): le caselle, «Da incassare» nei tre gruppi e i movimenti come l'app della banca ── */
+.caselle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px var(--lato) 4px; }
+.casella { padding: 12px 14px; border-radius: 14px; background: var(--carta2); }
 .casella small { display: block; font-size: 13px; color: var(--g3); }
 .casella b { display: block; margin-top: 2px; font-size: 21px; font-weight: 650; letter-spacing: -.02em; color: var(--g1); font-variant-numeric: tabular-nums; }
+.conti-titolo { display: flex; align-items: baseline; gap: 8px; margin: 22px var(--lato) 2px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: var(--inchiostro); }
+.conti-titolo span { font-size: 14.5px; font-weight: 500; letter-spacing: 0; color: var(--g3); font-variant-numeric: tabular-nums; }
+.conti-vuoto { margin: 0; padding: 10px var(--lato) 4px; color: var(--g3); font-size: 14.5px; }
+.importo { flex: none; margin-left: auto; padding-left: 8px; font-size: 15px; font-weight: 600; color: var(--g1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.importo.ritardo, .sotto .ritardo { color: var(--rosso-testo); }
+.importo.entrata, .riquadro .r > b.entrata { color: var(--verde); }
+.mov-ic { color: var(--g2); }
+.mov-ic.entra { color: var(--verde); }
+.riga-mese.ferma { cursor: default; }
+.riga-mese.ferma:active { background: none; }
 
 /* ── 8 · Clienti: la riga di Da fare, con l'iniziale del cliente al posto del cerchio ─────────────────── */
 /* l'iniziale è quadrata (le persone sono tonde) e in vetro come le loro lettere; centrata sulla linea del titolo */
@@ -348,8 +355,8 @@ button.fc-riga:active { background: var(--scelto); }
 .fm-nome { border-bottom: 1px solid var(--linea); }
 .foglio.f-modifica .f-nome { margin-top: 18px; }
 /* con il menu aperto il resto della scheda si scurisce */
-.foglio.f-cliente::after, .foglio.f-task::after { content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(12, 12, 12, .72); opacity: 0; pointer-events: none; transition: opacity .2s; }
-.foglio.f-cliente.piu-aperto::after, .foglio.f-task.piu-aperto::after { opacity: 1; }
+.foglio::after { content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(12, 12, 12, .72); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.foglio.piu-aperto::after { opacity: 1; } /* in tutti i fogli col tasto modifica */
 /* lo switch Scheda | Roadmap in alto a destra (Luca 12/12, disegnato su Figma): riquadro di vetro, due parti uguali, la
    scelta piena in crema che scorre sull'altra; il foglio cambia altezza piano */
 .foglio.f-cliente { transition: transform .28s var(--curva), height .3s var(--curva); }

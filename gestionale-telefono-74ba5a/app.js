@@ -43,11 +43,18 @@ const TASK = [
 ];
 let prossimoId = 100;
 
-const NOVITA = [ // mia = riguarda Luca (le sue task o i suoi clienti)
-  { da: 'claude', testo: 'Hotel Belvedere: la consegna del sito passa al 18/12', quando: '10 minuti fa', nuova: true, mia: true },
-  { da: 'cliente', testo: 'Pizzeria Da Gino ha condiviso 6 file', quando: '1 ora fa', nuova: true, mia: true },
-  { da: 'G', testo: 'Giuseppe ti ha dato una task: Preventivo per la landing', quando: 'ieri', mia: true },
-  { da: 'claude', testo: 'Gelateria Polo: 1 task nuova dal gruppo WhatsApp', quando: 'ieri' }
+/* Novità (13/12 notte, con il via libera di Luca): il posto unico per le novità. da = chi l'ha fatta ('claude', 'cliente' o
+   la lettera della persona); g = il giorno (0 oggi, -1 ieri…) e ora; nuova = da vedere; mia = riguarda me (le mie task o i
+   miei clienti); apre = cosa apre il tocco: { task }, { cliente } o { conti } */
+const NOVITA = [
+  { id: 1, da: 'claude', cliente: 1, testo: 'Dal gruppo WhatsApp: la consegna del sito passa al 18/12', g: 0, ora: '10:40', nuova: true, mia: true, apre: { cliente: 1 } },
+  { id: 2, da: 'cliente', cliente: 2, testo: 'Ha caricato 6 foto nell’area clienti', g: 0, ora: '09:15', nuova: true, mia: true, apre: { cliente: 2 } },
+  { id: 3, da: 'G', cliente: 6, testo: 'Giuseppe ti ha dato una task: Preventivo per la landing', g: 0, ora: '08:30', nuova: true, mia: true, apre: { task: 6 } },
+  { id: 4, da: 'cliente', cliente: 5, testo: 'Ha pagato l’abbonamento di dicembre: 150 €', g: -1, ora: '12:05', mia: true, apre: { conti: true } },
+  { id: 5, da: 'claude', cliente: 8, testo: 'Task nuova dal gruppo WhatsApp: «Mandare il listino dei gusti», tocca al cliente', g: -1, ora: '09:30', apre: { task: 34 } },
+  { id: 6, da: 'G', cliente: 4, testo: 'Giuseppe ha scritto una nota su «Fissare il giorno delle riprese»', g: -2, ora: '17:10', mia: true, apre: { task: 4 } },
+  { id: 7, da: 'N', cliente: 9, testo: 'Niccolò ha segnato consegnato il sito vetrina', g: -3, ora: '16:00', apre: { cliente: 9 } },
+  { id: 8, da: 'claude', cliente: 1, testo: 'L’abbonamento dei social si rinnova fra una settimana', g: -5, ora: '08:00', mia: true, apre: { conti: true } }
 ];
 
 /* schede dei clienti (dati inventati). tocca = a chi tocca la prossima mossa: 'noi' (Veniello), 'cliente', 'fine' (lavori
@@ -479,7 +486,7 @@ function schedaClienteHTML(c) {
     <div class="riquadro fc-servizi">${s.servizi.map((x, i) => riga(`data-servizio="${i}"`, iconaTipo(x.tipo), esc(x.nome), esc(x.stato), classeStato(x))).join('')}</div>
     <div class="riquadro fc-altro">
       ${riga('data-azione="dafare"', 'i-dafare', 'Da fare', aperte.length ? `${aperte.length} apert${aperte.length === 1 ? 'a' : 'e'}${scadute ? ` · ${scadute} in ritardo` : ''}` : 'niente', scadute ? ' ritardo' : '')}
-      ${riga('data-azione="conti"', 'i-conti', 'Conti', s.manca ? `mancano ${euro(s.manca)}` : 'tutto pagato')}
+      ${riga('data-azione="conti"', 'i-conti', 'Conti', mancaDi(c) ? `mancano ${euro(mancaDi(c))}` : 'tutto pagato')}
       <div class="fc-riga fc-persone">${ic('i-team')}<span class="ff-nome">Lo seguono</span><span class="fc-lettere">${lettereHTML(s.persone, 'lettera')}</span></div>
     </div>
     <div class="fc-piede">
@@ -537,27 +544,237 @@ function apriCliente(c, vista = 'scheda') {
         S.filtri = filtriVuoti(); S.filtri.clienti = [c]; S.vista.dafare = 'tutte'; S.sez = 'dafare';
         chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
       }
-      if (a === 'conti') { prossimamente('I conti del cliente'); return; }
+      if (a === 'conti') { S.sez = 'conti'; S.vista.conti = 'mese'; chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return; } // ai Conti (i suoi pagamenti sono in «Da incassare»)
       if (a === 'link') avviso('Nella prova i collegamenti non si aprono');
     };
   });
 }
 
-/* sezioni non ancora fatte: segnaposto, solo per vedere la barra e la testata */
-function disegnaSegnaposto() {
-  const sez = S.sez;
-  const nota = `<div class="segnaposto"><b>Prova.</b> ${TITOLI[sez]} la rifacciamo dopo Da fare: per ora serve solo a vedere la barra in basso e la testata. Le due viste della pillola in alto sono una proposta.</div>`;
-  if (sez === 'novita') {
-    const righe = NOVITA.filter((n) => S.vista.novita === 'tutte' || n.mia);
-    $('#lista').innerHTML = nota + righe.map((n) => `<div class="riga-nov">
-      <span class="av${n.da === 'claude' ? ' claude' : n.da === 'cliente' ? ' cliente' : ''}">${n.da === 'claude' ? ic('i-scintilla', 16) : n.da === 'cliente' ? 'C' : esc(n.da)}</span>
-      <div class="testo">${esc(n.testo)}<small>${esc(n.quando)}</small></div>${n.nuova ? '<span class="nuova"></span>' : ''}</div>`).join('');
+/* ── 10 · Novità (13/12 notte, con il via libera di Luca: «fai anche le altre sezioni») ─────────────────
+   Il posto unico per le novità (lo hanno tutti i 15 gestionali studiati), come l'Inbox di Linear: gruppi per giorno (Oggi,
+   Ieri, Prima), la riga come Da fare. A sinistra chi l'ha fatta: la stella di Claude, la casella del cliente, la lettera
+   della persona; il titolo è il cliente, sotto cosa è successo, a destra l'ora. Quelle da vedere hanno il puntino crema e
+   il titolo più forte; il tocco la segna vista e apre quello di cui parla. Nei tre puntini «Segna tutte come viste». */
+const GRUPPI_NOVITA = [['oggi', 'Oggi'], ['ieri', 'Ieri'], ['prima', 'Prima']];
+const gruppoNovita = (n) => (n.g === 0 ? 'oggi' : n.g === -1 ? 'ieri' : 'prima');
+const tempoNovita = (n) => (n.g >= -1 ? n.ora : n.g >= -3 ? `${-n.g} giorni fa` : dataCorta(n.g)); // la regola delle date
+function rigaNovitaHTML(n) {
+  const av = n.da === 'claude' ? `<span class="nov-claude" title="Claude">${ic('i-scintilla', 16)}</span>`
+    : n.da === 'cliente' ? casellaCliente(n.cliente)
+    : `<span class="lettera nov-lettera" data-p="${n.da}" title="${esc(PERSONE[n.da])}">${n.da}</span>`;
+  const titolo = CLIENTI[n.cliente] ?? 'Veniello Studio';
+  return `<div class="riga riga-nov${n.nuova ? ' da-vedere' : ''}" data-nov="${n.id}" role="button" tabindex="0" aria-label="${esc(`${n.nuova ? 'Da vedere. ' : ''}${titolo}: ${n.testo}, ${tempoNovita(n)}`)}">
+    <span class="cli-av-posto">${av}</span>
+    <div class="corpo">
+      <div class="linea1"><span class="titolo">${esc(titolo)}</span><span class="quando">${esc(tempoNovita(n))}</span></div>
+      <div class="nov-testo">${esc(n.testo)}</div>
+    </div>${n.nuova ? '<span class="nov-punto" aria-hidden="true"></span>' : ''}
+  </div>`;
+}
+function disegnaNovita() {
+  const lista = NOVITA.filter((n) => S.vista.novita === 'tutte' || n.mia).sort((a, b) => b.g - a.g || b.ora.localeCompare(a.ora));
+  if (!lista.length) { $('#lista').innerHTML = '<div class="vuoto"><b>Niente di nuovo.</b>Qui arrivano le novità del team, dei clienti e di Claude.</div>'; return; }
+  $('#lista').innerHTML = GRUPPI_NOVITA.map(([k, nome]) => {
+    const righe = lista.filter((n) => gruppoNovita(n) === k);
+    if (!righe.length) return '';
+    const chiuso = S.chiusi['nv-' + k];
+    return `<section class="gruppo${chiuso ? ' chiuso' : ''}" data-gruppo="nv-${k}">
+      <button type="button" class="gruppo-testa" aria-expanded="${!chiuso}"><span>${nome}</span><span class="n">· ${righe.length}</span>${ic('i-giu', 18).replace('class="icona"', 'class="icona freccia"')}</button>
+      <div class="righe">${righe.map(rigaNovitaHTML).join('')}</div>
+    </section>`;
+  }).join('');
+}
+const daVedere = () => NOVITA.some((n) => n.nuova);
+function apriNovita(n) {
+  if (n.nuova) { n.nuova = false; render(); }
+  const a = n.apre || {};
+  if (a.task != null) { const t = trova(a.task); if (t) apriTask(t); }
+  else if (a.cliente != null) apriCliente(a.cliente);
+  else if (a.conti) { S.sez = 'conti'; scrollTo(0, 0); renderMorbido(); }
+}
+
+/* ── 11 · Conti (13/12 notte, con il via libera di Luca: «fai anche le altre sezioni») ─────────────────
+   Come i Conti del gestionale (PIANO-conti-piu-chiari): in alto le quattro caselle del mese o dell'anno (la pillola), poi
+   «Da incassare» nei tre gruppi di sempre (In ritardo, In attesa, Da verificare) con la somma, e i movimenti come l'app
+   della banca (nell'anno, i mesi). Sul telefono niente tabella. Il tocco su un pagamento apre la sua scheda: «Incassato»
+   come tasto principale, il tasto modifica con Nota e Riprogramma, come la task. Dati inventati ma che tornano: quanto
+   manca nella scheda di un cliente è la somma dei suoi pagamenti da incassare. */
+const PAGAMENTI = [ // g = la scadenza; verificare = il cliente dice di aver pagato, da controllare in banca
+  { id: 1, cliente: 1, cosa: 'Sito con prenotazioni · 2ª rata', tipo: 'Sito', importo: 900, g: -6 },
+  { id: 2, cliente: 7, cosa: 'Logo e post', tipo: 'Social', importo: 200, g: -12, note: [{ chi: 'L', testo: 'Sentito il titolare: paga a fine mese.', g: -3 }] },
+  { id: 3, cliente: 2, cosa: 'Carosello di gennaio', tipo: 'Social', importo: 250, g: -1, verificare: true },
+  { id: 4, cliente: 3, cosa: 'Reel di Natale', tipo: 'Video IA', importo: 350, g: 5 },
+  { id: 5, cliente: 4, cosa: 'Spot con riprese · acconto', tipo: 'Video reale', importo: 600, g: 10 }
+];
+const MOVIMENTI = [ // di questo mese; g = il giorno, come = come è arrivata l'entrata o la categoria della spesa
+  { id: 1, tipo: 'spesa', cosa: 'Pubblicità Instagram', importo: 120, g: 0, come: 'Pubblicità' },
+  { id: 2, tipo: 'entrata', cliente: 5, cosa: 'Abbonamento di dicembre', importo: 150, g: -1, come: 'Bonifico' },
+  { id: 3, tipo: 'spesa', cosa: 'Strumenti IA', importo: 220, g: -2, come: 'Strumenti e abbonamenti' },
+  { id: 4, tipo: 'entrata', cliente: 1, cosa: 'Sito con prenotazioni · 1ª rata', importo: 1200, g: -3, come: 'Bonifico' },
+  { id: 5, tipo: 'spesa', cosa: 'Hosting dei siti', importo: 60, g: -4, come: 'Strumenti e abbonamenti' },
+  { id: 6, tipo: 'entrata', cliente: 3, cosa: 'Foto del locale', importo: 450, g: -5, come: 'Contanti' },
+  { id: 7, tipo: 'spesa', cliente: 4, cosa: 'Benzina per le riprese', importo: 90, g: -7, come: 'Trasferte' },
+  { id: 8, tipo: 'entrata', cliente: 2, cosa: 'Scheda Google e menu', importo: 800, g: -8, come: 'Bonifico' },
+  { id: 9, tipo: 'spesa', cosa: 'Microfono nuovo', importo: 150, g: -9, come: 'Attrezzatura' },
+  { id: 10, tipo: 'entrata', cliente: 9, cosa: 'Saldo del sito vetrina', importo: 850, g: -11, come: 'Bonifico' }
+];
+// i mesi prima di questo [entrate, spese], inventati: con dicembre fanno 38.400 € di entrate e 7.950 € di spese nell'anno
+const MESI_FATTI = [[2400, 520], [2650, 580], [2900, 610], [3100, 640], [3300, 700], [3050, 660], [2800, 590], [2200, 480], [3500, 720], [3900, 760], [5150, 1050]];
+const GRUPPI_INCASSO = [['ritardo', 'In ritardo'], ['attesa', 'In attesa'], ['verificare', 'Da verificare']];
+const GRUPPI_MOVIMENTI = [['oggi', 'Oggi'], ['ieri', 'Ieri'], ['settimana', 'Questa settimana'], ['prima', 'Prima']];
+const somma = (l) => l.reduce((t, x) => t + x.importo, 0);
+const mancaDi = (c) => somma(PAGAMENTI.filter((p) => p.cliente === c));
+const statoPagamento = (p) => (p.verificare ? 'verificare' : p.g < 0 ? 'ritardo' : 'attesa');
+const conSegno = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + euro(Math.abs(n));
+const giornoMov = (g) => (g === 0 ? 'oggi' : g === -1 ? 'ieri' : giornoBreve(giorno(g)));
+const gruppoMov = (m) => (m.g === 0 ? 'oggi' : m.g === -1 ? 'ieri' : m.g >= -6 ? 'settimana' : 'prima');
+function scadenzaPag(p) { // la regola delle date: a parole fino a 3 giorni, poi gg/mm/aa
+  if (p.verificare) return 'dicono di aver pagato';
+  if (p.g < 0) return p.g >= -3 ? `scaduto ${p.g === -1 ? 'ieri' : `${-p.g} giorni fa`}` : `scaduto il ${dataCorta(p.g)}`;
+  return p.g === 0 ? 'scade oggi' : p.g === 1 ? 'scade domani' : p.g <= 3 ? `scade fra ${p.g} giorni` : `scade il ${dataCorta(p.g)}`;
+}
+function numeriConti(anno) {
+  const prima = anno ? MESI_FATTI.slice(0, OGGI.getMonth()) : [];
+  const e = somma(MOVIMENTI.filter((m) => m.tipo === 'entrata')) + prima.reduce((t, m) => t + m[0], 0);
+  const s = somma(MOVIMENTI.filter((m) => m.tipo === 'spesa')) + prima.reduce((t, m) => t + m[1], 0);
+  return { entrate: e, spese: s, crediti: somma(PAGAMENTI), pl: e - s };
+}
+const frecciaGruppo = () => ic('i-giu', 18).replace('class="icona"', 'class="icona freccia"');
+function gruppoContiHTML(k, nome, righe, rigaHTML, extra = '', rosso = false) {
+  const chiuso = S.chiusi[k];
+  return `<section class="gruppo${chiuso ? ' chiuso' : ''}" data-gruppo="${k}">
+    <button type="button" class="gruppo-testa${rosso ? ' ritardo' : ''}" aria-expanded="${!chiuso}"><span>${nome}</span><span class="n">· ${righe.length}${extra}</span>${frecciaGruppo()}</button>
+    <div class="righe">${righe.map(rigaHTML).join('')}</div>
+  </section>`;
+}
+function rigaPagamentoHTML(p) {
+  const rit = statoPagamento(p) === 'ritardo', nome = CLIENTI[p.cliente];
+  return `<div class="riga riga-conto" data-pag="${p.id}" role="button" tabindex="0" aria-label="${esc(`${nome}, ${p.cosa}: ${euro(p.importo)}, ${scadenzaPag(p)}`)}">
+    <span class="cli-av-posto">${casellaCliente(p.cliente)}</span>
+    <div class="corpo">
+      <div class="linea1"><span class="titolo">${esc(nome)}</span><span class="importo${rit ? ' ritardo' : ''}">${euro(p.importo)}</span></div>
+      <div class="sotto">${esc(p.cosa)} · <span class="${rit ? 'ritardo' : ''}">${esc(scadenzaPag(p))}</span></div>
+    </div>
+  </div>`;
+}
+function rigaMovimentoHTML(m) {
+  const entrata = m.tipo === 'entrata', cli = m.cliente != null ? CLIENTI[m.cliente] : '';
+  const av = entrata && m.cliente != null ? casellaCliente(m.cliente) : `<span class="mov-ic${entrata ? ' entra' : ''}">${ic(entrata ? 'i-entra' : 'i-esce', 16)}</span>`;
+  const sotto = [cli, m.come, m.g < -1 ? giornoMov(m.g) : ''].filter(Boolean).join(' · ');
+  return `<div class="riga riga-conto" data-mov="${m.id}" role="button" tabindex="0" aria-label="${esc(`${entrata ? 'Entrata' : 'Spesa'}: ${m.cosa}, ${euro(m.importo)}, ${giornoMov(m.g)}`)}">
+    <span class="cli-av-posto">${av}</span>
+    <div class="corpo">
+      <div class="linea1"><span class="titolo">${esc(m.cosa)}</span><span class="importo${entrata ? ' entrata' : ''}">${entrata ? '+' : '−'}${euro(m.importo)}</span></div>
+      <div class="sotto">${esc(sotto)}</div>
+    </div>
+  </div>`;
+}
+function rigaMeseHTML(i, e, s, attuale) {
+  return `<div class="riga riga-conto riga-mese${attuale ? '' : ' ferma'}"${attuale ? ` data-mese-conti="1" role="button" tabindex="0" aria-label="${MESI_LUNGHI[i]}: apri i movimenti del mese"` : ''}>
+    <span class="cli-av-posto"><span class="mov-ic">${ic('i-calendario', 16)}</span></span>
+    <div class="corpo">
+      <div class="linea1"><span class="titolo">${MESI_LUNGHI[i]}</span><span class="importo">${conSegno(e - s)}</span></div>
+      <div class="sotto">Entrate ${euro(e)} · Spese ${euro(s)}</div>
+    </div>
+  </div>`;
+}
+function disegnaConti() {
+  const anno = S.vista.conti === 'anno', N = numeriConti(anno);
+  const caselle = [['Entrate', euro(N.entrate)], ['Crediti', euro(N.crediti)], ['Spese', euro(N.spese)], ['P/L', conSegno(N.pl)]];
+  let html = `<div class="caselle">${caselle.map(([n, v]) => `<div class="casella"><small>${n}</small><b>${v}</b></div>`).join('')}</div>`;
+  html += `<h2 class="conti-titolo">Da incassare<span>${euro(N.crediti)}</span></h2>`;
+  html += PAGAMENTI.length ? GRUPPI_INCASSO.map(([k, nome]) => {
+    const righe = PAGAMENTI.filter((p) => statoPagamento(p) === k).sort((a, b) => a.g - b.g);
+    return righe.length ? gruppoContiHTML('ct-' + k, nome, righe, rigaPagamentoHTML, ` · ${euro(somma(righe))}`, k === 'ritardo') : '';
+  }).join('') : '<p class="conti-vuoto">Tutto incassato.</p>';
+  if (anno) {
+    const e = somma(MOVIMENTI.filter((m) => m.tipo === 'entrata')), s = somma(MOVIMENTI.filter((m) => m.tipo === 'spesa'));
+    const mesi = [[OGGI.getMonth(), e, s, true], ...MESI_FATTI.slice(0, OGGI.getMonth()).map(([me, ms], i) => [i, me, ms, false]).reverse()];
+    html += `<h2 class="conti-titolo">Mesi<span>${OGGI.getFullYear()}</span></h2><div class="righe">${mesi.map((x) => rigaMeseHTML(...x)).join('')}</div>`;
   } else {
-    const anno = S.vista.conti === 'anno';
-    const numeri = anno ? [['Incassato', 38400], ['Crediti', 1200], ['Spese', 7950], ['P/L', 30450]] : [['Incassato', 3450], ['Crediti', 1200], ['Spese', 640], ['P/L', 2810]];
-    $('#lista').innerHTML = nota + `<div class="f-nome" style="margin:14px var(--lato) 2px">${anno ? 'Tutto il ' : nomeDi(VISTE.conti, 'mese') + ' '}${OGGI.getFullYear()} · numeri inventati</div>
-      <div class="caselle">${numeri.map(([n, v]) => `<div class="casella"><small>${n}</small><b>${euro(v)}</b></div>`).join('')}</div>`;
+    html += `<h2 class="conti-titolo">Movimenti<span>${MESI_LUNGHI[OGGI.getMonth()]}</span></h2>`;
+    const lista = [...MOVIMENTI].sort((a, b) => b.g - a.g);
+    html += lista.length ? GRUPPI_MOVIMENTI.map(([k, nome]) => {
+      const righe = lista.filter((m) => gruppoMov(m) === k);
+      return righe.length ? gruppoContiHTML('mv-' + k, nome, righe, rigaMovimentoHTML) : '';
+    }).join('') : '<p class="conti-vuoto">Ancora nessun movimento questo mese.</p>';
   }
+  $('#lista').innerHTML = html;
+}
+function apriRigaConti(e) {
+  const r = e.target.closest('[data-pag], [data-mov], [data-mese-conti]'); if (!r) return false;
+  if (r.dataset.pag) { const p = PAGAMENTI.find((x) => x.id === Number(r.dataset.pag)); if (p) apriPagamento(p); }
+  else if (r.dataset.mov) { const m = MOVIMENTI.find((x) => x.id === Number(r.dataset.mov)); if (m) apriMovimento(m); }
+  else { S.vista.conti = 'mese'; disegnaPillola(); renderMorbido(true); }
+  return true;
+}
+
+// la scheda di un pagamento: come la task aperta
+const MODIFICA_PAGAMENTO = [['nota', 'Nota', 'i-matita'], ['riprogramma', 'Riprogramma', 'i-riprogramma']];
+function apriPagamento(p) {
+  const st = statoPagamento(p);
+  apriFoglio('pagamento', `
+    <div class="ft-testa"><button type="button" class="ft-cliente" data-azione="cliente">${esc(CLIENTI[p.cliente])} · ${esc(p.tipo)} <span aria-hidden="true">›</span></button></div>
+    <h2 class="ft-titolo">${esc(p.cosa)}</h2>
+    <div class="riquadro ft-righe">
+      <div class="r"><span>Importo</span><b>${euro(p.importo)}</b></div>
+      <div class="r"><span>Scadenza</span><b class="${st === 'ritardo' ? 'ritardo' : ''}">${esc(scadenzaPag(p))}</b></div>
+      <div class="r"><span>Stato</span><b>${nomeDi(GRUPPI_INCASSO, st)}</b></div>
+    </div>
+    ${p.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${p.note.length}</div>${noteTaskHTML(p.note)}</div>` : ''}
+    <div class="ft-piede">
+      <button type="button" class="ft-completa" data-azione="incassato">Incassato</button>
+      <div class="fc-piu ft-piu">
+        <div class="fc-piu-menu" role="menu" aria-label="Modifica il pagamento">${MODIFICA_PAGAMENTO.map(([k, nome, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nome}</span></button>`).join('')}</div>
+        <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica il pagamento" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 22)}</span></button>
+      </div>
+    </div>`, (f) => {
+    f.onclick = (e) => {
+      if (f.classList.contains('piu-aperto') && !e.target.closest('.fc-piu')) { chiudiPiu(); return; }
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.modifica) {
+        chiudiPiu();
+        if (b.dataset.modifica === 'nota') scriviNota(p, () => apriPagamento(p), `Nota · ${esc(p.cosa)}`);
+        else riprogrammaDi(p, () => apriPagamento(p), (g) => spostaScadenza(p, g), { senzaScadenza: false, ora: false });
+        return;
+      }
+      const a = b.dataset.azione;
+      if (a === 'piu') giraPiu(f, b);
+      else if (a === 'incassato') incassa(p);
+      else if (a === 'cliente') apriCliente(p.cliente);
+    };
+  });
+}
+function incassa(p) {
+  const i = PAGAMENTI.indexOf(p); if (i < 0) return;
+  PAGAMENTI.splice(i, 1);
+  const m = { id: prossimoId++, tipo: 'entrata', cliente: p.cliente, cosa: p.cosa, importo: p.importo, g: 0, come: 'Bonifico' };
+  MOVIMENTI.push(m);
+  if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio();
+  navigator.vibrate?.(10); render();
+  avviso(`Incassati ${euro(p.importo)}`, () => { MOVIMENTI.splice(MOVIMENTI.indexOf(m), 1); PAGAMENTI.splice(i, 0, p); render(); });
+}
+function spostaScadenza(p, g) {
+  const prima = p.g;
+  p.g = g; delete p.verificare;
+  if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio();
+  render();
+  avviso(`Scadenza: ${testoScadenza(g).toLowerCase()}`, () => { p.g = prima; render(); });
+}
+// un movimento: da leggere (la banca non si cambia dal telefono)
+function apriMovimento(m) {
+  const entrata = m.tipo === 'entrata';
+  apriFoglio('movimento', `
+    <div class="ft-testa">${m.cliente != null ? `<button type="button" class="ft-cliente" data-azione="cliente">${esc(CLIENTI[m.cliente])} <span aria-hidden="true">›</span></button>` : `<span class="ft-cliente">${entrata ? 'Entrata' : 'Spesa'}</span>`}</div>
+    <h2 class="ft-titolo">${esc(m.cosa)}</h2>
+    <div class="riquadro ft-righe">
+      <div class="r"><span>${entrata ? 'Entrata' : 'Spesa'}</span><b class="${entrata ? 'entrata' : ''}">${entrata ? '+' : '−'}${euro(m.importo)}</b></div>
+      <div class="r"><span>Giorno</span><b>${esc(giornoMov(m.g))}</b></div>
+      <div class="r"><span>${entrata ? 'Come' : 'Categoria'}</span><b>${esc(m.come)}</b></div>
+    </div>
+    ${m.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${m.note.length}</div>${noteTaskHTML(m.note)}</div>` : ''}`, (f) => {
+    f.onclick = (e) => { if (e.target.closest('[data-azione="cliente"]')) apriCliente(m.cliente); };
+  });
 }
 
 function aggiornaBarra() {
@@ -571,14 +788,14 @@ function aggiornaBarra() {
   const n = $('#numerino');
   n.hidden = !scadute; n.textContent = scadute > 99 ? '99+' : scadute;
   $('#sezioni [data-sez="dafare"]').setAttribute('aria-label', scadute ? `Da fare: ${scadute} task scadute` : 'Da fare');
-  $('#pallino-novita').hidden = S.novitaViste;
+  $('#pallino-novita').hidden = !daVedere(); // finché c'è una novità da vedere
 }
 
 function render() {
   document.body.classList.toggle('compatte', S.compatte);
   $('#titolo').textContent = TITOLI[S.sez];
   disegnaPillola();
-  if (S.sez === 'dafare') disegnaDaFare(); else if (S.sez === 'clienti') disegnaClienti(); else disegnaSegnaposto();
+  if (S.sez === 'dafare') disegnaDaFare(); else if (S.sez === 'clienti') disegnaClienti(); else if (S.sez === 'novita') disegnaNovita(); else disegnaConti();
   aggiornaBarra();
   ridisegnaRoadmapAperta();
 }
@@ -806,17 +1023,19 @@ function apriTask(t) {
   });
 }
 
-// le modifiche della task si aprono come quelle del cliente: la freccia in alto e «Annulla»/«Salva» riportano alla task
-function apriModificaTask(t, titolo, html, poi) {
-  const origine = tornaAlCliente; // la task era aperta dalla Roadmap? Tornati alla task, Indietro riporta ancora lì
-  apriFoglio('modifica', `<div class="fm-testa"><button type="button" class="ff-indietro" data-azione="torna" aria-label="Torna alla task" title="Indietro">${ic('i-indietro', 20)}</button><h2 class="f-titolo">${titolo}</h2></div>${html}`, poi);
-  tornaAlCliente = () => { apriTask(t); tornaAlCliente = origine; };
+// le modifiche (di una task, di un pagamento) si aprono come quelle del cliente: la freccia in alto e «Annulla»/«Salva»
+// riportano indietro; riapri = come si torna a quello che si stava guardando
+function apriModificaDi(riapri, titolo, html, poi) {
+  const origine = tornaAlCliente; // era aperta dalla Roadmap? Tornati indietro, Indietro riporta ancora lì
+  apriFoglio('modifica', `<div class="fm-testa"><button type="button" class="ff-indietro" data-azione="torna" aria-label="Torna indietro" title="Indietro">${ic('i-indietro', 20)}</button><h2 class="f-titolo">${titolo}</h2></div>${html}`, poi);
+  tornaAlCliente = () => { riapri(); tornaAlCliente = origine; };
   return origine;
 }
+const apriModificaTask = (t, titolo, html, poi) => apriModificaDi(() => apriTask(t), titolo, html, poi);
 
 // Nota: due righe per il team, con chi l'ha scritta e quando (niente telefoni, email o dati personali, regola del gestionale)
-function notaTask(t) {
-  apriModificaTask(t, `Nota · ${esc(t.titolo)}`, `
+function scriviNota(x, riapri, titolo) {
+  apriModificaDi(riapri, titolo, `
     <label class="fm-nota-campo">${ic('i-matita', 18)}<textarea class="fm-nota-testo" rows="6" placeholder="Aggiungi nota…" aria-label="Nota"></textarea></label>
     <p class="ff-nota">Niente telefoni, email o dati personali.</p>
     <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva" disabled>Salva</button></div>`, (f) => {
@@ -828,12 +1047,13 @@ function notaTask(t) {
       const a = e.target.closest('button')?.dataset.azione;
       if (a === 'torna') tornaAllaScheda();
       else if (a === 'salva' && testo.value.trim()) {
-        (t.note ||= []).push({ chi: IO, testo: testo.value.trim(), g: 0 });
+        (x.note ||= []).push({ chi: IO, testo: testo.value.trim(), g: 0 });
         tornaAllaScheda(); avviso('Nota aggiunta');
       }
     };
   });
 }
+const notaTask = (t) => scriviNota(t, () => apriTask(t), `Nota · ${esc(t.titolo)}`);
 
 // Chi la fa: un tocco sceglie e si torna alla task
 function chiTask(t) {
@@ -853,13 +1073,14 @@ function chiTask(t) {
   });
 }
 
-// Riprogramma: le scelte veloci e il calendario di «Nuova task»; scelto il giorno si chiude (o si torna alla Roadmap)
-function riprogrammaTask(t) {
-  const bozza = { g: t.g, ora: t.ora || '' };
-  const d0 = giorno(t.g ?? 0);
+// Riprogramma: le scelte veloci e il calendario di «Nuova task»; scelto il giorno si chiude (o si torna alla Roadmap).
+// opz: senzaScadenza / ora a false le tolgono (un pagamento ha sempre una scadenza e non ha l'ora)
+function riprogrammaDi(x, riapri, scelto, opz = {}) {
+  const bozza = { g: x.g, ora: x.ora || '' };
+  const d0 = giorno(x.g ?? 0);
   let mese = new Date(d0.getFullYear(), d0.getMonth(), 1);
-  const origine = apriModificaTask(t, 'Riprogramma', `<div class="fm-scadenza">${scadenzaHTML(bozza, mese)}</div>`, (f) => {
-    const el = f.querySelector('.fm-scadenza'), ridisegna = () => { el.innerHTML = scadenzaHTML(bozza, mese); };
+  const origine = apriModificaDi(riapri, 'Riprogramma', `<div class="fm-scadenza">${scadenzaHTML(bozza, mese, opz)}</div>`, (f) => {
+    const el = f.querySelector('.fm-scadenza'), ridisegna = () => { el.innerHTML = scadenzaHTML(bozza, mese, opz); };
     el.addEventListener('change', (e) => { if (e.target.matches('.nv-ora input')) bozza.ora = e.target.value; });
     f.onclick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -869,11 +1090,12 @@ function riprogrammaTask(t) {
       if (a === 'aggiungi-ora') { bozza.ora = '09:00'; ridisegna(); return; }
       if (a === 'togli-ora') { bozza.ora = ''; ridisegna(); return; }
       const v = b.dataset.g ?? b.dataset.valore; if (v == null) return;
-      tornaAlCliente = origine; // si chiude tutto, o si torna alla Roadmap se la task era aperta da lì
-      rimanda(t, v === '' ? null : Number(v), bozza.ora);
+      tornaAlCliente = origine; // si chiude tutto, o si torna alla Roadmap se era aperta da lì
+      scelto(v === '' ? null : Number(v), bozza.ora);
     };
   });
 }
+const riprogrammaTask = (t) => riprogrammaDi(t, () => apriTask(t), (g, ora) => rimanda(t, g, ora));
 
 /* ── 5 · filtri (Luca 12/12, come Linear) ─────────────────────────────────────
    Si apre l'elenco dei filtri: Collaboratori / Dipendenti, Clienti, Tipo di lavoro, più «A chi tocca» con la pillola che
@@ -1040,11 +1262,11 @@ const testoScadenza = (g, ora) => {
 // una voce delle schede dei campi (cliente, scadenza, chi la fa, tipo); usata anche da Riprogramma nella task aperta
 const voceCampo = (valore, segno, nome, scelta, sotto) => '<button type="button" class="nv-voce' + (scelta ? ' si' : '') + '" data-valore="' + esc(valore) + '"><span class="nv-v-segno">' + segno + '</span><span class="nv-v-nome">' + esc(nome) + '</span>' + (sotto ? '<span class="nv-v-sotto">' + esc(sotto) + '</span>' : '') + (scelta ? '<span class="nv-v-ok">' + ic('i-spunta', 18) + '</span>' : '') + '</button>';
 // la scadenza: scelte veloci, il calendario del mese (b = { g, ora }) e l'ora facoltativa
-function scadenzaHTML(b, mese) {
+function scadenzaHTML(b, mese, opz = {}) {
   // «Fra una settimana» tolto (Luca 12/12): per i giorni più in là c'è il calendario; di domenica «Lunedì» è già «Domani»
   const veloci = [[0, 'Oggi'], [1, 'Domani'], ...(finoALunedi() > 1 ? [[finoALunedi(), 'Lunedì']] : [])];
   let html = veloci.map(([g, n]) => voceCampo(g, ic(g < 2 ? 'i-orologio' : 'i-calendario', 20), n, b.g === g, giornoBreve(giorno(g)))).join('') +
-    voceCampo('', ic('i-nessuna', 20), 'Senza scadenza', b.g == null);
+    (opz.senzaScadenza === false ? '' : voceCampo('', ic('i-nessuna', 20), 'Senza scadenza', b.g == null));
   const y = mese.getFullYear(), m = mese.getMonth(), primo = (new Date(y, m, 1).getDay() + 6) % 7, nGiorni = new Date(y, m + 1, 0).getDate();
   let celle = ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((x) => '<span class="gs">' + x + '</span>').join('') + '<span></span>'.repeat(primo);
   for (let d = 1; d <= nGiorni; d++) {
@@ -1052,6 +1274,7 @@ function scadenzaHTML(b, mese) {
     celle += '<button type="button" class="' + [g < 0 && 'passato', g === 0 && 'oggi', g === b.g && 'si'].filter(Boolean).join(' ') + '" data-g="' + g + '" aria-label="' + d + ' ' + MESI_LUNGHI[m] + '"><span>' + d + '</span></button>';
   }
   html += '<div class="nv-cal"><div class="nv-cal-testa"><b>' + MESI_LUNGHI[m] + ' ' + y + '</b><button type="button" data-mese="-1" aria-label="Mese prima">' + ic('i-indietro', 18) + '</button><button type="button" data-mese="1" aria-label="Mese dopo">' + ic('i-avanti', 18) + '</button></div><div class="nv-cal-griglia">' + celle + '</div></div>';
+  if (opz.ora === false) return html;
   html += b.ora
     ? '<div class="nv-voce nv-ora"><span class="nv-v-segno">' + ic('i-orologio', 20) + '</span><span class="nv-v-nome">Ora</span><input type="time" value="' + b.ora + '" aria-label="Ora"><button type="button" class="nv-ora-togli" data-azione="togli-ora" aria-label="Togli l\'ora">' + ic('i-chiudi', 16) + '</button></div>'
     : '<button type="button" class="nv-voce" data-azione="aggiungi-ora"><span class="nv-v-segno">' + ic('i-orologio', 20) + '</span><span class="nv-v-nome">Aggiungi un\'ora</span><span class="nv-v-sotto">facoltativa</span></button>';
@@ -1181,6 +1404,7 @@ function apriMenu() {
   const voce = (attr, icona, nome, fine) => `<button type="button" role="menuitem" ${attr}>${ic(icona, 20)}<span>${nome}</span>${fine || ''}</button>`;
   const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
   m.innerHTML = `
+    ${S.sez === 'novita' ? `${voce(`data-azione="tutte-viste"${daVedere() ? '' : ' disabled'}`, 'i-spunta-doppia', 'Segna tutte come viste')}<hr class="m-sempre">` : ''}
     <button type="button" role="menuitem" class="m-gruppo" data-azione="gruppo" aria-label="Raggruppa per ${nomeDi(GRUPPI, S.gruppo)}: tocca per ${altraDi(GRUPPI, S.gruppo)[1]}">${ic('i-raggruppa', 20)}<span>Raggruppa per</span><span class="pillola-mini">${testiPillola(GRUPPI, S.gruppo)}</span></button>
     <hr>
     ${voce(`data-toggle="compatte" role="menuitemcheckbox" aria-checked="${S.compatte}"`, 'i-righe', 'Righe compatte', leva(S.compatte))}
@@ -1190,7 +1414,7 @@ function apriMenu() {
       ${voce('data-azione="statistiche"', 'i-barre', 'Statistiche')}
       <button type="button" role="menuitem" data-azione="account"><span class="lettera" data-p="${IO}">${IO}</span><span>Account · ${PERSONE[IO]}</span></button>
     </div>`;
-  if (S.sez !== 'dafare') m.querySelectorAll('.m-gruppo, [data-toggle], hr').forEach((x) => { x.hidden = true; });
+  if (S.sez !== 'dafare') m.querySelectorAll('.m-gruppo, [data-toggle], hr:not(.m-sempre)').forEach((x) => { x.hidden = true; });
   m.hidden = false; v.hidden = false; v.classList.add('trasparente');
   void m.offsetHeight; m.classList.add('su'); v.classList.add('su');
   $('#btn-altro').setAttribute('aria-expanded', 'true');
@@ -1215,6 +1439,13 @@ $('#menu-altro').addEventListener('click', (e) => {
     return;
   }
   if (b.dataset.toggle) { S[b.dataset.toggle] = !S[b.dataset.toggle]; }
+  else if (b.dataset.azione === 'tutte-viste') { // Novità: via tutti i puntini, con «Annulla»
+    const prima = NOVITA.filter((n) => n.nuova);
+    prima.forEach((n) => { n.nuova = false; });
+    chiudiMenu(); renderMorbido();
+    avviso('Tutte viste', () => { prima.forEach((n) => { n.nuova = true; }); render(); });
+    return;
+  }
   else if (b.dataset.azione === 'statistiche') { chiudiMenu(); prossimamente('Statistiche'); return; }
   else if (b.dataset.azione === 'account') { chiudiMenu(); prossimamente('Account'); return; }
   salva(); chiudiMenu(); renderMorbido();
@@ -1271,7 +1502,7 @@ $('#cerca').addEventListener('click', (e) => {
 $('#lista').addEventListener('click', (e) => {
   if (e.target.closest('[data-azione="togli-filtri"]')) { S.filtri = filtriVuoti(); renderMorbido(); return; }
   const testa = e.target.closest('.gruppo-testa');
-  if (testa && (S.sez === 'dafare' || S.sez === 'clienti')) {
+  if (testa && testa.closest('.gruppo')?.dataset.gruppo) { // i gruppi si chiudono in tutte le sezioni
     const g = testa.closest('.gruppo'), k = g.dataset.gruppo;
     S.chiusi[k] = !S.chiusi[k];
     g.classList.toggle('chiuso', S.chiusi[k]); testa.setAttribute('aria-expanded', !S.chiusi[k]);
@@ -1279,6 +1510,9 @@ $('#lista').addEventListener('click', (e) => {
   }
   const rc = e.target.closest('.riga-cliente');
   if (rc) { apriCliente(Number(rc.dataset.cliente)); return; }
+  const rn = e.target.closest('.riga-nov');
+  if (rn) { const n = NOVITA.find((x) => x.id === Number(rn.dataset.nov)); if (n) apriNovita(n); return; }
+  if (apriRigaConti(e)) return;
   const riga = e.target.closest('.riga'); if (!riga) return;
   const t = trova(riga.dataset.id); if (!t) return;
   if (e.target.closest('[data-azione="spunta"]')) { t.fatta ? rifai(t) : completa(t, riga); return; }
@@ -1287,7 +1521,10 @@ $('#lista').addEventListener('click', (e) => {
 $('#lista').addEventListener('keydown', (e) => {
   if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.classList.contains('riga')) return;
   e.preventDefault();
-  if (e.target.classList.contains('riga-cliente')) apriCliente(Number(e.target.dataset.cliente)); else apriTask(trova(e.target.dataset.id));
+  if (e.target.classList.contains('riga-cliente')) apriCliente(Number(e.target.dataset.cliente));
+  else if (e.target.dataset.nov) apriNovita(NOVITA.find((x) => x.id === Number(e.target.dataset.nov)));
+  else if (e.target.dataset.pag || e.target.dataset.mov || e.target.dataset.meseConti) e.target.click(); // Conti: come il tocco
+  else apriTask(trova(e.target.dataset.id));
 });
 
 $('#viste').addEventListener('click', (e) => {
@@ -1307,7 +1544,6 @@ $('#sezioni').addEventListener('click', (e) => {
   const b = e.target.closest('[data-sez]'); if (!b) return;
   if (b.dataset.sez === S.sez) { scrollTo({ top: 0, behavior: piano.matches ? 'auto' : 'smooth' }); return; }
   S.sez = b.dataset.sez;
-  if (S.sez === 'novita') S.novitaViste = true;
   scrollTo(0, 0);
   renderMorbido();
 });
