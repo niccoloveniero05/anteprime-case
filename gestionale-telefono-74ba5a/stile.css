@@ -834,6 +834,16 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .testo-crema { min-height: 44px; padding: 0 4px; font-size: 15px; font-weight: 600; color: var(--crema); }
 .testo-crema:disabled { color: var(--g4); }
 .f-piede .pieno { flex: 1; max-width: 220px; }
+/* i tasti in fondo alle schede restano sempre visibili (Luca 13/12, dal telefono: «i tasti dovrebbero essere sempre visibili,
+   non solo in fondo»): il piede si ferma in fondo al foglio mentre si scorre, su una sfumatura del colore del foglio.
+   Niente z-index: così il velo del menu del tasto modifica lo scurisce come prima, e il tasto (z-index 2) resta sopra */
+.fc-piede, .ft-piede, .foglio.f-modifica .f-piede {
+  position: sticky; bottom: calc(-22px - env(safe-area-inset-bottom)); /* fino al bordo del foglio, sopra il suo margine in fondo */
+  margin-left: calc(-1 * var(--lato)); margin-right: calc(-1 * var(--lato));
+  margin-bottom: calc(-22px - env(safe-area-inset-bottom));
+  padding: 16px var(--lato) calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(22, 22, 21, 0), var(--carta) 34%);
+}
 /* altezza fissa come Linear: aggiungendo o togliendo filtri il foglio non salta e l'elenco dietro resta in vista */
 /* l'elenco è alto almeno mezzo schermo, ma cresce se con i «Filtri attivi» non ci sta più (13/12: con un filtro veloce
    acceso l'ultima riga, quella dello switch appena toccato, finiva tagliata sotto); altezzaMorbida lo fa crescere piano */
