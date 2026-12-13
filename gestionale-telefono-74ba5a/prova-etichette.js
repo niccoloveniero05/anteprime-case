@@ -118,9 +118,9 @@
     ['#foglio.f-cliente:not(.f-servizio) .rm-elenco', '9j', 'Roadmap: prima quello che arriva (rosso = in ritardo, rombo = traguardo, orologio = appuntamento), poi la riga di oggi e quello che è fatto; tocco su una task = la apre, Indietro o Completata tornano alla Roadmap'],
     ['#foglio.f-servizio', '9k', 'Scheda del servizio (Luca 13/12, Figma colonna 13): dal tocco su un servizio; ‹ torna alla scheda del cliente; switch Scheda | Roadmap (la Roadmap con le sole task e tappe del servizio)'],
     ['#foglio.f-servizio .sv-dati', '9l', 'Stato, Consegna (è anche il traguardo della Roadmap), Lo seguono, Da fare (tocco = Da fare con il cliente e il tipo di lavoro)'],
-    ['#foglio.f-servizio .sv-pagamenti', '9m', 'Pagamenti del servizio: incassati (data, fattura, spunte), da incassare (rosso se in ritardo), il prossimo degli abbonamenti; tocco = la sua scheda'],
+    ['#foglio.f-servizio .sv-pagamenti', '9m', 'Pagamenti del servizio (Luca 13/12, Figma colonna 14): in cima Prezzo (o Canone; tocco = lo cambi), incassati con data, fattura e spunte, da incassare (rosso se in ritardo), in fondo + Aggiungi una rata (foglio Nuova rata); sotto, se le rate non fanno il prezzo, una riga lo dice. Abbonamenti: il mese da spuntare quando arriva, Disdici / Riattiva'],
     ['#foglio.f-servizio .ft-note', '9n', 'Note come nella task (Luca 13/12: «la nota falla così»): si aggiungono da «Nota» nel tasto modifica; tocco sul testo = la cambi, × = la elimini (con Annulla)'],
-    ['#foglio.f-servizio .fc-piede', '9o', 'In fondo «Sito» se il sito è online, «Anteprima» se c’è solo la bozza, niente se non c’è (Luca 13/12) e il tasto modifica: Nome e tipo · Pagamenti (prossimo giro) · Nota · Archivia'],
+    ['#foglio.f-servizio .fc-piede', '9o', 'In fondo «Sito» se il sito è online, «Anteprima» se c’è solo la bozza, niente se non c’è (Luca 13/12) e il tasto modifica: Nome e tipo · Nota · Archivia (prezzo e rate si cambiano nel riquadro Pagamenti)'],
     ['#foglio.f-modifica', '10', 'Modifica dalla scheda del cliente: note, servizi (stato e aggiungi), chi lo segue; ‹ o Indietro tornano alla scheda']
   ];
 

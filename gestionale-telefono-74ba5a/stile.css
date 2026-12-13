@@ -432,6 +432,18 @@ button.fc-riga:active { background: var(--scelto); }
 .sv-importo.ritardo { color: var(--rosso-testo); }
 .sv-pag.prog b, .sv-pag.prog .sv-importo { color: var(--g3); }
 .sv-vuoto { margin: 0 2px; font-size: 14px; color: var(--g3); }
+/* i pagamenti nel riquadro (Luca 13/12, Figma colonna 14): Prezzo o Canone in cima, le azioni in fondo, il mese da spuntare */
+.sv-prezzo .sv-pag-testo b { font-size: 15.5px; font-weight: 400; }
+.sv-pag > .icona:last-child { flex: none; width: 18px; height: 18px; margin-right: -4px; color: var(--g4); }
+.sv-azione { gap: 10px; min-height: 50px; font-size: 15px; font-weight: 600; color: var(--accento); }
+.sv-azione > .icona { flex: none; width: 18px; height: 18px; margin-right: 0; color: inherit; }
+.sv-azione.rosso { color: var(--rosso-testo); }
+.sv-spunta { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.75px solid var(--g4); transition: background .15s, border-color .15s; }
+.sv-spunta:active { background: var(--scelto); border-color: var(--g2); }
+.sv-pag-corpo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; }
+.sv-avviso-pag { margin: 8px 2px 0; font-size: 13px; line-height: 1.4; color: var(--g3); }
+.sv-nota-campo { margin: 6px 2px 0; font-size: 13px; color: var(--g3); }
+.f-modifica .sv-nota-campo + .f-nome { margin-top: 20px; }
 .fc-piu-menu button[data-modifica="archivia"] { color: var(--rosso-testo); }
 .sv-avviso { margin: 6px 2px 0; font-size: 15px; line-height: 1.45; color: var(--g2); }
 .pieno.rosso { color: var(--rosso-testo); }

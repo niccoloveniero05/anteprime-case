@@ -41,7 +41,7 @@ const TASK = [
   { id: 33, titolo: 'Scegliere la musica dello spot', cliente: 4, tipo: 'Video reale', chi: 'C', g: 4 },
   { id: 34, titolo: 'Mandare il listino dei gusti', cliente: 8, tipo: 'Social', chi: 'C', g: 2 }
 ];
-let prossimoId = 100;
+let prossimoId = 1000; // sopra gli id dei dati di prova (i movimenti del mese scorso partono da 101)
 
 /* Novità (13/12 notte, con il via libera di Luca): il posto unico per le novità. da = chi l'ha fatta ('claude', 'cliente' o
    la lettera della persona); g = il giorno (0 oggi, -1 ieri…) e ora; nuova = da vedere; mia = riguarda me (le mie task o i
@@ -613,7 +613,7 @@ function apriCliente(c, vista = 'scheda') {
    pagamenti del servizio (incassati con data, fattura e spunta; da incassare, rossi se in ritardo; il prossimo degli
    abbonamenti); le note come nella task (Luca 13/12: «la nota falla così»); i dettagli; in fondo «Sito» (solo siti e
    landing) e il tasto modifica: Nome e tipo, Pagamenti, Nota, Archivia. La consegna è anche il traguardo della Roadmap. */
-const MODIFICA_SERVIZIO = [['nome', 'Nome e tipo', 'i-tipo'], ['pagamenti', 'Pagamenti', 'i-conti'], ['nota', 'Nota', 'i-matita'], ['archivia', 'Archivia', 'i-archivia']];
+const MODIFICA_SERVIZIO = [['nome', 'Nome e tipo', 'i-tipo'], ['nota', 'Nota', 'i-matita'], ['archivia', 'Archivia', 'i-archivia']]; // «Pagamenti» non c'è più: prezzo e rate si cambiano nel riquadro (Figma colonna 14)
 const servizioDi = (c, id) => SCHEDE[c]?.servizi.find((x) => x.id === id);
 const dataPiena = (g) => { const d = giorno(g); return `${due(d.getDate())}/${due(d.getMonth() + 1)}/${d.getFullYear()}`; };
 // i pagamenti di un servizio: le entrate col suo lavoro (o col suo nome prima del «·»), quelli da incassare, gli abbonamenti
@@ -628,17 +628,38 @@ function pagamentiServizio(c, x) {
 const nomePagamento = (cosa) => { const pezzo = cosa.includes(' · ') ? cosa.split(' · ').slice(1).join(' · ') : cosa; return pezzo.charAt(0).toUpperCase() + pezzo.slice(1); };
 function schedaServizioHTML(c, x) {
   const { incassati, daIncassare, programmate } = pagamentiServizio(c, x);
-  const preso = somma(incassati), prezzo = x.prezzo ?? preso + somma(daIncassare);
+  const abbonamento = x.stato === 'Abbonamento' || programmate.length > 0 || !!x.disdetto; // canone e mesi; se no prezzo e rate
+  const preso = somma(incassati), rateTot = preso + somma(daIncassare), prezzo = x.prezzo ?? null;
   const aperte = TASK.filter((t) => t.cliente === c && t.tipo === x.tipo && !t.fatta && t.chi !== 'C'), scadute = aperte.filter((t) => t.g != null && t.g < 0).length;
   const consegnaTardi = x.consegna != null && x.consegna < 0 && x.stato !== 'Consegnato';
   const riga = (k, icona, nome, valore, classe = '') => `<button type="button" class="fc-riga" data-sv="${k}">${ic(icona)}<span class="ff-nome">${nome}</span><span class="fc-stato${classe}">${valore}</span>${ic('i-avanti', 18)}</button>`;
   const incassato = (n) => (/rata|quota/i.test(n) ? 'incassata' : 'incassato');
-  const pagamenti = [
-    ...incassati.map((m) => { const n = nomePagamento(m.cosa); return `<button type="button" class="sv-pag" data-mov="${m.id}"><span class="sv-pag-testo"><b>${esc(n)}</b><small>${incassato(n)} il ${ggmm(m.g)} · ${m.fattura ? esc(m.fattura) : 'fattura da emettere'}${contanti(m) ? '' : ic(daContabilizzare(m) ? 'i-spunta' : 'i-spunta-doppia', 14)}</small></span><span class="sv-importo">${euroLeggero(m.importo)}</span></button>`; }),
-    ...daIncassare.map((p) => { const n = nomePagamento(p.cosa); let [t, , cl] = quandoPag(p); if (/rata|quota/i.test(n)) t = t.replace(/^scaduto/, 'scaduta'); return `<button type="button" class="sv-pag" data-pag="${p.id}"><span class="sv-pag-testo"><b>${esc(n)}</b><small>${esc(t)}</small></span><span class="sv-importo${cl === 'ritardo' ? ' ritardo' : ''}">${euroLeggero(p.importo)}</span></button>`; }),
-    ...programmate.map((p) => `<button type="button" class="sv-pag prog" data-prog="${p.id}"><span class="sv-pag-testo"><b>Il prossimo</b><small>${esc(quandoProg(p.g, true))} · ${esc(p.ogni || '')}</small></span><span class="sv-importo">${euroLeggero(p.importo)}</span></button>`)
-  ];
-  const titoloPag = x.prezzo == null && programmate.length ? `Pagamenti · ${euro(programmate[0].importo)} ${programmate[0].ogni}` : prezzo ? `Pagamenti · ${euro(preso)} di ${euro(prezzo)}` : 'Pagamenti';
+  // i pagamenti (Luca 13/12: «PAGAMENTI», Figma colonna 14): si cambiano qui, non in un foglio a parte con la stessa lista.
+  // In cima «Prezzo» (o «Canone»), poi i pagamenti, in fondo «+ Aggiungi una rata» (o «Disdici» / «Riattiva l'abbonamento»)
+  const rigaIncassata = (m, nome) => `<button type="button" class="sv-pag" data-mov="${m.id}"><span class="sv-pag-testo"><b>${esc(nome)}</b><small>${incassato(nome)} il ${ggmm(m.g)} · ${m.fattura ? esc(m.fattura) : 'fattura da emettere'}${contanti(m) ? '' : ic(daContabilizzare(m) ? 'i-spunta' : 'i-spunta-doppia', 14)}</small></span><span class="sv-importo">${euroLeggero(m.importo)}</span></button>`;
+  const rigaPrezzo = (nome, valore) => `<button type="button" class="sv-pag sv-prezzo" data-sv="prezzo"><span class="sv-pag-testo"><b>${nome}</b></span><span class="sv-importo">${valore}</span>${ic('i-avanti', 18)}</button>`;
+  const meseDi = (m) => { const [anno, me] = m.mese || [giorno(m.g).getFullYear(), giorno(m.g).getMonth()]; return `${MESI_LUNGHI[me]} ${anno}`; };
+  let pagamenti, titoloPag, avvisoPag = '';
+  if (abbonamento) {
+    const p = programmate[0];
+    pagamenti = [
+      rigaPrezzo('Canone', p ? `${euroLeggero(p.importo)} il ${giorno(p.g).getDate()} del mese` : 'disdetto'),
+      ...(p ? [`<div class="sv-pag prog"><button type="button" class="sv-spunta" data-spunta="${p.id}" aria-label="Segna ${meseDi({ g: p.g })} come pagato" title="Segna come pagato"></button><button type="button" class="sv-pag-corpo" data-prog="${p.id}"><span class="sv-pag-testo"><b>${meseDi({ g: p.g })}</b><small>il ${ggmm(p.g)} · da spuntare quando arriva</small></span><span class="sv-importo">${euroLeggero(p.importo)}</span></button></div>`] : []),
+      ...[...incassati].reverse().map((m) => rigaIncassata(m, meseDi(m))),
+      x.disdetto ? `<button type="button" class="sv-pag sv-azione" data-sv="riattiva">${ic('i-abbonamento', 18)}<span>Riattiva l’abbonamento</span></button>` : '<button type="button" class="sv-pag sv-azione rosso" data-sv="disdici"><span>Disdici l’abbonamento</span></button>'
+    ];
+    titoloPag = p ? `Pagamenti · ${euro(p.importo)} ogni mese` : 'Pagamenti · abbonamento disdetto';
+  } else {
+    pagamenti = [
+      rigaPrezzo('Prezzo', prezzo != null ? euroLeggero(prezzo) : 'da decidere'),
+      ...incassati.map((m) => rigaIncassata(m, nomePagamento(m.cosa))),
+      ...daIncassare.map((p) => { const n = nomePagamento(p.cosa); let [t, , cl] = quandoPag(p); if (/rata|quota/i.test(n)) t = t.replace(/^scaduto/, 'scaduta'); return `<button type="button" class="sv-pag" data-pag="${p.id}"><span class="sv-pag-testo"><b>${esc(n)}</b><small>${esc(t)}</small></span><span class="sv-importo${cl === 'ritardo' ? ' ritardo' : ''}">${euroLeggero(p.importo)}</span></button>`; }),
+      `<button type="button" class="sv-pag sv-azione" data-sv="rata">${ic('i-piu', 18)}<span>Aggiungi una rata</span></button>`
+    ];
+    titoloPag = prezzo != null ? `Pagamenti · ${euro(preso)} di ${euro(prezzo)}` : 'Pagamenti';
+    // le rate devono fare il prezzo: se no, una riga lo dice
+    if (prezzo != null && rateTot > 0 && rateTot !== prezzo) avvisoPag = rateTot < prezzo ? `Le rate fanno ${euro(rateTot)}: mancano ${euro(prezzo - rateTot)} da mettere in una rata.` : `Le rate fanno ${euro(rateTot)}: superano il prezzo di ${euro(rateTot - prezzo)}.`;
+  }
   const dettagli = [['Acquistato il', x.acquistato != null ? dataPiena(x.acquistato) : ''], ['Da dove arriva', x.arriva || ''], ['Richiesto il', x.richiesto != null ? dataPiena(x.richiesto) : '']].filter(([, v]) => v);
   // il pulsante in fondo (Luca 13/12: «se non ha il sito cambia?»): «Sito» se è online, «Anteprima» se c'è solo la bozza da
   // far vedere al cliente, niente se non c'è nessuno dei due (e per i lavori che non sono siti)
@@ -651,7 +672,8 @@ function schedaServizioHTML(c, x) {
       ${riga('dafare', 'i-dafare', 'Da fare', aperte.length ? `${aperte.length} apert${aperte.length === 1 ? 'a' : 'e'}${scadute ? ` · ${scadute} in ritardo` : ''}` : 'niente', scadute ? ' ritardo' : '')}
     </div>
     <div class="f-nome">${titoloPag}</div>
-    ${pagamenti.length ? `<div class="riquadro sv-pagamenti">${pagamenti.join('')}</div>` : '<p class="sv-vuoto">Ancora nessun pagamento.</p>'}
+    <div class="riquadro sv-pagamenti">${pagamenti.join('')}</div>
+    ${avvisoPag ? `<p class="sv-avviso-pag">${avvisoPag}</p>` : ''}
     ${x.note.length ? `<div class="ft-note"><div class="f-nome">Note · ${x.note.length}</div>${noteTaskHTML(x.note)}</div>` : ''}
     ${dettagli.length ? `<div class="f-nome">Dettagli</div><div class="riquadro ft-righe">${dettagli.map(([k, v]) => `<div class="r"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
     <div class="fc-piede">
@@ -696,6 +718,7 @@ function apriServizio(c, id, vista = 'scheda') {
       if (b.dataset.task) { const t = trova(b.dataset.task); if (t) { apriTask(t); tornaAlCliente = torna('roadmap'); } return; }
       if (b.dataset.mov) { const m = [...MOVIMENTI, ...MOVIMENTI_SCORSO].find((y) => y.id === Number(b.dataset.mov)); if (m) { apriMovimento(m); tornaAlCliente = torna(); } return; }
       if (b.dataset.pag) { const p = PAGAMENTI.find((y) => y.id === Number(b.dataset.pag)); if (p) { apriPagamento(p); tornaAlCliente = torna(); } return; }
+      if (b.dataset.spunta) { spuntaMese(c, x, Number(b.dataset.spunta)); return; } // il mese dell'abbonamento: pagato
       if (b.dataset.prog) { const p = PROGRAMMATE.find((y) => y.id === Number(b.dataset.prog)); if (p) { apriProgrammata(p); tornaAlCliente = torna(); } return; }
       if (b.dataset.sv) { rigaServizio(c, x, b.dataset.sv); return; }
       if (b.dataset.modifica) {
@@ -703,7 +726,6 @@ function apriServizio(c, id, vista = 'scheda') {
         if (k === 'nota') scriviNota(x, torna(), `Nota · ${esc(x.nome)}`);
         else if (k === 'nome') nomeServizio(c, x);
         else if (k === 'archivia') archiviaServizio(c, x);
-        else prossimamente('Prezzo e rate del servizio');
         return;
       }
       const a = b.dataset.azione;
@@ -718,11 +740,17 @@ function apriServizio(c, id, vista = 'scheda') {
 function ridisegnaServizioAperto() {
   const f = $('#foglio');
   if (f.hidden || !f.classList.contains('f-servizio')) return;
+  const su = f.scrollTop;
   apriServizio(Number(f.dataset.cliente), f.dataset.servizio, f.querySelector('.sw-vista')?.dataset.scelta || 'scheda');
+  f.scrollTop = su;
 }
 // le righe dei dati: Stato e Lo seguono come le scelte dei filtri, Consegna col calendario di «Riprogramma», Da fare ai filtri
 function rigaServizio(c, x, k) {
   const torna = () => apriServizio(c, x.id);
+  if (k === 'prezzo') { prezzoServizio(c, x); return; }
+  if (k === 'rata') { nuovaRata(c, x); return; }
+  if (k === 'disdici') { disdiciAbbonamento(c, x); return; }
+  if (k === 'riattiva') { riattivaAbbonamento(c, x); return; }
   if (k === 'dafare') { // Da fare con questo cliente e questo tipo di lavoro, in «Tutte»
     S.filtri = filtriVuoti(); S.filtri.clienti = [c]; S.filtri.tipi = [x.tipo]; S.vista.dafare = 'tutte'; S.sez = 'dafare';
     tornaAlCliente = null; chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
@@ -800,6 +828,124 @@ function archiviaServizio(c, x) {
       avviso('Servizio archiviato', () => { l.splice(i, 0, x); aggiornaTocca(c); render(); const fo = $('#foglio'); if (!fo.hidden && fo.classList.contains('f-cliente') && !fo.classList.contains('f-servizio') && Number(fo.dataset.cliente) === c) apriCliente(c); });
     };
   });
+}
+
+// ── i pagamenti del servizio (Luca 13/12: «PAGAMENTI», disegno su Figma colonna 14, ok di Luca) ──────────────────────
+// la fine del mese (se è oggi, quella del mese dopo): per «Fine mese» delle rate
+const fineMese = () => { const g = gDaData(new Date(OGGI.getFullYear(), OGGI.getMonth() + 1, 0)); return g > 0 ? g : gDaData(new Date(OGGI.getFullYear(), OGGI.getMonth() + 2, 0)); };
+const giornoLungo = (g) => `${GIORNI_LUNGHI[giorno(g).getDay()]} ${ggmm(g)}`;
+// Prezzo (o Canone degli abbonamenti): l'importo grande come nel «+»; Salva vale subito, con «Annulla»
+function prezzoServizio(c, x) {
+  const p = pagamentiServizio(c, x).programmate[0];
+  const canone = x.stato === 'Abbonamento' || !!p || !!x.disdetto;
+  if (canone && !p) { avviso('L’abbonamento è disdetto: riattivalo per cambiare il canone'); return; }
+  const valore = canone ? p.importo : x.prezzo;
+  apriModificaDi(() => apriServizio(c, x.id), `${canone ? 'Canone' : 'Prezzo'} · ${esc(x.nome)}`, `
+    <p class="sv-avviso">${canone ? `Quanto paga ${esc(CLIENTI[c])} ogni mese.` : 'Quanto costa in tutto: le rate dovrebbero arrivare qui.'}</p>
+    <label class="nv-importo"><input class="sv-importo-campo" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Importo in euro" value="${valore ?? ''}"><span aria-hidden="true">€</span></label>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva">Salva</button></div>`, (f) => {
+    const campo = f.querySelector('.sv-importo-campo'), salva = f.querySelector('[data-azione="salva"]');
+    const aggiorna = () => { campo.style.width = `${Math.max(1, campo.value.length) + 0.6}ch`; salva.disabled = !importoDa(campo.value); };
+    campo.addEventListener('input', aggiorna); aggiorna(); campo.focus();
+    f.onclick = (e) => {
+      const a = e.target.closest('button')?.dataset.azione;
+      if (a === 'torna') { tornaAllaScheda(); return; }
+      if (a !== 'salva') return;
+      const n = importoDa(campo.value); if (!n) return;
+      const obj = canone ? p : x, chiave = canone ? 'importo' : 'prezzo', prima = obj[chiave];
+      obj[chiave] = n; render(); tornaAllaScheda();
+      avviso(canone ? `Canone: ${euro(n)} al mese` : `Prezzo: ${euro(n)}`, () => { obj[chiave] = prima; render(); ridisegnaServizioAperto(); });
+    };
+  });
+}
+// Nuova rata: cosa (acconto, rata col suo numero, saldo), quanto (parte da quello che manca al prezzo), entro quando (fra
+// una settimana, fine mese, o un giorno dal calendario). Diventa un pagamento da incassare (anche nei Conti)
+function nuovaRata(c, x, b = null) {
+  const { incassati, daIncassare } = pagamentiServizio(c, x);
+  const nomi = [...incassati, ...daIncassare].map((y) => nomePagamento(y.cosa));
+  const numero = nomi.filter((n) => /rata/i.test(n)).length + 1;
+  const manca = x.prezzo != null ? x.prezzo - somma(incassati) - somma(daIncassare) : null;
+  if (!b) b = { cosa: nomi.length ? 'rata' : 'acconto', importo: manca > 0 ? String(manca) : '', g: fineMese(), quando: 'fine', origine: tornaAlCliente };
+  tornaAlCliente = b.origine; // tornando dal calendario, Indietro riporta sempre alla scheda del servizio
+  const nomeDi = (k) => (k === 'rata' ? `${numero}ª rata` : k);
+  const NomeDi = (k) => { const n = nomeDi(k); return n.charAt(0).toUpperCase() + n.slice(1); };
+  const suggerimento = (n) => {
+    if (manca == null) return 'Il prezzo non c’è ancora: lo metti dalla riga «Prezzo».';
+    if (n > 0 && n > manca) return manca > 0 ? `Con questa le rate superano il prezzo di ${euro(n - manca)}.` : `Le rate fanno già il prezzo: con questa lo superano di ${euro(n)}.`;
+    return manca > 0 ? `Mancano ${euro(manca)} al prezzo (${euro(x.prezzo)}).` : `Le rate fanno già il prezzo (${euro(x.prezzo)}).`;
+  };
+  apriModificaDi(() => apriServizio(c, x.id), `Nuova rata · ${esc(x.nome)}`, `
+    <div class="f-nome">Cosa</div>
+    <div class="chips sv-cosa">${[['acconto', 'Acconto'], ['rata', 'Rata'], ['saldo', 'Saldo']].map(([k, n]) => `<button type="button" class="chip${b.cosa === k ? ' si' : ''}" data-cosa="${k}" aria-pressed="${b.cosa === k}">${n}</button>`).join('')}</div>
+    <p class="sv-nota-campo sv-nome-rata">Si chiamerà «${NomeDi(b.cosa)}»</p>
+    <div class="f-nome">Quanto</div>
+    <label class="nv-importo"><input class="sv-importo-campo" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Importo in euro" value="${esc(b.importo)}"><span aria-hidden="true">€</span></label>
+    <p class="sv-nota-campo sv-manca"></p>
+    <div class="f-nome">Entro quando</div>
+    <div class="chips sv-quando">${[['settimana', 'Fra 7 giorni'], ['fine', 'Fine mese'], ['scegli', 'Scegli il giorno']].map(([k, n]) => `<button type="button" class="chip${b.quando === k ? ' si' : ''}" data-quando="${k}" aria-pressed="${b.quando === k}">${n}</button>`).join('')}</div>
+    <p class="sv-nota-campo sv-giorno">${giornoLungo(b.g)}</p>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva">Salva</button></div>`, (f) => {
+    const campo = f.querySelector('.sv-importo-campo'), salva = f.querySelector('[data-azione="salva"]');
+    const aggiorna = () => { b.importo = campo.value; campo.style.width = `${Math.max(1, campo.value.length) + 0.6}ch`; salva.disabled = !importoDa(campo.value); f.querySelector('.sv-manca').textContent = suggerimento(importoDa(campo.value)); };
+    campo.addEventListener('input', aggiorna); aggiorna();
+    const scegli = (gruppo, bt) => f.querySelectorAll(`${gruppo} .chip`).forEach((y) => { y.classList.toggle('si', y === bt); y.setAttribute('aria-pressed', y === bt); });
+    f.onclick = (e) => {
+      const bt = e.target.closest('button'); if (!bt) return;
+      const a = bt.dataset.azione;
+      if (a === 'torna') { tornaAllaScheda(); return; }
+      if (bt.dataset.cosa) { b.cosa = bt.dataset.cosa; scegli('.sv-cosa', bt); f.querySelector('.sv-nome-rata').textContent = `Si chiamerà «${NomeDi(b.cosa)}»`; return; }
+      if (bt.dataset.quando) {
+        const k = bt.dataset.quando;
+        if (k === 'scegli') { // il calendario di «Riprogramma»; scelto il giorno si torna qui, con quello che avevi scritto
+          riprogrammaDi({ g: b.g }, () => nuovaRata(c, x, b), (g) => { if (g != null) { b.g = g; b.quando = 'scegli'; } nuovaRata(c, x, b); }, { titolo: 'Entro quando', senzaScadenza: false, ora: false });
+          return;
+        }
+        b.quando = k; b.g = k === 'settimana' ? 7 : fineMese(); scegli('.sv-quando', bt);
+        f.querySelector('.sv-giorno').textContent = giornoLungo(b.g);
+        return;
+      }
+      if (a === 'salva') {
+        const n = importoDa(campo.value); if (!n) return;
+        const p = { id: prossimoId++, cliente: c, cosa: `${x.chiave} · ${nomeDi(b.cosa)}`, tipo: x.tipo, importo: n, g: b.g };
+        PAGAMENTI.push(p); navigator.vibrate?.(8); render(); tornaAllaScheda();
+        avviso(`${NomeDi(b.cosa)} aggiunt${b.cosa === 'rata' ? 'a' : 'o'}: ${euro(n)}`, () => { PAGAMENTI.splice(PAGAMENTI.indexOf(p), 1); render(); ridisegnaServizioAperto(); });
+      }
+    };
+  });
+}
+// abbonamenti (deciso il 06/12 per il gestionale vero): il cerchio del mese si spunta quando arriva il pagamento; diventa un
+// movimento e il prossimo va allo stesso giorno del mese dopo. Con «Annulla»
+function spuntaMese(c, x, id) {
+  const p = PROGRAMMATE.find((y) => y.id === id); if (!p) return;
+  const d = giorno(p.g), prima = p.g, adesso = new Date();
+  const m = { id: prossimoId++, tipo: 'entrata', cliente: c, cosa: `Abbonamento di ${MESI_LUNGHI[d.getMonth()].toLowerCase()}`, importo: p.importo, g: 0, ora: `${due(adesso.getHours())}:${due(adesso.getMinutes())}`, come: 'Bonifico', stato: 'da', lavoro: x.chiave, mese: [d.getFullYear(), d.getMonth()] };
+  MOVIMENTI.push(m);
+  p.g = gDaData(new Date(d.getFullYear(), d.getMonth() + 1, d.getDate()));
+  navigator.vibrate?.(10); render(); ridisegnaServizioAperto();
+  avviso(`${MESI_LUNGHI[d.getMonth()]} pagato: ${euro(m.importo)}`, () => { MOVIMENTI.splice(MOVIMENTI.indexOf(m), 1); p.g = prima; render(); ridisegnaServizioAperto(); });
+}
+// Disdici: chiede conferma; il prossimo mese sparisce (anche dai Conti), i mesi pagati restano. Si può riattivare
+function disdiciAbbonamento(c, x) {
+  apriModificaDi(() => apriServizio(c, x.id), 'Disdire l’abbonamento?', `
+    <p class="sv-avviso">«${esc(x.nome)}» di ${esc(CLIENTI[c])} non si rinnova più: il prossimo mese sparisce anche dai Conti. I mesi già pagati restano.</p>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno rosso" data-azione="disdici">Disdici</button></div>`, (f) => {
+    f.onclick = (e) => {
+      const a = e.target.closest('button')?.dataset.azione;
+      if (a === 'torna') { tornaAllaScheda(); return; }
+      if (a !== 'disdici') return;
+      const tolte = PROGRAMMATE.filter((p) => p.tipo === 'entrata' && p.cliente === c && p.cosa === x.chiave), statoPrima = x.stato;
+      tolte.forEach((p) => PROGRAMMATE.splice(PROGRAMMATE.indexOf(p), 1));
+      x.disdetto = { programmate: tolte }; x.stato = 'Consegnato'; aggiornaTocca(c); render(); tornaAllaScheda();
+      avviso('Abbonamento disdetto', () => { PROGRAMMATE.push(...tolte); x.disdetto = null; x.stato = statoPrima; aggiornaTocca(c); render(); ridisegnaServizioAperto(); });
+    };
+  });
+}
+function riattivaAbbonamento(c, x) {
+  const rimesse = x.disdetto?.programmate || [], prima = x.disdetto;
+  rimesse.forEach((p) => { while (p.g < 0) { const d = giorno(p.g); p.g = gDaData(new Date(d.getFullYear(), d.getMonth() + 1, d.getDate())); } });
+  PROGRAMMATE.push(...rimesse);
+  x.disdetto = null; x.stato = 'Abbonamento'; aggiornaTocca(c); render(); ridisegnaServizioAperto();
+  avviso('Abbonamento riattivato', () => { rimesse.forEach((p) => PROGRAMMATE.splice(PROGRAMMATE.indexOf(p), 1)); x.disdetto = prima; x.stato = 'Consegnato'; aggiornaTocca(c); render(); ridisegnaServizioAperto(); });
 }
 
 /* ── 10 · Novità (13/12 notte, con il via libera di Luca: «fai anche le altre sezioni») ─────────────────
