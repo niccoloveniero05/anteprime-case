@@ -88,6 +88,9 @@
     [31, 8, 'Menu di Natale', -1, 'G', { fatto: 1, fatto_quando: fa(-1), fatto_da: 'Claude', servizio_id: 8 }],
     [32, 8, 'Foto dei piatti nuovi', 2, 'G', { padre_id: 31 }],
     [33, 8, 'Fattura di dicembre', 5, 'N', {}],
+    // 13/12: un obiettivo aperto SENZA cartella (riga «Cartella · Aggiungi» e voce del ⋮), accanto al 20 che ce l'ha
+    [34, 1, 'Sito nuovo della pasticceria', 9, 'L', { testo: 'Home, menu delle torte e pagina degli ordini' }],
+    [35, 1, 'Scegliere le foto per la home', 4, 'L', { padre_id: 34 }],
   ].map(([id, az, titolo, g, chi, altro]) => ({ ...baseTask, id, azienda_id: az, titolo, data: g == null ? '' : giorno(g), chi, ...altro }));
 
   // Agenda e spese di Conti (anteprima «Conti più chiari»): inventate anche queste
