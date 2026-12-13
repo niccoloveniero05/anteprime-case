@@ -689,6 +689,31 @@ function numeriConti() {
   else { const l = scorso ? MOVIMENTI_SCORSO : MOVIMENTI; e = tot(l, 'entrata'); s = tot(l, 'spesa'); }
   return { entrate: e, spese: s, crediti: somma(PAGAMENTI), pl: e - s };
 }
+// l'andamento del P/L (Luca 13/12): giorno per giorno nel mese (dal primo a oggi, o tutto il mese scorso), mese per mese
+// nell'anno; una linea sottile, verde se si va sopra la media, rossa se sotto; niente numeri
+function puntiPL() {
+  const anno = S.contiPeriodo === 'anno', scorso = S.vista.conti === 'scorso';
+  let c = 0;
+  if (anno) {
+    const dic = [somma(MOVIMENTI.filter((m) => m.tipo === 'entrata')), somma(MOVIMENTI.filter((m) => m.tipo === 'spesa'))];
+    const mesi = scorso ? MESI_ANNO_SCORSO : [...MESI_FATTI.slice(0, OGGI.getMonth()), dic];
+    return [0, ...mesi.map(([e, s]) => (c += e - s))];
+  }
+  const lista = scorso ? MOVIMENTI_SCORSO : MOVIMENTI;
+  const g0 = gDaData(new Date(OGGI.getFullYear(), OGGI.getMonth() - (scorso ? 1 : 0), 1));
+  const g1 = scorso ? gDaData(new Date(OGGI.getFullYear(), OGGI.getMonth(), 0)) : 0;
+  const punti = [0];
+  for (let g = g0; g <= g1; g++) {
+    lista.filter((m) => m.g === g).forEach((m) => { c += m.tipo === 'entrata' ? m.importo : -m.importo; });
+    punti.push(c);
+  }
+  return punti;
+}
+function lineaPL(punti, sopra) {
+  const w = 120, hh = 44, min = Math.min(0, ...punti), max = Math.max(0, ...punti), spazio = max - min || 1;
+  const xy = punti.map((v, i) => `${(i / Math.max(1, punti.length - 1) * w).toFixed(1)},${(hh - 3 - (v - min) / spazio * (hh - 6)).toFixed(1)}`).join(' ');
+  return `<svg class="linea-pl${sopra ? '' : ' sotto'}" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${xy}"/></svg>`;
+}
 const frecciaGruppo = () => ic('i-giu', 18).replace('class="icona"', 'class="icona freccia"');
 function gruppoContiHTML(k, nome, righe, rigaHTML, extra = '', rosso = false) {
   const chiuso = S.chiusi[k];
@@ -754,12 +779,14 @@ function rigaMeseHTML(i, e, s, attuale) {
 function disegnaConti() {
   const anno = S.contiPeriodo === 'anno', scorso = S.vista.conti === 'scorso', N = numeriConti();
   const media = mediaMensile(), diff = media ? Math.round((N.pl - media) / Math.abs(media) * 100) : 0;
-  const confronto = anno ? `Media mensile: ${conSegno(Math.round(N.pl / (scorso ? 12 : OGGI.getMonth() + 1)))}`
-    : media ? `${diff >= 0 ? '↑' : '↓'} ${Math.abs(diff)}% rispetto alla media mensile (${conSegno(media)})` : '';
+  // la frase corta (Luca 13/12: «accorciamo la frase sotto»)
+  const confronto = anno ? `Media: ${conSegno(Math.round(N.pl / (scorso ? 12 : OGGI.getMonth() + 1)))} al mese`
+    : media ? `${diff >= 0 ? '↑' : '↓'} ${Math.abs(diff)}% sulla media` : '';
+  const sopra = anno ? N.pl >= 0 : diff >= 0;
   const tasto = (k, nome, icona, v) => `<button type="button" class="casella-tasto" data-filtro-conti="${k}" aria-pressed="${S.contiFiltro === k}" aria-label="${nome}: ${euro(v)}. Tocca per vedere solo ${nome.toLowerCase()}"><span class="ct-testa">${ic(icona, 17)}<span>${nome}</span>${ic('i-avanti', 14)}</span><b>${euro(v)}</b></button>`;
   let html = `<div class="conti-riassunto">
     <div class="conti-due">${tasto('entrata', 'Entrate', 'i-entra', N.entrate)}${tasto('spesa', 'Spese', 'i-esce', N.spese)}</div>
-    <div class="casella casella-pl"><small>P/L</small><b>${conSegno(N.pl)}</b><span class="confronto">${confronto}</span></div>
+    <div class="casella casella-pl"><div class="pl-testo"><small>P/L</small><b>${conSegno(N.pl)}</b><span class="confronto">${confronto}</span></div>${lineaPL(puntiPL(), sopra)}</div>
   </div>`;
   if (!scorso) html += `<h2 class="conti-titolo">Da incassare<span>${euro(N.crediti)}</span></h2>`;
   if (!scorso) html += PAGAMENTI.length ? GRUPPI_INCASSO.map(([k, nome]) => {

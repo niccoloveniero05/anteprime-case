@@ -270,7 +270,13 @@ body.compatte .titolo { flex: 0 1 auto; }
 .ct-testa .icona:last-child { margin-left: auto; color: var(--g4); }
 .casella-tasto[aria-pressed="true"] .ct-testa { color: var(--g1); }
 .casella-tasto b { display: block; margin-top: 4px; font-size: 21px; font-weight: 650; letter-spacing: -.02em; color: var(--g1); font-variant-numeric: tabular-nums; }
+.casella-pl { display: flex; align-items: center; gap: 14px; }
+.pl-testo { flex: none; }
 .casella-pl b { font-size: 28px; }
+/* l'andamento del P/L (Luca 13/12): una linea sottile, verde sopra la media, rossa sotto; niente numeri */
+.linea-pl { flex: 1; min-width: 0; height: 44px; overflow: visible; }
+.linea-pl polyline { fill: none; stroke: var(--verde); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.linea-pl.sotto polyline { stroke: var(--rosso); }
 .confronto { display: block; margin-top: 3px; font-size: 13px; color: var(--g3); }
 .casella { padding: 12px 14px; border-radius: 14px; background: var(--carta2); }
 .casella small { display: block; font-size: 13px; color: var(--g3); }
