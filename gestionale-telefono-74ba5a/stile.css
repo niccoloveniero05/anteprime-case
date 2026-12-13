@@ -265,7 +265,9 @@ body.compatte .titolo { flex: 0 1 auto; }
 .nov-claude, .mov-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--lettera-sf); box-shadow: inset 0 0 0 1px var(--lettera-bordo); }
 .nov-claude { color: var(--claude); }
 .nov-claude .icona, .mov-ic .icona { width: 16px; height: 16px; }
-.nov-lettera { width: 30px; height: 30px; margin: 0; font-size: 13.5px; }
+/* la lettera della persona grande come la stella di Claude e la casella del cliente (Luca 13/12: «la pallina di G è più piccola delle
+   altre»): prima vinceva .lettera (22 px), scritta più avanti nel file */
+.riga-nov .lettera.nov-lettera { width: 30px; height: 30px; margin: 0; font-size: 13.5px; }
 
 /* ── 11 · Conti (13/12 notte): le caselle, «Da incassare» nei tre gruppi e i movimenti come l'app della banca ── */
 /* in alto (Luca 13/12, scelta B, come Hype): Entrate e Spese da toccare, sotto, larga, il P/L col confronto */
