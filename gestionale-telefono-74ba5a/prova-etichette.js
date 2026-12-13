@@ -69,7 +69,7 @@
 
     ['#foglio.f-filtri', '5', 'Filtri (Luca 12/12, come Linear): prima l’elenco dei filtri, poi il foglio si allarga con le scelte'],
     ['#foglio.f-filtri .ff-cerca', '5a', 'Cerca: dall’elenco cerca in tutti i filtri, dentro un filtro solo lì (‹ torna all’elenco)'],
-    ['#foglio.f-filtri .ff-riga[data-cat="persone"]', '5b', 'Collaboratori / Dipendenti: chi fa la task (scegliendo qualcuno la vista passa a «Tutte»)'],
+    ['#foglio.f-filtri .ff-riga[data-cat="persone"]', '5b', 'Responsabili / Collaboratori (Luca 13/12): chi è responsabile della task (scegliendo qualcuno la vista passa a «Tutte»)'],
     ['#foglio.f-filtri .ff-riga[data-cat="clienti"]', '5c', 'Clienti'],
     ['#foglio.f-filtri .ff-riga[data-cat="tipi"]', '5d', 'Tipo di lavoro (con un tipo scelto, al posto dell’etichetta c’è il suo simbolo)'],
     ['#foglio.f-filtri .ff-tocca', '5e', 'A chi tocca: «A Veniello» (di partenza) ⇄ «Al cliente», pillola che gira'],

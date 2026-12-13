@@ -1101,7 +1101,7 @@ function riprogrammaDi(x, riapri, scelto, opz = {}) {
 const riprogrammaTask = (t) => riprogrammaDi(t, () => apriTask(t), (g, ora) => rimanda(t, g, ora));
 
 /* ── 5 · filtri (Luca 12/12, come Linear) ─────────────────────────────────────
-   Si apre l'elenco dei filtri: Collaboratori / Dipendenti, Clienti, Tipo di lavoro, più «A chi tocca» con la pillola che
+   Si apre l'elenco dei filtri: Responsabili / Collaboratori (Luca 13/12, prima «Collaboratori / Dipendenti»), Clienti, Tipo di lavoro, più «A chi tocca» con la pillola che
    gira. Toccandone uno il foglio si allarga quasi fino in cima con le sue scelte. La ricerca in alto cerca in tutti i
    filtri (dall'elenco) o solo in quello aperto. Ogni scelta vale subito: l'elenco dietro si aggiorna. */
 const TOCCA = [['noi', 'A Veniello'], ['cliente', 'Al cliente']]; // «A Veniello» al posto di «A noi» (Luca 12/12)
@@ -1109,7 +1109,7 @@ const TOCCA = [['noi', 'A Veniello'], ['cliente', 'Al cliente']]; // «A Veniell
 const ICONE_TIPO = { Sito: 'i-sito', Landing: 'i-landing', Social: 'i-social', 'Video IA': 'i-video-ia', 'Video reale': 'i-video', Google: 'i-google' };
 const iconaTipo = (x) => ICONE_TIPO[x] || 'i-tipo';
 const FILTRI = [
-  { k: 'persone', nome: 'Collaboratori / Dipendenti', breve: 'Collaboratore', icona: 'i-team', cerca: 'Cerca una persona', tanti: 'persone' },
+  { k: 'persone', nome: 'Responsabili / Collaboratori', breve: 'Responsabile', icona: 'i-team', cerca: 'Cerca una persona', tanti: 'persone' },
   { k: 'clienti', nome: 'Clienti', breve: 'Cliente', icona: 'i-valigetta', cerca: 'Cerca un cliente', tanti: 'clienti' },
   { k: 'tipi', nome: 'Tipo di lavoro', breve: 'Tipo', icona: 'i-tipo', cerca: 'Cerca un tipo di lavoro', tanti: 'tipi' }
 ];
@@ -1151,7 +1151,7 @@ function sezioneScelte(k, q, dentro) {
 function filtriMessiHTML() {
   const F = S.filtri, righe = [];
   const riga = (nome, dentro, cat, togli, detto) => `<div class="ff-messo"><button type="button" class="ff-messo-apri" data-cat="${cat}" aria-label="${esc(detto)}. Tocca per cambiare"><span class="ff-messo-nome">${nome}</span>${dentro}</button><button type="button" class="ff-togli" ${togli} aria-label="Togli: ${esc(detto)}" title="Togli">${ic('i-chiudi', 18)}</button></div>`;
-  if (F.persone.length) righe.push(riga(F.persone.length > 1 ? 'Collaboratori' : 'Collaboratore', `<span class="ff-simboli">${F.persone.map((p) => `<span class="lettera" data-p="${p}" title="${esc(PERSONE[p])}">${p}</span>`).join('')}</span>`, 'persone', 'data-togli="persone"', `Collaboratori: ${F.persone.map((p) => PERSONE[p]).join(', ')}`));
+  if (F.persone.length) righe.push(riga(F.persone.length > 1 ? 'Responsabili' : 'Responsabile', `<span class="ff-simboli">${F.persone.map((p) => `<span class="lettera" data-p="${p}" title="${esc(PERSONE[p])}">${p}</span>`).join('')}</span>`, 'persone', 'data-togli="persone"', `Responsabili: ${F.persone.map((p) => PERSONE[p]).join(', ')}`));
   F.clienti.forEach((c) => righe.push(riga('Cliente', `<span class="ff-val">${ic('i-valigetta', 16)}<span>${esc(CLIENTI[c])}</span></span>`, 'clienti', `data-togli="clienti" data-v="${c}"`, `Cliente: ${CLIENTI[c]}`)));
   if (F.tipi.length) righe.push(riga(F.tipi.length > 1 ? 'Tipi' : 'Tipo', `<span class="ff-simboli">${F.tipi.map((x) => `<span class="ff-simbolo" title="${esc(x)}">${ic(iconaTipo(x), 16)}</span>`).join('')}</span>`, 'tipi', 'data-togli="tipi"', `Tipo di lavoro: ${F.tipi.join(', ')}`));
   if (F.tocca === 'cliente') righe.push(`<div class="ff-messo"><span class="ff-messo-apri"><span class="ff-messo-nome">A chi tocca</span><span class="ff-val">${ic('i-passa', 16)}<span>Al cliente</span></span></span><button type="button" class="ff-togli" data-togli="tocca" aria-label="Togli il filtro A chi tocca" title="Togli">${ic('i-chiudi', 18)}</button></div>`);
