@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Anteprima · Gestionale da telefono, da zero</title>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stile.css?v=1214u">
+<link rel="stylesheet" href="stile.css?v=1214v">
 </head>
 <body>
 <!-- Gestionale Veniello, anteprima «Telefono da zero» (Luca 12/12/2026, chat «VenS - gestionale - L»).
@@ -132,20 +132,30 @@
   </div>
 </nav>
 
+<!-- computer, Da fare: la barra delle task scelte (passo 3; Figma, pagina «Computer», schermata 2). Sul telefono non si vede -->
+<div class="barra-scelte" id="barra-scelte" role="toolbar" aria-label="Task scelte" hidden>
+  <span class="bs-n" aria-live="polite">1 scelta</span><span class="bs-riga" aria-hidden="true"></span>
+  <button type="button" data-scelte="completa"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-completate"/></svg><span>Completata</span></button>
+  <button type="button" data-scelte="chi" aria-haspopup="menu"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-persona"/></svg><span>Responsabile</span></button>
+  <button type="button" data-scelte="riprogramma"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-riprogramma"/></svg><span>Riprogramma</span></button>
+  <button type="button" data-scelte="archivia"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-archivia"/></svg><span>Archivia</span></button>
+  <span class="bs-riga" aria-hidden="true"></span>
+  <button type="button" class="bs-chiudi" data-scelte="togli" aria-label="Togli la scelta" title="Togli la scelta (Esc)"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-chiudi"/></svg></button>
+</div>
 <div class="velo" id="velo" hidden></div>
 <section class="foglio" id="foglio" role="dialog" aria-modal="true" hidden></section>
 <div class="menu" id="menu-altro" role="menu" aria-label="Altro" hidden></div>
 <section class="cerca" id="cerca" role="dialog" aria-modal="true" aria-label="Cerca" hidden></section>
 <div class="avviso" id="avviso" role="status" aria-live="polite" hidden></div>
 
-<script src="pdf.js?v=1214u"></script>
-<script src="app.js?v=1214u"></script>
+<script src="pdf.js?v=1214v"></script>
+<script src="app.js?v=1214v"></script>
 
 <!-- STRUMENTI DI PROVA: numeri verdi, righello e Ispeziona. Si tolgono nella versione vera (o con ?etichette=0).
      Il righello è sospeso (Luca 12/12: «la riga verde per ora non serve»): per riaccenderlo togliere «hidden». -->
 <div id="righello" hidden aria-hidden="true" style="position:fixed;left:0;right:0;top:50%;height:0;border-top:1px solid rgba(57,255,20,.8);z-index:2147483646;pointer-events:none"><span style="position:absolute;left:6px;top:3px;font:500 11px/1 ui-monospace,monospace;color:#39FF14;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap"></span></div>
 <script>(function(){var r=document.getElementById('righello');if(/[?&]etichette=0/.test(location.search)){r.remove();return}var t=r.firstChild,f=0;function m(){f=0;t.textContent=Math.round(scrollY+innerHeight/2)+' px'}addEventListener('scroll',function(){if(!f){f=1;requestAnimationFrame(m)}},{passive:true});addEventListener('resize',m);m()})();</script>
-<script src="prova-etichette.js?v=1214u"></script>
-<script src="prova-ispettore.js?v=1214u"></script>
+<script src="prova-etichette.js?v=1214v"></script>
+<script src="prova-ispettore.js?v=1214v"></script>
 </body>
 </html>

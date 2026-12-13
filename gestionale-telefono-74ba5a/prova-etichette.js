@@ -40,6 +40,9 @@
     ['#lista .riga .quando', '1f', 'La scadenza, a parole fino a 3 giorni (rossa se scaduta)'],
     ['#lista .riga .chi', '1g', 'Chi la fa (solo in «Tutte»): la lettera con lo sfondo sfumato della persona'],
     ['#lista .cerchio.appuntamento', '1j', 'Un appuntamento (13/12 notte): l’orologio al posto del cerchio; tocco = fatto. Compare anche nella Roadmap del cliente'],
+    ['#lista .tab-testa', '1m', 'Computer: l’intestazione della tabella; clic su un nome = ordina dentro ogni gruppo (di nuovo = al contrario), la freccia dice quale colonna comanda'],
+    ['#lista .tc-scegli', '1n', 'Computer: la casella per scegliere più task (compare passando col mouse); anche Maiusc+clic (un tratto) e Ctrl+clic (una alla volta)'],
+    ['#barra-scelte', '1p', 'Computer: la barra delle task scelte: Completata, Responsabile, Riprogramma, Archivia, sempre con «Annulla»; × o Esc tolgono la scelta'],
 
     ['#barra', '2', 'La barra in basso'],
     ['#sezioni', '2a', 'Le sezioni: Novità · Da fare · Clienti · Conti'],

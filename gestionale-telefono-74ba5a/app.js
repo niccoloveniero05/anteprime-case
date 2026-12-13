@@ -215,7 +215,7 @@ function taskDellaVista(conFiltri = true, v = S.vista.dafare, fonte = TASK) {
 const filtriAttivi = () => { const F = S.filtri; return (F.persone.length ? 1 : 0) + F.clienti.length + (F.tipi.length ? 1 : 0) + (F.tocca === 'cliente' ? 1 : 0); };
 
 function gruppi(lista) {
-  const aperte = lista.filter((t) => !t.fatta).sort(ordine);
+  const aperte = lista.filter((t) => !t.fatta).sort(ordineVista());
   let out;
   if (S.gruppo === 'cliente') {
     const per = new Map();
@@ -231,7 +231,7 @@ function gruppi(lista) {
     ];
   }
   if (S.completate) out.push({ k: 'fatte', nome: 'Completate', righe: lista.filter((t) => t.fatta) });
-  if (S.archiviate) out.push({ k: 'archiviate', nome: 'Archiviate', righe: taskDellaVista(true, S.vista.dafare, ARCHIVIATE).sort(ordine) }); // in fondo, in grigio (Luca 13/12)
+  if (S.archiviate) out.push({ k: 'archiviate', nome: 'Archiviate', righe: taskDellaVista(true, S.vista.dafare, ARCHIVIATE).sort(ordineVista()) }); // in fondo, in grigio (Luca 13/12)
   return out.filter((g) => g.righe.length);
 }
 
@@ -281,6 +281,41 @@ function disegnaPillola() {
   f.setAttribute('aria-label', n ? `Filtri: ${n} attiv${n === 1 ? 'o' : 'i'}` : 'Filtri');
 }
 
+/* ── computer · passo 3: Da fare come tabella (Figma, pagina «Computer»). Nella riga ci sono anche le colonne del computer
+   (cliente, tipo, responsabile, scadenza) e la casella per scegliere più task: sul telefono lo stile le nasconde, così la
+   riga resta una sola funzione per tutti e due. ── */
+const SCELTE = new Set(); // le task scelte (casella, Maiusc+clic, Ctrl+clic): la barra in basso agisce su tutte
+let ancoraScelta = null, taskAperta = null; // la riga da cui parte Maiusc+clic; la task aperta nel pannello (evidenziata)
+let ORDINA = { col: 'scadenza', giu: true }; // la colonna che ordina, dentro ogni gruppo; giu = dalla A alla Z, dalla prima scadenza
+const COLONNE = [['titolo', 'Task'], ['cliente', 'Cliente'], ['tipo', 'Tipo'], ['chi', 'Responsabile'], ['scadenza', 'Scadenza']];
+const celleTabella = (t, q) => {
+  const tipo = tipoDi(t);
+  return `<span class="tc tc-cliente">${casellaCliente(t.cliente)}<span>${esc(nomeCliente(t))}</span></span>` +
+    `<span class="tc tc-tipo">${tipo ? ic(iconaTipo(tipo), 16) + `<span>${esc(tipo)}</span>` : '<span class="muto">—</span>'}</span>` +
+    `<span class="tc tc-chi"><span class="lettera${t.chi === 'C' ? ' c' : ''}" data-p="${t.chi}">${t.chi}</span><span>${esc(PERSONE[t.chi] || t.chi)}</span></span>` +
+    `<span class="tc tc-scad${q.ritardo ? ' ritardo' : ''}">${q.testo}</span>`;
+};
+const casellaScelta = (t) => `<button type="button" class="tc-scegli" data-azione="scegli" aria-pressed="${SCELTE.has(t.id)}" aria-label="Scegli: ${esc(t.titolo)}" tabindex="-1"><span class="casella">${ic('i-spunta', 12)}</span></button>`;
+function intestazioneHTML() {
+  return `<div class="tab-testa"><span class="th-posto" aria-hidden="true"></span>${COLONNE.map(([k, nome]) => {
+    const si = ORDINA.col === k;
+    return `<button type="button" class="th th-${k}${si ? ' attiva' : ''}${si && !ORDINA.giu ? ' su' : ''}" data-ordina="${k}" aria-label="Ordina per ${nome.toLowerCase()}${si ? (ORDINA.giu ? ', ora dalla prima' : ', ora dall’ultima') : ''}">${nome}${si ? ic('i-giu', 14) : ''}</button>`;
+  }).join('')}</div>`;
+}
+// l'ordine dentro i gruppi: sul computer lo decide la colonna scelta; sul telefono resta quello di sempre (per scadenza)
+const confrontaColonna = (a, b) => {
+  const k = ORDINA.col;
+  let d = k === 'scadenza' ? ordine(a, b)
+    : k === 'titolo' ? a.titolo.localeCompare(b.titolo, 'it')
+    : k === 'cliente' ? nomeCliente(a).localeCompare(nomeCliente(b), 'it')
+    : k === 'tipo' ? (tipoDi(a) || '~').localeCompare(tipoDi(b) || '~', 'it')
+    : (PERSONE[a.chi] || '').localeCompare(PERSONE[b.chi] || '', 'it');
+  if (!d) d = ordine(a, b);
+  return ORDINA.giu ? d : -d;
+};
+const ordineVista = () => (sulComputer() ? confrontaColonna : ordine);
+const segnaAperta = () => document.querySelectorAll('#lista .riga[data-id]').forEach((r) => r.classList.toggle('aperta', taskAperta != null && Number(r.dataset.id) === taskAperta));
+
 function rigaHTML(t, gr = {}) {
   const q = quando(t, gr.inOggi);
   const cli = nomeCliente(t);
@@ -291,19 +326,19 @@ function rigaHTML(t, gr = {}) {
   const cerchio = ['cerchio', t.fatta && 'fatta', !t.fatta && t.app && 'appuntamento', !t.fatta && t.daClaude && 'claude', !t.fatta && t.chi === 'C' && 'cliente'].filter(Boolean).join(' ');
   const chi = S.vista.dafare === 'tutte' && S.filtri.tocca !== 'cliente' ? `<span class="chi" data-p="${t.chi}" title="${PERSONE[t.chi]}">${t.chi}</span>` : ''; // con «Al cliente» sarebbe sempre C: lo dice già il cerchio giallo
   const nome = `${t.titolo}, ${cli}${q.testo ? (q.ritardo ? ', scaduta ' : ', ') + q.testo : ''}`;
-  if (t.archiviata) return `<div class="riga archiviata" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}, archiviata">
-    <span class="cerchio-btn" aria-hidden="true"><span class="cerchio archiviata">${ic('i-archivia', 14)}</span></span>
+  if (t.archiviata) return `<div class="riga archiviata${t.id === taskAperta ? ' aperta' : ''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}, archiviata">
+    <span class="tc-scegli-posto" aria-hidden="true"></span><span class="cerchio-btn" aria-hidden="true"><span class="cerchio archiviata">${ic('i-archivia', 14)}</span></span>
     <div class="corpo">
       <div class="linea1"><span class="titolo">${esc(t.titolo)}</span>${gr.perCliente ? '' : `<span class="cli-inline">${esc(cli)}</span>`}</div>
       <div class="sotto">${esc(pezzi.join(' · '))}</div>
-    </div>${chi}
+    </div>${chi}${celleTabella(t, q)}
   </div>`;
-  return `<div class="riga${t.fatta ? ' chiusa' : ''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}">
-    <button type="button" class="cerchio-btn" data-azione="spunta" aria-label="${t.fatta ? 'Riattiva' : 'Completata'}: ${esc(t.titolo)}"><span class="${cerchio}">${ic(!t.fatta && t.app ? 'i-orologio' : 'i-spunta', 14)}</span></button>
+  return `<div class="riga${t.fatta ? ' chiusa' : ''}${SCELTE.has(t.id) ? ' scelta' : ''}${t.id === taskAperta ? ' aperta' : ''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}">
+    ${casellaScelta(t)}<button type="button" class="cerchio-btn" data-azione="spunta" aria-label="${t.fatta ? 'Riattiva' : 'Completata'}: ${esc(t.titolo)}"><span class="${cerchio}">${ic(!t.fatta && t.app ? 'i-orologio' : 'i-spunta', 14)}</span></button>
     <div class="corpo">
       <div class="linea1"><span class="titolo">${esc(t.titolo)}</span>${gr.perCliente ? '' : `<span class="cli-inline">${esc(cli)}</span>`}${q.testo ? `<span class="quando${q.ritardo ? ' ritardo' : ''}">${q.testo}</span>` : ''}</div>
       <div class="sotto">${esc(pezzi.join(' · '))}</div>
-    </div>${chi}
+    </div>${chi}${celleTabella(t, q)}
   </div>`;
 }
 
@@ -317,7 +352,7 @@ function disegnaDaFare() {
       gg.map(gruppoHTML).join('');
     return;
   }
-  $('#lista').innerHTML = gg.map(gruppoHTML).join('');
+  $('#lista').innerHTML = intestazioneHTML() + gg.map(gruppoHTML).join('');
 }
 function gruppoHTML(g) {
   const chiuso = S.chiusi[g.k];
@@ -1477,6 +1512,7 @@ const NUOVA_PC = { task: 'Nuova task', appuntamento: 'Nuovo appuntamento', clien
 const testaPannello = () => `<div class="pannello-testa"><kbd>Esc</kbd><button type="button" class="pannello-chiudi" data-azione="chiudi-pannello" aria-label="Chiudi" title="Chiudi (Esc)">${ic('i-chiudi', 20)}</button></div>`;
 // un menu sotto il suo tasto, allineato a destra (sul telefono resta dove lo mette lo stile)
 function posaMenuPc(m, tasto) {
+  m.style.bottom = ''; m.style.transformOrigin = ''; // l'elenco delle persone della barra delle scelte si apre sopra
   if (!sulComputer() || !tasto) { m.style.top = m.style.right = ''; return; }
   const r = tasto.getBoundingClientRect();
   m.style.top = `${Math.round(r.bottom + 8)}px`; m.style.right = `${Math.round(innerWidth - r.right)}px`;
@@ -1484,12 +1520,16 @@ function posaMenuPc(m, tasto) {
 
 function render() {
   document.body.dataset.sez = S.sez; // lo stile del computer dà a ogni sezione la sua larghezza
+  // la colonna Responsabile solo in «Tutte» (con «Solo mie» o «Al cliente» sarebbe sempre la stessa lettera), come sul telefono
+  document.body.classList.toggle('senza-chi', S.vista.dafare === 'mie' || S.filtri.tocca === 'cliente');
+  if (S.sez !== 'dafare') SCELTE.clear();
   document.body.classList.toggle('compatte', S.compatte);
   $('#titolo').textContent = TITOLI[S.sez];
   disegnaPillola();
   if (S.sez === 'dafare') disegnaDaFare(); else if (S.sez === 'clienti') disegnaClienti(); else if (S.sez === 'novita') disegnaNovita(); else disegnaConti();
   aggiornaBarra();
   ridisegnaRoadmapAperta();
+  aggiornaScelte();
 }
 // la Roadmap aperta segue le task: completata, riprogrammata o rimessa da fare (anche con «Annulla»), si sposta subito
 function ridisegnaRoadmapAperta() {
@@ -1530,6 +1570,7 @@ addEventListener('popstate', () => {
 });
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (!strati.length && SCELTE.size) { togliScelte(); return; } // computer: prima si toglie la scelta delle righe
   const cima = strati[strati.length - 1];
   if (cima === 'foglio' && dentroUnFiltro()) { e.preventDefault(); tornaAiFiltri(); return; }
   if (cima === 'foglio' && piuAperto()) { chiudiPiu(); return; }
@@ -1554,6 +1595,8 @@ function apriFoglio(tipo, html, poi) {
   if (suPc) { v.hidden = true; v.classList.remove('su'); } // sul computer niente velo: l'elenco resta visibile e cliccabile accanto
   else { v.hidden = false; v.classList.remove('trasparente'); document.body.classList.add('bloccato'); }
   document.body.classList.toggle('pannello-aperto', pannello);
+  if (tipo !== 'task' && tipo !== 'modifica') taskAperta = null; // un'altra scheda: nessuna riga evidenziata
+  segnaAperta();
   if (!giaAperto) {
     apriStrato('foglio');
     void f.offsetHeight;
@@ -1591,6 +1634,7 @@ function chiudiFoglio(daIndietro) {
   const f = $('#foglio'), v = $('#velo');
   f.classList.remove('su'); v.classList.remove('su');
   document.body.classList.remove('pannello-aperto');
+  taskAperta = null; segnaAperta();
   document.activeElement?.blur?.();
   if (!strati.length) document.body.classList.remove('bloccato');
   dopo(280, () => { if (!strati.includes('foglio')) { f.hidden = true; f.innerHTML = ''; if (!strati.includes('menu')) v.hidden = true; } });
@@ -1728,6 +1772,7 @@ function noteTaskHTML(note) {
   return gruppi.map((x) => `<div class="ft-nota${x.testi.length > 1 ? ' piu' : ''}"><span class="lettera" data-p="${x.chi}">${x.chi}</span><div class="ft-nota-testo"><small>${esc(PERSONE[x.chi])} · ${dataPassata(x.g)}</small>${x.testi.map(([testo, i]) => `<div class="ft-nota-riga"><button type="button" class="ft-nota-p" data-nota="${i}" aria-label="Nota: ${esc(testo)}. Tocca per cambiarla">${esc(testo)}</button><button type="button" class="ft-nota-x" data-togli-nota="${i}" aria-label="Elimina la nota" title="Elimina la nota">${ic('i-chiudi', 14)}</button></div>`).join('')}</div></div>`).join('');
 }
 function apriTask(t) {
+  taskAperta = t.id; // computer: la sua riga resta evidenziata finché il pannello è aperto
   conNote(t, () => apriTask(t), `Nota · ${esc(t.titolo)}`);
   const q = quando(t);
   const scadenza = t.archiviata ? 'archiviata' : t.fatta ? 'completata' : t.g == null ? 'nessuna' : q.testo;
@@ -2661,6 +2706,14 @@ function apriMenuNuova() {
 $('#menu-altro').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.aggiungi) { const k = b.dataset.aggiungi; chiudiMenu(); dopo(140, () => faiAggiungi(k)); return; }
+  if (b.dataset.chi) { // computer: Responsabile per tutte le task scelte, con «Annulla»
+    const p = b.dataset.chi, tt = [...SCELTE].map(trova).filter(Boolean), prima = tt.map((t) => [t, t.chi]);
+    tt.forEach((t) => { t.chi = p; });
+    chiudiMenu(); togliScelte(); render();
+    const n = tt.length, aChi = p === 'C' ? 'al cliente' : p === IO ? 'a te' : `a ${PERSONE[p]}`;
+    avviso(p === 'C' ? (n > 1 ? `Ora ${n} task toccano al cliente` : 'Ora tocca al cliente') : (n > 1 ? `${n} task date ${aChi}` : `Task data ${aChi}`), () => { prima.forEach(([t, c]) => { t.chi = c; }); render(); });
+    return;
+  }
   if (b.dataset.azione === 'gruppo') { // la pillola gira (Data ⇄ Cliente), poi il menu si chiude e l'elenco si raggruppa
     S.gruppo = altraDi(GRUPPI, S.gruppo)[0]; salva();
     giraPillola(b, S.gruppo); navigator.vibrate?.(6);
@@ -2918,6 +2971,8 @@ $('#cerca').addEventListener('click', (e) => {
 
 /* ── tocchi sulla pagina ────────────────────────────────────────────────────── */
 $('#lista').addEventListener('click', (e) => {
+  const th = e.target.closest('[data-ordina]');
+  if (th) { const k = th.dataset.ordina; ORDINA = ORDINA.col === k ? { col: k, giu: !ORDINA.giu } : { col: k, giu: true }; render(); return; }
   if (e.target.closest('[data-azione="togli-filtri"]')) { if (S.sez === 'dafare') S.filtri = filtriVuoti(); else S.filtriSez[S.sez] = filtriVuotiSez()[S.sez]; renderMorbido(); return; }
   const testa = e.target.closest('.gruppo-testa');
   if (testa && testa.closest('.gruppo')?.dataset.gruppo) { // i gruppi si chiudono in tutte le sezioni
@@ -2933,9 +2988,74 @@ $('#lista').addEventListener('click', (e) => {
   if (filtraConti(e) || apriRigaConti(e)) return;
   const riga = e.target.closest('.riga'); if (!riga) return;
   const t = trova(riga.dataset.id); if (!t) return;
+  // computer: la casella, Maiusc+clic (un tratto) e Ctrl+clic (una alla volta) scelgono senza aprire
+  if (e.target.closest('[data-azione="scegli"]') || (sulComputer() && S.sez === 'dafare' && (e.shiftKey || e.ctrlKey || e.metaKey))) { scegliRiga(t, e.shiftKey); return; }
   if (e.target.closest('[data-azione="spunta"]')) { t.fatta ? rifai(t) : completa(t, riga); return; }
   apriTask(t);
 });
+
+/* ── computer · più task scelte insieme (passo 3; Figma, pagina «Computer», schermata 2): la barra in basso con Completata,
+   Responsabile, Riprogramma e Archivia; ogni azione ha «Annulla»; Esc o la × tolgono la scelta ── */
+function scegliRiga(t, tratto) {
+  if (t.archiviata) return; // le archiviate non si scelgono: si apre la scheda e si ripristinano
+  if (tratto && ancoraScelta != null) { // Maiusc+clic: tutte le righe tra quella di prima e questa, nell'ordine dell'elenco
+    const ids = [...document.querySelectorAll('#lista .riga[data-id]:not(.archiviata)')].map((r) => Number(r.dataset.id));
+    const i = ids.indexOf(ancoraScelta), j = ids.indexOf(t.id);
+    if (i >= 0 && j >= 0) ids.slice(Math.min(i, j), Math.max(i, j) + 1).forEach((id) => SCELTE.add(id));
+    else SCELTE.add(t.id);
+  } else if (SCELTE.has(t.id)) SCELTE.delete(t.id);
+  else SCELTE.add(t.id);
+  ancoraScelta = t.id;
+  aggiornaScelte();
+}
+function aggiornaScelte() {
+  for (const id of [...SCELTE]) { const t = trova(id); if (!t || t.archiviata) SCELTE.delete(id); } // sparite (archiviate, tolte)
+  document.querySelectorAll('#lista .riga[data-id]').forEach((r) => {
+    const si = SCELTE.has(Number(r.dataset.id));
+    r.classList.toggle('scelta', si); r.querySelector('.tc-scegli')?.setAttribute('aria-pressed', si);
+  });
+  const n = SCELTE.size, b = $('#barra-scelte');
+  b.hidden = !n || S.sez !== 'dafare' || !sulComputer();
+  b.querySelector('.bs-n').textContent = n === 1 ? '1 scelta' : `${n} scelte`;
+  document.body.classList.toggle('con-scelte', !b.hidden);
+}
+const togliScelte = () => { SCELTE.clear(); ancoraScelta = null; aggiornaScelte(); };
+function azioneScelte(k, tasto) {
+  const tt = [...SCELTE].map(trova).filter(Boolean);
+  if (k === 'togli' || !tt.length) { togliScelte(); return; }
+  const n = tt.length, piu = n > 1;
+  if (k === 'completa') {
+    const prima = tt.map((t) => [t, t.fatta, t.fattaG]);
+    tt.forEach((t) => { if (!t.fatta) { t.fatta = true; t.fattaG = 0; } });
+    navigator.vibrate?.(10); togliScelte(); render();
+    avviso(piu ? `${n} task completate` : 'Task completata', () => { prima.forEach(([t, f, g]) => { t.fatta = f; t.fattaG = g; }); render(); });
+  } else if (k === 'archivia') { // solo le aperte: quelle completate sono già fuori dai piedi
+    const mosse = tt.filter((t) => !t.fatta && spostaTask(t, true));
+    togliScelte(); render();
+    if (mosse.length) avviso(mosse.length > 1 ? `${mosse.length} task archiviate` : 'Task archiviata', () => { mosse.forEach((t) => spostaTask(t, false)); render(); });
+    else avviso('Le task completate non si archiviano');
+  } else if (k === 'riprogramma') { // il foglio di Riprogramma della task, una volta per tutte
+    riprogrammaDi({ g: tt[0].g, ora: '' }, () => chiudiFoglio(), (g, ora) => {
+      const prima = tt.map((t) => [t, t.g, t.ora]);
+      tt.forEach((t) => { t.g = g; if (g != null && ora) t.ora = ora; else delete t.ora; });
+      tornaAlCliente = null; chiudiFoglio(); togliScelte(); render();
+      avviso(piu ? `${n} task riprogrammate` : testoRiprogrammata(g, ora), () => { prima.forEach(([t, g0, o0]) => { t.g = g0; if (o0) t.ora = o0; else delete t.ora; }); render(); });
+    }, { titolo: piu ? `Riprogramma ${n} task` : 'Riprogramma' });
+  } else if (k === 'chi') apriMenuChiScelte(tasto);
+}
+// l'elenco delle persone, sopra il tasto «Responsabile» della barra
+function apriMenuChiScelte(tasto) {
+  const m = $('#menu-altro'), v = $('#velo'), n = SCELTE.size;
+  const persone = [IO, ...Object.keys(PERSONE).filter((p) => p !== IO)];
+  m.innerHTML = `<p class="m-titoletto">${n === 1 ? 'Dai la task a…' : `Dai le ${n} task a…`}</p>` + persone.map((p) => `<button type="button" role="menuitem" data-chi="${p}"><span class="lettera${p === 'C' ? ' c' : ''}" data-p="${p}">${p}</span><span>${esc(PERSONE[p])}${p === IO ? ' · tu' : p === 'C' ? ' · tocca a lui' : ''}</span></button>`).join('');
+  const r = tasto.getBoundingClientRect();
+  m.style.top = 'auto'; m.style.bottom = `${Math.round(innerHeight - r.top + 8)}px`; m.style.right = `${Math.round(innerWidth - r.right - 40)}px`; m.style.transformOrigin = 'bottom center';
+  m.hidden = false; v.hidden = false; v.classList.add('trasparente');
+  void m.offsetHeight; m.classList.add('su'); v.classList.add('su');
+  apriStrato('menu');
+  m.querySelector('button')?.focus({ preventScroll: true });
+}
+$('#barra-scelte').addEventListener('click', (e) => { const b = e.target.closest('[data-scelte]'); if (b) azioneScelte(b.dataset.scelte, b); });
 $('#lista').addEventListener('keydown', (e) => {
   if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.classList.contains('riga')) return;
   e.preventDefault();

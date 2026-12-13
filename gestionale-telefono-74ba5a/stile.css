@@ -1159,3 +1159,80 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .foglio.f-cliente .fc-corpo > * { flex-shrink: 0; }
   .foglio .ft-piede, .foglio .fc-piede, .foglio.f-modifica .f-piede { margin-top: auto; }
 }
+
+/* ── computer · passo 3: Da fare come tabella e più task scelte (Figma, pagina «Computer», schermate 1 e 2) ──────────────
+   Le colonne stanno nella stessa riga del telefono: qui si mostrano e si mettono in fila. Responsabile solo in «Tutte»;
+   col pannello aperto (da 1280 px) spariscono Tipo e Responsabile; sotto i 1280 px Tipo non c'è. */
+.tc, .tc-scegli, .tc-scegli-posto, .tab-testa, .barra-scelte { display: none; }
+@media (min-width: 1024px) {
+  body[data-sez="dafare"] { --colonna: 1600px; }
+  body[data-sez="dafare"] .lista { padding: 0 20px; }
+  .menu [data-toggle="compatte"] { display: none; } /* sul computer le righe sono già compatte */
+  .menu .m-titoletto { margin: 6px 10px 4px; font-size: 13px; font-weight: 600; color: var(--g3); }
+
+  body[data-sez="dafare"] .tab-testa { display: flex; align-items: center; height: 34px; padding: 0 12px 0 4px; border-bottom: 1px solid var(--linea); }
+  .th-posto { flex: none; width: 56px; }
+  .th { flex: none; display: flex; align-items: center; gap: 4px; height: 34px; padding-right: 12px; font-size: 12.5px; font-weight: 500; color: var(--g3); text-align: left; }
+  .th .icona { width: 14px; height: 14px; transition: transform .2s var(--curva); }
+  .th.su .icona { transform: rotate(180deg); }
+  .th.attiva { color: var(--g2); }
+  .th-titolo { flex: 1; min-width: 0; }
+
+  body[data-sez="dafare"] .gruppo-testa { min-height: 40px; padding: 10px 10px 4px; }
+  body[data-sez="dafare"] .gruppo-testa .freccia { order: -1; margin: 0 2px 0 0; width: 16px; height: 16px; }
+
+  body[data-sez="dafare"] .lista .riga { align-items: center; gap: 0; min-height: 44px; padding: 0 12px 0 4px; border-radius: 8px; }
+  body[data-sez="dafare"] .lista .riga .cerchio-btn { width: 30px; height: 44px; margin: 0; border-radius: 8px; }
+  body[data-sez="dafare"] .lista .riga .corpo { padding: 0 16px 0 0; }
+  body[data-sez="dafare"] .lista .riga .linea1 { align-items: center; }
+  body[data-sez="dafare"] .lista .riga .titolo { font-size: 14.5px; line-height: 20px; }
+  body[data-sez="dafare"] .lista .riga .sotto, body[data-sez="dafare"] .lista .riga .quando, body[data-sez="dafare"] .lista .riga .chi, body[data-sez="dafare"] .lista .riga .cli-inline { display: none !important; }
+
+  body[data-sez="dafare"] .tc { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; padding-right: 12px; font-size: 13.5px; color: var(--g2); white-space: nowrap; }
+  .tc > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .tc-cliente, .th-cliente { width: 210px; }
+  .tc-tipo, .th-tipo { width: 140px; }
+  .tc-chi, .th-chi { width: 130px; }
+  .tc-scad, .th-scadenza { width: 116px; }
+  body[data-sez="dafare"] .tc-scad { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .tc-scad.ritardo { color: var(--rosso-testo) !important; }
+  .tc-cliente .av-cli { flex: none; width: 20px; height: 20px; border-radius: 6px; }
+  .tc-tipo .icona { width: 16px; height: 16px; color: var(--g3); }
+  .tc-tipo .muto { color: var(--g4); }
+  .tc-chi .lettera { width: 22px; height: 22px; margin: 0; font-size: 11px; }
+  .riga.chiusa .tc, .riga.archiviata .tc { color: var(--g3); }
+  body.senza-chi .tc-chi, body.senza-chi .th-chi { display: none !important; }
+
+  /* la casella per scegliere: compare passando col mouse, resta quando c'è almeno una task scelta */
+  body[data-sez="dafare"] .tc-scegli, body[data-sez="dafare"] .tc-scegli-posto { display: grid; place-items: center; flex: none; width: 26px; height: 44px; }
+  .tc-scegli .casella { width: 16px; height: 16px; border-radius: 4.5px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.25px var(--linea-chiara); opacity: 0; transition: opacity .12s; }
+  .tc-scegli .casella .icona { width: 12px; height: 12px; stroke-width: 2.4; color: var(--inchiostro); opacity: 0; }
+  .lista .riga:hover .tc-scegli .casella, body.con-scelte .tc-scegli .casella, .tc-scegli:focus-visible .casella { opacity: 1; }
+  .riga.scelta .tc-scegli .casella { opacity: 1; background: var(--lente); box-shadow: var(--lente-bordo); }
+  .riga.scelta .tc-scegli .casella .icona { opacity: 1; }
+  body[data-sez="dafare"] .lista .riga.scelta { background: rgba(255, 255, 255, .06); }
+  body[data-sez="dafare"] .lista .riga.aperta { background: var(--lente); box-shadow: var(--lente-bordo); }
+
+  /* la barra delle task scelte: in basso al centro, il vetro della barra del telefono */
+  .barra-scelte { position: fixed; z-index: 35; bottom: 28px; left: calc(50% + (var(--lat) + var(--bordo-app)) / 2); transform: translateX(-50%); display: flex; align-items: center; gap: 2px; height: 48px; padding: 0 6px 0 18px; border-radius: 24px; white-space: nowrap; background: var(--lente-leggera), rgba(30, 30, 28, .94); box-shadow: var(--lente-leggera-bordo), 0 10px 30px rgba(0, 0, 0, .5); -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); }
+  .bs-n { font-size: 14.5px; font-weight: 500; color: var(--inchiostro); font-variant-numeric: tabular-nums; }
+  .bs-riga { width: 1px; height: 20px; margin: 0 10px 0 12px; background: rgba(255, 255, 255, .12); }
+  .barra-scelte button { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 11px 0 9px; border-radius: 18px; font-size: 14.5px; font-weight: 500; color: var(--g1); }
+  .barra-scelte button .icona { width: 18px; height: 18px; color: var(--g2); }
+  .barra-scelte button:active { background: var(--scelto); }
+  .barra-scelte .bs-chiudi { width: 36px; padding: 0; justify-content: center; }
+  .barra-scelte .bs-chiudi .icona { color: var(--g3); }
+  body.con-scelte .avviso { bottom: 90px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .tc-tipo, .th-tipo { display: none !important; }
+}
+@media (min-width: 1280px) {
+  body.pannello-aperto .tc-tipo, body.pannello-aperto .th-tipo, body.pannello-aperto .tc-chi, body.pannello-aperto .th-chi { display: none !important; }
+  body.pannello-aperto .tc-cliente, body.pannello-aperto .th-cliente { width: 180px; }
+  body.pannello-aperto .barra-scelte { left: calc(50% + (var(--lat) + var(--bordo-app) - var(--pannello)) / 2); }
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .th:hover { color: var(--g1); }
+  .barra-scelte button:hover { background: rgba(255, 255, 255, .07); }
+}
