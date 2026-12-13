@@ -29,7 +29,7 @@
     ['#btn-cerca', '0c', 'Cerca (lente): task e clienti'],
     ['#btn-altro', '0d', 'Altro (tre puntini): raggruppa, righe compatte, completate, statistiche, account'],
     ['#btn-vista', '0e', 'La vista: un tocco la cambia (Da fare: Solo mie ⇄ Tutte; Conti: questo mese ⇄ mese scorso, o quest’anno ⇄ anno scorso col periodo «Anno», Luca 13/12)'],
-    ['#btn-filtri', '0f', 'Filtri: il numero accanto all’icona = quanti filtri sono attivi'],
+    ['#btn-filtri', '0f', 'Filtri: il numero accanto all’icona = quanti filtri sono attivi. In ogni sezione i suoi (Luca 13/12): Clienti (Responsabili, Tipo, Stato, pillola Pagamenti), Novità (Da chi, Clienti, Cosa, pillola Da vedere), Conti (Clienti, Categoria, Come, pillola Banca)'],
 
     ['#lista', '1', 'L’elenco delle task, in gruppi'],
     ['#lista .gruppo-testa', '1a', 'Il titolo di un gruppo (Scadute, Oggi, Prossimi 7 giorni…): tocco = chiude e riapre'],

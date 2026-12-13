@@ -692,6 +692,7 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .ff-n { flex: none; font-size: 13.5px; color: var(--g4); font-variant-numeric: tabular-nums; }
 .ff-spunta { flex: none; width: 20px; display: grid; place-items: center; color: var(--crema); opacity: 0; transition: opacity .15s; }
 .ff-opz.si .ff-spunta { opacity: 1; }
+.ff-av.ff-claude { color: var(--claude); } /* «Da chi: Claude» nei filtri di Novità */
 .ff-opz.si .ff-nome { color: var(--inchiostro); font-weight: 600; }
 .ff-nota { margin: -2px 2px 8px; font-size: 13.5px; color: var(--g3); }
 .ff-vuoto { margin: 18px 2px; font-size: 14.5px; color: var(--g3); }

@@ -47,14 +47,14 @@ let prossimoId = 100;
    la lettera della persona); g = il giorno (0 oggi, -1 ieri…) e ora; nuova = da vedere; mia = riguarda me (le mie task o i
    miei clienti); apre = cosa apre il tocco: { task }, { cliente } o { conti } */
 const NOVITA = [
-  { id: 1, da: 'claude', cliente: 1, testo: 'Dal gruppo WhatsApp: la consegna del sito passa al 18/12', g: 0, ora: '10:40', nuova: true, mia: true, apre: { cliente: 1 } },
-  { id: 2, da: 'cliente', cliente: 2, testo: 'Ha caricato 6 foto nell’area clienti', g: 0, ora: '09:15', nuova: true, mia: true, apre: { cliente: 2 } },
-  { id: 3, da: 'G', cliente: 6, testo: 'Giuseppe ti ha dato una task: Preventivo per la landing', g: 0, ora: '08:30', nuova: true, mia: true, apre: { task: 6 } },
-  { id: 4, da: 'cliente', cliente: 5, testo: 'Ha pagato l’abbonamento di dicembre: 150 €', g: -1, ora: '12:05', mia: true, apre: { conti: true } },
-  { id: 5, da: 'claude', cliente: 8, testo: 'Task nuova dal gruppo WhatsApp: «Mandare il listino dei gusti», tocca al cliente', g: -1, ora: '09:30', apre: { task: 34 } },
-  { id: 6, da: 'G', cliente: 4, testo: 'Giuseppe ha scritto una nota su «Fissare il giorno delle riprese»', g: -2, ora: '17:10', mia: true, apre: { task: 4 } },
-  { id: 7, da: 'N', cliente: 9, testo: 'Niccolò ha segnato consegnato il sito vetrina', g: -3, ora: '16:00', apre: { cliente: 9 } },
-  { id: 8, da: 'claude', cliente: 1, testo: 'L’abbonamento dei social si rinnova fra una settimana', g: -5, ora: '08:00', mia: true, apre: { conti: true } }
+  { id: 1, cosa: 'Consegne', da: 'claude', cliente: 1, testo: 'Dal gruppo WhatsApp: la consegna del sito passa al 18/12', g: 0, ora: '10:40', nuova: true, mia: true, apre: { cliente: 1 } },
+  { id: 2, cosa: 'File', da: 'cliente', cliente: 2, testo: 'Ha caricato 6 foto nell’area clienti', g: 0, ora: '09:15', nuova: true, mia: true, apre: { cliente: 2 } },
+  { id: 3, cosa: 'Task', da: 'G', cliente: 6, testo: 'Giuseppe ti ha dato una task: Preventivo per la landing', g: 0, ora: '08:30', nuova: true, mia: true, apre: { task: 6 } },
+  { id: 4, cosa: 'Pagamenti', da: 'cliente', cliente: 5, testo: 'Ha pagato l’abbonamento di dicembre: 150 €', g: -1, ora: '12:05', mia: true, apre: { conti: true } },
+  { id: 5, cosa: 'Task', da: 'claude', cliente: 8, testo: 'Task nuova dal gruppo WhatsApp: «Mandare il listino dei gusti», tocca al cliente', g: -1, ora: '09:30', apre: { task: 34 } },
+  { id: 6, cosa: 'Note', da: 'G', cliente: 4, testo: 'Giuseppe ha scritto una nota su «Fissare il giorno delle riprese»', g: -2, ora: '17:10', mia: true, apre: { task: 4 } },
+  { id: 7, cosa: 'Consegne', da: 'N', cliente: 9, testo: 'Niccolò ha segnato consegnato il sito vetrina', g: -3, ora: '16:00', apre: { cliente: 9 } },
+  { id: 8, cosa: 'Pagamenti', da: 'claude', cliente: 1, testo: 'L’abbonamento dei social si rinnova fra una settimana', g: -5, ora: '08:00', mia: true, apre: { conti: true } }
 ];
 
 /* schede dei clienti (dati inventati). tocca = a chi tocca la prossima mossa: 'noi' (Veniello), 'cliente', 'fine' (lavori
@@ -131,7 +131,13 @@ function quando(t, inOggi) {
 const CHIAVE = 'gestionale-telefono-da-zero';
 // tocca: 'noi' (di partenza) o 'cliente' (era la linguetta «Tocca al cliente»); persone = chi fa la task (Luca 12/12)
 const filtriVuoti = () => ({ tocca: 'noi', persone: [], clienti: [], tipi: [] });
-const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese' },
+// i filtri di Clienti, Novità e Conti (Luca 13/12): ogni sezione i suoi; le scelte a due sono una pillola che gira
+const filtriVuotiSez = () => ({
+  clienti: { persone: [], tipi: [], stati: [], soldi: 'tutti' },
+  novita: { da: [], clienti: [], cosa: [], vedere: 'tutte' },
+  conti: { clienti: [], categorie: [], come: [], banca: 'tutti' }
+});
+const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese', filtriSez: filtriVuotiSez() },
   (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate })); } catch (e) { /* niente */ } };
@@ -217,7 +223,7 @@ function disegnaPillola() {
   } else giraPillola(box, ora);
   const altra = altraDi(coppie, ora)[1], b = $('#btn-vista');
   b.setAttribute('aria-label', `${nomeDi(coppie, ora)}: tocca per vedere ${altra}`); b.title = `Tocca per vedere: ${altra}`;
-  const n = sez === 'dafare' ? filtriAttivi() : 0, f = $('#btn-filtri');
+  const n = sez === 'dafare' ? filtriAttivi() : filtriAttiviSez(sez), f = $('#btn-filtri');
   f.classList.toggle('attivi', n > 0); f.querySelector('.n-filtri').textContent = n || ''; // come Linear: quanti filtri sono attivi
   f.setAttribute('aria-label', n ? `Filtri: ${n} attiv${n === 1 ? 'o' : 'i'}` : 'Filtri');
 }
@@ -293,7 +299,8 @@ function rigaClienteHTML(c) {
   </div>`;
 }
 function disegnaClienti() {
-  const ids = Object.keys(SCHEDE).map(Number).filter((c) => S.vista.clienti === 'tutti' || segueIo(c));
+  const ids = Object.keys(SCHEDE).map(Number).filter((c) => (S.vista.clienti === 'tutti' || segueIo(c)) && passaSez('clienti', c));
+  if (!ids.length && filtriAttiviSez('clienti')) { $('#lista').innerHTML = `<div class="vuoto"><b>Nessun cliente con questi filtri.</b><button type="button" class="testo-crema" data-azione="togli-filtri">Togli i filtri</button></div>`; return; }
   const ordine = (a, b) => (scadenzaDi(a) ?? 9999) - (scadenzaDi(b) ?? 9999) || SCHEDE[b].contatto - SCHEDE[a].contatto;
   $('#lista').innerHTML = GRUPPI_CLIENTI.map(([k, nome]) => {
     const righe = ids.filter((c) => SCHEDE[c].tocca === k).sort(ordine);
@@ -572,7 +579,8 @@ function rigaNovitaHTML(n) {
   </div>`;
 }
 function disegnaNovita() {
-  const lista = NOVITA.filter((n) => S.vista.novita === 'tutte' || n.mia).sort((a, b) => b.g - a.g || b.ora.localeCompare(a.ora));
+  const lista = NOVITA.filter((n) => (S.vista.novita === 'tutte' || n.mia) && passaSez('novita', n)).sort((a, b) => b.g - a.g || b.ora.localeCompare(a.ora));
+  if (!lista.length && filtriAttiviSez('novita')) { $('#lista').innerHTML = `<div class="vuoto"><b>Nessuna novità con questi filtri.</b><button type="button" class="testo-crema" data-azione="togli-filtri">Togli i filtri</button></div>`; return; }
   if (!lista.length) { $('#lista').innerHTML = '<div class="vuoto"><b>Niente di nuovo.</b>Qui arrivano le novità del team, dei clienti e di Claude.</div>'; return; }
   $('#lista').innerHTML = GRUPPI_NOVITA.map(([k, nome]) => {
     const righe = lista.filter((n) => gruppoNovita(n) === k);
@@ -788,9 +796,10 @@ function disegnaConti() {
     <div class="conti-due">${tasto('entrata', 'Entrate', 'i-entra', N.entrate)}${tasto('spesa', 'Spese', 'i-esce', N.spese)}</div>
     <div class="casella casella-pl"><div class="pl-testo"><small>P/L</small><b>${conSegno(N.pl)}</b><span class="confronto">${confronto}</span></div>${lineaPL(puntiPL(), sopra)}</div>
   </div>`;
-  if (!scorso) html += `<h2 class="conti-titolo">Da incassare<span>${euro(N.crediti)}</span></h2>`;
-  if (!scorso) html += PAGAMENTI.length ? GRUPPI_INCASSO.map(([k, nome]) => {
-    const righe = PAGAMENTI.filter((p) => statoPagamento(p) === k).sort((a, b) => a.g - b.g);
+  const conFiltri = filtriAttiviSez('conti') > 0, pagF = PAGAMENTI.filter((p) => passaSez('conti', p, 'pag'));
+  if (!scorso && (pagF.length || !conFiltri)) html += `<h2 class="conti-titolo">Da incassare<span>${euro(somma(pagF))}</span></h2>`;
+  if (!scorso && (pagF.length || !conFiltri)) html += pagF.length ? GRUPPI_INCASSO.map(([k, nome]) => {
+    const righe = pagF.filter((p) => statoPagamento(p) === k).sort((a, b) => a.g - b.g);
     return righe.length ? gruppoContiHTML('ct-' + k, nome, righe, rigaPagamentoHTML, ` · ${euro(somma(righe))}`, k === 'ritardo') : '';
   }).join('') : '<p class="conti-vuoto">Tutto incassato.</p>';
   if (anno) {
@@ -801,16 +810,16 @@ function disegnaConti() {
   } else {
     const solo = S.contiFiltro, tipoOk = (x) => !solo || x.tipo === solo;
     html += `<h2 class="conti-titolo" id="conti-movimenti">Movimenti<span>${MESI_LUNGHI[scorso ? mesePrima() : OGGI.getMonth()]}${solo ? ` · solo le ${solo === 'entrata' ? 'entrate' : 'spese'}` : ''}</span></h2>`;
-    const prog = PROGRAMMATE.filter((p) => p.g >= 0 && p.g <= 30 && tipoOk(p)).sort((a, b) => a.g - b.g);
+    const prog = PROGRAMMATE.filter((p) => p.g >= 0 && p.g <= 30 && tipoOk(p) && passaSez('conti', p, 'prog')).sort((a, b) => a.g - b.g);
     if (prog.length && !scorso) html += gruppoContiHTML('mv-prog', 'Programmate', prog, rigaProgrammataHTML, ' · prossimi 30 giorni');
-    const lista = (scorso ? MOVIMENTI_SCORSO : MOVIMENTI).filter(tipoOk).sort((a, b) => b.g - a.g);
+    const lista = (scorso ? MOVIMENTI_SCORSO : MOVIMENTI).filter((m) => tipoOk(m) && passaSez('conti', m, 'mov')).sort((a, b) => b.g - a.g);
     if (scorso) { // il mese scorso: una settimana per gruppo, da lunedì
       const settimane = [...new Set(lista.map((m) => lunediDi(m.g)))].sort((a, b) => b - a);
       html += settimane.map((l) => gruppoContiHTML('ms-' + l, `Settimana del ${giorno(l).getDate()} ${MESI[giorno(l).getMonth()]}`, lista.filter((m) => lunediDi(m.g) === l), rigaMovimentoHTML)).join('') || '<p class="conti-vuoto">Nessun movimento.</p>';
     } else html += lista.length ? GRUPPI_MOVIMENTI.map(([k, nome]) => {
       const righe = lista.filter((m) => gruppoMov(m) === k);
       return righe.length ? gruppoContiHTML('mv-' + k, nome, righe, rigaMovimentoHTML) : '';
-    }).join('') : '<p class="conti-vuoto">Ancora nessun movimento questo mese.</p>';
+    }).join('') : `<p class="conti-vuoto">${conFiltri ? 'Nessun movimento con questi filtri.' : 'Ancora nessun movimento questo mese.'}</p>`;
   }
   $('#lista').innerHTML = html;
 }
@@ -1368,9 +1377,10 @@ function altezzaMorbida(f, cambia) {
   f.style.height = `${da}px`; void f.offsetHeight; f.style.height = `${a}px`;
   f.timerAltezza = setTimeout(() => { f.style.height = ''; }, 330);
 }
-const dentroUnFiltro = () => !!(FF && (FF.k || FF.q.trim()));
+const dentroUnFiltro = () => !!((FF && (FF.k || FF.q.trim())) || (FS && (FS.k || FS.q.trim())));
 function tornaAiFiltri() {
   const f = $('#foglio');
+  if (FS) { FS.k = null; FS.q = ''; altezzaMorbida(f, () => disegnaFiltriSez(f)); return; }
   FF.k = null; FF.q = '';
   altezzaMorbida(f, () => disegnaFiltri(f));
 }
@@ -1423,6 +1433,155 @@ function apriFiltri() {
     };
   });
   alChiudere = () => { FF = null; };
+}
+
+/* ── 5b · filtri di Clienti, Novità e Conti (Luca 13/12: «fai i filtri come avevi proposto tu + la mia idea del filtro
+   veloce») ────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Lo stesso foglio di Da fare, come Linear: l'elenco dei filtri, toccandone uno le sue scelte con la ricerca e quanti
+   risultati dà ognuna, «Filtri attivi» in alto con la ×, il numero sul cerchio. Le scelte a due sono una pillola che gira
+   con un tocco, il «filtro veloce» di Luca (come «A chi tocca»). Entrate e Spese restano le caselle in cima ai Conti. */
+const COSA_NOVITA = ['Task', 'Note', 'Pagamenti', 'File', 'Consegne'];
+const ICONE_COSA = { Task: 'i-dafare', Note: 'i-matita', Pagamenti: 'i-conti', File: 'i-nuvola', Consegne: 'i-traguardo' };
+const clientiOrdinati = () => Object.keys(CLIENTI).map(Number).filter((c) => c !== 0).sort((x, y) => CLIENTI[x].localeCompare(CLIENTI[y], 'it'));
+const avIcona = (icona, classe = '') => `<span class="ff-av${classe}">${ic(icona, 15)}</span>`;
+const listaClienti = { k: 'clienti', nome: 'Clienti', breve: 'Cliente', icona: 'i-valigetta', cerca: 'Cerca un cliente', numeri: true, scelte: () => clientiOrdinati().map((v) => ({ v, nome: CLIENTI[v] })), av: () => avIcona('i-valigetta') };
+const metodoDi = (x, kind) => (kind === 'pag' ? null : x.tipo === 'spesa' ? x.metodo : x.come);
+const FILTRI_SEZ = {
+  clienti: {
+    liste: [
+      { k: 'persone', nome: 'Responsabili / Collaboratori', breve: 'Responsabile', icona: 'i-team', cerca: 'Cerca una persona', scelte: () => [IO, ...Object.keys(PERSONE).filter((p) => p !== IO && p !== 'C')].map((v) => ({ v, nome: PERSONE[v] })), av: (x) => `<span class="lettera" data-p="${x.v}">${x.v}</span>` },
+      { k: 'tipi', nome: 'Tipo di lavoro', breve: 'Tipo', icona: 'i-tipo', cerca: 'Cerca un tipo di lavoro', scelte: () => TIPI_LAVORO.map((v) => ({ v, nome: v })), av: (x) => `<span class="ff-av ff-tipo">${ic(iconaTipo(x.v), 20)}</span>` },
+      { k: 'stati', nome: 'Stato del servizio', breve: 'Stato', icona: 'i-traguardo', cerca: 'Cerca uno stato', scelte: () => STATI_SERVIZIO.map((v) => ({ v, nome: v })), av: () => avIcona('i-traguardo') }
+    ],
+    pillola: { k: 'soldi', nome: 'Pagamenti', icona: 'i-conti', coppie: [['tutti', 'Tutti'], ['incassare', 'Da incassare']] },
+    tutti: (k) => Object.keys(SCHEDE).map(Number).filter((c) => k === 'persone' || S.vista.clienti === 'tutti' || segueIo(c)).map((c) => ({ x: c })),
+    passa: ({ x: c }, F, salta) => (salta === 'persone' || !F.persone.length || F.persone.some((p) => SCHEDE[c].persone.includes(p)))
+      && (salta === 'tipi' || !F.tipi.length || SCHEDE[c].servizi.some((x) => F.tipi.includes(x.tipo)))
+      && (salta === 'stati' || !F.stati.length || SCHEDE[c].servizi.some((x) => F.stati.includes(x.stato)))
+      && (F.soldi !== 'incassare' || mancaDi(c) > 0),
+    conta: ({ x: c }, k, v) => (k === 'persone' ? SCHEDE[c].persone.includes(v) : k === 'tipi' ? SCHEDE[c].servizi.some((x) => x.tipo === v) : SCHEDE[c].servizi.some((x) => x.stato === v))
+  },
+  novita: {
+    liste: [
+      { k: 'da', nome: 'Da chi', icona: 'i-team', cerca: 'Cerca chi', scelte: () => [['claude', 'Claude'], ['cliente', 'I clienti'], ...Object.keys(PERSONE).filter((p) => p !== 'C').map((p) => [p, PERSONE[p]])].map(([v, nome]) => ({ v, nome })),
+        av: (x) => (x.v === 'claude' ? avIcona('i-scintilla', ' ff-claude') : x.v === 'cliente' ? avIcona('i-valigetta') : `<span class="lettera" data-p="${x.v}">${x.v}</span>`) },
+      listaClienti,
+      { k: 'cosa', nome: 'Cosa', icona: 'i-tipo', cerca: 'Cerca', scelte: () => COSA_NOVITA.map((v) => ({ v, nome: v })), av: (x) => avIcona(ICONE_COSA[x.v]) }
+    ],
+    pillola: { k: 'vedere', nome: 'Da vedere', icona: 'i-novita', coppie: [['tutte', 'Tutte'], ['davedere', 'Solo da vedere']] },
+    tutti: () => NOVITA.filter((n) => S.vista.novita === 'tutte' || n.mia).map((n) => ({ x: n })),
+    passa: ({ x: n }, F, salta) => (salta === 'da' || !F.da.length || F.da.includes(n.da))
+      && (salta === 'clienti' || !F.clienti.length || F.clienti.includes(n.cliente))
+      && (salta === 'cosa' || !F.cosa.length || F.cosa.includes(n.cosa))
+      && (F.vedere !== 'davedere' || n.nuova),
+    conta: ({ x: n }, k, v) => (k === 'da' ? n.da === v : k === 'clienti' ? n.cliente === v : n.cosa === v)
+  },
+  conti: {
+    liste: [
+      listaClienti,
+      { k: 'categorie', nome: 'Categoria delle spese', breve: 'Categoria', icona: 'i-esce', cerca: 'Cerca una categoria', scelte: () => CATEGORIE_SPESA.map((v) => ({ v, nome: v })), av: (x) => avIcona(iconaCategoria(x.v)) },
+      { k: 'come', nome: 'Come', icona: 'i-conti', cerca: 'Cerca', scelte: () => METODI.map((v) => ({ v, nome: v })), av: () => avIcona('i-conti') }
+    ],
+    pillola: { k: 'banca', nome: 'Banca', icona: 'i-spunta', coppie: [['tutti', 'Tutti'], ['da', 'Da contabilizzare']] },
+    tutti: () => [...MOVIMENTI.map((x) => ({ x, kind: 'mov' })), ...PROGRAMMATE.map((x) => ({ x, kind: 'prog' })), ...PAGAMENTI.map((x) => ({ x, kind: 'pag' }))],
+    passa: ({ x, kind }, F, salta) => (salta === 'clienti' || !F.clienti.length || F.clienti.includes(x.cliente))
+      && (salta === 'categorie' || !F.categorie.length || (kind !== 'pag' && x.tipo === 'spesa' && F.categorie.includes(x.come)))
+      && (salta === 'come' || !F.come.length || F.come.includes(metodoDi(x, kind)))
+      && (F.banca !== 'da' || (kind === 'mov' && daContabilizzare(x) && !contanti(x))),
+    conta: ({ x, kind }, k, v) => (k === 'clienti' ? x.cliente === v : k === 'categorie' ? kind !== 'pag' && x.tipo === 'spesa' && x.come === v : metodoDi(x, kind) === v)
+  }
+};
+const passaSez = (sez, x, kind) => FILTRI_SEZ[sez].passa({ x, kind }, S.filtriSez[sez]);
+function filtriAttiviSez(sez = S.sez) {
+  const C = FILTRI_SEZ[sez]; if (!C) return 0;
+  const F = S.filtriSez[sez];
+  return C.liste.filter((L) => F[L.k].length).length + (F[C.pillola.k] !== C.pillola.coppie[0][0] ? 1 : 0);
+}
+let FS = null; // il foglio dei filtri di Clienti, Novità o Conti: { k: il filtro aperto, q: il testo cercato }
+function scelteSez(k) {
+  const C = FILTRI_SEZ[S.sez], F = S.filtriSez[S.sez], L = C.liste.find((x) => x.k === k);
+  const base = C.tutti(k).filter((it) => C.passa(it, F, k));
+  return L.scelte().map((x) => ({ ...x, n: base.filter((it) => C.conta(it, k, x.v)).length, si: F[k].includes(x.v) }));
+}
+function sezioneScelteSez(k, q, dentro) {
+  const L = FILTRI_SEZ[S.sez].liste.find((x) => x.k === k), l = scelteSez(k).filter((x) => !q || piatto(x.nome).includes(q));
+  if (!l.length) return dentro ? `<div class="f-nome">${esc(L.nome)}</div><p class="ff-vuoto">${q ? `Niente con «${esc(FS.q.trim())}».` : 'Niente da scegliere.'}</p>` : '';
+  return `<div class="f-nome">${esc(L.nome)}</div><div class="riquadro ff-elenco" role="group" aria-label="${esc(L.nome)}">${l.map((x) => `<button type="button" class="ff-opz${x.si ? ' si' : ''}" data-cat="${k}" data-v="${esc(x.v)}" aria-pressed="${x.si}">${L.av(x)}<span class="ff-nome">${segnaTesto(x.nome, q)}${k === 'persone' && x.v === IO ? '<small> · tu</small>' : ''}</span><span class="ff-n" title="Risultati">${x.n}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`).join('')}</div>`;
+}
+function filtriMessiSez() {
+  const C = FILTRI_SEZ[S.sez], F = S.filtriSez[S.sez], righe = [];
+  const riga = (cat, nome, valore, detto, apri = true) => `<div class="ff-messo">${apri ? `<button type="button" class="ff-messo-apri" data-cat="${cat}" aria-label="${esc(detto)}. Tocca per cambiare">` : '<span class="ff-messo-apri">'}<span class="ff-messo-nome">${esc(nome)}</span><span class="ff-val"><span>${esc(valore)}</span></span>${apri ? '</button>' : '</span>'}<button type="button" class="ff-togli" data-togli="${cat}" aria-label="Togli: ${esc(detto)}" title="Togli">${ic('i-chiudi', 18)}</button></div>`;
+  C.liste.forEach((L) => {
+    if (!F[L.k].length) return;
+    const nomi = L.scelte().filter((x) => F[L.k].includes(x.v)).map((x) => x.nome).join(', ');
+    righe.push(riga(L.k, L.breve || L.nome, nomi, `${L.nome}: ${nomi}`)); // il nome corto, come in Da fare
+  });
+  const P = C.pillola;
+  if (F[P.k] !== P.coppie[0][0]) righe.push(riga(P.k, P.nome, nomeDi(P.coppie, F[P.k]), `${P.nome}: ${nomeDi(P.coppie, F[P.k])}`, false));
+  return righe.length ? `<div class="f-nome">Filtri attivi</div><div class="riquadro ff-messi">${righe.join('')}</div>` : '';
+}
+function disegnaFiltriSez(f, soloCorpo) {
+  const C = FILTRI_SEZ[S.sez], F = S.filtriSez[S.sez], k = FS.k, q = piatto(FS.q.trim());
+  f.classList.toggle('alto', !!(k || q));
+  if (!soloCorpo) {
+    f.querySelector('.ff-sx').innerHTML = k ? `<button type="button" class="ff-indietro" data-azione="indietro" aria-label="Torna a tutti i filtri" title="Tutti i filtri">${ic('i-indietro', 20)}</button>` : ic('i-filtri', 20);
+    const campo = f.querySelector('.ff-cerca input');
+    campo.placeholder = k ? C.liste.find((x) => x.k === k).cerca : 'Cerca tra i filtri';
+    campo.setAttribute('aria-label', campo.placeholder);
+    campo.value = FS.q;
+  }
+  const corpo = f.querySelector('.ff-corpo'), P = C.pillola;
+  if (k) corpo.innerHTML = sezioneScelteSez(k, q, true);
+  else if (q) corpo.innerHTML = C.liste.map((L) => sezioneScelteSez(L.k, q, false)).join('') || `<p class="ff-vuoto">Nessun filtro con «${esc(FS.q.trim())}».</p>`;
+  else corpo.innerHTML = `${filtriMessiSez()}<div class="f-nome">Tutti i filtri</div><div class="riquadro ff-elenco">${C.liste.map((L) => `<button type="button" class="ff-riga" data-cat="${L.k}" aria-label="${esc(L.nome)}">${ic(L.icona)}<span class="ff-nome">${esc(L.nome)}</span>${ic('i-avanti', 18)}</button>`).join('')}<button type="button" class="ff-riga ff-tocca" data-azione="pillola" aria-label="${esc(P.nome)}: ${esc(nomeDi(P.coppie, F[P.k]))}. Tocca per cambiare">${ic(P.icona)}<span class="ff-nome">${esc(P.nome)}</span><span class="pillola-mini">${testiPillola(P.coppie, F[P.k])}</span></button></div>`;
+}
+function apriFiltriSez() {
+  FS = { k: null, q: '' };
+  apriFoglio('filtri', `
+    <div class="ff-testa">
+      <label class="cerca-campo ff-cerca"><span class="ff-sx"></span><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+      <button type="button" class="ff-chiudi" data-azione="chiudi" aria-label="Chiudi i filtri" title="Chiudi">${ic('i-chiudi', 20)}</button>
+    </div>
+    <div class="ff-corpo"></div>`, (f) => {
+    disegnaFiltriSez(f);
+    const campo = f.querySelector('.ff-cerca input');
+    campo.addEventListener('input', () => {
+      const prima = f.classList.contains('alto');
+      FS.q = campo.value;
+      if (dentroUnFiltro() !== prima) altezzaMorbida(f, () => disegnaFiltriSez(f, true)); else disegnaFiltriSez(f, true);
+    });
+    f.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const C = FILTRI_SEZ[S.sez], F = S.filtriSez[S.sez], P = C.pillola, azione = b.dataset.azione;
+      if (azione === 'chiudi') { chiudiFoglio(); return; }
+      if (azione === 'indietro') { tornaAiFiltri(); return; }
+      if (b.dataset.togli) { // la × di un filtro attivo: via subito, l'elenco dietro si aggiorna
+        const k = b.dataset.togli;
+        F[k] = k === P.k ? P.coppie[0][0] : [];
+        navigator.vibrate?.(6); render();
+        altezzaMorbida(f, () => disegnaFiltriSez(f));
+        return;
+      }
+      if (azione === 'pillola') { // il filtro veloce: la pillola gira con un tocco (Luca)
+        F[P.k] = altraDi(P.coppie, F[P.k])[0];
+        giraPillola(b, F[P.k]);
+        b.setAttribute('aria-label', `${P.nome}: ${nomeDi(P.coppie, F[P.k])}. Tocca per cambiare`);
+        navigator.vibrate?.(6); render();
+        dopo(280, () => { if (FS && !dentroUnFiltro()) disegnaFiltriSez(f); });
+        return;
+      }
+      if (b.dataset.cat && (b.classList.contains('ff-riga') || b.classList.contains('ff-messo-apri'))) { FS.k = b.dataset.cat; FS.q = ''; altezzaMorbida(f, () => disegnaFiltriSez(f)); f.querySelector('.ff-corpo').scrollTop = 0; return; }
+      if (b.classList.contains('ff-opz')) { // come Linear: la scelta vale subito e si torna all'elenco, con il filtro in alto
+        const k = b.dataset.cat, L = C.liste.find((x) => x.k === k), v = L.numeri ? Number(b.dataset.v) : b.dataset.v, l = F[k], si = !l.includes(v);
+        if (si) l.push(v); else l.splice(l.indexOf(v), 1);
+        if (S.sez === 'clienti' && k === 'persone' && si && v !== IO && S.vista.clienti === 'miei') S.vista.clienti = 'tutti'; // in «Solo miei» ci sono solo i tuoi
+        navigator.vibrate?.(6); render();
+        b.classList.toggle('si', si); b.setAttribute('aria-pressed', si);
+        dopo(150, () => { if (FS) tornaAiFiltri(); });
+      }
+    };
+  });
+  alChiudere = () => { FS = null; };
 }
 
 /* ── 6 · nuova task (tasto fisso a destra) ──────────────────────────────────── */
@@ -1762,7 +1921,7 @@ $('#cerca').addEventListener('click', (e) => {
 
 /* ── tocchi sulla pagina ────────────────────────────────────────────────────── */
 $('#lista').addEventListener('click', (e) => {
-  if (e.target.closest('[data-azione="togli-filtri"]')) { S.filtri = filtriVuoti(); renderMorbido(); return; }
+  if (e.target.closest('[data-azione="togli-filtri"]')) { if (S.sez === 'dafare') S.filtri = filtriVuoti(); else S.filtriSez[S.sez] = filtriVuotiSez()[S.sez]; renderMorbido(); return; }
   const testa = e.target.closest('.gruppo-testa');
   if (testa && testa.closest('.gruppo')?.dataset.gruppo) { // i gruppi si chiudono in tutte le sezioni
     const g = testa.closest('.gruppo'), k = g.dataset.gruppo;
@@ -1795,7 +1954,7 @@ $('#viste').addEventListener('click', (e) => {
   // Sul bordo sottile della pillola: a destra del centro del cerchio i filtri, prima la vista.
   const c = $('#btn-filtri').getBoundingClientRect();
   const filtri = e.target.closest('#btn-filtri') || (e.target === p && e.clientX >= c.left + c.width / 2);
-  if (filtri) { S.sez === 'dafare' ? apriFiltri() : prossimamente('I filtri di questa sezione'); return; }
+  if (filtri) { S.sez === 'dafare' ? apriFiltri() : apriFiltriSez(); return; }
   S.vista[S.sez] = altraDi(vistePer(S.sez), S.vista[S.sez])[0]; // i filtri restano: valgono in tutte e due le viste
   navigator.vibrate?.(6);
   disegnaPillola(); // la scritta gira subito, l'elenco segue
