@@ -409,6 +409,29 @@ button.fc-riga:active { background: var(--scelto); }
    scelta piena in crema che scorre sull'altra; il foglio cambia altezza piano */
 .foglio.f-cliente { transition: transform .28s var(--curva), height .3s var(--curva); }
 .fc-sopra { display: flex; justify-content: flex-end; margin: 0 0 2px; }
+/* ── 9b · scheda del servizio (Luca 13/12, Figma colonna 13): la scheda del cliente, con «‹ cliente» a sinistra dello switch ── */
+.f-servizio .fc-sopra { justify-content: space-between; align-items: center; gap: 10px; }
+.sv-torna { display: flex; align-items: center; gap: 2px; min-width: 0; min-height: 40px; margin-left: -6px; padding-right: 6px; font-size: 15px; font-weight: 500; color: var(--g2); }
+.sv-torna span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-torna:active { opacity: .7; }
+.sv-testa { margin: 8px 0 14px; }
+.sv-sotto { display: flex; align-items: center; gap: 6px; }
+.sv-sotto .icona { width: 16px; height: 16px; flex: none; }
+.f-servizio .sv-dati ~ .f-nome { margin-top: 22px; }
+.sv-pag { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; text-align: left; transition: background .15s; }
+.sv-pag + .sv-pag { border-top: 1px solid var(--linea); }
+.sv-pag:active { background: var(--scelto); }
+.sv-pag-testo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sv-pag-testo b { font-size: 15px; font-weight: 500; color: var(--g1); }
+.sv-pag-testo small { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--g3); }
+.sv-pag-testo small .icona { width: 14px; height: 14px; flex: none; }
+.sv-importo { flex: none; font-size: 15px; font-weight: 600; color: var(--g1); }
+.sv-importo.ritardo { color: var(--rosso-testo); }
+.sv-pag.prog b, .sv-pag.prog .sv-importo { color: var(--g3); }
+.sv-vuoto { margin: 0 2px; font-size: 14px; color: var(--g3); }
+.fc-piu-menu button[data-modifica="archivia"] { color: var(--rosso-testo); }
+.sv-avviso { margin: 6px 2px 0; font-size: 15px; line-height: 1.45; color: var(--g2); }
+.pieno.rosso { color: var(--rosso-testo); }
 .sw-vista { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--velo-chiaro); box-shadow: inset 0 0 0 1px var(--vetro-bordo); }
 /* la parte scelta è una lastra di vetro che ci scorre sopra, non più il blocco crema (Luca 13/12: «invece di farlo bianco
    simuliamo un vetro che ci va sopra»): chiara e trasparente, bordo di luce in alto, ombra leggera sotto */

@@ -71,6 +71,30 @@ const SCHEDE = {
   9: { citta: 'Montecatini Terme', persone: ['N'], tocca: 'fine', contatto: -40, manca: 0, breve: ['Sito consegnato a novembre, tutto pagato.'], servizi: [{ tipo: 'Sito', nome: 'Sito vetrina', stato: 'Consegnato' }] },
   10: { citta: 'Vinci', persone: ['B', 'L'], tocca: 'fine', contatto: -62, manca: 0, breve: ['Video della vendemmia consegnato a ottobre.'], servizi: [{ tipo: 'Video reale', nome: 'Video della vendemmia', stato: 'Consegnato' }] }
 };
+/* i dati della scheda del servizio (Luca 13/12, Figma colonna 13; inventati): inizio e consegna (g; la consegna è anche il
+   traguardo della Roadmap), chi lo segue (di partenza chi segue il cliente), note (come nella task), prezzo (se manca, la
+   somma dei pagamenti), da dove arriva, quando è stato chiesto e acquistato. id e chiave non cambiano: la chiave lega i
+   pagamenti al servizio anche se il nome cambia */
+const DATI_SERVIZI = {
+  '1-0': { inizio: -20, consegna: 5, prezzo: 3600, arriva: 'Passaparola', richiesto: -23, acquistato: -20, note: [{ chi: 'N', g: -3, testo: 'Il modulo per prenotare va collegato al loro gestionale delle camere: le credenziali le dà il titolare.' }, { chi: 'L', g: -1, testo: 'Il titolare vuole vedere prima le foto delle camere nuove, poi la v3.' }] },
+  '1-1': { inizio: -60, persone: ['L'], arriva: 'Era già cliente', richiesto: -62, acquistato: -60 },
+  '2-0': { inizio: -14, consegna: 18, prezzo: 250, arriva: 'Instagram', richiesto: -16, acquistato: -14 },
+  '2-1': { inizio: -10, consegna: 9, prezzo: 300, arriva: 'Era già cliente', richiesto: -11, acquistato: -10 },
+  '2-2': { inizio: -10, consegna: 4, prezzo: 250, arriva: 'Era già cliente', richiesto: -11, acquistato: -10 },
+  '3-0': { inizio: -8, consegna: 1, persone: ['L', 'E'], prezzo: 350, arriva: 'Passaparola', richiesto: -9, acquistato: -8 },
+  '3-1': { inizio: -5, consegna: 4, persone: ['E'], prezzo: 200, arriva: 'Passaparola', richiesto: -6, acquistato: -5, note: [{ chi: 'E', g: -2, testo: 'Passo giovedì di mattina, prima che apra: mi servono venti minuti con il locale vuoto.' }] },
+  '4-0': { inizio: -12, consegna: 20, prezzo: 1200, arriva: 'Sito di Veniello', richiesto: -15, acquistato: -12 },
+  '5-0': { inizio: -30, arriva: 'Instagram', richiesto: -33, acquistato: -30 },
+  '6-0': { inizio: -4, arriva: 'Sito di Veniello', richiesto: -4 },
+  '7-0': { inizio: -15, consegna: 6, prezzo: 200, arriva: 'Passaparola', richiesto: -17, acquistato: -15 },
+  '8-0': { inizio: -3, consegna: 2, prezzo: 120, arriva: 'Instagram', richiesto: -4, acquistato: -3 },
+  '9-0': { inizio: -70, consegna: -40, prezzo: 2350, arriva: 'Passaparola', richiesto: -74, acquistato: -70 },
+  '10-0': { inizio: -80, consegna: -62, prezzo: 1200, arriva: 'Passaparola', richiesto: -85, acquistato: -80 }
+};
+Object.entries(SCHEDE).forEach(([c, s]) => s.servizi.forEach((x, i) => {
+  Object.assign(x, { id: `${c}-${i}`, chiave: x.nome, persone: [...s.persone], consegna: null }, DATI_SERVIZI[`${c}-${i}`] || {});
+  x.note = (x.note || []).map((n) => ({ ...n }));
+}));
 
 /* caselle dei clienti (Luca 12/12, scelta B su Figma): niente iniziale. Nella lista una sfumatura dei due colori principali
    del logo, senza nero e bianco puri (se il logo ha un colore solo, due toni di quello: così due loghi simili hanno quadrati
@@ -403,7 +427,8 @@ function modificaServizi(c) {
       const a = b.dataset.azione;
       if (a === 'torna') { tornaAllaScheda(); return; }
       if (a === 'aggiungi') {
-        SCHEDE[c].servizi.push({ tipo, nome: nomeIn.value.trim(), stato: 'Preventivo da mandare' });
+        const nomeNuovo = nomeIn.value.trim();
+        SCHEDE[c].servizi.push({ id: `${c}-${Date.now()}`, chiave: nomeNuovo, tipo, nome: nomeNuovo, stato: 'Preventivo da mandare', persone: [...SCHEDE[c].persone], note: [], consegna: null, inizio: 0, richiesto: 0 });
         aggiornaTocca(c); render(); tornaAllaScheda(); avviso('Servizio aggiunto'); return;
       }
       if (b.dataset.stato) { const i = Number(b.dataset.stato); aperto = aperto === i ? null : i; f.querySelector('.fm-elenco').innerHTML = corpo(); return; }
@@ -436,17 +461,17 @@ function giraPiu(f, b) {
 }
 
 /* tappe del cliente oltre alle task, per la Roadmap (dati inventati): g = giorni da oggi, cosa = di che si tratta */
-const TAPPE_CLIENTI = {
-  1: [{ g: -20, titolo: 'Contratto firmato', cosa: 'Inizio' }, { g: -9, titolo: 'Anteprima r2 mandata', cosa: 'Anteprima · Sito' }, { g: 6, titolo: 'Consegna del sito', cosa: 'Traguardo' }],
-  2: [{ g: -14, titolo: 'Primo carosello pubblicato', cosa: 'Social' }, { g: 3, titolo: 'Riprese dei piatti', cosa: 'Appuntamento' }],
-  3: [{ g: -6, titolo: 'Idea del reel approvata', cosa: 'Video IA' }, { g: 1, titolo: 'Consegna del reel', cosa: 'Traguardo' }],
-  4: [{ g: -12, titolo: 'Preventivo accettato', cosa: 'Inizio' }, { g: 9, titolo: 'Riprese in palestra', cosa: 'Appuntamento' }],
-  5: [{ g: -30, titolo: 'Abbonamento iniziato', cosa: 'Inizio' }, { g: 19, titolo: "Rinnovo dell'abbonamento", cosa: 'Traguardo' }],
-  6: [{ g: -4, titolo: 'Primo contatto', cosa: 'Inizio' }],
-  7: [{ g: -15, titolo: 'Logo v1 mandato', cosa: 'Anteprima · Social' }],
-  8: [{ g: -3, titolo: 'Bozza della locandina', cosa: 'Anteprima · Social' }],
-  9: [{ g: -70, titolo: 'Contratto firmato', cosa: 'Inizio' }, { g: -40, titolo: 'Sito consegnato', cosa: 'Traguardo' }],
-  10: [{ g: -80, titolo: 'Riprese della vendemmia', cosa: 'Appuntamento' }, { g: -62, titolo: 'Video consegnato', cosa: 'Traguardo' }]
+const TAPPE_CLIENTI = { // servizio = di quale servizio è (la sua Roadmap); consegna = il traguardo è la consegna di quel servizio
+  1: [{ g: -20, titolo: 'Contratto firmato', cosa: 'Inizio', servizio: '1-0' }, { g: -9, titolo: 'Anteprima r2 mandata', cosa: 'Anteprima · Sito', servizio: '1-0' }, { consegna: '1-0', titolo: 'Consegna del sito', cosa: 'Traguardo' }],
+  2: [{ g: -14, titolo: 'Primo carosello pubblicato', cosa: 'Social', servizio: '2-0' }, { g: 3, titolo: 'Riprese dei piatti', cosa: 'Appuntamento', servizio: '2-1' }],
+  3: [{ g: -6, titolo: 'Idea del reel approvata', cosa: 'Video IA', servizio: '3-0' }, { consegna: '3-0', titolo: 'Consegna del reel', cosa: 'Traguardo' }],
+  4: [{ g: -12, titolo: 'Preventivo accettato', cosa: 'Inizio', servizio: '4-0' }, { g: 9, titolo: 'Riprese in palestra', cosa: 'Appuntamento', servizio: '4-0' }],
+  5: [{ g: -30, titolo: 'Abbonamento iniziato', cosa: 'Inizio', servizio: '5-0' }, { g: 19, titolo: "Rinnovo dell'abbonamento", cosa: 'Traguardo', servizio: '5-0' }],
+  6: [{ g: -4, titolo: 'Primo contatto', cosa: 'Inizio', servizio: '6-0' }],
+  7: [{ g: -15, titolo: 'Logo v1 mandato', cosa: 'Anteprima · Social', servizio: '7-0' }],
+  8: [{ g: -3, titolo: 'Bozza della locandina', cosa: 'Anteprima · Social', servizio: '8-0' }],
+  9: [{ g: -70, titolo: 'Contratto firmato', cosa: 'Inizio', servizio: '9-0' }, { consegna: '9-0', titolo: 'Sito consegnato', cosa: 'Traguardo' }],
+  10: [{ g: -80, titolo: 'Riprese della vendemmia', cosa: 'Appuntamento', servizio: '10-0' }, { consegna: '10-0', titolo: 'Video consegnato', cosa: 'Traguardo' }]
 };
 const VISTE_CLIENTE = [['scheda', 'Scheda'], ['roadmap', 'Roadmap']];
 const dataPassata = (g) => (g === -1 ? 'ieri' : g === 0 ? 'oggi' : g >= -6 ? `${-g} giorni fa` : dataCorta(g));
@@ -457,15 +482,22 @@ const dataPassata = (g) => (g === -1 ? 'ieri' : g === 0 ? 'oggi' : g >= -6 ? `${
    di Linear), anteprime e inizio. Le task con subtask sono obiettivi: sotto hanno «Subtask · 2/3», un tocco apre l'elenco
    (Luca 12/12: chiuse di partenza, niente descrizioni; restano aperte finché non le richiudi). */
 const subAperte = new Set();
-function roadmapClienteHTML(c) {
+function roadmapClienteHTML(c, sv = null) { // sv: solo le task (stesso tipo di lavoro) e le tappe di quel servizio
+  const servizi = SCHEDE[c]?.servizi || [];
   const voci = [
-    ...TASK.filter((t) => t.cliente === c).map((t) => ({
+    ...TASK.filter((t) => t.cliente === c && (!sv || t.tipo === sv.tipo)).map((t) => ({
       // fatta: il giorno in cui è stata fatta (fattaG, 0 = oggi); per quelle dei dati finti, la scadenza se è passata
       g: t.fatta ? (t.fattaG ?? (t.g != null && t.g < 0 ? t.g : 0)) : t.g, ora: t.ora, titolo: t.titolo, id: t.id, fatto: !!t.fatta, sub: t.sub,
       cosa: `${tipoDi(t) || 'Lavoro'} · ${t.chi === 'C' ? 'tocca al cliente' : PERSONE[t.chi]}`,
       classe: t.chi === 'C' ? 'cliente' : t.daClaude ? 'claude' : '', icona: t.app ? 'i-orologio' : ''
     })),
-    ...(TAPPE_CLIENTI[c] || []).map((x) => ({ ...x, fatto: x.g < 0, icona: x.cosa === 'Traguardo' ? 'i-traguardo' : x.cosa === 'Appuntamento' ? 'i-orologio' : '' }))
+    ...(TAPPE_CLIENTI[c] || []).filter((x) => !sv || (x.servizio || x.consegna) === sv.id).flatMap((x) => {
+      if (x.consegna) { // la consegna è quella del servizio: cambiandola nella sua scheda, il traguardo si sposta
+        const sx = servizi.find((y) => y.id === x.consegna);
+        return sx && sx.consegna != null ? [{ ...x, g: sx.consegna, fatto: sx.stato === 'Consegnato', icona: 'i-traguardo' }] : [];
+      }
+      return [{ ...x, fatto: x.g < 0, icona: x.cosa === 'Traguardo' ? 'i-traguardo' : x.cosa === 'Appuntamento' ? 'i-orologio' : '' }];
+    })
   ];
   const arrivo = voci.filter((v) => !v.fatto).sort((a, b) => (a.g ?? 9999) - (b.g ?? 9999));
   const fatto = voci.filter((v) => v.fatto).sort((a, b) => b.g - a.g);
@@ -529,7 +561,7 @@ function apriCliente(c, vista = 'scheda') {
     <div class="fc-sopra"><div class="sw-vista" role="tablist" aria-label="Vista di ${esc(nome)}" data-scelta="${vista}">${VISTE_CLIENTE.map(([k, n]) => `<button type="button" role="tab" data-vista="${k}" aria-selected="${k === vista}">${n}</button>`).join('')}</div></div>
     <div class="fc-testa">${casellaCliente(c, true)}<div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc([s.citta, `ultimo contatto ${contattoTesto(s.contatto)}`].filter(Boolean).join(' · '))}</div></div></div>
     <div class="fc-corpo">${corpoDi(vista)}</div>`, (f) => {
-    f.dataset.cliente = c;
+    f.dataset.cliente = c; delete f.dataset.servizio;
     f.onclick = (e) => {
       // con il menu aperto, un tocco fuori lo chiude e basta
       if (f.classList.contains('piu-aperto') && !e.target.closest('.fc-piu')) { chiudiPiu(); return; }
@@ -560,7 +592,7 @@ function apriCliente(c, vista = 'scheda') {
         if (k === 'note') modificaNote(c); else if (k === 'servizi') modificaServizi(c); else modificaPersone(c);
         return;
       }
-      if (b.dataset.servizio) { prossimamente('La scheda del servizio'); return; }
+      if (b.dataset.servizio) { const x = SCHEDE[c].servizi[Number(b.dataset.servizio)]; if (x) apriServizio(c, x.id); return; } // la scheda del servizio (Luca 13/12, Figma colonna 13)
       const a = b.dataset.azione;
       if (a === 'piu') { giraPiu(f, b); return; } // come Google Keep: sopra il tasto salgono le pillole
       if (a === 'dafare') { // Da fare con il filtro di questo cliente, in «Tutte»: si vedono anche le task degli altri
@@ -569,6 +601,199 @@ function apriCliente(c, vista = 'scheda') {
       }
       if (a === 'conti') { S.sez = 'conti'; S.contiPeriodo = 'mese'; S.vista.conti = 'questo'; chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return; } // ai Conti (i suoi pagamenti sono in «Da incassare»)
       if (a === 'link') avviso('Nella prova i collegamenti non si aprono');
+    };
+  });
+}
+
+/* ── 9b · scheda del servizio (Luca 13/12: «VAI»; disegno su Figma colonna 13) ─────────────────────────────────────
+   Dalla scheda del cliente, toccando un servizio: la scheda del cliente con dentro solo le cose del servizio (deciso il
+   05/12). In alto «‹ cliente» (torna alla sua scheda) e lo switch Scheda | Roadmap: la Roadmap del cliente con le sole
+   task e tappe di questo servizio. Scheda: stato, consegna, chi lo segue e da fare, che si cambiano con un tocco; i
+   pagamenti del servizio (incassati con data, fattura e spunta; da incassare, rossi se in ritardo; il prossimo degli
+   abbonamenti); le note come nella task (Luca 13/12: «la nota falla così»); i dettagli; in fondo «Sito» (solo siti e
+   landing) e il tasto modifica: Nome e tipo, Pagamenti, Nota, Archivia. La consegna è anche il traguardo della Roadmap. */
+const MODIFICA_SERVIZIO = [['nome', 'Nome e tipo', 'i-tipo'], ['pagamenti', 'Pagamenti', 'i-conti'], ['nota', 'Nota', 'i-matita'], ['archivia', 'Archivia', 'i-archivia']];
+const servizioDi = (c, id) => SCHEDE[c]?.servizi.find((x) => x.id === id);
+const dataPiena = (g) => { const d = giorno(g); return `${due(d.getDate())}/${due(d.getMonth() + 1)}/${d.getFullYear()}`; };
+// i pagamenti di un servizio: le entrate col suo lavoro (o col suo nome prima del «·»), quelli da incassare, gli abbonamenti
+function pagamentiServizio(c, x) {
+  const suo = (cosa, lavoro) => (lavoro || cosa.split(' · ')[0]) === x.chiave;
+  return {
+    incassati: [...MOVIMENTI_SCORSO, ...MOVIMENTI].filter((m) => m.tipo === 'entrata' && m.cliente === c && suo(m.cosa, m.lavoro)).sort((a, b) => a.g - b.g),
+    daIncassare: PAGAMENTI.filter((p) => p.cliente === c && suo(p.cosa)).sort((a, b) => a.g - b.g),
+    programmate: PROGRAMMATE.filter((p) => p.tipo === 'entrata' && p.cliente === c && p.cosa === x.chiave).sort((a, b) => a.g - b.g)
+  };
+}
+const nomePagamento = (cosa) => { const pezzo = cosa.includes(' · ') ? cosa.split(' · ').slice(1).join(' · ') : cosa; return pezzo.charAt(0).toUpperCase() + pezzo.slice(1); };
+function schedaServizioHTML(c, x) {
+  const { incassati, daIncassare, programmate } = pagamentiServizio(c, x);
+  const preso = somma(incassati), prezzo = x.prezzo ?? preso + somma(daIncassare);
+  const aperte = TASK.filter((t) => t.cliente === c && t.tipo === x.tipo && !t.fatta && t.chi !== 'C'), scadute = aperte.filter((t) => t.g != null && t.g < 0).length;
+  const consegnaTardi = x.consegna != null && x.consegna < 0 && x.stato !== 'Consegnato';
+  const riga = (k, icona, nome, valore, classe = '') => `<button type="button" class="fc-riga" data-sv="${k}">${ic(icona)}<span class="ff-nome">${nome}</span><span class="fc-stato${classe}">${valore}</span>${ic('i-avanti', 18)}</button>`;
+  const incassato = (n) => (/rata|quota/i.test(n) ? 'incassata' : 'incassato');
+  const pagamenti = [
+    ...incassati.map((m) => { const n = nomePagamento(m.cosa); return `<button type="button" class="sv-pag" data-mov="${m.id}"><span class="sv-pag-testo"><b>${esc(n)}</b><small>${incassato(n)} il ${ggmm(m.g)} · ${m.fattura ? esc(m.fattura) : 'fattura da emettere'}${contanti(m) ? '' : ic(daContabilizzare(m) ? 'i-spunta' : 'i-spunta-doppia', 14)}</small></span><span class="sv-importo">${euroLeggero(m.importo)}</span></button>`; }),
+    ...daIncassare.map((p) => { const n = nomePagamento(p.cosa); let [t, , cl] = quandoPag(p); if (/rata|quota/i.test(n)) t = t.replace(/^scaduto/, 'scaduta'); return `<button type="button" class="sv-pag" data-pag="${p.id}"><span class="sv-pag-testo"><b>${esc(n)}</b><small>${esc(t)}</small></span><span class="sv-importo${cl === 'ritardo' ? ' ritardo' : ''}">${euroLeggero(p.importo)}</span></button>`; }),
+    ...programmate.map((p) => `<button type="button" class="sv-pag prog" data-prog="${p.id}"><span class="sv-pag-testo"><b>Il prossimo</b><small>${esc(quandoProg(p.g, true))} · ${esc(p.ogni || '')}</small></span><span class="sv-importo">${euroLeggero(p.importo)}</span></button>`)
+  ];
+  const titoloPag = x.prezzo == null && programmate.length ? `Pagamenti · ${euro(programmate[0].importo)} ${programmate[0].ogni}` : prezzo ? `Pagamenti · ${euro(preso)} di ${euro(prezzo)}` : 'Pagamenti';
+  const dettagli = [['Acquistato il', x.acquistato != null ? dataPiena(x.acquistato) : ''], ['Da dove arriva', x.arriva || ''], ['Richiesto il', x.richiesto != null ? dataPiena(x.richiesto) : '']].filter(([, v]) => v);
+  const sito = ['Sito', 'Landing'].includes(x.tipo);
+  return `
+    <div class="riquadro fc-altro sv-dati">
+      ${riga('stato', 'i-traguardo', 'Stato', esc(x.stato), x.stato === 'In attesa del cliente' ? ' cliente' : x.stato === 'Consegnato' ? ' fine' : '')}
+      ${riga('consegna', 'i-calendario', 'Consegna', x.consegna == null ? 'senza data' : ggmm(x.consegna), consegnaTardi ? ' ritardo' : '')}
+      <button type="button" class="fc-riga" data-sv="persone">${ic('i-team')}<span class="ff-nome">Lo seguono</span><span class="fc-lettere">${lettereHTML(x.persone, 'lettera')}</span>${ic('i-avanti', 18)}</button>
+      ${riga('dafare', 'i-dafare', 'Da fare', aperte.length ? `${aperte.length} apert${aperte.length === 1 ? 'a' : 'e'}${scadute ? ` · ${scadute} in ritardo` : ''}` : 'niente', scadute ? ' ritardo' : '')}
+    </div>
+    <div class="f-nome">${titoloPag}</div>
+    ${pagamenti.length ? `<div class="riquadro sv-pagamenti">${pagamenti.join('')}</div>` : '<p class="sv-vuoto">Ancora nessun pagamento.</p>'}
+    ${x.note.length ? `<div class="ft-note"><div class="f-nome">Note · ${x.note.length}</div>${noteTaskHTML(x.note)}</div>` : ''}
+    ${dettagli.length ? `<div class="f-nome">Dettagli</div><div class="riquadro ft-righe">${dettagli.map(([k, v]) => `<div class="r"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+    <div class="fc-piede">
+      ${sito ? `<div class="fc-collegamenti" role="group" aria-label="Collegamenti del servizio"><button type="button" data-azione="link" aria-label="Apri il sito">${ic('i-sito', 18)}<span>Sito</span></button></div>` : '<span></span>'}
+      <div class="fc-piu">
+        <div class="fc-piu-menu" role="menu" aria-label="Modifica ${esc(x.nome)}">${MODIFICA_SERVIZIO.map(([k, nomeV, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nomeV}</span></button>`).join('')}</div>
+        <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica ${esc(x.nome)}" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 24)}</span></button>
+      </div>
+    </div>`;
+}
+function apriServizio(c, id, vista = 'scheda') {
+  const x = servizioDi(c, id); if (!x) { apriCliente(c); return; }
+  const nomeC = CLIENTI[c];
+  const corpoDi = (v) => (v === 'roadmap' ? roadmapClienteHTML(c, x) : schedaServizioHTML(c, x));
+  const torna = (v = 'scheda') => () => apriServizio(c, id, v);
+  apriFoglio('cliente f-servizio', `
+    <div class="fc-sopra"><button type="button" class="sv-torna" data-azione="cliente" aria-label="Torna alla scheda di ${esc(nomeC)}">${ic('i-indietro', 20)}<span>${esc(nomeC)}</span></button><div class="sw-vista" role="tablist" aria-label="Vista di ${esc(x.nome)}" data-scelta="${vista}">${VISTE_CLIENTE.map(([k, n]) => `<button type="button" role="tab" data-vista="${k}" aria-selected="${k === vista}">${n}</button>`).join('')}</div></div>
+    <div class="sv-testa"><h2 class="ft-titolo">${esc(x.nome)}</h2><div class="fc-sotto sv-sotto">${ic(iconaTipo(x.tipo), 16)}<span>${esc(x.tipo)}${x.inizio != null ? ` · iniziato il ${ggmm(x.inizio)}` : ''}</span></div></div>
+    <div class="fc-corpo">${corpoDi(vista)}</div>`, (f) => {
+    f.dataset.cliente = c; f.dataset.servizio = id;
+    f.onclick = (e) => {
+      if (f.classList.contains('piu-aperto') && !e.target.closest('.fc-piu')) { chiudiPiu(); return; }
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.vista) { // come nella scheda del cliente: la lente scorre, il foglio cambia altezza piano
+        const sw = b.parentElement, v = b.dataset.vista; if (v === sw.dataset.scelta) return;
+        sw.dataset.scelta = v;
+        sw.querySelectorAll('button').forEach((y) => y.setAttribute('aria-selected', y === b));
+        navigator.vibrate?.(6);
+        const corpo = f.querySelector('.fc-corpo');
+        altezzaMorbida(f, () => { corpo.innerHTML = corpoDi(v); corpo.classList.remove('entra'); void corpo.offsetWidth; corpo.classList.add('entra'); });
+        return;
+      }
+      if (b.dataset.sub) {
+        const sid = Number(b.dataset.sub), blocco = b.parentElement, aperta = !subAperte.has(sid);
+        if (aperta) subAperte.add(sid); else subAperte.delete(sid);
+        blocco.classList.toggle('aperta', aperta); b.setAttribute('aria-expanded', aperta);
+        blocco.querySelector('.rm-sub-elenco').hidden = !aperta;
+        return;
+      }
+      // dalla Roadmap alla task, dai pagamenti al movimento o al pagamento: Indietro torna qui
+      if (b.dataset.task) { const t = trova(b.dataset.task); if (t) { apriTask(t); tornaAlCliente = torna('roadmap'); } return; }
+      if (b.dataset.mov) { const m = [...MOVIMENTI, ...MOVIMENTI_SCORSO].find((y) => y.id === Number(b.dataset.mov)); if (m) { apriMovimento(m); tornaAlCliente = torna(); } return; }
+      if (b.dataset.pag) { const p = PAGAMENTI.find((y) => y.id === Number(b.dataset.pag)); if (p) { apriPagamento(p); tornaAlCliente = torna(); } return; }
+      if (b.dataset.prog) { const p = PROGRAMMATE.find((y) => y.id === Number(b.dataset.prog)); if (p) { apriProgrammata(p); tornaAlCliente = torna(); } return; }
+      if (b.dataset.sv) { rigaServizio(c, x, b.dataset.sv); return; }
+      if (b.dataset.modifica) {
+        const k = b.dataset.modifica; chiudiPiu();
+        if (k === 'nota') scriviNota(x, torna(), `Nota · ${esc(x.nome)}`);
+        else if (k === 'nome') nomeServizio(c, x);
+        else if (k === 'archivia') archiviaServizio(c, x);
+        else prossimamente('Prezzo e rate del servizio');
+        return;
+      }
+      const a = b.dataset.azione;
+      if (a === 'piu') giraPiu(f, b);
+      else if (a === 'cliente') apriCliente(c);
+      else if (a === 'link') avviso('Nella prova i collegamenti non si aprono');
+    };
+  });
+  tornaAlCliente = () => apriCliente(c); // Indietro del telefono: alla scheda del cliente
+}
+// la scheda aperta si ridisegna (dopo un «Annulla»), se è ancora quella del servizio
+function ridisegnaServizioAperto() {
+  const f = $('#foglio');
+  if (f.hidden || !f.classList.contains('f-servizio')) return;
+  apriServizio(Number(f.dataset.cliente), f.dataset.servizio, f.querySelector('.sw-vista')?.dataset.scelta || 'scheda');
+}
+// le righe dei dati: Stato e Lo seguono come le scelte dei filtri, Consegna col calendario di «Riprogramma», Da fare ai filtri
+function rigaServizio(c, x, k) {
+  const torna = () => apriServizio(c, x.id);
+  if (k === 'dafare') { // Da fare con questo cliente e questo tipo di lavoro, in «Tutte»
+    S.filtri = filtriVuoti(); S.filtri.clienti = [c]; S.filtri.tipi = [x.tipo]; S.vista.dafare = 'tutte'; S.sez = 'dafare';
+    tornaAlCliente = null; chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
+  }
+  if (k === 'consegna') {
+    riprogrammaDi({ g: x.consegna }, torna, (g) => {
+      const prima = x.consegna; x.consegna = g; render(); apriServizio(c, x.id);
+      avviso(g == null ? 'Consegna senza data' : `Consegna: ${testoScadenza(g).toLowerCase()}`, () => { x.consegna = prima; render(); ridisegnaServizioAperto(); });
+    }, { ora: false, titolo: 'Consegna' });
+    return;
+  }
+  if (k === 'stato') {
+    const righe = STATI_SERVIZIO.map((st) => `<button type="button" class="ff-opz${st === x.stato ? ' si' : ''}" data-stato="${esc(st)}" aria-pressed="${st === x.stato}"><span class="ff-nome">${esc(st)}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`).join('');
+    apriModificaDi(torna, 'Stato', `<div class="riquadro fm-elenco">${righe}</div>`, (f) => {
+      f.onclick = (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.azione === 'torna') { tornaAllaScheda(); return; }
+        const st = b.dataset.stato; if (!st) return;
+        const prima = x.stato; x.stato = st; aggiornaTocca(c); navigator.vibrate?.(6); render(); tornaAllaScheda();
+        if (st !== prima) avviso(`Stato: ${st}`, () => { x.stato = prima; aggiornaTocca(c); render(); ridisegnaServizioAperto(); });
+      };
+    });
+    return;
+  }
+  if (k === 'persone') { // un tocco mette o toglie una persona (vale subito), almeno una resta
+    const righe = () => [IO, ...Object.keys(PERSONE).filter((p) => p !== IO && p !== 'C')].map((p) => {
+      const si = x.persone.includes(p);
+      return `<button type="button" class="ff-opz${si ? ' si' : ''}" data-p="${p}" aria-pressed="${si}"><span class="lettera" data-p="${p}">${p}</span><span class="ff-nome">${esc(PERSONE[p])}${p === IO ? '<small> · tu</small>' : ''}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`;
+    }).join('');
+    apriModificaDi(torna, `Chi segue ${esc(x.nome)}`, `<div class="riquadro fm-elenco">${righe()}</div><div class="f-piede"><span></span><button type="button" class="pieno" data-azione="torna">Fatto</button></div>`, (f) => {
+      f.onclick = (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.azione === 'torna') { tornaAllaScheda(); return; }
+        const p = b.dataset.p; if (!p) return;
+        const l = x.persone;
+        if (l.includes(p)) { if (l.length === 1) { avviso('Almeno una persona deve seguirlo'); return; } l.splice(l.indexOf(p), 1); } else l.push(p);
+        navigator.vibrate?.(6); render();
+        f.querySelector('.fm-elenco').innerHTML = righe();
+      };
+    });
+  }
+}
+// Nome e tipo: il nome e il tipo di lavoro (le scelte come in «Aggiungi un servizio»)
+function nomeServizio(c, x) {
+  let tipo = x.tipo;
+  apriModificaDi(() => apriServizio(c, x.id), 'Nome e tipo', `
+    <input class="nv-dettagli fm-nome" value="${esc(x.nome)}" placeholder="Nome del servizio" aria-label="Nome del servizio" autocomplete="off">
+    <div class="f-nome">Tipo di lavoro</div>
+    <div class="chips fm-tipi">${TIPI.map((t) => `<button type="button" class="chip${t === tipo ? ' si' : ''}" data-tipo="${esc(t)}">${ic(iconaTipo(t), 18)}${esc(t)}</button>`).join('')}</div>
+    <p class="ff-nota">Niente telefoni, email o dati personali.</p>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva">Salva</button></div>`, (f) => {
+    const nomeIn = f.querySelector('.fm-nome'), salva = f.querySelector('[data-azione="salva"]');
+    nomeIn.addEventListener('input', () => { salva.disabled = !nomeIn.value.trim(); });
+    f.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const a = b.dataset.azione;
+      if (a === 'torna') { tornaAllaScheda(); return; }
+      if (a === 'salva') { x.nome = nomeIn.value.trim() || x.nome; x.tipo = tipo; render(); tornaAllaScheda(); avviso('Servizio aggiornato'); return; }
+      if (b.dataset.tipo) { tipo = b.dataset.tipo; f.querySelectorAll('.fm-tipi .chip').forEach((y) => y.classList.toggle('si', y.dataset.tipo === tipo)); }
+    };
+  });
+}
+// Archivia: chiede conferma; il servizio sparisce dalla scheda del cliente (i pagamenti restano nei Conti), con «Annulla»
+function archiviaServizio(c, x) {
+  apriModificaDi(() => apriServizio(c, x.id), 'Archivia il servizio?', `
+    <p class="sv-avviso">«${esc(x.nome)}» sparisce dalla scheda di ${esc(CLIENTI[c])}. I pagamenti restano nei Conti.</p>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno rosso" data-azione="archivia">Archivia</button></div>`, (f) => {
+    f.onclick = (e) => {
+      const a = e.target.closest('button')?.dataset.azione;
+      if (a === 'torna') { tornaAllaScheda(); return; }
+      if (a !== 'archivia') return;
+      const l = SCHEDE[c].servizi, i = l.indexOf(x); if (i < 0) return;
+      l.splice(i, 1); aggiornaTocca(c); render();
+      tornaAlCliente = null; apriCliente(c);
+      avviso('Servizio archiviato', () => { l.splice(i, 0, x); aggiornaTocca(c); render(); const fo = $('#foglio'); if (!fo.hidden && fo.classList.contains('f-cliente') && !fo.classList.contains('f-servizio') && Number(fo.dataset.cliente) === c) apriCliente(c); });
     };
   });
 }
@@ -1018,7 +1243,8 @@ function render() {
 function ridisegnaRoadmapAperta() {
   const f = $('#foglio'), sw = f.querySelector('.sw-vista');
   if (f.hidden || !f.classList.contains('f-cliente') || sw?.dataset.scelta !== 'roadmap') return;
-  f.querySelector('.fc-corpo').innerHTML = roadmapClienteHTML(Number(f.dataset.cliente));
+  const c = Number(f.dataset.cliente);
+  f.querySelector('.fc-corpo').innerHTML = roadmapClienteHTML(c, f.classList.contains('f-servizio') ? servizioDi(c, f.dataset.servizio) : null);
 }
 function renderMorbido(inCima) {
   const l = $('#lista');
@@ -1294,7 +1520,7 @@ function riprogrammaDi(x, riapri, scelto, opz = {}) {
   const bozza = { g: x.g, ora: x.ora || '' };
   const d0 = giorno(x.g ?? 0);
   let mese = new Date(d0.getFullYear(), d0.getMonth(), 1);
-  const origine = apriModificaDi(riapri, 'Riprogramma', `<div class="fm-scadenza">${scadenzaHTML(bozza, mese, opz)}</div>`, (f) => {
+  const origine = apriModificaDi(riapri, opz.titolo || 'Riprogramma', `<div class="fm-scadenza">${scadenzaHTML(bozza, mese, opz)}</div>`, (f) => {
     const el = f.querySelector('.fm-scadenza'), ridisegna = () => { el.innerHTML = scadenzaHTML(bozza, mese, opz); };
     el.addEventListener('change', (e) => { if (e.target.matches('.nv-ora input')) bozza.ora = e.target.value; });
     f.onclick = (e) => {
