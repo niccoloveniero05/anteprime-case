@@ -1533,6 +1533,7 @@ function render() {
   ridisegnaRoadmapAperta();
   aggiornaScelte();
   segnaFuoco();
+  if ($('#lat-opzioni').dataset.sez !== S.sez || S.sez === 'novita') disegnaOpzioniLat();
 }
 // la Roadmap aperta segue le task: completata, riprogrammata o rimessa da fare (anche con «Annulla»), si sposta subito
 function ridisegnaRoadmapAperta() {
@@ -2671,11 +2672,11 @@ function apriScaricaPDF() {
 }
 
 /* ── 4 · menu dei tre puntini ───────────────────────────────────────────────── */
-function apriMenu() {
-  const m = $('#menu-altro'), v = $('#velo');
+// le voci del menu dei tre puntini: sul telefono nel menu, sul computer nella sezione «Opzioni · …» del menu laterale (Luca 13/12)
+function vociMenuHTML() {
   const voce = (attr, icona, nome, fine) => `<button type="button" role="menuitem" ${attr}>${ic(icona, 20)}<span>${nome}</span>${fine || ''}</button>`;
   const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
-  m.innerHTML = `
+  return `
     ${S.sez === 'conti' ? `<button type="button" role="menuitem" class="m-periodo" data-azione="periodo" aria-label="Periodo: ${nomeDi(PERIODI, S.contiPeriodo)}: tocca per ${altraDi(PERIODI, S.contiPeriodo)[1]}">${ic('i-calendario', 20)}<span>Periodo</span><span class="pillola-mini">${testiPillola(PERIODI, S.contiPeriodo)}</span></button>${voce('data-azione="scarica-pdf"', 'i-scarica', 'Scarica PDF')}<hr class="m-sempre">` : ''}
     ${S.sez === 'novita' ? `${voce(`data-azione="tutte-viste"${daVedere() ? '' : ' disabled'}`, 'i-spunta-doppia', 'Segna tutte come lette')}<hr class="m-sempre">` : ''}
     <button type="button" role="menuitem" class="m-gruppo" data-azione="gruppo" aria-label="Raggruppa per ${nomeDi(GRUPPI, S.gruppo)}: tocca per ${altraDi(GRUPPI, S.gruppo)[1]}">${ic('i-raggruppa', 20)}<span>Raggruppa per</span><span class="pillola-mini">${testiPillola(GRUPPI, S.gruppo)}</span></button>
@@ -2688,6 +2689,24 @@ function apriMenu() {
       ${voce('data-azione="statistiche"', 'i-barre', 'Statistiche')}
       <button type="button" role="menuitem" data-azione="account"><span class="lettera" data-p="${IO}">${IO}</span><span>Account · ${PERSONE[IO]}</span></button>
     </div>`;
+}
+// computer: la sezione «Opzioni · <sezione>» del menu laterale, con le stesse voci; si ridisegna quando cambia la sezione
+function disegnaOpzioniLat() {
+  const box = $('#lat-opzioni');
+  box.dataset.sez = S.sez;
+  box.innerHTML = vociMenuHTML();
+  if (S.sez !== 'dafare') box.querySelectorAll('.m-gruppo, [data-toggle], hr:not(.m-sempre)').forEach((x) => { x.hidden = true; });
+  box.querySelectorAll('[role="menuitemcheckbox"]').forEach((x) => x.setAttribute('role', 'switch')); // qui sono interruttori, non voci di un menu
+  box.querySelectorAll('[role="menuitem"]').forEach((x) => x.removeAttribute('role'));
+  const ci = [...box.querySelectorAll('button')].some((x) => !x.hidden && !x.closest('.m-altro') && x.dataset.toggle !== 'compatte');
+  $('#lat-opzioni-sez').hidden = !ci;
+  $('#lat-opzioni-titolo').textContent = `Opzioni · ${TITOLI[S.sez]}`;
+}
+function apriMenu() {
+  const m = $('#menu-altro'), v = $('#velo');
+  const voce = (attr, icona, nome, fine) => `<button type="button" role="menuitem" ${attr}>${ic(icona, 20)}<span>${nome}</span>${fine || ''}</button>`;
+  const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
+  m.innerHTML = vociMenuHTML();
   if (S.sez !== 'dafare') m.querySelectorAll('.m-gruppo, [data-toggle], hr:not(.m-sempre)').forEach((x) => { x.hidden = true; });
   posaMenuPc(m, $('#btn-altro')); // computer: sotto il tasto (Statistiche e Account stanno nel menu laterale)
   m.hidden = false; v.hidden = false; v.classList.add('trasparente');
@@ -2716,8 +2735,8 @@ function apriMenuNuova() {
   apriStrato('menu');
   m.querySelector('button')?.focus({ preventScroll: true });
 }
-$('#menu-altro').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return;
+function cliccaMenu(e) {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.aggiungi) { const k = b.dataset.aggiungi; chiudiMenu(); dopo(140, () => faiAggiungi(k)); return; }
   if (b.dataset.chiTask) { // computer, modifica nella riga: il responsabile di una task, con «Annulla»
     const t = trova(b.dataset.chiTask), p = b.dataset.p, prima = t.chi;
@@ -2743,14 +2762,22 @@ $('#menu-altro').addEventListener('click', (e) => {
     S.gruppo = altraDi(GRUPPI, S.gruppo)[0]; salva();
     giraPillola(b, S.gruppo); navigator.vibrate?.(6);
     b.setAttribute('aria-label', `Raggruppa per ${nomeDi(GRUPPI, S.gruppo)}: tocca per ${altraDi(GRUPPI, S.gruppo)[1]}`);
+    if (sulComputer()) { renderMorbido(); return; } // computer (Luca 13/12): il menu resta aperto, l'elenco dietro cambia subito
     dopo(280, () => { chiudiMenu(); renderMorbido(); });
     return;
   }
-  if (b.dataset.toggle) { S[b.dataset.toggle] = !S[b.dataset.toggle]; }
+  if (b.dataset.toggle) {
+    S[b.dataset.toggle] = !S[b.dataset.toggle];
+    if (sulComputer()) { // computer (Luca 13/12: «non togliere la tabella a comparsa ogni volta», chiudersi è una cosa da telefono)
+      salva(); b.setAttribute('aria-checked', S[b.dataset.toggle]); b.querySelector('.interruttore')?.classList.toggle('si', S[b.dataset.toggle]);
+      renderMorbido(); return;
+    }
+  }
   else if (b.dataset.azione === 'periodo') { // Conti: il periodo gira (Mese ⇄ Anno), poi il menu si chiude e la pagina cambia
     S.contiPeriodo = altraDi(PERIODI, S.contiPeriodo)[0]; S.vista.conti = 'questo'; S.contiFiltro = null;
     giraPillola(b, S.contiPeriodo); navigator.vibrate?.(6);
     b.setAttribute('aria-label', `Periodo: ${nomeDi(PERIODI, S.contiPeriodo)}: tocca per ${altraDi(PERIODI, S.contiPeriodo)[1]}`);
+    if (sulComputer()) { $('#viste').dataset.sez = ''; renderMorbido(true); return; } // computer: il menu resta aperto
     dopo(280, () => { chiudiMenu(); $('#viste').dataset.sez = ''; renderMorbido(true); });
     return;
   }
@@ -2765,7 +2792,9 @@ $('#menu-altro').addEventListener('click', (e) => {
   else if (b.dataset.azione === 'statistiche') { chiudiMenu(); dopo(140, apriStatistiche); return; }
   else if (b.dataset.azione === 'account') { chiudiMenu(); dopo(140, apriAccount); return; }
   salva(); chiudiMenu(); renderMorbido();
-});
+}
+$('#menu-altro').addEventListener('click', cliccaMenu);
+$('#lat-opzioni').addEventListener('click', cliccaMenu); // computer: le stesse opzioni nel menu laterale
 
 /* ── Statistiche (13/12 sera, Luca: «portati avanti»): dal menu dei tre puntini, da guardare (niente da modificare). I
    contenuti scelti da Luca il 06/12 per il gestionale vecchio nello stile nuovo: barre grigie, il mese scelto in crema, i
@@ -3193,7 +3222,8 @@ $('#btn-nuova-pc').addEventListener('click', () => faiAggiungi(vociAggiungi()[0]
 $('#btn-nuova-pc-altre').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenuNuova()));
 // il menu laterale del computer: le sezioni come la barra del telefono; cambiando sezione il pannello si chiude
 $('#laterale').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button'); if (!b || b.closest('#lat-opzioni')) return;
+  if (b.dataset.azione === 'cerca') { apriCerca(); return; }
   if (b.dataset.sez) {
     if (strati.includes('foglio')) chiudiFoglio();
     if (b.dataset.sez === S.sez) { scrollTo({ top: 0, behavior: piano.matches ? 'auto' : 'smooth' }); return; }

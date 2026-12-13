@@ -56,6 +56,8 @@
     ['#foglio .pannello-testa', '2i', 'Computer: le schede si aprono nel pannello a destra, con l’elenco accanto; si chiude col tasto «Esc» in alto (Luca 13/12, prima la ×), col tasto Esc, con Indietro o con un clic sul vuoto dell’elenco'],
     ['#laterale [data-azione="scorciatoie"]', '2j', 'Computer: Scorciatoie (anche il tasto ?): C nuova task, / cerca, Ctrl+K comandi, J e K su e giù, Invio apre, X sceglie, E completata, R riprogramma, A responsabile, Esc chiude'],
     ['#comandi', '2k', 'Computer: il menu dei comandi (Ctrl+K): scrivi cosa vuoi fare; in alto le azioni sulla task scelta, poi Crea, Vai a, Aiuto'],
+    ['#laterale .lat-cerca', '2l', 'Computer: Cerca (anche col tasto /), nel menu laterale: in alto a destra non c’è più la pillola (Luca 13/12)'],
+    ['#lat-opzioni-sez', '2m', 'Computer: «Opzioni · <sezione>»: le impostazioni che sul telefono stanno nei tre puntini (Da fare: Raggruppa per, Mostra completate, Mostra archiviate; Novità: Segna tutte come lette; Conti: Periodo, Scarica PDF). Cambiandole il menu resta com’è (Luca 13/12)'],
     ['#lista .tc-scad', '1q', 'Computer: clic sulla data = il calendario lì sotto, senza aprire la task (così anche Responsabile e Tipo; il cliente apre la sua scheda)'],
 
     ['#foglio.f-task', '3', 'La task aperta'],
