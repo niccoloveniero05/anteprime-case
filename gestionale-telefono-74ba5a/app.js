@@ -606,19 +606,23 @@ const PAGAMENTI = [ // g = la scadenza; verificare = il cliente dice di aver pag
   { id: 4, cliente: 3, cosa: 'Reel di Natale', tipo: 'Video IA', importo: 350, g: 5 },
   { id: 5, cliente: 4, cosa: 'Spot con riprese · acconto', tipo: 'Video reale', importo: 600, g: 10 }
 ];
-const MOVIMENTI = [ // di questo mese; g = il giorno; come = come è arrivata l'entrata, o la categoria della spesa (con metodo);
-  // stato 'arrivo' = pagato con la carta ma la banca non l'ha ancora registrato (✓); senza stato = passato in banca (✓✓)
-  { id: 1, tipo: 'spesa', cosa: 'Pubblicità Instagram', importo: 120, g: 0, come: 'Pubblicità', metodo: 'Carta', stato: 'arrivo' },
-  { id: 2, tipo: 'entrata', cliente: 5, cosa: 'Abbonamento di dicembre', importo: 150, g: -1, come: 'Bonifico' },
-  { id: 3, tipo: 'spesa', cosa: 'Strumenti IA', importo: 220, g: -2, come: 'Strumenti e abbonamenti', metodo: 'Carta' },
-  { id: 4, tipo: 'entrata', cliente: 1, cosa: 'Sito con prenotazioni · 1ª rata', importo: 1200, g: -3, come: 'Bonifico' },
-  { id: 5, tipo: 'spesa', cosa: 'Hosting dei siti', importo: 60, g: -4, come: 'Strumenti e abbonamenti', metodo: 'Carta' },
-  { id: 6, tipo: 'entrata', cliente: 3, cosa: 'Foto del locale', importo: 450, g: -5, come: 'Contanti' },
-  { id: 7, tipo: 'spesa', cliente: 4, cosa: 'Benzina per le riprese', importo: 90, g: -7, come: 'Trasferte', metodo: 'Carta' },
-  { id: 8, tipo: 'entrata', cliente: 2, cosa: 'Scheda Google e menu', importo: 800, g: -8, come: 'Bonifico' },
-  { id: 9, tipo: 'spesa', cosa: 'Microfono nuovo', importo: 150, g: -9, come: 'Attrezzatura', metodo: 'Carta' },
-  { id: 10, tipo: 'entrata', cliente: 9, cosa: 'Saldo del sito vetrina', importo: 850, g: -11, come: 'Bonifico' }
+const MOVIMENTI = [ // di questo mese; g = il giorno e ora; come = come è arrivata l'entrata, o la categoria della spesa (con metodo);
+  // stato 'da' = da contabilizzare: pagato con la carta ma la banca non l'ha ancora registrato (✓); senza stato = contabilizzato
+  // (✓✓); i contanti non passano in banca. lavoro = il servizio del cliente; fattura (entrate) o ricevuta (spese); banca = il
+  // nome come arriva dalla banca (Luca 13/12)
+  { id: 1, tipo: 'spesa', cosa: 'Pubblicità Instagram', importo: 120, g: 0, ora: '08:15', come: 'Pubblicità', metodo: 'Carta', stato: 'da', ricevuta: true, banca: 'META PLATFORMS IRELAND' },
+  { id: 2, tipo: 'entrata', cliente: 5, cosa: 'Abbonamento di dicembre', importo: 150, g: -1, ora: '11:02', come: 'Bonifico', lavoro: 'Post e reel ogni mese', fattura: 'n. 23/2026', banca: 'BONIFICO DA FIORI DI LU' },
+  { id: 3, tipo: 'spesa', cosa: 'Strumenti IA', importo: 220, g: -2, ora: '18:30', come: 'Strumenti e abbonamenti', metodo: 'Carta', ricevuta: true, banca: 'ABBONAMENTO STRUMENTI IA' },
+  { id: 4, tipo: 'entrata', cliente: 1, cosa: 'Sito con prenotazioni · 1ª rata', importo: 1200, g: -3, ora: '10:15', come: 'Bonifico', lavoro: 'Sito con prenotazioni', fattura: 'n. 22/2026', banca: 'BONIFICO DA HOTEL BELVEDERE SRL' },
+  { id: 5, tipo: 'spesa', cosa: 'Hosting dei siti', importo: 60, g: -4, ora: '07:00', come: 'Strumenti e abbonamenti', metodo: 'Carta', ricevuta: true, banca: 'HOSTING WEB' },
+  { id: 6, tipo: 'entrata', cliente: 3, cosa: 'Foto del locale', importo: 450, g: -5, ora: '17:40', come: 'Contanti', lavoro: 'Foto del locale' },
+  { id: 7, tipo: 'spesa', cliente: 4, cosa: 'Benzina per le riprese', importo: 90, g: -7, ora: '09:42', come: 'Trasferte', metodo: 'Carta', lavoro: 'Spot con riprese', ricevuta: false, banca: 'ENI STATION MONSUMMANO' },
+  { id: 8, tipo: 'entrata', cliente: 2, cosa: 'Scheda Google e menu', importo: 800, g: -8, ora: '15:20', come: 'Bonifico', lavoro: 'Scheda Google', fattura: 'n. 21/2026', banca: 'BONIFICO DA PIZZERIA DA GINO' },
+  { id: 9, tipo: 'spesa', cosa: 'Microfono nuovo', importo: 150, g: -9, ora: '12:10', come: 'Attrezzatura', metodo: 'Carta', ricevuta: true, banca: 'NEGOZIO ELETTRONICA' },
+  { id: 10, tipo: 'entrata', cliente: 9, cosa: 'Saldo del sito vetrina', importo: 850, g: -11, ora: '09:05', come: 'Bonifico', lavoro: 'Sito vetrina', fattura: 'n. 20/2026', banca: 'BONIFICO DA OTTICA LENTI' }
 ];
+const daContabilizzare = (m) => m.stato === 'da';
+const contanti = (m) => m.come === 'Contanti' || m.metodo === 'Contanti'; // non passano in banca: niente spunte
 /* Programmate (Luca 13/12, come Trade Republic): le entrate e le spese che si ripetono, calcolate dal gestionale (abbonamenti
    dei clienti, spese fisse); grigie con + e − finché non succedono. I pagamenti dei lavori restano in «Da incassare». */
 const PROGRAMMATE = [
@@ -666,13 +670,15 @@ function gruppoContiHTML(k, nome, righe, rigaHTML, extra = '', rosso = false) {
     <div class="righe">${righe.map(rigaHTML).join('')}</div>
   </section>`;
 }
-// a destra, sotto l'importo, il giorno con il suo simbolo (legenda dei Conti): ✓✓ passato in banca, ✓ in arrivo, orologio, «?»
+// a destra, sotto l'importo, il giorno con il suo simbolo (legenda dei Conti): ✓✓ contabilizzato, ✓ da contabilizzare, orologio, «?»
 const statoHTML = (testo, icona, classe = '') => `<span class="stato${classe ? ' ' + classe : ''}">${esc(testo)}${icona ? ic(icona, 15) : ''}</span>`;
 const giornoCorto = (g) => (g === 0 ? 'oggi' : g === -1 ? 'ieri' : `${giorno(g).getDate()} ${MESI[giorno(g).getMonth()]}`);
-const quandoProg = (g) => (g === 0 ? 'oggi' : g === 1 ? 'domani' : g <= 3 ? `fra ${g} giorni` : dataCorta(g));
+// nelle righe dei Conti la data senza l'anno, gg/mm (Luca 13/12: il testo era lungo; solo in questa sezione)
+const ggmm = (g) => { const d = giorno(g); return `${due(d.getDate())}/${due(d.getMonth() + 1)}`; };
+const quandoProg = (g, lunga) => (g === 0 ? 'oggi' : g === 1 ? 'domani' : g <= 3 ? `fra ${g} giorni` : lunga ? dataCorta(g) : ggmm(g));
 function quandoPag(p) { // [testo, simbolo, classe]
   if (p.verificare) return ['dicono di aver pagato', 'i-domanda', ''];
-  if (p.g < 0) return [p.g >= -3 ? `scaduto ${p.g === -1 ? 'ieri' : `${-p.g} giorni fa`}` : `scaduto il ${dataCorta(p.g)}`, 'i-orologio', 'ritardo'];
+  if (p.g < 0) return [p.g >= -3 ? `scaduto ${p.g === -1 ? 'ieri' : `${-p.g} giorni fa`}` : `scaduto il ${ggmm(p.g)}`, 'i-orologio', 'ritardo'];
   return [quandoProg(p.g), 'i-orologio', ''];
 }
 function rigaPagamentoHTML(p) {
@@ -686,14 +692,14 @@ function rigaPagamentoHTML(p) {
   </div>`;
 }
 function rigaMovimentoHTML(m) {
-  const entrata = m.tipo === 'entrata', cli = m.cliente != null ? CLIENTI[m.cliente] : '', arrivo = m.stato === 'arrivo';
+  const entrata = m.tipo === 'entrata', cli = m.cliente != null ? CLIENTI[m.cliente] : '', da = daContabilizzare(m), cash = contanti(m);
   const av = entrata && m.cliente != null ? casellaCliente(m.cliente) : `<span class="mov-ic">${ic(entrata ? 'i-entra' : iconaCategoria(m.come), 16)}</span>`;
   const sotto = (entrata ? [cli, m.come] : [m.come, m.metodo, cli]).filter(Boolean).join(' · ');
-  return `<div class="riga riga-conto" data-mov="${m.id}" role="button" tabindex="0" aria-label="${esc(`${entrata ? 'Entrata' : 'Spesa'}: ${m.cosa}, ${euro(m.importo)}, ${giornoMov(m.g)}, ${arrivo ? 'in arrivo' : 'passato in banca'}`)}">
+  return `<div class="riga riga-conto" data-mov="${m.id}" role="button" tabindex="0" aria-label="${esc(`${entrata ? 'Entrata' : 'Spesa'}: ${m.cosa}, ${euro(m.importo)}, ${giornoMov(m.g)}, ${cash ? 'contanti' : da ? 'da contabilizzare' : 'contabilizzato'}`)}">
     <span class="cli-av-posto">${av}</span>
     <div class="corpo">
       <div class="linea1"><span class="titolo">${esc(m.cosa)}</span><span class="importo">${entrata ? '+' : ''}${euroLeggero(m.importo)}</span></div>
-      <div class="linea2"><span class="sotto">${esc(sotto)}</span>${statoHTML(giornoCorto(m.g), arrivo ? 'i-spunta' : 'i-spunta-doppia', arrivo ? 'arrivo' : '')}</div>
+      <div class="linea2"><span class="sotto">${esc(sotto)}</span>${statoHTML(giornoCorto(m.g), cash ? '' : da ? 'i-spunta' : 'i-spunta-doppia')}</div>
     </div>
   </div>`;
 }
@@ -807,7 +813,8 @@ function apriPagamento(p) {
 function incassa(p) {
   const i = PAGAMENTI.indexOf(p); if (i < 0) return;
   PAGAMENTI.splice(i, 1);
-  const m = { id: prossimoId++, tipo: 'entrata', cliente: p.cliente, cosa: p.cosa, importo: p.importo, g: 0, come: 'Bonifico', stato: 'arrivo' };
+  const adesso = new Date(), ora = `${due(adesso.getHours())}:${due(adesso.getMinutes())}`;
+  const m = { id: prossimoId++, tipo: 'entrata', cliente: p.cliente, cosa: p.cosa, importo: p.importo, g: 0, ora, come: 'Bonifico', stato: 'da', lavoro: p.cosa.split(' · ')[0] };
   MOVIMENTI.push(m);
   if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio();
   navigator.vibrate?.(10); render();
@@ -820,21 +827,59 @@ function spostaScadenza(p, g) {
   render();
   avviso(`Scadenza: ${testoScadenza(g).toLowerCase()}`, () => { p.g = prima; render(); });
 }
-// un movimento: da leggere (la banca non si cambia dal telefono); dice se è passato in banca
+// un movimento (Luca 13/12): importo, giorno e ora, come o categoria, lavoro collegato, fattura o ricevuta, nome in banca,
+// contabilizzato o no; il tasto modifica con Nota e, per le spese, Ricevuta (la foto) o, per le entrate, Fattura (il numero)
 function apriMovimento(m) {
-  const entrata = m.tipo === 'entrata', arrivo = m.stato === 'arrivo';
+  const entrata = m.tipo === 'entrata', da = daContabilizzare(m), cash = contanti(m);
+  const voci = [['nota', 'Nota', 'i-matita'], entrata ? ['fattura', 'Fattura', 'i-righe'] : ['ricevuta', m.ricevuta ? 'Cambia la ricevuta' : 'Ricevuta', 'i-fotocamera']];
+  const r = (nome, valore, classe = '') => `<div class="r"><span>${nome}</span><b${classe ? ` class="${classe}"` : ''}>${valore}</b></div>`;
   apriFoglio('movimento', `
     <div class="ft-testa">${m.cliente != null ? `<button type="button" class="ft-cliente" data-azione="cliente">${esc(CLIENTI[m.cliente])} <span aria-hidden="true">›</span></button>` : `<span class="ft-cliente">${entrata ? 'Entrata' : 'Spesa'}</span>`}</div>
     <h2 class="ft-titolo">${esc(m.cosa)}</h2>
     <div class="riquadro ft-righe">
-      <div class="r"><span>${entrata ? 'Entrata' : 'Spesa'}</span><b>${entrata ? '+' : ''}${euro(m.importo)}</b></div>
-      <div class="r"><span>Giorno</span><b>${esc(giornoMov(m.g))}</b></div>
-      <div class="r"><span>${entrata ? 'Come' : 'Categoria'}</span><b>${esc(m.come)}</b></div>
-      ${m.metodo ? `<div class="r"><span>Pagata con</span><b>${esc(m.metodo)}</b></div>` : ''}
-      <div class="r"><span>Banca</span><b class="ft-banca">${arrivo ? 'In arrivo' : 'Passato in banca'}${ic(arrivo ? 'i-spunta' : 'i-spunta-doppia', 16)}</b></div>
+      ${r(entrata ? 'Entrata' : 'Spesa', (entrata ? '+' : '') + euro(m.importo))}
+      ${r('Giorno', esc(giornoMov(m.g) + (m.ora ? ', ' + m.ora : '')))}
+      ${r(entrata ? 'Come' : 'Categoria', esc(m.come))}
+      ${m.metodo ? r('Pagata con', esc(m.metodo)) : ''}
+      ${m.lavoro ? r('Lavoro', esc(m.lavoro)) : ''}
+      ${entrata ? r('Fattura', m.fattura ? esc(m.fattura) : 'da emettere') : r('Ricevuta', m.ricevuta ? 'c’è' : 'manca')}
+      ${m.banca ? r('Nome in banca', esc(m.banca), 'ft-nome-banca') : ''}
+      ${r('Banca', cash ? 'contanti, non passa in banca' : `${da ? 'Da contabilizzare' : 'Contabilizzato'}${ic(da ? 'i-spunta' : 'i-spunta-doppia', 16)}`, cash ? '' : 'ft-banca')}
     </div>
-    ${m.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${m.note.length}</div>${noteTaskHTML(m.note)}</div>` : ''}`, (f) => {
-    f.onclick = (e) => { if (e.target.closest('[data-azione="cliente"]')) apriCliente(m.cliente); };
+    ${m.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${m.note.length}</div>${noteTaskHTML(m.note)}</div>` : ''}
+    <div class="ft-piede">
+      <span></span>
+      <div class="fc-piu ft-piu">
+        <div class="fc-piu-menu" role="menu" aria-label="Modifica il movimento">${voci.map(([k, nome, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nome}</span></button>`).join('')}</div>
+        <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica il movimento" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 22)}</span></button>
+      </div>
+    </div>`, (f) => {
+    f.onclick = (ev) => {
+      if (f.classList.contains('piu-aperto') && !ev.target.closest('.fc-piu')) { chiudiPiu(); return; }
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.modifica) {
+        const k = b.dataset.modifica; chiudiPiu();
+        if (k === 'nota') scriviNota(m, () => apriMovimento(m), `Nota · ${esc(m.cosa)}`);
+        else if (k === 'fattura') numeroFattura(m);
+        else { m.ricevuta = true; apriMovimento(m); avviso('Nella prova la foto non si carica: ricevuta segnata come presente'); }
+        return;
+      }
+      if (b.dataset.azione === 'piu') giraPiu(f, b);
+      else if (b.dataset.azione === 'cliente') apriCliente(m.cliente);
+    };
+  });
+}
+// Fattura: il numero, scritto a mano (nel gestionale vero arriverà dalla fatturazione)
+function numeroFattura(m) {
+  apriModificaDi(() => apriMovimento(m), `Fattura · ${esc(m.cosa)}`, `
+    <label class="fm-nota-campo">${ic('i-righe', 18)}<input class="fm-fattura" value="${esc(m.fattura || '')}" placeholder="Numero, es. n. 25/2026" autocomplete="off" aria-label="Numero della fattura"></label>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva">Salva</button></div>`, (f) => {
+    const campo = f.querySelector('.fm-fattura'); campo.focus();
+    f.onclick = (ev) => {
+      const az = ev.target.closest('button')?.dataset.azione;
+      if (az === 'torna') tornaAllaScheda();
+      else if (az === 'salva') { m.fattura = campo.value.trim() || null; tornaAllaScheda(); avviso(m.fattura ? 'Fattura segnata' : 'Fattura tolta'); }
+    };
   });
 }
 function apriProgrammata(p) {
@@ -844,7 +889,7 @@ function apriProgrammata(p) {
     <h2 class="ft-titolo">${esc(p.cosa)}</h2>
     <div class="riquadro ft-righe">
       <div class="r"><span>${entrata ? 'Entrata prevista' : 'Spesa prevista'}</span><b>${entrata ? '+' : '−'}${euro(p.importo)}</b></div>
-      <div class="r"><span>Giorno</span><b>${esc(quandoProg(p.g))}</b></div>
+      <div class="r"><span>Giorno</span><b>${esc(quandoProg(p.g, true))}</b></div>
       <div class="r"><span>Si ripete</span><b>${esc(p.ogni)}</b></div>
       ${entrata ? '' : `<div class="r"><span>Categoria</span><b>${esc(p.come)}</b></div>`}
     </div>
@@ -1495,7 +1540,9 @@ function apriNuova(da = {}) {
     const salvaMovimento = () => {
       const n = importoDa(importo.value), cosa = titolo.value.trim();
       if (!n) { importo.focus(); return; } if (!cosa) { titolo.focus(); return; }
-      const m = { id: prossimoId++, tipo: modo, cosa, importo: n, g: bozza.g ?? 0, come: modo === 'spesa' ? (bozza.categoria || 'Altro') : bozza.metodo, stato: 'arrivo' };
+      const m = { id: prossimoId++, tipo: modo, cosa, importo: n, g: bozza.g ?? 0, come: modo === 'spesa' ? (bozza.categoria || 'Altro') : bozza.metodo, stato: 'da' };
+      if ((bozza.g ?? 0) === 0) { const adesso = new Date(); m.ora = `${due(adesso.getHours())}:${due(adesso.getMinutes())}`; }
+      if (modo === 'spesa') m.ricevuta = false;
       if (modo === 'spesa') m.metodo = 'Carta';
       if (bozza.cliente) m.cliente = bozza.cliente;
       MOVIMENTI.push(m);

@@ -293,6 +293,9 @@ body.compatte .titolo { flex: 0 1 auto; }
 .riga.prog .titolo, .riga.prog .importo, .riga.prog .mov-ic { color: var(--g3); }
 .riga.prog .av-cli { opacity: .55; }
 .ft-banca { display: inline-flex; align-items: center; gap: 6px; }
+.ft-righe .r > b.ft-nome-banca { font-size: 13px; font-weight: 500; letter-spacing: .02em; color: var(--g2); } /* come lo scrive la banca */
+.fm-fattura { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--g1); }
+.fm-fattura::placeholder { color: var(--g4); }
 .ft-banca .icona { width: 16px; height: 16px; color: var(--g3); }
 .riga-mese.ferma { cursor: default; }
 .riga-mese.ferma:active { background: none; }
