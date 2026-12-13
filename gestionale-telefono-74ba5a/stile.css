@@ -1432,3 +1432,59 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .pannello-testa .sw-vista button { height: 28px; }
   body[data-sez="clienti"] #testa-azioni { display: none; } /* i tre puntini: in Clienti il menu sarebbe vuoto */
 }
+
+/* ── computer (Luca 14/12: «tutti i menu esclusi quello di sinistra mettimeli in basso, come la barra delle task scelte; c'è
+   l'esempio su Figma»): vista e filtri, Nuova e i tre puntini in una barra di vetro in basso al centro, uguale alla barra delle
+   task scelte, che quando c'è prende il suo posto. In alto resta il titolo. Menu e filtri si aprono sopra. In fondo «H Nascondi»
+   (Figma, schermata 2): la barra va giù e ne restano fuori 16 px; H, o un clic su quel pezzo, la riportano su ── */
+.barra-azioni, .bf-testo { display: none; }
+@media (min-width: 1024px) {
+  .barra-azioni { position: fixed; z-index: 34; bottom: 28px; left: calc(50% + (var(--lat) + var(--bordo-app)) / 2); transform: translateX(-50%); display: flex; align-items: center; gap: 2px; height: 48px; padding: 0 6px; border-radius: 24px; white-space: nowrap; background: var(--lente-leggera), rgba(30, 30, 28, .94); box-shadow: var(--lente-leggera-bordo), 0 10px 30px rgba(0, 0, 0, .5); -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); transition: transform .3s var(--curva), opacity .2s; }
+  body.con-scelte .barra-azioni { opacity: 0; pointer-events: none; }
+  .ba-riga { flex: none; width: 1px; height: 20px; margin: 0 6px; background: rgba(255, 255, 255, .12); }
+  body[data-sez="clienti"] .ba-riga-altro { display: none; }
+  /* vista e filtri: due tasti della barra, senza la pillola del telefono */
+  .barra-azioni .viste { margin: 0; max-width: none; }
+  .barra-azioni .pillola-vista { height: 36px; gap: 2px; border-radius: 18px; overflow: visible; background: none; box-shadow: none; }
+  .barra-azioni .pv-nome { height: 36px; margin-right: 0; padding: 0 12px; border-radius: 18px; font-size: 14.5px; font-weight: 500; }
+  .barra-azioni .pv-nome::before { -webkit-mask: none; mask: none; border-radius: 18px; }
+  .barra-azioni .btn-filtri { width: auto; height: 36px; padding: 0 11px 0 9px; gap: 7px; border-radius: 18px; font-size: 14.5px; font-weight: 500; color: var(--g1); }
+  .barra-azioni .btn-filtri::before { display: none; }
+  .barra-azioni .btn-filtri .icona { width: 18px; height: 18px; color: var(--g2); }
+  .barra-azioni .btn-filtri.attivi .icona { color: var(--crema); }
+  .barra-azioni .bf-testo { display: inline; }
+  /* Nuova resta il tasto in evidenza; i tre puntini un tasto tondo */
+  .barra-azioni .nuova-pc { height: 36px; border-radius: 18px; }
+  .barra-azioni .nuova-pc button { height: 36px; }
+  .barra-azioni .pillola-azioni { height: 36px; border-radius: 18px; background: none; box-shadow: none; }
+  .barra-azioni .pillola-azioni button { width: 36px; height: 36px; border-radius: 18px; }
+  .ba-nascondi { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 8px; border-radius: 18px; font-size: 14.5px; font-weight: 500; color: var(--g2); }
+  .ba-nascondi:active, .barra-azioni .pv-nome:active, .barra-azioni .pillola-azioni button:active { background: var(--scelto); }
+  /* giù (Luca 14/12: «metterei un simbolo del genere quando è giù»): ne restano fuori 16 px, i tasti spariscono e resta la
+     maniglia, due righe come quella del telefono; tutta la barra è un tasto che la riporta su */
+  .barra-azioni > * { transition: opacity .2s; }
+  .ba-maniglia { position: absolute; left: 50%; top: 4px; width: 40px; height: 8px; transform: translateX(-50%); opacity: 0; pointer-events: none; }
+  .ba-maniglia::before, .ba-maniglia::after { content: ''; position: absolute; left: 50%; height: 2px; border-radius: 1px; background: var(--g3); transform: translateX(-50%); }
+  .ba-maniglia::before { top: 0; width: 40px; }
+  .ba-maniglia::after { top: 5px; width: 24px; }
+  body.barra-giu .ba-maniglia { opacity: 1; }
+  body.barra-giu .barra-azioni > :not(.ba-maniglia) { opacity: 0; }
+  body.barra-giu .barra-azioni { transform: translate(-50%, 60px); cursor: pointer; }
+  body.barra-giu .barra-azioni > * { pointer-events: none; }
+  /* l'avviso sopra la barra; in fondo all'elenco lo spazio per non finirle sotto */
+  .avviso { bottom: 90px; }
+  body.barra-giu:not(.con-scelte) .avviso { bottom: 28px; }
+  .app { padding-bottom: 110px; }
+  /* i filtri si aprono sopra il loro tasto */
+  .foglio.f-filtri { top: var(--fy, auto) !important; bottom: var(--fyb, auto) !important; transform: translateY(6px); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body.pannello-aperto .barra-azioni { opacity: 0; pointer-events: none; } /* qui il pannello copre l'elenco e la barra gli finirebbe sotto */
+}
+@media (min-width: 1280px) {
+  body.pannello-aperto .barra-azioni { left: calc(50% + (var(--lat) + var(--bordo-app) - var(--pannello)) / 2); }
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .barra-azioni .pv-nome:hover, .barra-azioni .btn-filtri:hover, .barra-azioni .pillola-azioni button:hover, .ba-nascondi:hover { background: rgba(255, 255, 255, .07); }
+  body.barra-giu .barra-azioni:hover { transform: translate(-50%, 52px); }
+}

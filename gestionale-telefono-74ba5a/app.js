@@ -174,9 +174,9 @@ const filtriVuotiSez = () => ({
   conti: { clienti: [], categorie: [], come: [], banca: 'tutti' }
 });
 const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, archiviate: true, filtri: filtriVuoti(), chiusi: { fatte: true, archiviate: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese', filtriSez: filtriVuotiSez(), notifiche: { riepilogo: true, assegnate: true, file: true, promemoria: true } },
-  (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate, ...(s.mostraArchiviate != null ? { archiviate: s.mostraArchiviate } : {}), ...(s.notifiche ? { notifiche: s.notifiche } : {}) } : {}; } catch (e) { return {}; } })());
+  (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate, ...(s.mostraArchiviate != null ? { archiviate: s.mostraArchiviate } : {}), ...(s.notifiche ? { notifiche: s.notifiche } : {}), ...(s.barraGiu ? { barraGiu: true } : {}) } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
-const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate, mostraArchiviate: S.archiviate, notifiche: S.notifiche })); } catch (e) { /* niente */ } };
+const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate, mostraArchiviate: S.archiviate, notifiche: S.notifiche, barraGiu: !!S.barraGiu })); } catch (e) { /* niente */ } };
 
 /* ── piccoli aiuti ──────────────────────────────────────────────────────────── */
 const $ = (s, d = document) => d.querySelector(s);
@@ -272,7 +272,7 @@ function disegnaPillola() {
   const sez = S.sez, box = $('#viste'), coppie = vistePer(sez), ora = S.vista[sez];
   if (box.dataset.sez !== sez) {
     box.dataset.sez = sez;
-    box.innerHTML = `<div class="pillola-vista"><button type="button" class="pv-nome" id="btn-vista">${testiPillola(coppie, ora)}</button><button type="button" class="btn-filtri" id="btn-filtri" title="Filtri">${ic('i-filtri', 19)}<span class="n-filtri"></span></button></div>`;
+    box.innerHTML = `<div class="pillola-vista"><button type="button" class="pv-nome" id="btn-vista">${testiPillola(coppie, ora)}</button><button type="button" class="btn-filtri" id="btn-filtri" title="Filtri">${ic('i-filtri', 19)}<span class="bf-testo">Filtri</span><span class="n-filtri"></span></button></div>`;
   } else giraPillola(box, ora);
   const altra = altraDi(coppie, ora)[1], b = $('#btn-vista');
   b.setAttribute('aria-label', `${nomeDi(coppie, ora)}: tocca per vedere ${altra}`); b.title = `Tocca per vedere: ${altra}`;
@@ -1543,6 +1543,20 @@ function aggiornaBarra() {
 const SCHERMO_PC = matchMedia('(min-width: 1024px)');
 let vicino = null; // passo 4: la cella della tabella da cui si apre la prossima scheda (finestrella lì sotto, non il pannello)
 const sulComputer = () => SCHERMO_PC.matches;
+// computer (Luca 14/12): vista e filtri, Nuova e i tre puntini nella barra in basso; sotto i 1024 px tornano nella testata
+function posaComandi() {
+  const b = $('#barra-azioni'), righe = b.querySelectorAll('.ba-riga');
+  if (sulComputer()) { b.prepend($('#viste')); righe[0].after($('#nuova-pc')); righe[1].after($('#testa-azioni')); }
+  else { $('.testa-riga').append($('#testa-azioni'), $('#nuova-pc')); $('#testata').append($('#viste')); }
+}
+SCHERMO_PC.addEventListener('change', posaComandi);
+// la barra va giù (ne restano fuori 16 px, come su Figma) con H o «Nascondi»; torna su con H o con un clic su quello che resta
+function giraBarra(giu = !S.barraGiu) {
+  S.barraGiu = giu; salva();
+  document.body.classList.toggle('barra-giu', giu);
+  $('#barra-azioni').title = giu ? 'Mostra la barra (H)' : '';
+  if (giu && strati.includes('menu')) chiudiMenu();
+}
 const NUOVA_PC = { task: 'Nuova task', appuntamento: 'Nuovo appuntamento', cliente: 'Nuovo cliente', servizio: 'Nuovo servizio', spesa: 'Nuova spesa', entrata: 'Nuova entrata' };
 // Luca 13/12: «scrivi direttamente Esc dentro il pulsante al posto della x» (prima la x con «Esc» accanto)
 const testaPannello = () => `<div class="pannello-testa"><button type="button" class="pannello-chiudi" data-azione="chiudi-pannello" aria-label="Chiudi (Esc)" title="Chiudi (Esc)">Esc</button></div>`;
@@ -1551,6 +1565,10 @@ function posaMenuPc(m, tasto) {
   m.style.bottom = ''; m.style.transformOrigin = ''; // l'elenco delle persone della barra delle scelte si apre sopra
   if (!sulComputer() || !tasto) { m.style.top = m.style.right = ''; return; }
   const r = tasto.getBoundingClientRect();
+  if (tasto.closest('#barra-azioni')) { // nella barra in basso: il menu si apre sopra il tasto (Luca 14/12)
+    m.style.top = 'auto'; m.style.bottom = `${Math.round(innerHeight - r.top + 8)}px`; m.style.right = `${Math.round(Math.max(12, innerWidth - r.right))}px`; m.style.transformOrigin = 'bottom right';
+    return;
+  }
   m.style.top = `${Math.round(r.bottom + 8)}px`; m.style.right = `${Math.round(innerWidth - r.right)}px`;
 }
 
@@ -1642,7 +1660,7 @@ function apriFoglio(tipo, html, poi) {
     f.style.setProperty('--fx', `${Math.round(Math.max(16, Math.min(r.right - 358, innerWidth - 374)))}px`);
     f.style.setProperty('--fy', sotto ? `${Math.round(r.bottom + 6)}px` : 'auto'); f.style.setProperty('--fyb', sotto ? 'auto' : `${Math.round(innerHeight - r.top + 6)}px`);
     ancora.classList.add('in-modifica');
-  } else if (suPc && finestrella) { const r = $('#btn-filtri')?.getBoundingClientRect(); if (r) { f.style.setProperty('--fx', `${Math.round(r.left)}px`); f.style.setProperty('--fy', `${Math.round(r.bottom + 8)}px`); } }
+  } else if (suPc && finestrella) { const r = $('#btn-filtri')?.getBoundingClientRect(); if (r) { f.style.setProperty('--fx', `${Math.round(Math.max(16, Math.min(r.left, innerWidth - 396)))}px`); f.style.setProperty('--fy', 'auto'); f.style.setProperty('--fyb', `${Math.round(innerHeight - r.top + 8)}px`); } } // i filtri sopra il loro tasto, nella barra in basso (Luca 14/12)
   f.hidden = false;
   if (suPc) { v.hidden = true; v.classList.remove('su'); } // sul computer niente velo: l'elenco resta visibile e cliccabile accanto
   else { v.hidden = false; v.classList.remove('trasparente'); document.body.classList.add('bloccato'); }
@@ -3321,6 +3339,9 @@ $('#btn-nuova').addEventListener('click', () => (aggiungiAperto() ? chiudiAggiun
 $('#btn-cerca').addEventListener('click', apriCerca);
 $('#btn-altro').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenu()));
 $('#btn-nuova-pc').addEventListener('click', () => faiAggiungi(vociAggiungi()[0][0]));
+$('#btn-nascondi').addEventListener('click', () => giraBarra(true));
+$('#barra-azioni').addEventListener('click', (e) => { if (S.barraGiu) { e.stopPropagation(); giraBarra(false); } }, true); // giù, tutta la barra è un tasto solo
+posaComandi(); document.body.classList.toggle('barra-giu', !!S.barraGiu); if (S.barraGiu) $('#barra-azioni').title = 'Mostra la barra (H)';
 $('#btn-nuova-pc-altre').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenuNuova()));
 // il menu laterale del computer: le sezioni come la barra del telefono; cambiando sezione il pannello si chiude
 $('#laterale').addEventListener('click', (e) => {
@@ -3390,6 +3411,7 @@ function comandi() {
   lista.push({ g: 'Vai a', nome: 'Statistiche', icona: 'i-barre', fai: apriStatistiche });
   lista.push({ g: 'Vai a', nome: 'Veniello Studio', icona: 'i-valigetta', fai: () => apriCliente(0) });
   lista.push({ g: 'Vai a', nome: 'Account', icona: 'i-persona', fai: apriAccount });
+  lista.push({ g: 'Aiuto', nome: S.barraGiu ? 'Mostra la barra in basso' : 'Nascondi la barra in basso', icona: 'i-giu', tasti: ['H'], fai: () => giraBarra() });
   lista.push({ g: 'Aiuto', nome: 'Tutte le scorciatoie', icona: 'i-domanda', tasti: ['?'], fai: apriScorciatoie });
   return lista;
 }
@@ -3450,7 +3472,7 @@ function chiudiComandi(daIndietro) {
 $('#comandi').addEventListener('click', (e) => { const b = e.target.closest('.cm-voce'); if (b) eseguiComando(Number(b.dataset.n)); });
 $('#comandi').addEventListener('mousemove', (e) => { const b = e.target.closest('.cm-voce'); if (b && Number(b.dataset.n) !== comandoScelto) { comandoScelto = Number(b.dataset.n); segnaComando(false); } });
 // «?»: l'elenco di tutte le scorciatoie, nel pannello
-const SCORCIATOIE = [[['C'], 'Nuova task (in ogni sezione: la cosa più usata)'], [['/'], 'Cerca'], [['Ctrl', 'K'], 'Menu dei comandi'], [['J', 'K'], 'Giù e su tra le task (anche con le frecce)'], [['Invio'], 'Apri la task'], [['X'], 'Scegli la task (Maiusc+X: tutto il tratto)'], [['E'], 'Completata'], [['R'], 'Riprogramma'], [['A'], 'Responsabile'], [['Esc'], 'Chiudi, o togli la scelta'], [['?'], 'Questo elenco']];
+const SCORCIATOIE = [[['C'], 'Nuova task (in ogni sezione: la cosa più usata)'], [['/'], 'Cerca'], [['Ctrl', 'K'], 'Menu dei comandi'], [['J', 'K'], 'Giù e su tra le task (anche con le frecce)'], [['Invio'], 'Apri la task'], [['X'], 'Scegli la task (Maiusc+X: tutto il tratto)'], [['E'], 'Completata'], [['R'], 'Riprogramma'], [['A'], 'Responsabile'], [['H'], 'Nascondi o mostra la barra in basso'], [['Esc'], 'Chiudi, o togli la scelta'], [['?'], 'Questo elenco']];
 function apriScorciatoie() {
   apriFoglio('scorciatoie', `<h2 class="f-titolo">Scorciatoie</h2><p class="sc-nota">Solo sul computer; non valgono mentre scrivi in un campo.</p>
     <div class="riquadro sc-elenco">${SCORCIATOIE.map(([kk, nome]) => `<div class="r"><span>${esc(nome)}</span><b>${kk.map(kbd).join('')}</b></div>`).join('')}</div>`);
@@ -3465,6 +3487,7 @@ addEventListener('keydown', (e) => {
   if (k === '/') { e.preventDefault(); apriCerca(); return; }
   if (e.key === '?') { e.preventDefault(); apriScorciatoie(); return; }
   if (k === 'c') { e.preventDefault(); faiAggiungi(vociAggiungi()[0][0]); return; }
+  if (k === 'h') { e.preventDefault(); giraBarra(); return; } // la barra in basso: giù e su (Luca 14/12)
   if (S.sez !== 'dafare') return;
   if (k === 'j' || k === 'ArrowDown') { e.preventDefault(); muoviFuoco(1); return; }
   if (k === 'k' || k === 'ArrowUp') { e.preventDefault(); muoviFuoco(-1); return; }
