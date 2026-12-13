@@ -32,6 +32,11 @@ const TASK = [
   { id: 22, titolo: 'Montare lo spot', cliente: 4, tipo: 'Video reale', chi: 'B', g: 1 },
   { id: 23, titolo: 'Foto del locale', cliente: 3, tipo: 'Social', chi: 'E', g: 3 },
   { id: 24, titolo: 'Sentire il commercialista', cliente: 0, tipo: null, chi: 'G', g: 6 },
+  // i progetti di Veniello Studio (13/12 sera): obiettivi con i passi come subtask e la cartella su Drive («00 Studio / Progetti»);
+  // cartella = il link di Drive, cartella_nome = il nome da mostrare (gli stessi campi del gestionale vero, task 398)
+  { id: 40, titolo: 'Gestionale sul telefono', cliente: 0, tipo: null, chi: 'L', g: 6, cartella: 'https://drive.google.com/drive/folders/esempio-03', cartella_nome: '03 Gestionale sul telefono', dettagli: 'Prima il telefono, poi il computer. Ogni schermata nuova prima su Figma.', sub: [{ titolo: 'Da fare', fatta: true }, { titolo: 'Clienti', fatta: true }, { titolo: 'Novità e Conti', fatta: true }, { titolo: 'Account e Statistiche', fatta: false }, { titolo: 'Prova su un telefono vero', fatta: false }] },
+  { id: 41, titolo: 'Spot di Natale dello studio', cliente: 0, tipo: 'Video IA', chi: 'B', g: 4, cartella: 'https://drive.google.com/drive/folders/esempio-04', cartella_nome: '04 Spot di Natale', sub: [{ titolo: 'Copione', fatta: true }, { titolo: 'Scene con l’IA', fatta: true }, { titolo: 'Montaggio', fatta: false }, { titolo: 'Sottotitoli', fatta: false }] },
+  { id: 42, titolo: 'Togliere Notion', cliente: 0, tipo: null, chi: 'N', g: 10, cartella: 'https://drive.google.com/drive/folders/esempio-02', cartella_nome: '02 Togliere Notion', sub: [{ titolo: 'Progetti vecchi su Drive', fatta: true }, { titolo: 'Pulsante Cartella nel gestionale', fatta: false }, { titolo: 'Archiviare le pagine', fatta: false }] },
   { id: 25, titolo: 'Scheda Google aggiornata', cliente: 2, tipo: 'Google', chi: 'N', g: null, daClaude: true },
   { id: 26, titolo: 'Locandina di Natale', cliente: 8, tipo: 'Social', chi: 'E', g: 2 }, // Gelateria Polo la segue solo Elia: serve a provare «Solo mie» e «Tutte»
 
@@ -101,6 +106,7 @@ Object.entries(SCHEDE).forEach(([c, s]) => s.servizi.forEach((x, i) => {
    del logo, senza nero e bianco puri (se il logo ha un colore solo, due toni di quello: così due loghi simili hanno quadrati
    diversi); nella scheda del cliente il logo, grande. Loghi e colori inventati come i clienti; Hotel e Pizzeria li ha scelti Luca. */
 const MARCHI = {
+  0: { colori: ['#D9CBB2', '#5B5247'], logo: '<rect width="20" height="20" rx="5" fill="#1C1B18"/><path d="M5.3 5.6h2.4L10 12.2l2.3-6.6h2.4L11.2 14.9H8.8Z" fill="#D9CBB2"/>' },
   1: { colori: ['#A0BC27', '#12233B'], logo: '<rect width="20" height="20" rx="5" fill="#1F3B63"/><path d="M4 14L6.5 7L10 11L13.5 7L16 14Z" fill="#D4AF37"/>' },
   2: { colori: ['#FF4638', '#8E1F1F'], logo: '<circle cx="10" cy="10" r="10" fill="#D32F2F"/><path d="M10 4L15 15H5Z" fill="#FFF3E0"/><circle cx="10" cy="11" r="1.2" fill="#D32F2F"/><circle cx="8" cy="13.2" r="1" fill="#D32F2F"/><circle cx="12" cy="13.4" r="1" fill="#D32F2F"/>' },
   3: { colori: ['#F5A623', '#A8661A'], logo: '<circle cx="10" cy="10" r="10" fill="#F5A623"/><rect x="5.5" y="7" width="7" height="7" rx="1.5" fill="#1A1A1A"/><path d="M12.5 8.5h1.2a1.8 1.8 0 0 1 0 3.6h-1.2" stroke="#1A1A1A" stroke-width="1.4" fill="none"/>' },
@@ -176,7 +182,7 @@ const dopo = (ms, f) => setTimeout(f, piano.matches ? 0 : ms);
 const euro = (n) => { const [i, d] = (Math.round(Math.abs(n) * 100) / 100).toFixed(2).split('.'); return `${n < 0 ? '-' : ''}${i.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}${d === '00' ? '' : ',' + d} €`; }; // «1.200 €» (toLocaleString non mette il punto sotto i 10.000)
 const ordine = (a, b) => (a.g ?? 9999) - (b.g ?? 9999) || (a.ora || '99').localeCompare(b.ora || '99') || a.titolo.localeCompare(b.titolo, 'it');
 const nomeCliente = (t) => CLIENTI[t.cliente] ?? 'Veniello Studio';
-const tipoDi = (t) => t.tipo || (t.cliente === 0 ? 'Promemoria' : '');
+const tipoDi = (t) => t.tipo || (t.cliente === 0 ? (t.sub?.length ? 'Progetto' : 'Promemoria') : '');
 
 /* ── quali task si vedono ───────────────────────────────────────────────────── */
 /* «Tutte» = le task del team. Quelle che toccano al cliente si vedono col filtro «A chi tocca: Al cliente»:
@@ -472,7 +478,8 @@ const TAPPE_CLIENTI = { // servizio = di quale servizio è (la sua Roadmap); con
   7: [{ g: -15, titolo: 'Logo v1 mandato', cosa: 'Anteprima · Social', servizio: '7-0' }],
   8: [{ g: -3, titolo: 'Bozza della locandina', cosa: 'Anteprima · Social', servizio: '8-0' }],
   9: [{ g: -70, titolo: 'Contratto firmato', cosa: 'Inizio', servizio: '9-0' }, { consegna: '9-0', titolo: 'Sito consegnato', cosa: 'Traguardo' }],
-  10: [{ g: -80, titolo: 'Riprese della vendemmia', cosa: 'Appuntamento', servizio: '10-0' }, { consegna: '10-0', titolo: 'Video consegnato', cosa: 'Traguardo' }]
+  10: [{ g: -80, titolo: 'Riprese della vendemmia', cosa: 'Appuntamento', servizio: '10-0' }, { consegna: '10-0', titolo: 'Video consegnato', cosa: 'Traguardo' }],
+  0: [{ g: -1, titolo: 'Notion tolto: tutto su Drive e nel gestionale', cosa: 'Traguardo' }, { g: 18, titolo: 'Gestionale nuovo per tutto il team', cosa: 'Traguardo' }]
 };
 const VISTE_CLIENTE = [['scheda', 'Scheda'], ['roadmap', 'Roadmap']];
 const dataPassata = (g) => (g === -1 ? 'ieri' : g === 0 ? 'oggi' : g >= -6 ? `${-g} giorni fa` : dataCorta(g));
@@ -553,14 +560,39 @@ function schedaClienteHTML(c) {
       </div>
     </div>`;
 }
+/* Veniello Studio (13/12 sera, Luca: «portati avanti»): la scheda del cliente interno. Al posto dei servizi i Progetti, cioè
+   gli obiettivi (la task principale con i passi come subtask: la regola dei progetti di Luca del 12/12), con l'anello che si
+   riempie come su Linear; poi Da fare e Lo seguono (tutto il team); in fondo il Drive dello studio e il sito. Si apre dal nome
+   «Veniello Studio» in una task e da Cerca */
+const STUDIO = { persone: ['N', 'L', 'G', 'B', 'E'], sito: 'veniellostudio.it' };
+const progettiDi = (c) => TASK.filter((t) => t.cliente === c && t.sub?.length && !t.fatta).sort((x, y) => (x.g ?? 9999) - (y.g ?? 9999));
+const anello = (fatte, tutte) => { const giro = 2 * Math.PI * 8.5, pieno = tutte ? (fatte / tutte) * giro : 0; return `<svg class="st-anello" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" class="st-anello-fondo"/><circle cx="12" cy="12" r="8.5" class="st-anello-pieno" stroke-dasharray="${pieno.toFixed(1)} ${giro.toFixed(1)}" transform="rotate(-90 12 12)"/></svg>`; };
+function schedaStudioHTML() {
+  const progetti = progettiDi(0), aperte = taskDelTeam(0), scadute = aperte.filter((t) => t.g != null && t.g < 0).length;
+  const progetto = (t) => {
+    const fatte = t.sub.filter((x) => x.fatta).length, q = quando(t);
+    return `<button type="button" class="fc-riga st-progetto" data-task="${t.id}">${anello(fatte, t.sub.length)}<span class="ac-testo"><span>${esc(t.titolo)}</span><small>${fatte}/${t.sub.length} subtask · <span class="${q.ritardo ? 'ritardo' : ''}">${t.g == null ? 'senza scadenza' : esc(q.testo)}</span></small></span><span class="lettera" data-p="${t.chi}">${t.chi}</span>${ic('i-avanti', 18)}</button>`;
+  };
+  return `
+    <div class="f-nome">Progetti · ${progetti.length}</div>
+    ${progetti.length ? `<div class="riquadro st-progetti">${progetti.map(progetto).join('')}</div>` : '<p class="fc-vuoto">Nessun progetto aperto.</p>'}
+    <div class="riquadro fc-altro">
+      <button type="button" class="fc-riga" data-azione="dafare">${ic('i-dafare')}<span class="ff-nome">Da fare</span><span class="fc-stato${scadute ? ' ritardo' : ''}">${aperte.length ? `${aperte.length} apert${aperte.length === 1 ? 'a' : 'e'}${scadute ? ` · ${scadute} in ritardo` : ''}` : 'niente'}</span>${ic('i-avanti', 18)}</button>
+      <div class="fc-riga fc-persone">${ic('i-team')}<span class="ff-nome">Lo seguono</span><span class="fc-lettere">${lettereHTML(STUDIO.persone, 'lettera')}</span></div>
+    </div>
+    <div class="fc-piede">
+      <div class="fc-collegamenti" role="group" aria-label="Collegamenti dello studio"><button type="button" data-azione="link" aria-label="Apri il Drive dello studio">${ic('i-drive', 18)}<span>Drive</span></button><button type="button" data-azione="link" aria-label="Apri il sito ${STUDIO.sito}">${ic('i-sito', 18)}<span>Sito</span></button></div>
+    </div>`;
+}
 function apriCliente(c, vista = 'scheda') {
-  const s = SCHEDE[c];
-  if (!s) { prossimamente('La scheda di Veniello Studio'); return; }
+  const s = SCHEDE[c], studio = c === 0;
+  if (!s && !studio) return;
   const nome = CLIENTI[c];
-  const corpoDi = (v) => (v === 'roadmap' ? roadmapClienteHTML(c) : schedaClienteHTML(c));
-  apriFoglio('cliente', `
+  const corpoDi = (v) => (v === 'roadmap' ? roadmapClienteHTML(c) : studio ? schedaStudioHTML() : schedaClienteHTML(c));
+  const sotto = studio ? `Lo studio · ${STUDIO.persone.length} persone` : [s.citta, `ultimo contatto ${contattoTesto(s.contatto)}`].filter(Boolean).join(' · ');
+  apriFoglio(studio ? 'cliente f-studio' : 'cliente', `
     <div class="fc-sopra"><div class="sw-vista" role="tablist" aria-label="Vista di ${esc(nome)}" data-scelta="${vista}">${VISTE_CLIENTE.map(([k, n]) => `<button type="button" role="tab" data-vista="${k}" aria-selected="${k === vista}">${n}</button>`).join('')}</div></div>
-    <div class="fc-testa">${casellaCliente(c, true)}<div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc([s.citta, `ultimo contatto ${contattoTesto(s.contatto)}`].filter(Boolean).join(' · '))}</div></div></div>
+    <div class="fc-testa">${casellaCliente(c, true)}<div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc(sotto)}</div></div></div>
     <div class="fc-corpo">${corpoDi(vista)}</div>`, (f) => {
     f.dataset.cliente = c; delete f.dataset.servizio;
     f.onclick = (e) => {
@@ -583,9 +615,10 @@ function apriCliente(c, vista = 'scheda') {
         blocco.querySelector('.rm-sub-elenco').hidden = !aperta;
         return;
       }
-      if (b.dataset.task) { // dalla Roadmap alla task; Indietro torna alla Roadmap
+      if (b.dataset.task) { // dalla Roadmap (o dai Progetti dello studio) alla task; Indietro torna dov'era
         const t = trova(b.dataset.task); if (!t) return;
-        apriTask(t); tornaAlCliente = () => apriCliente(c, 'roadmap');
+        const v = f.querySelector('.sw-vista')?.dataset.scelta || 'scheda';
+        apriTask(t); tornaAlCliente = () => apriCliente(c, v);
         return;
       }
       if (b.dataset.modifica) { // cosa modificare: note, servizi, chi lo segue
@@ -1640,6 +1673,7 @@ function apriTask(t) {
     <div class="riquadro ft-righe">
       <div class="r"><span>${t.app ? 'Chi ci va' : 'Responsabile'}</span><b>${PERSONE[t.chi]}</b></div>
       <div class="r"><span>${t.app ? 'Quando' : 'Scadenza'}</span><b class="${q.ritardo ? 'ritardo' : ''}">${esc(scadenza)}</b></div>
+      ${t.cartella ? `<button type="button" class="r ft-cartella" data-azione="cartella" aria-label="Apri la cartella del progetto su Drive: ${esc(t.cartella_nome || 'Drive')}"><span>Cartella</span><b>${ic('i-drive', 16)}<span>${esc(t.cartella_nome || 'Drive')}</span></b></button>` : ''}
     </div>
     ${t.dettagli ? `<p class="ft-dettagli">${esc(t.dettagli)}</p>` : ''}
     ${sub}
@@ -1667,7 +1701,8 @@ function apriTask(t) {
         if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio();
         t.fatta ? rifai(t) : completa(t);
       }
-      else if (a === 'cliente') apriCliente(t.cliente); // dalla task alla scheda del suo cliente
+      else if (a === 'cliente') apriCliente(t.cliente); // dalla task alla scheda del suo cliente (o di Veniello Studio)
+      else if (a === 'cartella') avviso('Nella prova i collegamenti non si aprono');
     };
   });
 }
@@ -2701,7 +2736,7 @@ function risultati(testo) {
   if (!q) { r.innerHTML = '<p class="aiuto">Scrivi una parola: cerca nei titoli delle task e nei nomi dei clienti.</p>'; return; }
   const segna = (s) => esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (x) => `<mark>${x}</mark>`);
   const task = TASK.filter((t) => t.titolo.toLowerCase().includes(q) || nomeCliente(t).toLowerCase().includes(q)).sort((a, b) => !!a.fatta - !!b.fatta || ordine(a, b));
-  const clienti = Object.keys(CLIENTI).map(Number).filter((c) => c !== 0 && CLIENTI[c].toLowerCase().includes(q));
+  const clienti = Object.keys(CLIENTI).map(Number).filter((c) => CLIENTI[c].toLowerCase().includes(q)); // anche Veniello Studio, che ha la sua scheda (13/12 sera)
   if (!task.length && !clienti.length) { r.innerHTML = '<p class="aiuto">Nessun risultato.</p>'; return; }
   r.innerHTML =
     (clienti.length ? `<div class="gruppo"><div class="gruppo-testa"><span>Clienti</span><span class="n">· ${clienti.length}</span></div>${clienti.map((c) => `<button type="button" class="riga-cli" data-cliente="${c}"><span class="av">${ic('i-valigetta', 17)}</span><span><b>${segna(CLIENTI[c])}</b><small>${TASK.filter((t) => t.cliente === c && !t.fatta).length} task aperte</small></span></button>`).join('')}</div>` : '') +
