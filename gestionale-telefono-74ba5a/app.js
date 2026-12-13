@@ -647,8 +647,9 @@ function scadenzaPag(p) { // la regola delle date: a parole fino a 3 giorni, poi
   if (p.g < 0) return p.g >= -3 ? `scaduto ${p.g === -1 ? 'ieri' : `${-p.g} giorni fa`}` : `scaduto il ${dataCorta(p.g)}`;
   return p.g === 0 ? 'scade oggi' : p.g === 1 ? 'scade domani' : p.g <= 3 ? `scade fra ${p.g} giorni` : `scade il ${dataCorta(p.g)}`;
 }
-// il confronto del P/L (Luca 13/12, scelta B): il mese con lo stesso giorno del mese prima, l'anno con l'anno scorso (inventati)
-const PL_PRIMA = { mese: 2450, anno: 28200 };
+// il confronto del P/L con la media mensile (Luca 13/12: «lo metterei in relazione alla media dell'intero mese»): la media dei mesi
+// già chiusi dell'anno; nella vista dell'anno, la media al mese
+const mediaMensile = () => { const m = MESI_FATTI.slice(0, OGGI.getMonth()); return m.length ? Math.round(m.reduce((t, x) => t + x[0] - x[1], 0) / m.length) : 0; };
 function numeriConti(anno) {
   const prima = anno ? MESI_FATTI.slice(0, OGGI.getMonth()) : [];
   const e = somma(MOVIMENTI.filter((m) => m.tipo === 'entrata')) + prima.reduce((t, m) => t + m[0], 0);
@@ -717,8 +718,9 @@ function rigaMeseHTML(i, e, s, attuale) {
 }
 function disegnaConti() {
   const anno = S.vista.conti === 'anno', N = numeriConti(anno);
-  const prima = PL_PRIMA[anno ? 'anno' : 'mese'], diff = Math.round((N.pl - prima) / Math.abs(prima) * 100);
-  const confronto = `${diff >= 0 ? '↑' : '↓'} ${Math.abs(diff)}% rispetto ${anno ? `al ${OGGI.getFullYear() - 1}` : `allo stesso giorno di ${MESI_LUNGHI[(OGGI.getMonth() + 11) % 12].toLowerCase()}`}`;
+  const media = mediaMensile(), diff = media ? Math.round((N.pl - media) / Math.abs(media) * 100) : 0;
+  const confronto = anno ? `Media mensile: ${conSegno(Math.round(N.pl / (OGGI.getMonth() + 1)))}`
+    : media ? `${diff >= 0 ? '↑' : '↓'} ${Math.abs(diff)}% rispetto alla media mensile (${conSegno(media)})` : '';
   const tasto = (k, nome, icona, v) => `<button type="button" class="casella-tasto" data-filtro-conti="${k}" aria-pressed="${S.contiFiltro === k}" aria-label="${nome}: ${euro(v)}. Tocca per vedere solo ${nome.toLowerCase()}"><span class="ct-testa">${ic(icona, 17)}<span>${nome}</span>${ic('i-avanti', 14)}</span><b>${euro(v)}</b></button>`;
   let html = `<div class="conti-riassunto">
     <div class="conti-due">${tasto('entrata', 'Entrate', 'i-entra', N.entrate)}${tasto('spesa', 'Spese', 'i-esce', N.spese)}</div>
