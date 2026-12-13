@@ -280,7 +280,7 @@ body.compatte .titolo { flex: 0 1 auto; }
    e sotto la linea. .pl-grafico è tutto lo spazio a destra del testo */
 .pl-grafico { position: relative; flex: 1; min-width: 0; align-self: stretch; }
 .pl-riga { position: absolute; left: 25%; top: -6px; bottom: -6px; width: 1px; background: var(--linea-forte); }
-.linea-pl { position: absolute; top: 0; left: calc(25% + 15px); width: calc(75% - 15px); height: 100%; overflow: visible; }
+.linea-pl { position: absolute; top: 0; left: calc(25% + 15px); width: calc(75% - 23px); height: 100%; overflow: visible; } /* finisce 8 px prima del bordo, sotto la freccia di Spese (Luca 13/12: «fallo terminare leggermente prima») */
 .linea-pl polyline { fill: none; stroke: var(--verde); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .linea-pl.sotto polyline { stroke: var(--rosso); }
 .confronto { display: block; margin-top: 3px; font-size: 13px; color: var(--g3); }
