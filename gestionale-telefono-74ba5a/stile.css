@@ -478,6 +478,54 @@ button.fc-riga:active { background: var(--scelto); }
 .ft-cartella:active { background: var(--scelto); }
 .ft-cartella > b { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .ft-cartella > b > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Statistiche (13/12 sera): da guardare; barre grigie, il mese scelto in crema, i colori degli stati */
+.st-testa { margin: 6px 0 2px; }
+.st-testa .ft-titolo { margin: 0; }
+.foglio.f-statistiche .f-nome { margin-top: 20px; }
+.st-carta { padding: 14px 14px 13px; }
+.st-carta + .st-carta { margin-top: 10px; }
+.st-titolo { margin-bottom: 12px; font-size: 14.5px; font-weight: 600; color: var(--g1); }
+.st-nota { margin: 10px 0 0; font-size: 12.5px; color: var(--g4); }
+/* una riga: simbolo, nome e numero sopra, la barra sotto a tutta larghezza (i nomi lunghi ci stanno interi) */
+.st-riga { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 7px; align-items: center; padding: 5px 0 6px; }
+.st-riga + .st-riga { margin-top: 2px; }
+.st-riga > .icona, .st-riga > .lettera { grid-column: 1; grid-row: 1; justify-self: center; }
+.st-riga > .icona { width: 18px; height: 18px; color: var(--g3); }
+.st-riga > .lettera { margin: 0; }
+.st-nome { grid-column: 2; grid-row: 1; font-size: 14px; color: var(--g2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-num { grid-column: 3; grid-row: 1; }
+.st-barra { grid-column: 2 / 4; grid-row: 2; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .05); overflow: hidden; }
+.st-barra > span { display: block; height: 100%; border-radius: 4px; background: var(--g3); }
+.st-num { text-align: right; font-size: 13.5px; font-weight: 500; color: var(--g1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-num .ritardo { color: var(--rosso-testo); font-weight: 500; }
+.st-dettaglio { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+.st-dettaglio > b { font-size: 15px; font-weight: 600; color: var(--inchiostro); }
+.st-dettaglio > span { font-size: 13px; color: var(--g3); }
+.st-dettaglio span b { font-weight: 600; color: var(--g1); }
+.st-dettaglio span b.neg { color: var(--rosso-testo); }
+.st-colonne { display: flex; align-items: stretch; gap: 2px; height: 128px; }
+.st-mese { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border-radius: 6px; }
+.st-mese:focus-visible { outline: none; }
+.st-barre { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.st-barre > span { width: 7px; min-height: 2px; border-radius: 2px 2px 0 0; transition: height .3s var(--curva), background .2s; }
+.st-barre > .st-e, .st-legenda i.st-e { background: var(--g3); }
+.st-barre > .st-s, .st-legenda i.st-s { background: var(--g4); }
+.st-mese.si .st-e { background: var(--crema); }
+.st-mese.si .st-s { background: var(--g2); }
+.st-m { font-size: 11.5px; line-height: 14px; color: var(--g4); }
+.st-mese.si .st-m { color: var(--crema); font-weight: 600; }
+.st-legenda { display: flex; gap: 16px; margin-top: 12px; font-size: 12.5px; color: var(--g3); }
+.st-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.st-legenda i { width: 8px; height: 8px; border-radius: 2px; }
+.st-pila { display: flex; gap: 3px; height: 10px; }
+.st-pila > span { border-radius: 3px; }
+.st-pila .noi, .st-voce i.noi { background: var(--g2); }
+.st-pila .cliente, .st-voce i.cliente { background: var(--giallo); }
+.st-pila .fine, .st-voce i.fine { background: var(--verde); }
+.st-legenda-righe { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+.st-voce { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--g2); }
+.st-voce i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.st-voce b { margin-left: auto; font-weight: 500; color: var(--g1); font-variant-numeric: tabular-nums; }
 .f-modifica .sv-nota-campo + .f-nome { margin-top: 20px; }
 .fc-piu-menu button[data-modifica="archivia"] { color: var(--rosso-testo); }
 .sv-avviso { margin: 6px 2px 0; font-size: 15px; line-height: 1.45; color: var(--g2); }

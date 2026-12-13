@@ -2602,10 +2602,80 @@ $('#menu-altro').addEventListener('click', (e) => {
     return;
   }
   else if (b.dataset.azione === 'scarica-pdf') { chiudiMenu(); dopo(140, apriScaricaPDF); return; } // prima si chiude il menu (anche nella cronologia), poi si apre il foglio
-  else if (b.dataset.azione === 'statistiche') { chiudiMenu(); prossimamente('Statistiche'); return; }
+  else if (b.dataset.azione === 'statistiche') { chiudiMenu(); dopo(140, apriStatistiche); return; }
   else if (b.dataset.azione === 'account') { chiudiMenu(); dopo(140, apriAccount); return; }
   salva(); chiudiMenu(); renderMorbido();
 });
+
+/* ── Statistiche (13/12 sera, Luca: «portati avanti»): dal menu dei tre puntini, da guardare (niente da modificare). I
+   contenuti scelti da Luca il 06/12 per il gestionale vecchio nello stile nuovo: barre grigie, il mese scelto in crema, i
+   colori degli stati (giallo = tocca al cliente, verde = completati). I numeri dei Conti sono quelli dei Conti e del PDF
+   (totaliMese, movimentiMese): l'anno fino a oggi ── */
+const MESI_INIZIALI = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'];
+let statMese = null; // il mese scelto nel grafico (di partenza quello di adesso)
+const tipoDaCosa = (cosa) => (/abbonamento|canone|ogni mese/i.test(cosa) ? 'Abbonamenti' : /landing/i.test(cosa) ? 'Landing' : /sito/i.test(cosa) ? 'Sito'
+  : /video|reel|spot/i.test(cosa) ? 'Video' : /google|menu/i.test(cosa) ? 'Google' : /carosello|post|foto|logo|social|locandina|report/i.test(cosa) ? 'Social' : 'Altro');
+const iconaStat = (k) => ({ Abbonamenti: 'i-abbonamento', Video: 'i-video', Altro: 'i-altro' }[k] || ICONE_TIPO[k] || 'i-tipo');
+function datiStatistiche() {
+  const mesi = [], righe = [];
+  for (let m = 0; m <= MESE_ORA; m++) { mesi.push(totaliMese(ANNO_ORA, m)); righe.push(...movimentiMese(ANNO_ORA, m)); }
+  const conta = (l, chiave, valore = () => 1) => { const o = {}; l.forEach((x) => { const k = chiave(x); o[k] = (o[k] || 0) + valore(x); }); return Object.entries(o).sort((p, q) => q[1] - p[1]); };
+  const servizi = Object.values(SCHEDE).flatMap((sc) => sc.servizi);
+  const lavori = servizi.filter((x) => x.prezzo != null && x.stato !== 'Abbonamento' && !x.disdetto);
+  const prezzi = conta(lavori, (x) => x.tipo).map(([k, n]) => [k, Math.round(lavori.filter((x) => x.tipo === k).reduce((tot, x) => tot + x.prezzo, 0) / n), n]).sort((p, q) => q[1] - p[1]);
+  const stati = { noi: 0, cliente: 0, fine: 0 }; Object.values(SCHEDE).forEach((sc) => { stati[sc.tocca] = (stati[sc.tocca] || 0) + 1; });
+  const persone = ['N', 'L', 'G', 'B', 'E'].map((p) => { const aperte = TASK.filter((x) => !x.fatta && x.chi === p); return [p, aperte.length, aperte.filter((x) => x.g != null && x.g < 0).length]; });
+  return {
+    mesi,
+    perTipo: conta(righe.filter((r) => r.importo > 0), (r) => tipoDaCosa(r.cosa), (r) => r.importo),
+    perVoce: conta(righe.filter((r) => r.importo < 0), (r) => r.categoria || 'Altro', (r) => -r.importo),
+    prezzi, stati, persone,
+    arrivo: conta(servizi.filter((x) => x.arriva), (x) => x.arriva)
+  };
+}
+// le barre in orizzontale: a sinistra il simbolo (o la lettera) e il nome, poi la barra e il numero
+const barreHTML = (righe) => {
+  const max = Math.max(1, ...righe.map((r) => r.v));
+  return righe.map((r) => `<div class="st-riga">${r.av}<span class="st-nome">${esc(r.nome)}</span><span class="st-barra" aria-hidden="true"><span style="width:${Math.max(3, Math.round((r.v / max) * 100))}%"></span></span><span class="st-num">${r.testo}</span></div>`).join('');
+};
+// entrate e spese mese per mese: due colonne per mese; il tocco su un mese ne scrive i numeri sopra (di partenza adesso)
+function mesiHTML(mesi) {
+  const max = Math.max(1, ...mesi.flat()), sc = statMese ?? mesi.length - 1, [e, sp] = mesi[sc], resta = e - sp;
+  return `<div class="st-dettaglio" aria-live="polite"><b>${MESI_LUNGHI[sc]}</b><span>entrate ${euro(e)} · spese ${euro(sp)} · resta <b class="${resta < 0 ? 'neg' : ''}">${conSegno(resta)}</b></span></div>
+    <div class="st-colonne" role="group" aria-label="Entrate e spese mese per mese">${mesi.map(([me, ms], i) => `<button type="button" class="st-mese${i === sc ? ' si' : ''}" data-mese="${i}" aria-pressed="${i === sc}" aria-label="${MESI_LUNGHI[i]}: entrate ${euro(me)}, spese ${euro(ms)}"><span class="st-barre"><span class="st-e" style="height:${((me / max) * 100).toFixed(1)}%"></span><span class="st-s" style="height:${((ms / max) * 100).toFixed(1)}%"></span></span><span class="st-m">${MESI_INIZIALI[i]}</span></button>`).join('')}</div>
+    <div class="st-legenda"><span><i class="st-e"></i>Entrate</span><span><i class="st-s"></i>Spese</span></div>`;
+}
+function statisticheHTML() {
+  const d = datiStatistiche(), tot = d.stati.noi + d.stati.cliente + d.stati.fine;
+  const av = (icona) => ic(icona, 18);
+  const stati = [['noi', 'Tocca a Veniello'], ['cliente', 'Tocca al cliente'], ['fine', 'Completati']];
+  return `
+    <div class="st-testa"><h2 class="ft-titolo">Statistiche</h2><div class="fc-sotto">${ANNO_ORA}, fino a oggi · da guardare</div></div>
+    <div class="f-nome">Conti</div>
+    <div class="riquadro st-carta"><div class="st-titolo">Entrate e spese mese per mese</div><div class="st-mesi">${mesiHTML(d.mesi)}</div></div>
+    <div class="riquadro st-carta st-tipi"><div class="st-titolo">Entrate per tipo di lavoro</div>${barreHTML(d.perTipo.map(([k, v]) => ({ av: av(iconaStat(k)), nome: k, v, testo: euro(v) })))}</div>
+    <div class="riquadro st-carta st-voci-spese"><div class="st-titolo">Spese per voce</div>${barreHTML(d.perVoce.map(([k, v]) => ({ av: av(iconaCategoria(k)), nome: k, v, testo: euro(v) })))}</div>
+    <div class="riquadro st-carta st-prezzi"><div class="st-titolo">Prezzo medio per tipo di lavoro</div>${barreHTML(d.prezzi.map(([k, v, n]) => ({ av: av(iconaTipo(k)), nome: `${k} · ${n}`, v, testo: euro(v) })))}<p class="st-nota">Il numero accanto al tipo = quanti lavori. Abbonamenti esclusi.</p></div>
+    <div class="f-nome">Clienti</div>
+    <div class="riquadro st-carta st-stati"><div class="st-titolo">Clienti per stato · ${tot}</div>
+      <div class="st-pila" aria-hidden="true">${stati.filter(([k]) => d.stati[k]).map(([k]) => `<span class="${k}" style="flex:${d.stati[k]}"></span>`).join('')}</div>
+      <div class="st-legenda-righe">${stati.map(([k, nome]) => `<div class="st-voce"><i class="${k}"></i><span>${nome}</span><b>${d.stati[k]}</b></div>`).join('')}</div>
+    </div>
+    <div class="riquadro st-carta st-arrivo"><div class="st-titolo">Da dove arrivano i lavori</div>${barreHTML(d.arrivo.map(([k, v]) => ({ av: av(k === 'Instagram' ? 'i-social' : k === 'Passaparola' ? 'i-team' : k === 'Era già cliente' ? 'i-persona' : 'i-sito'), nome: k, v, testo: String(v) })))}</div>
+    <div class="f-nome">Lavoro</div>
+    <div class="riquadro st-carta st-persone"><div class="st-titolo">Task aperte per persona</div>${barreHTML(d.persone.map(([p, n, r]) => ({ av: `<span class="lettera" data-p="${p}">${p}</span>`, nome: PERSONE[p], v: n, testo: `${n}${r ? ` · <span class="ritardo">${r} in ritardo</span>` : ''}` })))}</div>`;
+}
+function apriStatistiche() {
+  statMese = null;
+  apriFoglio('statistiche', statisticheHTML(), (f) => {
+    f.onclick = (ev) => {
+      const b = ev.target.closest('[data-mese]'); if (!b) return;
+      statMese = Number(b.dataset.mese); navigator.vibrate?.(5);
+      f.querySelector('.st-mesi').innerHTML = mesiHTML(datiStatistiche().mesi);
+      f.querySelector(`[data-mese="${statMese}"]`)?.focus({ preventScroll: true });
+    };
+  });
+}
 
 /* ── Account (13/12 sera, Luca: «portati avanti»): dal menu dei tre puntini. Le cose dell'Account del gestionale vecchio
    (06/12: notifiche a righe, strumenti, password, disconnetti) nello stile delle schede. Il Drive di Veniello sta nella scheda
