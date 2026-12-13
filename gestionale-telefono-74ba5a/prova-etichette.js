@@ -55,7 +55,7 @@
     ['#foglio.f-task .ft-righe', '3c', 'Responsabile (prima «Chi la fa», Luca 13/12) e Scadenza'],
     ['#foglio.f-task .ft-dettagli', '3d', 'I dettagli (se ci sono; «Nessun dettaglio» tolto, Luca 13/12)'],
     ['#foglio.f-task .ft-sub', '3e', 'Le subtask'],
-    ['#foglio.f-task [data-azione="completa"]', '3f', 'Completata (o Da rifare): vetro nero, bordo un filo più chiaro e testo crema, 188 px (Luca 13/12, su Figma)'],
+    ['#foglio.f-task [data-azione="completa"]', '3f', 'Completata (o Riattiva se è già completata, Luca 13/12; prima «Da rifare»): vetro nero, bordo un filo più chiaro e testo crema, 188 px (Luca 13/12, su Figma)'],
     ['#foglio.f-task .ft-piu', '3g', 'Modifica: quadrato con gli angoli arrotondati, 48 px, sempre col suo simbolo (Luca 13/12): Nota · Responsabile · Riprogramma (pillole un po’ più grandi, Luca 13/12), la più usata vicino al tasto'],
     ['#foglio.f-task .ft-note', '3h', 'Le note del team, con più aria: chi e quando; più note di fila della stessa persona sotto un cerchio solo, con la riga come le subtask (Luca 13/12); tocco sul testo = la cambi, × = la elimini (con Annulla)'],
     ['#foglio.f-modifica .fm-nota-campo', '3j', 'Nota: niente riquadro, il simbolo e «Aggiungi nota…» (Luca 13/12); con la tastiera la scheda resta sopra'],

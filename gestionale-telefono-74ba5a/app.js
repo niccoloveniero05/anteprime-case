@@ -286,7 +286,7 @@ function rigaHTML(t, gr = {}) {
   const chi = S.vista.dafare === 'tutte' && S.filtri.tocca !== 'cliente' ? `<span class="chi" data-p="${t.chi}" title="${PERSONE[t.chi]}">${t.chi}</span>` : ''; // con «Al cliente» sarebbe sempre C: lo dice già il cerchio giallo
   const nome = `${t.titolo}, ${cli}${q.testo ? (q.ritardo ? ', scaduta ' : ', ') + q.testo : ''}`;
   return `<div class="riga${t.fatta ? ' chiusa' : ''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}">
-    <button type="button" class="cerchio-btn" data-azione="spunta" aria-label="${t.fatta ? 'Da rifare' : 'Completata'}: ${esc(t.titolo)}"><span class="${cerchio}">${ic(!t.fatta && t.app ? 'i-orologio' : 'i-spunta', 14)}</span></button>
+    <button type="button" class="cerchio-btn" data-azione="spunta" aria-label="${t.fatta ? 'Riattiva' : 'Completata'}: ${esc(t.titolo)}"><span class="${cerchio}">${ic(!t.fatta && t.app ? 'i-orologio' : 'i-spunta', 14)}</span></button>
     <div class="corpo">
       <div class="linea1"><span class="titolo">${esc(t.titolo)}</span>${gr.perCliente ? '' : `<span class="cli-inline">${esc(cli)}</span>`}${q.testo ? `<span class="quando${q.ritardo ? ' ritardo' : ''}">${q.testo}</span>` : ''}</div>
       <div class="sotto">${esc(pezzi.join(' · '))}</div>
@@ -1620,7 +1620,7 @@ function completa(t, riga) {
 }
 function rifai(t) {
   t.fatta = false; render();
-  avviso('Rimessa tra le cose da fare', () => { t.fatta = true; render(); });
+  avviso('Task riattivata', () => { t.fatta = true; render(); });
 }
 // «Riprogrammata a domani», «… a giovedì», «… al 21 dic», con l'ora se c'è; senza scadenza: «Tolta la scadenza»
 function testoRiprogrammata(g, ora) {
@@ -1679,7 +1679,7 @@ function apriTask(t) {
     ${sub}
     ${t.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${t.note.length}</div>${noteTaskHTML(t.note)}</div>` : ''}
     <div class="ft-piede">
-      <button type="button" class="ft-completa" data-azione="completa">${t.fatta ? 'Da rifare' : t.app ? 'Fatto' : 'Completata'}</button>
+      <button type="button" class="ft-completa" data-azione="completa">${t.fatta ? 'Riattiva' : t.app ? 'Fatto' : 'Completata'}</button>
       <div class="fc-piu ft-piu">
         <div class="fc-piu-menu" role="menu" aria-label="Modifica la task">${voci.map(([k, nome, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nome}</span></button>`).join('')}</div>
         <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica la task" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 22)}</span></button>
