@@ -1236,3 +1236,51 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .th:hover { color: var(--g1); }
   .barra-scelte button:hover { background: rgba(255, 255, 255, .07); }
 }
+
+/* ── computer · passo 4: modifica nella riga · passo 5: scorciatoie e menu dei comandi (Figma, pagina «Computer», 3 e 4) ── */
+.comandi { display: none; }
+@media (min-width: 1024px) {
+  /* le celle che si cambiano lì: si illuminano passandoci sopra; quella aperta ha la lente (come su Figma) */
+  body[data-sez="dafare"] .tc { margin-left: -6px; padding-left: 6px; border-radius: 7px; }
+  body[data-sez="dafare"] .lista .riga:not(.chiusa):not(.archiviata) :is(.tc-scad, .tc-chi, .tc-tipo, .tc-cliente) { cursor: pointer; }
+  body[data-sez="dafare"] .tc.in-modifica { background: var(--lente); box-shadow: var(--lente-bordo); color: var(--g1); }
+  body[data-sez="dafare"] .lista .riga.fuoco { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+  .menu button .fine.icona { margin-left: auto; color: var(--g2); }
+  /* la finestrella della data sotto la cella */
+  .foglio.f-vicino {
+    display: block; left: var(--fx) !important; right: auto; top: var(--fy, auto) !important; bottom: var(--fyb, auto) !important;
+    width: 358px; height: auto !important; max-height: min(80vh, 620px) !important; padding: 10px 12px 14px;
+    border: 1px solid var(--vetro-bordo); border-radius: 14px; background: var(--sopra); box-shadow: var(--ombra);
+    transform: translateY(-6px); opacity: 0; transition: transform .2s var(--curva), opacity .15s;
+  }
+  .foglio.f-vicino.su { transform: none; opacity: 1; }
+  .foglio.f-vicino .ff-indietro { display: none; }
+  .foglio.f-vicino .fm-testa .f-titolo { margin-left: 4px; }
+  /* i tasti con la scorciatoia accanto */
+  .np-principale kbd { margin-left: 2px; color: var(--g2); }
+  .barra-scelte button kbd { margin-left: 1px; }
+  .laterale kbd { margin-left: auto; }
+  .sc-nota { margin: 0 2px 12px; font-size: 13.5px; color: var(--g3); }
+  .sc-elenco .r > b { display: flex; gap: 4px; }
+  /* il menu dei comandi (Ctrl+K) */
+  .comandi { position: fixed; z-index: 46; top: 12vh; left: 50%; width: 640px; max-height: 72vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--sopra); border: 1px solid var(--vetro-bordo); box-shadow: 0 24px 60px rgba(0, 0, 0, .6); transform: translate(-50%, -6px) scale(.98); opacity: 0; transition: transform .18s var(--curva), opacity .15s; }
+  .comandi.su { transform: translate(-50%, 0); opacity: 1; }
+  .cm-cerca { flex: none; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 18px; border-bottom: 1px solid var(--linea-forte); color: var(--g3); }
+  .cm-cerca input { flex: 1; min-width: 0; padding: 0; background: none; border: 0; outline: 0; font: inherit; font-size: 15.5px; color: var(--g1); }
+  .cm-cerca input::placeholder { color: var(--g3); }
+  .cm-tasti { flex: none; display: flex; gap: 4px; }
+  .cm-elenco { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 8px 10px; }
+  .cm-gruppo { margin: 10px 12px 6px; font-size: 13px; font-weight: 600; color: var(--g3); }
+  .cm-voce { display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14.5px; font-weight: 500; color: var(--g1); text-align: left; }
+  .cm-voce .icona { width: 18px; height: 18px; color: var(--g2); }
+  .cm-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cm-voce.scelto { background: var(--lente); box-shadow: var(--lente-bordo); }
+  .cm-vuoto { margin: 0; padding: 18px 12px; font-size: 14px; color: var(--g3); }
+  .cm-piede { flex: none; display: flex; align-items: center; gap: 16px; height: 40px; padding: 0 16px 0 18px; border-top: 1px solid var(--linea-forte); background: rgba(255, 255, 255, .02); font-size: 13px; color: var(--g3); }
+  .cm-piede span { display: flex; align-items: center; gap: 6px; }
+  .cm-aiuto { margin-left: auto; }
+}
+@media (min-width: 1024px) and (hover: hover) {
+  body[data-sez="dafare"] .lista .riga:not(.chiusa):not(.archiviata) :is(.tc-scad, .tc-chi, .tc-tipo, .tc-cliente):hover { background: rgba(255, 255, 255, .06); }
+  body[data-sez="dafare"] .lista .riga:not(.chiusa):not(.archiviata) .tc-cliente:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+}

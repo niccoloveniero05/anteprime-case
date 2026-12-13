@@ -1507,6 +1507,7 @@ function aggiornaBarra() {
    velo e con l'elenco visibile accanto: si chiudono con ×, Esc, Indietro o un clic sul vuoto dell'elenco. I menu si aprono
    sotto i loro tasti; il menu laterale prende il posto della barra in basso; Cerca è una finestra al centro. ── */
 const SCHERMO_PC = matchMedia('(min-width: 1024px)');
+let vicino = null; // passo 4: la cella della tabella da cui si apre la prossima scheda (finestrella lì sotto, non il pannello)
 const sulComputer = () => SCHERMO_PC.matches;
 const NUOVA_PC = { task: 'Nuova task', appuntamento: 'Nuovo appuntamento', cliente: 'Nuovo cliente', servizio: 'Nuovo servizio', spesa: 'Nuova spesa', entrata: 'Nuova entrata' };
 const testaPannello = () => `<div class="pannello-testa"><kbd>Esc</kbd><button type="button" class="pannello-chiudi" data-azione="chiudi-pannello" aria-label="Chiudi" title="Chiudi (Esc)">${ic('i-chiudi', 20)}</button></div>`;
@@ -1530,6 +1531,7 @@ function render() {
   aggiornaBarra();
   ridisegnaRoadmapAperta();
   aggiornaScelte();
+  segnaFuoco();
 }
 // la Roadmap aperta segue le task: completata, riprogrammata o rimessa da fare (anche con «Annulla»), si sposta subito
 function ridisegnaRoadmapAperta() {
@@ -1567,6 +1569,7 @@ addEventListener('popstate', () => {
   else if (cima === 'menu') chiudiMenu(true);
   else if (cima === 'cerca') chiudiCerca(true);
   else if (cima === 'aggiungi') chiudiAggiungi(true);
+  else if (cima === 'comandi') chiudiComandi(true);
 });
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -1576,7 +1579,7 @@ addEventListener('keydown', (e) => {
   if (cima === 'foglio' && piuAperto()) { chiudiPiu(); return; }
   if (cima === 'foglio' && schedaNuovaAperta()) { chiudiSchedaNuova?.(); return; }
   if (cima === 'foglio' && tornaAlCliente) { tornaAllaScheda(); return; }
-  if (cima === 'foglio') chiudiFoglio(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else if (cima === 'aggiungi') chiudiAggiungi();
+  if (cima === 'foglio') chiudiFoglio(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else if (cima === 'aggiungi') chiudiAggiungi(); else if (cima === 'comandi') chiudiComandi();
 });
 
 /* ── foglio dal basso ───────────────────────────────────────────────────────── */
@@ -1585,12 +1588,19 @@ function apriFoglio(tipo, html, poi) {
   const f = $('#foglio'), v = $('#velo');
   const giaAperto = strati.includes('foglio');
   tornaAlCliente = null; // un foglio nuovo: se è una modifica della scheda del cliente, apriModifica lo rimette
-  const suPc = sulComputer(), pannello = suPc && tipo !== 'filtri'; // sul computer i filtri sono una finestrella sotto il loro tasto
-  f.className = `foglio f-${tipo}${giaAperto ? ' su' : ''}`;
+  const ancora = vicino; vicino = null; // aperta da una cella della tabella: una finestrella lì sotto (passo 4)
+  const suPc = sulComputer(), finestrella = suPc && (tipo === 'filtri' || !!ancora), pannello = suPc && !finestrella; // sul computer filtri e modifiche nella riga sono finestrelle
+  f.className = `foglio f-${tipo}${suPc && ancora ? ' f-vicino' : ''}${giaAperto ? ' su' : ''}`;
   f.style.bottom = ''; f.style.height = ''; f.style.maxHeight = ''; clearTimeout(f.timerAltezza);
   f.innerHTML = '<div class="maniglia" aria-hidden="true"></div>' + (pannello && tipo !== 'nuova' ? testaPannello() : '') + html;
   f.scrollTop = 0;
-  if (suPc && !pannello) { const r = $('#btn-filtri')?.getBoundingClientRect(); if (r) { f.style.setProperty('--fx', `${Math.round(r.left)}px`); f.style.setProperty('--fy', `${Math.round(r.bottom + 8)}px`); } }
+  document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica');
+  if (suPc && ancora) { // sotto la cella, allineata a destra; se sotto non c'è posto, sopra
+    const r = ancora.getBoundingClientRect(), sotto = innerHeight - r.bottom > 460;
+    f.style.setProperty('--fx', `${Math.round(Math.max(16, Math.min(r.right - 358, innerWidth - 374)))}px`);
+    f.style.setProperty('--fy', sotto ? `${Math.round(r.bottom + 6)}px` : 'auto'); f.style.setProperty('--fyb', sotto ? 'auto' : `${Math.round(innerHeight - r.top + 6)}px`);
+    ancora.classList.add('in-modifica');
+  } else if (suPc && finestrella) { const r = $('#btn-filtri')?.getBoundingClientRect(); if (r) { f.style.setProperty('--fx', `${Math.round(r.left)}px`); f.style.setProperty('--fy', `${Math.round(r.bottom + 8)}px`); } }
   f.hidden = false;
   if (suPc) { v.hidden = true; v.classList.remove('su'); } // sul computer niente velo: l'elenco resta visibile e cliccabile accanto
   else { v.hidden = false; v.classList.remove('trasparente'); document.body.classList.add('bloccato'); }
@@ -1635,12 +1645,13 @@ function chiudiFoglio(daIndietro) {
   f.classList.remove('su'); v.classList.remove('su');
   document.body.classList.remove('pannello-aperto');
   taskAperta = null; segnaAperta();
+  document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica');
   document.activeElement?.blur?.();
   if (!strati.length) document.body.classList.remove('bloccato');
   dopo(280, () => { if (!strati.includes('foglio')) { f.hidden = true; f.innerHTML = ''; if (!strati.includes('menu')) v.hidden = true; } });
   const fn = alChiudere; alChiudere = null; fn && fn();
 }
-$('#velo').addEventListener('click', () => { const cima = strati[strati.length - 1]; if (cima === 'aggiungi') chiudiAggiungi(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else chiudiFoglio(); });
+$('#velo').addEventListener('click', () => { const cima = strati[strati.length - 1]; if (cima === 'aggiungi') chiudiAggiungi(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else if (cima === 'comandi') chiudiComandi(); else chiudiFoglio(); });
 // computer: la × in alto nel pannello; un clic sul vuoto dell'elenco lo chiude (le righe e i tasti fanno la loro cosa)
 $('#foglio').addEventListener('click', (e) => { if (e.target.closest('[data-azione="chiudi-pannello"]')) chiudiFoglio(); });
 document.addEventListener('click', (e) => {
@@ -2689,6 +2700,7 @@ function chiudiMenu(daIndietro) {
   chiudiStrato('menu', daIndietro);
   const m = $('#menu-altro'), v = $('#velo');
   m.classList.remove('su'); $('#btn-altro').setAttribute('aria-expanded', 'false'); $('#btn-nuova-pc-altre').setAttribute('aria-expanded', 'false');
+  document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica');
   if (!strati.includes('foglio')) { v.classList.remove('su', 'trasparente'); }
   dopo(200, () => { if (!strati.includes('menu')) { m.hidden = true; if (!strati.includes('foglio')) v.hidden = true; } });
 }
@@ -2706,6 +2718,18 @@ function apriMenuNuova() {
 $('#menu-altro').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.aggiungi) { const k = b.dataset.aggiungi; chiudiMenu(); dopo(140, () => faiAggiungi(k)); return; }
+  if (b.dataset.chiTask) { // computer, modifica nella riga: il responsabile di una task, con «Annulla»
+    const t = trova(b.dataset.chiTask), p = b.dataset.p, prima = t.chi;
+    chiudiMenu();
+    if (p !== prima) { t.chi = p; render(); avviso(p === 'C' ? 'Ora tocca al cliente' : p === IO ? 'Ora il responsabile sei tu' : `Responsabile: ${PERSONE[p]}`, () => { t.chi = prima; render(); }); }
+    return;
+  }
+  if (b.dataset.tipoTask) { // computer, modifica nella riga: il tipo di lavoro, con «Annulla»
+    const t = trova(b.dataset.tipoTask), x = b.dataset.tipo, prima = t.tipo;
+    chiudiMenu();
+    if (x !== prima) { t.tipo = x; render(); avviso(`Tipo: ${x}`, () => { t.tipo = prima; render(); }); }
+    return;
+  }
   if (b.dataset.chi) { // computer: Responsabile per tutte le task scelte, con «Annulla»
     const p = b.dataset.chi, tt = [...SCELTE].map(trova).filter(Boolean), prima = tt.map((t) => [t, t.chi]);
     tt.forEach((t) => { t.chi = p; });
@@ -2990,6 +3014,13 @@ $('#lista').addEventListener('click', (e) => {
   const t = trova(riga.dataset.id); if (!t) return;
   // computer: la casella, Maiusc+clic (un tratto) e Ctrl+clic (una alla volta) scelgono senza aprire
   if (e.target.closest('[data-azione="scegli"]') || (sulComputer() && S.sez === 'dafare' && (e.shiftKey || e.ctrlKey || e.metaKey))) { scegliRiga(t, e.shiftKey); return; }
+  // computer (passo 4): data, responsabile e tipo si cambiano lì, senza aprire la task; il cliente apre la sua scheda
+  if (sulComputer() && S.sez === 'dafare' && !t.fatta && !t.archiviata) {
+    const cella = e.target.closest('.tc');
+    if (cella?.classList.contains('tc-cliente')) { apriCliente(t.cliente); return; }
+    if (cella?.classList.contains('tc-scad')) { vicino = cella; riprogrammaDi(t, () => chiudiFoglio(), (g, ora) => rimanda(t, g, ora), { titolo: 'Scadenza' }); return; }
+    if (cella?.classList.contains('tc-chi') || cella?.classList.contains('tc-tipo')) { apriMenuCella(cella, cella.classList.contains('tc-chi') ? 'chi' : 'tipo', t); return; }
+  }
   if (e.target.closest('[data-azione="spunta"]')) { t.fatta ? rifai(t) : completa(t, riga); return; }
   apriTask(t);
 });
@@ -3052,6 +3083,24 @@ function apriMenuChiScelte(tasto) {
   m.style.top = 'auto'; m.style.bottom = `${Math.round(innerHeight - r.top + 8)}px`; m.style.right = `${Math.round(innerWidth - r.right - 40)}px`; m.style.transformOrigin = 'bottom center';
   m.hidden = false; v.hidden = false; v.classList.add('trasparente');
   void m.offsetHeight; m.classList.add('su'); v.classList.add('su');
+  apriStrato('menu');
+  m.querySelector('button')?.focus({ preventScroll: true });
+}
+// passo 4: l'elenco delle persone o dei tipi, sotto la cella (sopra se in fondo allo schermo)
+function apriMenuCella(cella, k, t) {
+  const m = $('#menu-altro'), v = $('#velo'), spunta = ic('i-spunta', 18).replace('class="icona"', 'class="icona fine"');
+  if (k === 'chi') {
+    const persone = [IO, ...Object.keys(PERSONE).filter((p) => p !== IO)];
+    m.innerHTML = '<p class="m-titoletto">Responsabile</p>' + persone.map((p) => `<button type="button" role="menuitem" data-chi-task="${t.id}" data-p="${p}"><span class="lettera${p === 'C' ? ' c' : ''}" data-p="${p}">${p}</span><span>${esc(PERSONE[p])}${p === IO ? ' · tu' : p === 'C' ? ' · tocca a lui' : ''}</span>${t.chi === p ? spunta : ''}</button>`).join('');
+  } else {
+    m.innerHTML = '<p class="m-titoletto">Tipo di lavoro</p>' + TIPI_LAVORO.map((x) => `<button type="button" role="menuitem" data-tipo-task="${t.id}" data-tipo="${esc(x)}">${ic(iconaTipo(x), 20)}<span>${esc(x)}</span>${t.tipo === x ? spunta : ''}</button>`).join('');
+  }
+  const r = cella.getBoundingClientRect();
+  m.style.transformOrigin = 'top left'; m.style.bottom = ''; m.style.top = `${Math.round(r.bottom + 4)}px`; m.style.right = `${Math.round(Math.max(12, innerWidth - r.left - 268))}px`;
+  m.hidden = false; v.hidden = false; v.classList.add('trasparente');
+  if (r.bottom + 4 + m.offsetHeight > innerHeight - 12) { m.style.top = 'auto'; m.style.bottom = `${Math.round(innerHeight - r.top + 4)}px`; m.style.transformOrigin = 'bottom left'; }
+  void m.offsetHeight; m.classList.add('su'); v.classList.add('su');
+  document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica'); cella.classList.add('in-modifica');
   apriStrato('menu');
   m.querySelector('button')?.focus({ preventScroll: true });
 }
@@ -3154,9 +3203,141 @@ $('#laterale').addEventListener('click', (e) => {
   if (b.dataset.azione === 'studio') apriCliente(0);
   else if (b.dataset.azione === 'statistiche') apriStatistiche();
   else if (b.dataset.azione === 'account') apriAccount();
+  else if (b.dataset.azione === 'scorciatoie') apriScorciatoie();
+});
+/* ── computer · passo 5: scorciatoie da tastiera e menu dei comandi (Ctrl+K), come Linear (Figma, pagina «Computer»,
+   schermata 4). Non valgono mentre si scrive in un campo; sul telefono non ci sono. ── */
+const staScrivendo = (e) => !!e.target.closest?.('input, textarea, select, [contenteditable="true"]');
+let rigaFuoco = null; // la task col bordo chiaro, scelta con J/K o le frecce
+const segnaFuoco = () => document.querySelectorAll('#lista .riga[data-id]').forEach((r) => r.classList.toggle('fuoco', Number(r.dataset.id) === rigaFuoco));
+function muoviFuoco(d) {
+  const righe = [...document.querySelectorAll('#lista .riga[data-id]')].filter((r) => r.offsetParent); // i gruppi chiusi no
+  if (!righe.length) return;
+  let i = righe.findIndex((r) => Number(r.dataset.id) === rigaFuoco);
+  i = i < 0 ? (d > 0 ? 0 : righe.length - 1) : Math.max(0, Math.min(righe.length - 1, i + d));
+  rigaFuoco = Number(righe[i].dataset.id);
+  segnaFuoco(); righe[i].scrollIntoView({ block: 'nearest' });
+  if (taskAperta != null && strati.includes('foglio')) apriTask(trova(rigaFuoco)); // col pannello aperto si passa alla task dopo
+}
+const taskDiTurno = () => (taskAperta != null && strati.includes('foglio') ? trova(taskAperta) : rigaFuoco != null ? trova(rigaFuoco) : null);
+// E, R, A: sulle task scelte se ci sono; se no sulla task aperta nel pannello o su quella col bordo
+function faiSuTask(k) {
+  const azione = k === 'e' ? 'completa' : k === 'r' ? 'riprogramma' : 'chi';
+  if (SCELTE.size) { azioneScelte(azione, $(`#barra-scelte [data-scelte="${azione}"]`)); return; }
+  const t = taskDiTurno(); if (!t || t.archiviata) return;
+  const aperta = taskAperta === t.id && strati.includes('foglio'), riga = document.querySelector(`#lista .riga[data-id="${t.id}"]`);
+  if (k === 'e') { if (aperta) chiudiFoglio(); if (t.fatta) rifai(t); else completa(t, aperta ? null : riga); return; }
+  if (k === 'r') { if (aperta) { riprogrammaTask(t); return; } vicino = riga?.querySelector('.tc-scad') || null; riprogrammaDi(t, () => chiudiFoglio(), (g, ora) => rimanda(t, g, ora), { titolo: 'Scadenza' }); return; }
+  if (aperta) { chiTask(t); return; }
+  const c = [...(riga?.querySelectorAll('.tc-chi, .tc-scad') || [])].find((x) => x.offsetParent);
+  if (c) apriMenuCella(c, 'chi', t);
+}
+function vaiSezione(k) {
+  if (strati.includes('foglio')) chiudiFoglio();
+  if (k === S.sez) return;
+  S.sez = k; aggiornaBarra(); scrollTo(0, 0); renderMorbido();
+}
+// l'elenco dei comandi: prima le azioni sulla task di turno, poi Crea, Vai a, Aiuto (ognuno col suo tasto, se ce l'ha)
+function comandi() {
+  const t = taskDiTurno(), lista = [], prima = vociAggiungi()[0][0];
+  if (S.sez === 'dafare' && (SCELTE.size || (t && !t.archiviata))) {
+    const g = SCELTE.size ? (SCELTE.size === 1 ? '1 task scelta' : `${SCELTE.size} task scelte`) : `Task scelta · ${t.titolo}`;
+    lista.push({ g, nome: !SCELTE.size && t.fatta ? 'Riattiva' : 'Completata', icona: 'i-completate', tasti: ['E'], fai: () => faiSuTask('e') });
+    lista.push({ g, nome: 'Riprogramma', icona: 'i-riprogramma', tasti: ['R'], fai: () => faiSuTask('r') });
+    lista.push({ g, nome: 'Responsabile', icona: 'i-persona', tasti: ['A'], fai: () => faiSuTask('a') });
+    lista.push({ g, nome: 'Archivia', icona: 'i-archivia', fai: () => { if (SCELTE.size) azioneScelte('archivia'); else if (t && !t.fatta) { if (taskAperta === t.id) chiudiFoglio(); archiviaTask(t); } } });
+  }
+  [['task', 'i-dafare'], ['appuntamento', 'i-orologio'], ['cliente', 'i-valigetta'], ['servizio', 'i-tipo'], ['spesa', 'i-esce'], ['entrata', 'i-entra']]
+    .forEach(([k, icona]) => lista.push({ g: 'Crea', nome: NUOVA_PC[k], icona, tasti: k === prima ? ['C'] : null, fai: () => faiAggiungi(k) }));
+  [['novita', 'Novità', 'i-novita'], ['dafare', 'Da fare', 'i-dafare'], ['clienti', 'Clienti', 'i-clienti'], ['conti', 'Conti', 'i-conti']]
+    .forEach(([k, nome, icona]) => lista.push({ g: 'Vai a', nome, icona, fai: () => vaiSezione(k) }));
+  lista.push({ g: 'Vai a', nome: 'Statistiche', icona: 'i-barre', fai: apriStatistiche });
+  lista.push({ g: 'Vai a', nome: 'Veniello Studio', icona: 'i-valigetta', fai: () => apriCliente(0) });
+  lista.push({ g: 'Vai a', nome: 'Account', icona: 'i-persona', fai: apriAccount });
+  lista.push({ g: 'Aiuto', nome: 'Tutte le scorciatoie', icona: 'i-domanda', tasti: ['?'], fai: apriScorciatoie });
+  return lista;
+}
+let elencoComandi = [], comandoScelto = 0;
+const kbd = (k) => `<kbd>${esc(k)}</kbd>`;
+function apriComandi() {
+  if (strati.includes('comandi')) return;
+  if (strati.includes('menu')) chiudiMenu();
+  const c = $('#comandi'), v = $('#velo');
+  elencoComandi = comandi(); comandoScelto = 0;
+  c.innerHTML = `<label class="cm-cerca">${ic('i-lente', 20)}<input id="cm-input" type="text" placeholder="Cosa vuoi fare?" autocomplete="off" aria-label="Cosa vuoi fare?"><span class="cm-tasti">${kbd('Ctrl')}${kbd('K')}</span></label>
+    <div class="cm-elenco" id="cm-elenco" role="listbox" aria-label="Comandi"></div>
+    <div class="cm-piede"><span>${kbd('↑')}${kbd('↓')} per muoverti</span><span>${kbd('Invio')} per scegliere</span><span>${kbd('Esc')} per chiudere</span><span class="cm-aiuto">${kbd('?')} tutte le scorciatoie</span></div>`;
+  disegnaComandi('');
+  c.hidden = false; v.hidden = false; v.classList.remove('trasparente');
+  void c.offsetHeight; c.classList.add('su'); v.classList.add('su');
+  apriStrato('comandi');
+  const inp = c.querySelector('input');
+  inp.focus();
+  inp.addEventListener('input', () => { comandoScelto = 0; disegnaComandi(inp.value); });
+  inp.addEventListener('keydown', (e) => {
+    const n = c.querySelectorAll('.cm-voce').length;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) { e.preventDefault(); comandoScelto = (comandoScelto + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; segnaComando(true); }
+    else if (e.key === 'Enter') { e.preventDefault(); eseguiComando(comandoScelto); }
+  });
+}
+function disegnaComandi(q) {
+  const qq = piatto(q.trim());
+  const visibili = elencoComandi.map((x, i) => ({ ...x, i })).filter((x) => !qq || piatto(x.nome).includes(qq) || piatto(x.g).includes(qq));
+  let html = '', gruppo = null, n = 0;
+  for (const x of visibili) {
+    if (x.g !== gruppo) { gruppo = x.g; html += `<p class="cm-gruppo">${esc(gruppo)}</p>`; }
+    html += `<button type="button" class="cm-voce" role="option" data-i="${x.i}" data-n="${n++}" tabindex="-1">${ic(x.icona, 18)}<span class="cm-nome">${esc(x.nome)}</span>${x.tasti ? `<span class="cm-tasti">${x.tasti.map(kbd).join('')}</span>` : ''}</button>`;
+  }
+  $('#cm-elenco').innerHTML = html || '<p class="cm-vuoto">Nessun comando con queste parole.</p>';
+  segnaComando(true);
+}
+function segnaComando(scorri) {
+  $('#comandi').querySelectorAll('.cm-voce').forEach((b) => {
+    const si = Number(b.dataset.n) === comandoScelto;
+    b.classList.toggle('scelto', si); b.setAttribute('aria-selected', si);
+    if (si && scorri) b.scrollIntoView({ block: 'nearest' });
+  });
+}
+function eseguiComando(n) {
+  const b = $('#comandi').querySelector(`.cm-voce[data-n="${n}"]`); if (!b) return;
+  const x = elencoComandi[Number(b.dataset.i)];
+  chiudiComandi(); dopo(120, x.fai); // prima si chiude il menu (anche nella cronologia), poi si fa
+}
+function chiudiComandi(daIndietro) {
+  if (!strati.includes('comandi')) return;
+  chiudiStrato('comandi', daIndietro);
+  const c = $('#comandi'), v = $('#velo');
+  c.classList.remove('su');
+  if (!strati.includes('menu') && !strati.includes('cerca')) v.classList.remove('su');
+  dopo(200, () => { if (!strati.includes('comandi')) { c.hidden = true; c.innerHTML = ''; if (!strati.includes('menu') && !strati.includes('cerca')) v.hidden = true; } });
+}
+$('#comandi').addEventListener('click', (e) => { const b = e.target.closest('.cm-voce'); if (b) eseguiComando(Number(b.dataset.n)); });
+$('#comandi').addEventListener('mousemove', (e) => { const b = e.target.closest('.cm-voce'); if (b && Number(b.dataset.n) !== comandoScelto) { comandoScelto = Number(b.dataset.n); segnaComando(false); } });
+// «?»: l'elenco di tutte le scorciatoie, nel pannello
+const SCORCIATOIE = [[['C'], 'Nuova task (in ogni sezione: la cosa più usata)'], [['/'], 'Cerca'], [['Ctrl', 'K'], 'Menu dei comandi'], [['J', 'K'], 'Giù e su tra le task (anche con le frecce)'], [['Invio'], 'Apri la task'], [['X'], 'Scegli la task (Maiusc+X: tutto il tratto)'], [['E'], 'Completata'], [['R'], 'Riprogramma'], [['A'], 'Responsabile'], [['Esc'], 'Chiudi, o togli la scelta'], [['?'], 'Questo elenco']];
+function apriScorciatoie() {
+  apriFoglio('scorciatoie', `<h2 class="f-titolo">Scorciatoie</h2><p class="sc-nota">Solo sul computer; non valgono mentre scrivi in un campo.</p>
+    <div class="riquadro sc-elenco">${SCORCIATOIE.map(([kk, nome]) => `<div class="r"><span>${esc(nome)}</span><b>${kk.map(kbd).join('')}</b></div>`).join('')}</div>`);
+}
+addEventListener('keydown', (e) => {
+  if (!sulComputer() || e.defaultPrevented) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (strati.includes('comandi')) chiudiComandi(); else apriComandi(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || staScrivendo(e)) return;
+  const solo = !strati.length, conPannello = strati.length === 1 && strati[0] === 'foglio' && document.body.classList.contains('pannello-aperto');
+  if (!solo && !conPannello) return; // con un menu, Cerca o una finestrella aperti i tasti valgono lì (Esc chiude)
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === '/') { e.preventDefault(); apriCerca(); return; }
+  if (e.key === '?') { e.preventDefault(); apriScorciatoie(); return; }
+  if (k === 'c') { e.preventDefault(); faiAggiungi(vociAggiungi()[0][0]); return; }
+  if (S.sez !== 'dafare') return;
+  if (k === 'j' || k === 'ArrowDown') { e.preventDefault(); muoviFuoco(1); return; }
+  if (k === 'k' || k === 'ArrowUp') { e.preventDefault(); muoviFuoco(-1); return; }
+  if (k === 'Enter' && solo && rigaFuoco != null && !e.target.closest?.('button')) { e.preventDefault(); apriTask(trova(rigaFuoco)); return; }
+  if (k === 'x' && rigaFuoco != null && solo) { e.preventDefault(); scegliRiga(trova(rigaFuoco), e.shiftKey); return; }
+  if (k === 'e' || k === 'r' || k === 'a') { e.preventDefault(); faiSuTask(k); }
 });
 // passando sopra o sotto i 1024 px (finestra stretta o allargata) si chiude quello che è aperto e si ridisegna
-SCHERMO_PC.addEventListener('change', () => { chiudiMenu(); chiudiCerca(); chiudiFoglio(); render(); });
+SCHERMO_PC.addEventListener('change', () => { chiudiComandi(); chiudiMenu(); chiudiCerca(); chiudiFoglio(); render(); });
 
 addEventListener('scroll', () => $('#testata').classList.toggle('scorsa', scrollY > 2), { passive: true });
 

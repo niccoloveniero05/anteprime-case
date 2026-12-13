@@ -54,6 +54,9 @@
     ['#laterale', '2g', 'Computer (da 1024 px): il menu laterale al posto della barra in basso. In cima Veniello Studio (apre la scheda dello studio, coi progetti); le sezioni coi pallini; in fondo Statistiche e Account'],
     ['#nuova-pc', '2h', 'Computer: il + diventa il tasto in alto a destra; fa subito la cosa più usata della sezione (Nuova task, Nuovo cliente, Nuova spesa), la freccia apre le altre'],
     ['#foglio .pannello-testa', '2i', 'Computer: le schede si aprono nel pannello a destra, con l’elenco accanto; si chiude con ×, Esc, Indietro o un clic sul vuoto dell’elenco'],
+    ['#laterale [data-azione="scorciatoie"]', '2j', 'Computer: Scorciatoie (anche il tasto ?): C nuova task, / cerca, Ctrl+K comandi, J e K su e giù, Invio apre, X sceglie, E completata, R riprogramma, A responsabile, Esc chiude'],
+    ['#comandi', '2k', 'Computer: il menu dei comandi (Ctrl+K): scrivi cosa vuoi fare; in alto le azioni sulla task scelta, poi Crea, Vai a, Aiuto'],
+    ['#lista .tc-scad', '1q', 'Computer: clic sulla data = il calendario lì sotto, senza aprire la task (così anche Responsabile e Tipo; il cliente apre la sua scheda)'],
 
     ['#foglio.f-task', '3', 'La task aperta'],
     ['#foglio.f-task .ft-cliente', '3a', 'Cliente e tipo di lavoro: porterà alla scheda del cliente'],
