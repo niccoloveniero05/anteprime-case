@@ -46,7 +46,7 @@
     ultimo_messaggio: giorno(msg), ultimo_da: da, ...altro, incassi: altro.pagamento === 'Pagato in parte' ? JSON.stringify([{ data: giorno(-3), importo: Math.round((altro.valore || 0) / 2), nota: 'Acconto' }]) : '[]' }));
 
   const baseTask = { testo: '', fatto: 0, fatto_quando: '', fatto_da: '', autore: 'L', da_claude: 0, visto: 1, creato: fa(-5), aggiornato: fa(-1),
-    archiviato: 0, padre_id: null, promemoria: 0, avvisato: '', preferiti: '', ora: '', servizio_id: null };
+    archiviato: 0, padre_id: null, promemoria: 0, avvisato: '', preferiti: '', ora: '', servizio_id: null, cartella: '', cartella_nome: '' };
   // [id, cliente, titolo, giorni da oggi (null = senza data), chi, altro]
   const compiti = [
     [1, 1, 'Mandare la v3 del sito', -4, 'G', {}],
@@ -66,7 +66,9 @@
     [14, 11, 'Consegnare il sito', -20, 'L', { fatto: 1, fatto_quando: fa(-20), fatto_da: 'L' }],
     // Mappa (10/12 sera): l'Officina Bertelli ha passi fatti in giorni diversi: oggi aperto, i giorni passati chiusi
     // (ieri c'è anche un obiettivo con i suoi passi e un passo di Claude non ancora visto, col pallino arancione)
-    [20, 2, 'Spot IA per Natale', 5, 'N', { testo: 'Spot di 20 secondi per i social, con le foto dell’officina' }],
+    // 13/12: l'obiettivo ha la sua cartella su Drive (riga «Cartella» della task aperta); il link è finto, l'obiettivo 31 no
+    [20, 2, 'Spot IA per Natale', 5, 'N', { testo: 'Spot di 20 secondi per i social, con le foto dell’officina',
+      cartella: 'https://drive.google.com/drive/folders/cartella-finta-dell-anteprima', cartella_nome: '01 Spot IA per Natale' }],
     [21, 2, 'Scegliere la musica', -2, 'N', { padre_id: 20, fatto: 1, fatto_quando: fa(-2), fatto_da: 'N', testo: 'Tre basi senza diritti da far scegliere al cliente' }],
     [22, 2, 'Mandare la prima bozza', -1, 'N', { padre_id: 20, fatto: 1, fatto_quando: fa(-1), fatto_da: 'Claude', visto: 0, testo: 'Bozza di 20 secondi con la voce provvisoria' }],
     [23, 2, 'Raccogliere le foto dell’officina', -1, 'L', { fatto: 1, fatto_quando: fa(-1), fatto_da: 'L' }],

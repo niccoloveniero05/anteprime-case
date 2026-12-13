@@ -63,6 +63,9 @@ function apriDrive(url) {
   const u = new URL(url);
   location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.google.android.apps.docs;S.browser_fallback_url=${encodeURIComponent(url)};end`;
 }
+// Link di Drive con l'account di Veniello (Luca 09/12): senza `authuser` Drive lo aprirebbe con l'account Google personale.
+// Lo usano i pulsanti della scheda del cliente e la riga «Cartella» della task (12/12).
+const conAccountDrive = (u) => { const x = new URL(u); if (!x.searchParams.has('authuser')) x.searchParams.set('authuser', 'account-dello-studio'); return x.href; };
 const CHIUSI = ['Consegnato', 'Chiuso', 'Fermo'];
 const IN_CORSO = ['Anteprima / prova', 'In lavorazione', 'In attesa del cliente'];
 // Colori degli stati (Luca, 27/11): tocca a noi = viola/celeste/blu; tocca al cliente = giallo/senape;
@@ -179,7 +182,7 @@ function scadenzaTesto(s) {
   if (n == null) return '';
   return dataCorta(s);
 }
-const CATEGORIE_SPESA = ['Software e abbonamenti', 'Pubblicità', 'Strumenti e attrezzatura', 'Collaboratori', 'Commissioni', 'Tasse e commercialista', 'Altro'];
+const CATEGORIE_SPESA = ['Software e abbonamenti', 'Pubblicità', 'Strumenti e attrezzatura', 'Collaboratori', 'Commissioni', 'Tasse e commercialista', 'Trasporti', 'Altro']; // «Trasporti»: Luca 12/12
 // Spese fisse: dalla data del primo pagamento si ripetono ogni settimana, mese o anno fino alla disdetta.
 const RICORRENZE = { '': 'Una volta', settimanale: 'Ogni settimana', mensile: 'Ogni mese', annuale: 'Ogni anno' };
 function prossimaVolta(d, ricorrenza, giorno) {
@@ -530,7 +533,8 @@ function menuAzioni(voci, { icona: iconaTasto = 'punti', titolo = 'Altre azioni'
   tasto.addEventListener('click', (e) => { e.stopPropagation(); if (pannello.hidden) apri(); else chiudi(); });
   // icona a tratto a sinistra di ogni voce (Luca 09/12), le stesse dello swipe
   const ICONA_VOCE = { Completata: 'completata', Modifica: 'modifica', Archivia: 'archivia', 'Da rifare': 'rifai', 'Elimina per sempre': 'togli' };
-  const icona = (nome) => (/preferiti/i.test(nome) ? iconaPiccola('stella', /^Togli/.test(nome)) : ICONA_VOCE[nome] ? iconaCmp(ICONA_VOCE[nome]) : null);
+  const icona = (nome) => (/preferiti/i.test(nome) ? iconaPiccola('stella', /^Togli/.test(nome)) : /^Cartella/.test(nome) ? iconaPiccola('cartella')
+    : ICONA_VOCE[nome] ? iconaCmp(ICONA_VOCE[nome]) : null);
   pannello.replaceChildren(...voci.map(([nome, fn]) => h('button', { type: 'button', role: 'menuitem', class: 'cmp-menu-voce', onclick: (e) => { e.stopPropagation(); chiudi(); fn(); } },
     icona(nome), h('span', null, nome))));
   pannello.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); chiudi(); tasto.focus(); } });
@@ -1155,6 +1159,27 @@ function apriCompito(t, ridisegnaLista, inModifica = false) {
       ? [riga('Servizio', nomeSid + (t.padre_id ? ' · come la principale' : ''))]
       : svRigaScelta('Servizio', nomeSid, () => [...serviziCl.map((c) => svOpzione(nomeServizio(c), c.id === sid, () => cambiaServizio(c.id))),
         svOpzione('Tutto il cliente', !sid, () => cambiaServizio(null))]);
+    // Cartella del progetto su Drive (Luca 12/12, piano metodo/PIANO-togliere-notion.md, passo 4): sulla task principale la
+    // riga «Cartella» col nome della cartella (o «Drive») la apre con l'account Veniello. Di solito la scrive Claude a fine
+    // lavoro (tools/task.mjs --cartella --cartella-nome); a mano dal ⋮ «Cartella su Drive». Un obiettivo aperto (principale
+    // con sottotask) senza cartella mostra «Aggiungi».
+    const principale = !t.promemoria && !t.padre_id;
+    const cartella = principale && /^https:\/\/drive\.google\.com\//.test(t.cartella || '') ? t.cartella : '';
+    const obiettivo = principale && !chiusa && [...(S.compiti || []), ...(a?.mappaLetta || [])].some((x) => x.padre_id === t.id && !x.archiviato);
+    const scegliCartella = async () => {
+      const v = prompt(cartella ? 'Link della cartella del progetto su Drive (cancellalo per togliere la cartella):' : 'Incolla il link della cartella del progetto su Drive:', cartella);
+      if (v === null || v.trim() === cartella) return;
+      try {
+        // link nuovo: il nome di prima potrebbe non essere più giusto, si mostra «Drive»
+        await salvaCompito(t, v.trim() ? { cartella: v.trim(), cartella_nome: '' } : { cartella: '' });
+        vibra(); dentro(); avviso(v.trim() ? 'Cartella collegata' : 'Cartella tolta');
+      } catch (e) { if (!(e instanceof Silenzioso)) avviso(e.message, true); }
+    };
+    const rigaCartella = cartella
+      ? h('button', { type: 'button', class: 'cl-riga', 'aria-label': `Apri su Drive la cartella ${t.cartella_nome || 'del progetto'}`, onclick: () => apriDrive(conAccountDrive(cartella)) },
+        h('span', { class: 'cl-riga-nome' }, 'Cartella'),
+        h('span', { class: 'cl-riga-valore' }, t.cartella_nome || 'Drive', h('i', { class: 'cl-freccia cl-esce', 'aria-hidden': 'true' }, '↗')))
+      : obiettivo ? riga('Cartella', 'Aggiungi', scegliCartella) : null;
     const barra = h('div', { class: 'cmp-det-barra' },
       h('button', { type: 'button', class: 'cmp-det-indietro', 'aria-label': sotto ? 'Torna indietro' : 'Chiudi', title: sotto ? 'Torna indietro' : 'Chiudi', onclick: torna }, sotto ? '‹' : '←'),
       h('span', { class: 'cmp-det-spazio' }),
@@ -1162,7 +1187,8 @@ function apriCompito(t, ridisegnaLista, inModifica = false) {
       menuAzioni(chiusa
         ? [['Da rifare', () => riapriCompito(t, dentro)],
           t.archiviato ? ['Elimina per sempre', () => { if (confirm(`Eliminare per sempre «${titoloDi(t)}»?`)) eliminaCompito(t, dopoChiusa); }] : null].filter(Boolean)
-        : [['Completata', () => compitoFatto(t, dopoChiusa)], ['Modifica', modificala], ['Archivia', () => compitoArchiviato(t, dopoChiusa)]]));
+        : [['Completata', () => compitoFatto(t, dopoChiusa)], ['Modifica', modificala], principale ? ['Cartella su Drive', scegliCartella] : null,
+          ['Archivia', () => compitoArchiviato(t, dopoChiusa)]].filter(Boolean)));
     mostraFoglio(h('div', { class: 'cmp-foglio cmp-det cmp-det-task' + (chiusa ? (t.archiviato ? ' chiusa' : ' chiusa completata') : ''), 'data-task': String(t.id) }, barra,
       t.promemoria ? h('p', { class: 'cmp-det-sopra' }, 'Promemoria ' + (chiPromemoria(t) || 'per te'))
         : a ? h('button', { type: 'button', class: 'cmp-det-sopra', onclick: () => apriCliente(a) }, a.nome, h('i', { class: 'cl-freccia', 'aria-hidden': 'true' }, '›')) : null,
@@ -1173,7 +1199,7 @@ function apriCompito(t, ridisegnaLista, inModifica = false) {
         // una task chiusa non è «in ritardo»: la data senza il rosso
         riga('Scadenza', !t.data ? 'nessuna' : chiusa ? dataCorta(t.data) + (t.ora ? `, ${t.ora}` : '') : quandoCompito(t)),
         a && !t.promemoria ? riga('Cliente', a.nome, () => apriCliente(a)) : null,
-        ...righeServizio),
+        ...righeServizio, rigaCartella),
       det || !chiusa ? h('div', { class: 'cmp-det-dettagli' }, iconaPiccola('righe'),
         det ? h('p', { class: 'cmp-det-testo' }, det) : h('button', { type: 'button', class: 'cmp-det-aggiungi', onclick: modificala }, 'Aggiungi dettagli')) : null,
       t.promemoria || t.padre_id || chiusa ? null : h('h3', { class: 'lite-f-titoletto cmp-det-sez' }, figlie.length ? `Sottotask · ${figlie.length}` : 'Sottotask'),
@@ -4244,7 +4270,7 @@ function testaScheda(indietro, titolo, sotto = '', sopra = null, destra = null) 
 function pulsantiLink(a, conLink, modifica) {
   const drive = /^https:\/\/drive\.google\.com\//.test(a.drive_link || '') ? a.drive_link : '';
   const sito = conLink ? conLink.link : '';
-  const conAccount = (u) => { const x = new URL(u); if (!x.searchParams.has('authuser')) x.searchParams.set('authuser', 'account-dello-studio'); return x.href; };
+  const conAccount = conAccountDrive;
   const tasto = (nome, url, apri, vuoto) => h('button', { type: 'button', class: 'cl-link' + (url ? '' : ' spento'),
     'aria-label': url ? `Apri ${nome}` : `${nome}: aggiungi il link`, onclick: url ? apri : vuoto },
     h('span', null, nome), h('i', { 'aria-hidden': 'true' }, url ? '↗' : '+'));
