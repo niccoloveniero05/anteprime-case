@@ -131,7 +131,7 @@ function quando(t, inOggi) {
 const CHIAVE = 'gestionale-telefono-da-zero';
 // tocca: 'noi' (di partenza) o 'cliente' (era la linguetta «Tocca al cliente»); persone = chi fa la task (Luca 12/12)
 const filtriVuoti = () => ({ tocca: 'noi', persone: [], clienti: [], tipi: [] });
-const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese' },
+const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese' },
   (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate })); } catch (e) { /* niente */ } };
