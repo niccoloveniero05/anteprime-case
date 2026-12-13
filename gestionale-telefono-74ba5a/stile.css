@@ -21,7 +21,15 @@
   --g4: #5C5E5A;
   --linea: #2a2927;
   --linea-forte: #3b3936;
-  --linea-chiara: #807e7c;    /* il bordo di «Completata», un filo più chiaro: è il tasto principale (Luca 13/12) */
+  --linea-chiara: #807e7c;
+  /* il vetro dello switch Scheda | Roadmap per tutti i tasti (Luca 13/12: «voglio tutti i pulsanti in questo stile»).
+     Lente = la scelta che scorre (switch, barra in basso); lente leggera = i tasti da toccare (filtri, +, modifica…).
+     Solo sfumature e un filo di luce in alto: niente sfocatura in più, così non appesantisce il telefono */
+  --lente: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07));
+  --lente-bordo: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .1);
+  --lente-ombra: 0 2px 8px rgba(0, 0, 0, .4);
+  --lente-leggera: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .025));
+  --lente-leggera-bordo: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .08);    /* il bordo di «Completata», un filo più chiaro: è il tasto principale (Luca 13/12) */
   --accento: #e6d9c2;        /* pulsante pieno */
   --su-accento: #121212;
   --crema: #d9cbb2;          /* azioni scritte */
@@ -100,8 +108,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
   display: flex; align-items: center; flex: none;
   height: 48px; padding: 0 2px;
   border-radius: 24px;
-  background: var(--velo-chiaro);
-  border: 1px solid var(--vetro-bordo);
+  background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); /* lente leggera (Luca 13/12) */
 }
 .pillola-azioni button { width: 46px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--g1); transition: background .15s, transform .15s; }
 .pillola-azioni button:active { background: var(--scelto); transform: scale(.94); }
@@ -112,8 +119,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 .pillola-vista {
   flex: none; display: flex; align-items: center;
   height: 44px; border-radius: 22px; overflow: hidden; /* gli angoli li taglia la pillola: dentro, ogni punto è un tasto */
-  background: var(--velo-chiaro);
-  border: 1px solid var(--vetro-bordo);
+  background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); /* lente leggera (Luca 13/12) */
 }
 .pillola-vista:has(.pv-nome:focus-visible) { outline: 2px solid var(--accento); outline-offset: 2px; }
 /* la vista passa sotto la metà sinistra del cerchio: fuori dal cerchio, anche negli angoli accanto alla curva, il tocco è suo */
@@ -312,7 +318,7 @@ button.fc-riga:active { background: var(--scelto); }
 .fc-piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
 /* Drive e Area clienti (Luca 12/12, prova C su Figma, senza il sito: andrà nella scheda del servizio «Sito»): una capsula di
    vetro come la barra in basso, icona e nome; Drive col logo di Google Drive */
-.fc-collegamenti { display: flex; gap: 2px; padding: 4px; border-radius: 26px; background: var(--vetro); box-shadow: inset 0 0 0 1px var(--vetro-bordo), var(--ombra); }
+.fc-collegamenti { display: flex; gap: 2px; padding: 4px; border-radius: 26px; background: var(--lente-leggera), var(--vetro); box-shadow: var(--lente-leggera-bordo), var(--ombra); }
 .fc-collegamenti button { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 11px; border-radius: 20px; font-size: 14.5px; font-weight: 500; color: var(--g1); }
 .fc-collegamenti button:active { background: var(--scelto); }
 .fc-collegamenti .icona { width: 18px; height: 18px; color: var(--g2); }
@@ -321,7 +327,7 @@ button.fc-riga:active { background: var(--scelto); }
    solito logo», niente ×); di vetro nero, con le icone
    crema (Luca 13/12: «i tasti lasciamoli neri con le icone crema», «con effetto vetro come su Linear») */
 .fc-piu .fc-piu-btn { color: var(--accento); transition: transform .15s, border-color .2s; } /* più forte di .tondo, che ha le icone bianche */
-.foglio.piu-aperto .fc-piu-btn { border-color: var(--arco); }
+.foglio.piu-aperto .fc-piu-btn { border-color: var(--arco); background: var(--lente), var(--vetro); }
 .fc-piu-icone { display: grid; }
 /* il menu come Google Keep: pillole con icona e nome, una sopra l'altra, salgono una dopo l'altra dal tasto; di vetro nero
    con le icone crema, come il tasto (Luca 13/12) */
@@ -329,9 +335,8 @@ button.fc-riga:active { background: var(--scelto); }
 .fc-piu-menu button {
   display: flex; align-items: center; gap: 8px;
   height: 42px; padding: 0 18px 0 14px; border-radius: 21px;
-  background: var(--vetro); color: var(--g1); font-size: 15.5px; font-weight: 600; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px var(--vetro-bordo), var(--ombra);
-  -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px);
+  background: var(--lente-leggera), var(--vetro); color: var(--g1); font-size: 15.5px; font-weight: 600; white-space: nowrap;
+  box-shadow: var(--lente-leggera-bordo), var(--ombra);
   opacity: 0; transform: translateY(12px) scale(.9); transform-origin: right center;
   transition: opacity .16s, transform .22s var(--curva), filter .15s;
 }
@@ -371,9 +376,7 @@ button.fc-riga:active { background: var(--scelto); }
    simuliamo un vetro che ci va sopra»): chiara e trasparente, bordo di luce in alto, ombra leggera sotto */
 .sw-vista::before {
   content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 2px 8px rgba(0, 0, 0, .4);
-  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  background: var(--lente); box-shadow: var(--lente-bordo), var(--lente-ombra);
   transition: transform .28s var(--curva);
 }
 .sw-vista[data-scelta="roadmap"]::before { transform: translateX(100%); }
@@ -453,9 +456,10 @@ button.rm-voce:active { background: var(--premuto); }
 }
 .barra > * { pointer-events: auto; }
 .sezioni {
+  position: relative;
   display: flex; gap: 2px; padding: 4px;
   border-radius: 30px;
-  background: var(--vetro);
+  background: var(--lente-leggera), var(--vetro);
   border: 1px solid var(--vetro-bordo);
   -webkit-backdrop-filter: saturate(1.5) blur(20px);
   backdrop-filter: saturate(1.5) blur(20px);
@@ -468,7 +472,15 @@ button.rm-voce:active { background: var(--premuto); }
   color: var(--g3);
   transition: background .2s var(--curva), color .2s, transform .15s;
 }
-.sezioni button.attiva { background: var(--scelto); color: var(--inchiostro); }
+.sezioni button.attiva { color: var(--inchiostro); }
+/* la lente sotto la sezione scelta: scorre da un tasto all'altro come quella dello switch Scheda | Roadmap (tasti da 58,
+   2 di spazio: un passo è 60 px); --i lo mette aggiornaBarra. Alla prima apertura è già al suo posto, senza scorrere */
+.sezioni::before {
+  content: ''; position: absolute; top: 4px; left: 4px; width: 58px; height: 48px; border-radius: 24px; pointer-events: none;
+  background: var(--lente); box-shadow: var(--lente-bordo), var(--lente-ombra);
+  transform: translateX(calc(var(--i, 0) * 60px));
+}
+.sezioni[data-pronta]::before { transition: transform .34s var(--curva); }
 .sezioni button.attiva .icona { stroke-width: 2.1; }
 .sezioni button:active { transform: scale(.92); }
 .pallino-nuovo { position: absolute; top: 10px; right: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--claude); box-shadow: 0 0 0 2px #1c1c1a; }
@@ -483,13 +495,12 @@ button.rm-voce:active { background: var(--premuto); }
   width: 58px; height: 58px; border-radius: 50%;
   display: grid; place-items: center;
   color: var(--inchiostro);
-  background: var(--vetro);
-  border: 1px solid var(--vetro-bordo);
-  -webkit-backdrop-filter: saturate(1.5) blur(20px);
-  backdrop-filter: saturate(1.5) blur(20px);
-  box-shadow: var(--ombra);
+  background: var(--lente-leggera), var(--vetro); /* lente leggera (Luca 13/12) */
+  border: 1px solid transparent;
+  box-shadow: var(--lente-leggera-bordo), var(--ombra);
   transition: transform .15s;
 }
+#btn-nuova { -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); } /* sopra l'elenco: lì serve */
 .tondo:active { transform: scale(.92); }
 .tondo .icona { stroke-width: 2; }
 /* il «+» cambia con la sezione (Luca 12/12): con più cose da aggiungere il menu come Google Keep, pillole chiare che salgono
@@ -501,14 +512,13 @@ body.aggiungi-aperto .barra { z-index: 42; }
 body.aggiungi-aperto .sezioni { opacity: .3; pointer-events: none; }
 .sezioni { transition: opacity .2s; }
 /* aperto resta nero col suo + (Luca 13/12: «usa sempre il solito logo», come il tasto modifica): cambia solo il bordo */
-body.aggiungi-aperto #btn-nuova { border-color: var(--arco); }
+body.aggiungi-aperto #btn-nuova { border-color: var(--arco); background: var(--lente), var(--vetro); }
 .aggiungi-menu { position: absolute; right: 0; bottom: calc(100% + 14px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
 .aggiungi-menu button {
   display: flex; align-items: center; gap: 8px;
   height: 44px; padding: 0 18px 0 14px; border-radius: 22px;
-  background: var(--vetro); color: var(--g1); font-size: 15.5px; font-weight: 600; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px var(--vetro-bordo), var(--ombra);
-  -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px);
+  background: var(--lente-leggera), var(--vetro); color: var(--g1); font-size: 15.5px; font-weight: 600; white-space: nowrap;
+  box-shadow: var(--lente-leggera-bordo), var(--ombra);
   opacity: 0; transform: translateY(12px) scale(.9); transform-origin: right center;
   transition: opacity .16s, transform .22s var(--curva), filter .15s;
 }
@@ -562,7 +572,7 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .ft-sub .s.fatta span:last-child { color: var(--g3); text-decoration: line-through; }
 .pieno, .quieto { height: 50px; border-radius: 12px; font-size: 16px; font-weight: 600; transition: transform .15s, filter .15s; }
 /* il tasto principale come «Completata» (Luca 13/12): vetro nero, bordo un filo più chiaro, testo crema; niente più blocchi crema */
-.pieno { border-radius: 25px; background: var(--vetro); border: 1px solid var(--linea-chiara); color: var(--accento); -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); }
+.pieno { border-radius: 25px; background: var(--lente-leggera), var(--vetro); border: 1px solid var(--linea-chiara); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); color: var(--accento); }
 .pieno:active { filter: brightness(1.25); transform: scale(.98); }
 .pieno:disabled { opacity: .4; }
 .quieto { background: var(--carta2); color: var(--g1); border: 1px solid var(--linea-forte); }
@@ -590,12 +600,12 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .ft-piede { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 26px; }
 .ft-completa {
   flex: none; width: 188px; height: 50px; border-radius: 25px;
-  background: var(--vetro); border: 1px solid var(--linea-chiara); color: var(--accento); font-size: 16px; font-weight: 600;
-  -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px);
+  background: var(--lente-leggera), var(--vetro); border: 1px solid var(--linea-chiara); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  color: var(--accento); font-size: 16px; font-weight: 600;
   transition: transform .15s, filter .15s;
 }
 .ft-completa:active { transform: scale(.98); filter: brightness(1.25); }
-.ft-piu .fc-piu-btn { width: 48px; height: 48px; border-radius: 12px; border-color: var(--linea-forte); box-shadow: none; }
+.ft-piu .fc-piu-btn { width: 48px; height: 48px; border-radius: 12px; box-shadow: var(--lente-leggera-bordo); }
 .ft-piu .fc-piu-icone .icona { width: 22px; height: 22px; }
 /* la nota da scrivere: niente riquadro, il simbolo e «Aggiungi nota…» (Luca 13/12) */
 .fm-nota-campo { display: flex; align-items: flex-start; gap: 10px; padding: 4px 2px 0; color: var(--g3); }
@@ -610,12 +620,12 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
   height: 38px; padding: 0 12px; border-radius: 8px;
-  border: 1px solid var(--linea-forte);
+  background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); /* lente leggera (Luca 13/12) */
   font-size: 14.5px; color: var(--g2);
   transition: background .15s, color .15s;
 }
 .chip .icona { width: 18px; height: 18px; }
-.chip.si { background: var(--g1); border-color: var(--g1); color: var(--su-accento); font-weight: 600; }
+.chip.si { background: var(--lente); box-shadow: var(--lente-bordo), var(--lente-ombra); color: var(--inchiostro); font-weight: 600; } /* la scelta: la lente, niente bianco */
 .chip:active { transform: scale(.97); }
 
 /* filtri (Luca 12/12, come Linear): l'elenco dei filtri; dentro un filtro il foglio si allarga quasi fino in cima.
@@ -692,15 +702,15 @@ button.ff-messo-apri:active { background: var(--scelto); }
 .nv-testa { display: flex; align-items: center; justify-content: space-between; margin: 0 -6px 2px; }
 .nv-chiudi { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--g2); }
 .nv-chiudi:active { background: var(--scelto); }
-.nv-salva { width: 38px; height: 38px; margin-right: 4px; display: grid; place-items: center; border-radius: 50%; background: var(--vetro); border: 1px solid var(--linea-chiara); color: var(--accento); transition: background .2s, color .2s, border-color .2s, transform .15s; } /* come i tasti principali (Luca 13/12) */
+.nv-salva { width: 38px; height: 38px; margin-right: 4px; display: grid; place-items: center; border-radius: 50%; background: var(--lente-leggera), var(--vetro); border: 1px solid var(--linea-chiara); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); color: var(--accento); transition: background .2s, color .2s, border-color .2s, transform .15s; } /* come i tasti principali (Luca 13/12) */
 .nv-salva .icona { stroke-width: 2.3; }
-.nv-salva:disabled { background: var(--sopra); border-color: transparent; color: var(--g4); }
+.nv-salva:disabled { background: var(--sopra); border-color: transparent; box-shadow: none; color: var(--g4); }
 .nv-salva:not(:disabled):active { transform: scale(.92); }
 .foglio.f-nuova .nv-titolo { margin-top: 4px; font-size: 22px; }
 .nv-spazio { flex: 1; min-height: 12px; }
 .nv-campi { flex: none; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--lato)); padding: 8px var(--lato) 2px; }
 .nv-campi::-webkit-scrollbar { display: none; }
-.nv-campo { flex: none; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px 0 10px; border-radius: 18px; background: var(--velo-chiaro); box-shadow: inset 0 0 0 1px var(--vetro-bordo); font-size: 14.5px; font-weight: 500; color: var(--g1); white-space: nowrap; }
+.nv-campo { flex: none; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px 0 10px; border-radius: 18px; background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); font-size: 14.5px; font-weight: 500; color: var(--g1); white-space: nowrap; }
 .nv-campo:active { background: var(--scelto); }
 .nv-campo.vuoto { color: var(--g3); }
 .nv-campo .icona { width: 16px; height: 16px; color: var(--g2); }

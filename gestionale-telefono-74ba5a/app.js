@@ -779,6 +779,9 @@ function apriMovimento(m) {
 
 function aggiornaBarra() {
   aggiornaPiu();
+  const sez = $('#sezioni'), tasti = [...sez.querySelectorAll('button[data-sez]')];
+  sez.style.setProperty('--i', Math.max(0, tasti.findIndex((b) => b.dataset.sez === S.sez))); // la lente va lì (scorre)
+  if (!sez.dataset.pronta) { void sez.offsetWidth; setTimeout(() => { sez.dataset.pronta = '1'; }, 60); } // la prima volta senza scorrere
   document.querySelectorAll('#sezioni button').forEach((b) => {
     const si = b.dataset.sez === S.sez;
     b.classList.toggle('attiva', si);
@@ -1613,6 +1616,7 @@ $('#sezioni').addEventListener('click', (e) => {
   const b = e.target.closest('[data-sez]'); if (!b) return;
   if (b.dataset.sez === S.sez) { scrollTo({ top: 0, behavior: piano.matches ? 'auto' : 'smooth' }); return; }
   S.sez = b.dataset.sez;
+  aggiornaBarra(); // la lente scorre subito, l'elenco segue
   scrollTo(0, 0);
   renderMorbido();
 });
