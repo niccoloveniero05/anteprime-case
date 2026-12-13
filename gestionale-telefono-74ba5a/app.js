@@ -810,7 +810,7 @@ function disegnaConti() {
   const tasto = (k, nome, icona, v) => `<button type="button" class="casella-tasto" data-filtro-conti="${k}" aria-pressed="${S.contiFiltro === k}" aria-label="${nome}: ${euro(v)}. Tocca per vedere solo ${nome.toLowerCase()}"><span class="ct-testa">${ic(icona, 17)}<span>${nome}</span>${ic('i-avanti', 14)}</span><b>${euro(v)}</b></button>`;
   let html = `<div class="conti-riassunto">
     <div class="conti-due">${tasto('entrata', 'Entrate', 'i-entra', N.entrate)}${tasto('spesa', 'Spese', 'i-esce', N.spese)}</div>
-    <div class="casella casella-pl"><div class="pl-testo"><small>P/L</small><b>${conSegno(N.pl)}</b><span class="confronto">${confronto}</span></div><span class="pl-riga" aria-hidden="true"></span><span class="pl-grafico">${lineaPL(puntiPL(), sopra)}</span></div>
+    <div class="casella casella-pl"><div class="pl-testo"><small>P/L</small><b>${conSegno(N.pl)}</b><span class="confronto">${confronto}</span></div><span class="pl-grafico"><span class="pl-riga" aria-hidden="true"></span>${lineaPL(puntiPL(), sopra)}</span></div>
   </div>`;
   const conFiltri = filtriAttiviSez('conti') > 0, pagF = PAGAMENTI.filter((p) => passaSez('conti', p, 'pag'));
   if (!scorso && (pagF.length || !conFiltri)) html += `<h2 class="conti-titolo">Da incassare<span>${euro(somma(pagF))}</span></h2>`;
