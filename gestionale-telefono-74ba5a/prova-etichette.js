@@ -29,7 +29,7 @@
     ['#btn-cerca', '0c', 'Cerca (lente): task e clienti'],
     ['#btn-altro', '0d', 'Altro (tre puntini): raggruppa, righe compatte, completate, statistiche, account'],
     ['#btn-vista', '0e', 'La vista: un tocco la cambia (Da fare: Solo mie ⇄ Tutte; Conti: questo mese ⇄ mese scorso, o quest’anno ⇄ anno scorso col periodo «Anno», Luca 13/12)'],
-    ['#btn-filtri', '0f', 'Filtri: il numero accanto all’icona = quanti filtri sono attivi. In ogni sezione i suoi (Luca 13/12): Clienti (Responsabili, Tipo, Stato, switch Pagamenti), Novità (Da chi, Clienti, Cosa, switch Da vedere), Conti (Clienti, Categoria, Come, switch Banca)'],
+    ['#btn-filtri', '0f', 'Filtri: il numero accanto all’icona = quanti filtri sono attivi. In ogni sezione i suoi (Luca 13/12): Clienti (Responsabili, Tipo, Stato, switch Pagamenti), Novità (Da chi, Clienti, Cosa, switch Non lette), Conti (Clienti, Categoria, Come, switch Banca)'],
 
     ['#lista', '1', 'L’elenco delle task, in gruppi'],
     ['#lista .gruppo-testa', '1a', 'Il titolo di un gruppo (Scadute, Oggi, Prossimi 7 giorni…): tocco = chiude e riapre'],
@@ -43,7 +43,7 @@
 
     ['#barra', '2', 'La barra in basso'],
     ['#sezioni', '2a', 'Le sezioni: Novità · Da fare · Clienti · Conti'],
-    ['#sezioni [data-sez="novita"]', '2b', 'Novità (pallino blu #0088FF = c’è qualcosa da vedere; Luca 13/12, prima arancione)'],
+    ['#sezioni [data-sez="novita"]', '2b', 'Novità (pallino blu #0088FF = ci sono novità non lette; Luca 13/12, prima arancione)'],
     ['#sezioni [data-sez="dafare"]', '2c', 'Da fare (pallino rosso = hai task in ritardo; Luca 13/12, prima il numero)'],
     ['#sezioni [data-sez="clienti"]', '2d', 'Clienti'],
     ['#sezioni [data-sez="conti"]', '2e', 'Conti'],
@@ -66,8 +66,8 @@
     ['#menu-altro .m-periodo', '4e', 'Conti: Periodo, un tocco cambia (Mese ⇄ Anno), come «Raggruppa per» nelle task (Luca 13/12)'],
     ['#menu-altro [data-toggle="compatte"]', '4b', 'Righe compatte: una riga sola per task'],
     ['#menu-altro [data-toggle="completate"]', '4c', 'Mostra completate'],
-    ['#menu-altro [data-toggle="archiviate"]', '4f', 'Mostra archiviate (Luca 13/12): le task archiviate in fondo a Da fare, in grigio'],
-    ['#lista .gruppo[data-gruppo="archiviate"] .gruppo-testa', '1k', 'Archiviate: le task aperte che non servivano più; il tocco apre la scheda con «Ripristina»'],
+    ['#menu-altro [data-toggle="archiviate"]', '4f', 'Mostra archiviate (Luca 13/12): acceso di partenza; spento toglie il gruppo «Archiviate» da Da fare'],
+    ['#lista .gruppo[data-gruppo="archiviate"] .gruppo-testa', '1k', 'Archiviate: le task aperte che non servivano più, in fondo a Da fare, chiuse come Completate (Luca 13/12: «dove vanno?»); il tocco sul titolo apre il gruppo, sulla task la scheda con «Ripristina»'],
     ['#menu-altro .m-altro', '4d', 'Statistiche e Account (13/12 sera)'],
 
     ['#foglio.f-filtri', '5', 'Filtri (Luca 12/12, come Linear): prima l’elenco dei filtri, poi il foglio si allarga con le scelte'],
@@ -107,7 +107,7 @@
     ['#foglio.f-cliente:not(.f-servizio):not(.f-studio) .fc-piu-btn', '9g', 'Modifica (simbolo di Linear, sempre quello anche col menu aperto; menu di Google Keep di vetro nero con le icone crema, Luca 13/12): Note · Servizi · Chi lo segue'],
     ['#lista .riga-nov', '11', 'Novità (13/12 notte): gruppi per giorno, la riga di Clienti; tocco = segna vista e apre la task, il cliente o i Conti'],
     ['#lista .riga-nov .cli-av-posto', '11a', 'Chi l’ha fatta: la stella di Claude, la casella del cliente, la lettera della persona'],
-    ['#lista .nov-punto', '11b', 'Da vedere: pallino blu #0088FF (Luca 13/12, prima crema) e titolo più forte; «Segna tutte come viste» nei tre puntini'],
+    ['#lista .nov-punto', '11b', 'Non letta (Luca 13/12, prima «da vedere»): pallino blu #0088FF e titolo più forte; «Segna tutte come lette» nei tre puntini'],
     ['#lista .conti-riassunto', '12', 'Conti, in alto (Luca 13/12, scelta B, come Hype): Entrate e Spese si toccano e i movimenti mostrano solo quelle (un altro tocco le toglie); sotto, larga, il P/L col confronto; «Crediti» tolto, è il totale di Da incassare'],
     ['#lista .riga-conto[data-pag]', '12a', 'Da incassare nei tre gruppi del gestionale (In ritardo, In attesa, Da verificare); tocco = scheda con «Incassato»'],
     ['#lista .riga-conto[data-mov]', '12b', 'I movimenti come la banca (legenda dei Conti, Luca 13/12): niente verde, il + solo sulle entrate; sotto l’importo il giorno con ✓✓ (contabilizzato) o ✓ (da contabilizzare), niente per i contanti; un simbolo per categoria di spesa; la scheda ha lavoro, fattura o ricevuta, nome in banca, ora e note'],

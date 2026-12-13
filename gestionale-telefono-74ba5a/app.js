@@ -54,7 +54,7 @@ const ARCHIVIATE = [
 let prossimoId = 1000; // sopra gli id dei dati di prova (i movimenti del mese scorso partono da 101)
 
 /* Novità (13/12 notte, con il via libera di Luca): il posto unico per le novità. da = chi l'ha fatta ('claude', 'cliente' o
-   la lettera della persona); g = il giorno (0 oggi, -1 ieri…) e ora; nuova = da vedere; mia = riguarda me (le mie task o i
+   la lettera della persona); g = il giorno (0 oggi, -1 ieri…) e ora; nuova = non letta (Luca 13/12: «Non lette», prima «da vedere»); mia = riguarda me (le mie task o i
    miei clienti); apre = cosa apre il tocco: { task }, { cliente } o { conti } */
 const NOVITA = [
   { id: 1, cosa: 'Consegne', da: 'claude', cliente: 1, testo: 'Dal gruppo WhatsApp: la consegna del sito passa al 18/12', g: 0, ora: '10:40', nuova: true, mia: true, apre: { cliente: 1 } },
@@ -173,10 +173,10 @@ const filtriVuotiSez = () => ({
   novita: { da: [], clienti: [], cosa: [], vedere: 'tutte' },
   conti: { clienti: [], categorie: [], come: [], banca: 'tutti' }
 });
-const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, archiviate: false, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese', filtriSez: filtriVuotiSez(), notifiche: { riepilogo: true, assegnate: true, file: true, promemoria: true } },
-  (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate, archiviate: !!s.archiviate, ...(s.notifiche ? { notifiche: s.notifiche } : {}) } : {}; } catch (e) { return {}; } })());
+const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, archiviate: true, filtri: filtriVuoti(), chiusi: { fatte: true, archiviate: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese', filtriSez: filtriVuotiSez(), notifiche: { riepilogo: true, assegnate: true, file: true, promemoria: true } },
+  (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate, ...(s.mostraArchiviate != null ? { archiviate: s.mostraArchiviate } : {}), ...(s.notifiche ? { notifiche: s.notifiche } : {}) } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
-const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate, archiviate: S.archiviate, notifiche: S.notifiche })); } catch (e) { /* niente */ } };
+const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate, mostraArchiviate: S.archiviate, notifiche: S.notifiche })); } catch (e) { /* niente */ } };
 
 /* ── piccoli aiuti ──────────────────────────────────────────────────────────── */
 const $ = (s, d = document) => d.querySelector(s);
@@ -1027,8 +1027,8 @@ function riattivaAbbonamento(c, x) {
 /* ── 10 · Novità (13/12 notte, con il via libera di Luca: «fai anche le altre sezioni») ─────────────────
    Il posto unico per le novità (lo hanno tutti i 15 gestionali studiati), come l'Inbox di Linear: gruppi per giorno (Oggi,
    Ieri, Prima), la riga come Da fare. A sinistra chi l'ha fatta: la stella di Claude, la casella del cliente, la lettera
-   della persona; il titolo è il cliente, sotto cosa è successo, a destra l'ora. Quelle da vedere hanno il puntino crema e
-   il titolo più forte; il tocco la segna vista e apre quello di cui parla. Nei tre puntini «Segna tutte come viste». */
+   della persona; il titolo è il cliente, sotto cosa è successo, a destra l'ora. Quelle non lette hanno il pallino blu e
+   il titolo più forte; il tocco la segna vista e apre quello di cui parla. Nei tre puntini «Segna tutte come lette». */
 const GRUPPI_NOVITA = [['oggi', 'Oggi'], ['ieri', 'Ieri'], ['prima', 'Precedenti']];
 const gruppoNovita = (n) => (n.g === 0 ? 'oggi' : n.g === -1 ? 'ieri' : 'prima');
 const tempoNovita = (n) => (n.g >= -1 ? n.ora : n.g >= -3 ? `${-n.g} giorni fa` : dataCorta(n.g)); // la regola delle date
@@ -1037,7 +1037,7 @@ function rigaNovitaHTML(n) {
     : n.da === 'cliente' ? casellaCliente(n.cliente)
     : `<span class="lettera nov-lettera" data-p="${n.da}" title="${esc(PERSONE[n.da])}">${n.da}</span>`;
   const titolo = CLIENTI[n.cliente] ?? 'Veniello Studio';
-  return `<div class="riga riga-nov${n.nuova ? ' da-vedere' : ''}" data-nov="${n.id}" role="button" tabindex="0" aria-label="${esc(`${n.nuova ? 'Da vedere. ' : ''}${titolo}: ${n.testo}, ${tempoNovita(n)}`)}">
+  return `<div class="riga riga-nov${n.nuova ? ' da-vedere' : ''}" data-nov="${n.id}" role="button" tabindex="0" aria-label="${esc(`${n.nuova ? 'Non letta. ' : ''}${titolo}: ${n.testo}, ${tempoNovita(n)}`)}">
     <span class="cli-av-posto">${av}</span>
     <div class="corpo">
       <div class="linea1"><span class="titolo">${esc(titolo)}</span><span class="quando">${esc(tempoNovita(n))}</span></div>
@@ -1456,7 +1456,7 @@ function aggiornaBarra() {
   const n = $('#numerino');
   n.hidden = !scadute; // il pallino rosso, senza numero (Luca 13/12, scelta B): il numero è in «Scadute» e qui sotto per il lettore dello schermo
   $('#sezioni [data-sez="dafare"]').setAttribute('aria-label', scadute ? `Da fare: ${scadute} task scadute` : 'Da fare');
-  $('#pallino-novita').hidden = !daVedere(); // finché c'è una novità da vedere
+  $('#pallino-novita').hidden = !daVedere(); // finché c'è una novità non letta
 }
 
 function render() {
@@ -1997,7 +1997,7 @@ const FILTRI_SEZ = {
       listaClienti,
       { k: 'cosa', nome: 'Cosa', icona: 'i-tipo', cerca: 'Cerca', scelte: () => COSA_NOVITA.map((v) => ({ v, nome: v })), av: (x) => avIcona(ICONE_COSA[x.v]) }
     ],
-    pillola: { k: 'vedere', nome: 'Da vedere', icona: 'i-novita', coppie: [['tutte', 'Tutte'], ['davedere', 'Solo da vedere']] },
+    pillola: { k: 'vedere', nome: 'Non lette', icona: 'i-novita', coppie: [['tutte', 'Tutte'], ['davedere', 'Non lette']] }, // Luca 13/12: «Non lette» (prima «Da vedere»)
     tutti: () => NOVITA.filter((n) => S.vista.novita === 'tutte' || n.mia).map((n) => ({ x: n })),
     passa: ({ x: n }, F, salta) => (salta === 'da' || !F.da.length || F.da.includes(n.da))
       && (salta === 'clienti' || !F.clienti.length || F.clienti.includes(n.cliente))
@@ -2584,7 +2584,7 @@ function apriMenu() {
   const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
   m.innerHTML = `
     ${S.sez === 'conti' ? `<button type="button" role="menuitem" class="m-periodo" data-azione="periodo" aria-label="Periodo: ${nomeDi(PERIODI, S.contiPeriodo)}: tocca per ${altraDi(PERIODI, S.contiPeriodo)[1]}">${ic('i-calendario', 20)}<span>Periodo</span><span class="pillola-mini">${testiPillola(PERIODI, S.contiPeriodo)}</span></button>${voce('data-azione="scarica-pdf"', 'i-scarica', 'Scarica PDF')}<hr class="m-sempre">` : ''}
-    ${S.sez === 'novita' ? `${voce(`data-azione="tutte-viste"${daVedere() ? '' : ' disabled'}`, 'i-spunta-doppia', 'Segna tutte come viste')}<hr class="m-sempre">` : ''}
+    ${S.sez === 'novita' ? `${voce(`data-azione="tutte-viste"${daVedere() ? '' : ' disabled'}`, 'i-spunta-doppia', 'Segna tutte come lette')}<hr class="m-sempre">` : ''}
     <button type="button" role="menuitem" class="m-gruppo" data-azione="gruppo" aria-label="Raggruppa per ${nomeDi(GRUPPI, S.gruppo)}: tocca per ${altraDi(GRUPPI, S.gruppo)[1]}">${ic('i-raggruppa', 20)}<span>Raggruppa per</span><span class="pillola-mini">${testiPillola(GRUPPI, S.gruppo)}</span></button>
     <hr>
     ${voce(`data-toggle="compatte" role="menuitemcheckbox" aria-checked="${S.compatte}"`, 'i-righe', 'Righe compatte', leva(S.compatte))}
@@ -2631,7 +2631,7 @@ $('#menu-altro').addEventListener('click', (e) => {
     const prima = NOVITA.filter((n) => n.nuova);
     prima.forEach((n) => { n.nuova = false; });
     chiudiMenu(); renderMorbido();
-    avviso('Tutte viste', () => { prima.forEach((n) => { n.nuova = true; }); render(); });
+    avviso('Tutte lette', () => { prima.forEach((n) => { n.nuova = true; }); render(); });
     return;
   }
   else if (b.dataset.azione === 'scarica-pdf') { chiudiMenu(); dopo(140, apriScaricaPDF); return; } // prima si chiude il menu (anche nella cronologia), poi si apre il foglio
