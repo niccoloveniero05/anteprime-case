@@ -1115,7 +1115,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .foglio.su { transform: none; }
   .foglio .maniglia { display: none; }
   .pannello-testa { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 34px; margin-bottom: 2px; }
-  .pannello-chiudi { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--g2); background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); }
+  .pannello-chiudi { height: 34px; padding: 0 12px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--g2); background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); } /* «Esc» scritto nel tasto (Luca 13/12) */
   .pannello-chiudi:active { background: var(--scelto); }
   /* i filtri: una finestrella sotto il loro tasto (--fx, --fy dal tasto), non il pannello */
   .foglio.f-filtri {

@@ -1510,7 +1510,8 @@ const SCHERMO_PC = matchMedia('(min-width: 1024px)');
 let vicino = null; // passo 4: la cella della tabella da cui si apre la prossima scheda (finestrella lì sotto, non il pannello)
 const sulComputer = () => SCHERMO_PC.matches;
 const NUOVA_PC = { task: 'Nuova task', appuntamento: 'Nuovo appuntamento', cliente: 'Nuovo cliente', servizio: 'Nuovo servizio', spesa: 'Nuova spesa', entrata: 'Nuova entrata' };
-const testaPannello = () => `<div class="pannello-testa"><kbd>Esc</kbd><button type="button" class="pannello-chiudi" data-azione="chiudi-pannello" aria-label="Chiudi" title="Chiudi (Esc)">${ic('i-chiudi', 20)}</button></div>`;
+// Luca 13/12: «scrivi direttamente Esc dentro il pulsante al posto della x» (prima la x con «Esc» accanto)
+const testaPannello = () => `<div class="pannello-testa"><button type="button" class="pannello-chiudi" data-azione="chiudi-pannello" aria-label="Chiudi (Esc)" title="Chiudi (Esc)">Esc</button></div>`;
 // un menu sotto il suo tasto, allineato a destra (sul telefono resta dove lo mette lo stile)
 function posaMenuPc(m, tasto) {
   m.style.bottom = ''; m.style.transformOrigin = ''; // l'elenco delle persone della barra delle scelte si apre sopra
