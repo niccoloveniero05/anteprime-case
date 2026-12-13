@@ -44,7 +44,7 @@
     ['#barra', '2', 'La barra in basso'],
     ['#sezioni', '2a', 'Le sezioni: Novità · Da fare · Clienti · Conti'],
     ['#sezioni [data-sez="novita"]', '2b', 'Novità (pallino blu #0088FF = c’è qualcosa da vedere; Luca 13/12, prima arancione)'],
-    ['#sezioni [data-sez="dafare"]', '2c', 'Da fare (numero rosso = le tue task scadute)'],
+    ['#sezioni [data-sez="dafare"]', '2c', 'Da fare (pallino rosso = hai task in ritardo; Luca 13/12, prima il numero)'],
     ['#sezioni [data-sez="clienti"]', '2d', 'Clienti'],
     ['#sezioni [data-sez="conti"]', '2e', 'Conti'],
     ['#btn-nuova', '2f', 'Il + cambia con la sezione (Da fare: Task, Appuntamento · Clienti: Cliente, Servizio · Novità: Task · Conti: Spesa, Entrata); menu di vetro nero, icone crema, il + resta + (Luca 13/12); ogni voce apre la sua aggiunta come «Nuova task»'],

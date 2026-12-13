@@ -1454,7 +1454,7 @@ function aggiornaBarra() {
   });
   const scadute = TASK.filter((t) => t.chi === IO && !t.fatta && t.g != null && t.g < 0).length;
   const n = $('#numerino');
-  n.hidden = !scadute; n.textContent = scadute > 99 ? '99+' : scadute;
+  n.hidden = !scadute; // il pallino rosso, senza numero (Luca 13/12, scelta B): il numero è in «Scadute» e qui sotto per il lettore dello schermo
   $('#sezioni [data-sez="dafare"]').setAttribute('aria-label', scadute ? `Da fare: ${scadute} task scadute` : 'Da fare');
   $('#pallino-novita').hidden = !daVedere(); // finché c'è una novità da vedere
 }
