@@ -214,6 +214,22 @@ function giraPillola(box, scelta) {
   });
 }
 
+/* lo switch dei filtri veloci (Luca 13/12: «qui lo switch fallo così, con la Scheda | Roadmap»; prima una pillola che
+   girava): le due scelte affiancate nel riquadro di vetro, la lente scorre sotto quella scelta. Le parti seguono la
+   lunghezza delle scritte («Da contabilizzare» è lunga), quindi la lente cambia anche larghezza: --x e --w li mette
+   posaLente. Nel menu dei tre puntini resta la pillola che gira: lì lo switch non ci sta */
+const switchHTML = (coppie, scelta, nome) => `<span class="sw-vista sw-filtro" role="radiogroup" aria-label="${esc(nome)}">${coppie.map(([k, n]) => `<button type="button" role="radio" data-sw="${k}" data-t="${esc(n)}" aria-checked="${k === scelta}">${esc(n)}</button>`).join('')}</span>`;
+function posaLente(sw) {
+  const b = sw.querySelector('[aria-checked="true"]'); if (!b) return;
+  sw.style.setProperty('--x', `${b.offsetLeft}px`); sw.style.setProperty('--w', `${b.offsetWidth}px`);
+  if (!sw.dataset.pronta) setTimeout(() => { sw.dataset.pronta = '1'; }, 60); // la prima volta è già al suo posto, senza scorrere
+  if (document.fonts?.status === 'loading') document.fonts.ready.then(() => posaLente(sw)); // le misure giuste con Inter
+}
+function scegliSwitch(sw, scelta) {
+  sw.querySelectorAll('[data-sw]').forEach((b) => b.setAttribute('aria-checked', b.dataset.sw === scelta));
+  posaLente(sw);
+}
+
 /* 0e-0f · sotto il titolo: [vista | filtri] */
 function disegnaPillola() {
   const sez = S.sez, box = $('#viste'), coppie = vistePer(sez), ora = S.vista[sez];
@@ -794,7 +810,7 @@ function disegnaConti() {
   const tasto = (k, nome, icona, v) => `<button type="button" class="casella-tasto" data-filtro-conti="${k}" aria-pressed="${S.contiFiltro === k}" aria-label="${nome}: ${euro(v)}. Tocca per vedere solo ${nome.toLowerCase()}"><span class="ct-testa">${ic(icona, 17)}<span>${nome}</span>${ic('i-avanti', 14)}</span><b>${euro(v)}</b></button>`;
   let html = `<div class="conti-riassunto">
     <div class="conti-due">${tasto('entrata', 'Entrate', 'i-entra', N.entrate)}${tasto('spesa', 'Spese', 'i-esce', N.spese)}</div>
-    <div class="casella casella-pl"><div class="pl-testo"><small>P/L</small><b>${conSegno(N.pl)}</b><span class="confronto">${confronto}</span></div>${lineaPL(puntiPL(), sopra)}</div>
+    <div class="casella casella-pl"><div class="pl-testo"><small>P/L</small><b>${conSegno(N.pl)}</b><span class="confronto">${confronto}</span></div><span class="pl-riga" aria-hidden="true"></span><span class="pl-grafico">${lineaPL(puntiPL(), sopra)}</span></div>
   </div>`;
   const conFiltri = filtriAttiviSez('conti') > 0, pagF = PAGAMENTI.filter((p) => passaSez('conti', p, 'pag'));
   if (!scorso && (pagF.length || !conFiltri)) html += `<h2 class="conti-titolo">Da incassare<span>${euro(somma(pagF))}</span></h2>`;
@@ -1363,8 +1379,9 @@ function disegnaFiltri(f, soloCorpo) {
       const icona = x.k === 'tipi' && S.filtri.tipi.length === 1 ? iconaTipo(S.filtri.tipi[0]) : x.icona; // un tipo scelto: il suo simbolo (Luca)
       return `<button type="button" class="ff-riga" data-cat="${x.k}" aria-label="${esc(x.nome)}">${ic(icona)}<span class="ff-nome">${esc(x.nome)}</span>${ic('i-avanti', 18)}</button>`;
     }).join('');
-    corpo.innerHTML = `${filtriMessiHTML()}<div class="f-nome">Tutti i filtri</div><div class="riquadro ff-elenco">${righe}<button type="button" class="ff-riga ff-tocca" data-azione="tocca" aria-label="A chi tocca: ${nomeDi(TOCCA, S.filtri.tocca)}. Tocca per cambiare">${ic('i-passa')}<span class="ff-nome">A chi tocca</span><span class="pillola-mini">${testiPillola(TOCCA, S.filtri.tocca)}</span></button></div>`;
+    corpo.innerHTML = `${filtriMessiHTML()}<div class="f-nome">Tutti i filtri</div><div class="riquadro ff-elenco">${righe}<div class="ff-riga ff-tocca">${ic('i-passa')}<span class="ff-nome">A chi tocca</span>${switchHTML(TOCCA, S.filtri.tocca, 'A chi tocca')}</div></div>`;
   }
+  corpo.querySelectorAll('.sw-filtro').forEach(posaLente);
 }
 // il foglio cambia altezza con un'animazione (elenco ⇄ allargato)
 function altezzaMorbida(f, cambia) {
@@ -1400,6 +1417,15 @@ function apriFiltri() {
       if (dentroUnFiltro() !== prima) altezzaMorbida(f, () => disegnaFiltri(f, true)); else disegnaFiltri(f, true);
     });
     f.onclick = (e) => {
+      const riga = e.target.closest('.ff-tocca');
+      if (riga) { // A chi tocca, switch come Scheda | Roadmap (Luca 13/12): tocco su una parte = quella, sul nome = l'altra; poi in alto compare (o sparisce) il filtro attivo
+        const p = e.target.closest('[data-sw]'), v = p ? p.dataset.sw : altraDi(TOCCA, S.filtri.tocca)[0];
+        if (v === S.filtri.tocca) return;
+        S.filtri.tocca = v; scegliSwitch(riga.querySelector('.sw-filtro'), v);
+        navigator.vibrate?.(6); render();
+        dopo(300, () => { if (FF && !dentroUnFiltro()) altezzaMorbida(f, () => disegnaFiltri(f)); });
+        return;
+      }
       const b = e.target.closest('button'); if (!b) return;
       const azione = b.dataset.azione;
       if (azione === 'chiudi') { chiudiFoglio(); return; }
@@ -1411,14 +1437,6 @@ function apriFiltri() {
         else S.filtri[k] = [];
         navigator.vibrate?.(6); render();
         altezzaMorbida(f, () => disegnaFiltri(f));
-        return;
-      }
-      if (azione === 'tocca') { // pillola che gira: A Veniello ⇄ Al cliente; poi in alto compare (o sparisce) il filtro attivo
-        S.filtri.tocca = altraDi(TOCCA, S.filtri.tocca)[0];
-        giraPillola(b, S.filtri.tocca);
-        b.setAttribute('aria-label', `A chi tocca: ${nomeDi(TOCCA, S.filtri.tocca)}. Tocca per cambiare`);
-        navigator.vibrate?.(6); render();
-        dopo(280, () => { if (FF && !dentroUnFiltro()) disegnaFiltri(f); });
         return;
       }
       if (b.dataset.cat && (b.classList.contains('ff-riga') || b.classList.contains('ff-messo-apri'))) { FF.k = b.dataset.cat; FF.q = ''; altezzaMorbida(f, () => disegnaFiltri(f)); f.querySelector('.ff-corpo').scrollTop = 0; return; }
@@ -1438,8 +1456,8 @@ function apriFiltri() {
 /* ── 5b · filtri di Clienti, Novità e Conti (Luca 13/12: «fai i filtri come avevi proposto tu + la mia idea del filtro
    veloce») ────────────────────────────────────────────────────────────────────────────────────────────────────────
    Lo stesso foglio di Da fare, come Linear: l'elenco dei filtri, toccandone uno le sue scelte con la ricerca e quanti
-   risultati dà ognuna, «Filtri attivi» in alto con la ×, il numero sul cerchio. Le scelte a due sono una pillola che gira
-   con un tocco, il «filtro veloce» di Luca (come «A chi tocca»). Entrate e Spese restano le caselle in cima ai Conti. */
+   risultati dà ognuna, «Filtri attivi» in alto con la ×, il numero sul cerchio. Le scelte a due sono il «filtro veloce» di
+   Luca (come «A chi tocca»): dal 13/12 uno switch come Scheda | Roadmap, prima una pillola che girava. Entrate e Spese restano le caselle in cima ai Conti. */
 const COSA_NOVITA = ['Task', 'Note', 'Pagamenti', 'File', 'Consegne'];
 const ICONE_COSA = { Task: 'i-dafare', Note: 'i-matita', Pagamenti: 'i-conti', File: 'i-nuvola', Consegne: 'i-traguardo' };
 const clientiOrdinati = () => Object.keys(CLIENTI).map(Number).filter((c) => c !== 0).sort((x, y) => CLIENTI[x].localeCompare(CLIENTI[y], 'it'));
@@ -1533,7 +1551,8 @@ function disegnaFiltriSez(f, soloCorpo) {
   const corpo = f.querySelector('.ff-corpo'), P = C.pillola;
   if (k) corpo.innerHTML = sezioneScelteSez(k, q, true);
   else if (q) corpo.innerHTML = C.liste.map((L) => sezioneScelteSez(L.k, q, false)).join('') || `<p class="ff-vuoto">Nessun filtro con «${esc(FS.q.trim())}».</p>`;
-  else corpo.innerHTML = `${filtriMessiSez()}<div class="f-nome">Tutti i filtri</div><div class="riquadro ff-elenco">${C.liste.map((L) => `<button type="button" class="ff-riga" data-cat="${L.k}" aria-label="${esc(L.nome)}">${ic(L.icona)}<span class="ff-nome">${esc(L.nome)}</span>${ic('i-avanti', 18)}</button>`).join('')}<button type="button" class="ff-riga ff-tocca" data-azione="pillola" aria-label="${esc(P.nome)}: ${esc(nomeDi(P.coppie, F[P.k]))}. Tocca per cambiare">${ic(P.icona)}<span class="ff-nome">${esc(P.nome)}</span><span class="pillola-mini">${testiPillola(P.coppie, F[P.k])}</span></button></div>`;
+  else corpo.innerHTML = `${filtriMessiSez()}<div class="f-nome">Tutti i filtri</div><div class="riquadro ff-elenco">${C.liste.map((L) => `<button type="button" class="ff-riga" data-cat="${L.k}" aria-label="${esc(L.nome)}">${ic(L.icona)}<span class="ff-nome">${esc(L.nome)}</span>${ic('i-avanti', 18)}</button>`).join('')}<div class="ff-riga ff-tocca">${ic(P.icona)}<span class="ff-nome">${esc(P.nome)}</span>${switchHTML(P.coppie, F[P.k], P.nome)}</div></div>`;
+  corpo.querySelectorAll('.sw-filtro').forEach(posaLente);
 }
 function apriFiltriSez() {
   FS = { k: null, q: '' };
@@ -1551,8 +1570,17 @@ function apriFiltriSez() {
       if (dentroUnFiltro() !== prima) altezzaMorbida(f, () => disegnaFiltriSez(f, true)); else disegnaFiltriSez(f, true);
     });
     f.onclick = (e) => {
+      const C = FILTRI_SEZ[S.sez], F = S.filtriSez[S.sez], P = C.pillola, riga = e.target.closest('.ff-tocca');
+      if (riga) { // il filtro veloce (Luca), switch come Scheda | Roadmap (13/12): tocco su una parte = quella, sul nome = l'altra
+        const p = e.target.closest('[data-sw]'), v = p ? p.dataset.sw : altraDi(P.coppie, F[P.k])[0];
+        if (v === F[P.k]) return;
+        F[P.k] = v; scegliSwitch(riga.querySelector('.sw-filtro'), v);
+        navigator.vibrate?.(6); render();
+        dopo(300, () => { if (FS && !dentroUnFiltro()) altezzaMorbida(f, () => disegnaFiltriSez(f)); });
+        return;
+      }
       const b = e.target.closest('button'); if (!b) return;
-      const C = FILTRI_SEZ[S.sez], F = S.filtriSez[S.sez], P = C.pillola, azione = b.dataset.azione;
+      const azione = b.dataset.azione;
       if (azione === 'chiudi') { chiudiFoglio(); return; }
       if (azione === 'indietro') { tornaAiFiltri(); return; }
       if (b.dataset.togli) { // la × di un filtro attivo: via subito, l'elenco dietro si aggiorna
@@ -1560,14 +1588,6 @@ function apriFiltriSez() {
         F[k] = k === P.k ? P.coppie[0][0] : [];
         navigator.vibrate?.(6); render();
         altezzaMorbida(f, () => disegnaFiltriSez(f));
-        return;
-      }
-      if (azione === 'pillola') { // il filtro veloce: la pillola gira con un tocco (Luca)
-        F[P.k] = altraDi(P.coppie, F[P.k])[0];
-        giraPillola(b, F[P.k]);
-        b.setAttribute('aria-label', `${P.nome}: ${nomeDi(P.coppie, F[P.k])}. Tocca per cambiare`);
-        navigator.vibrate?.(6); render();
-        dopo(280, () => { if (FS && !dentroUnFiltro()) disegnaFiltriSez(f); });
         return;
       }
       if (b.dataset.cat && (b.classList.contains('ff-riga') || b.classList.contains('ff-messo-apri'))) { FS.k = b.dataset.cat; FS.q = ''; altezzaMorbida(f, () => disegnaFiltriSez(f)); f.querySelector('.ff-corpo').scrollTop = 0; return; }

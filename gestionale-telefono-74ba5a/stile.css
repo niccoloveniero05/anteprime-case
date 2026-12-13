@@ -274,7 +274,12 @@ body.compatte .titolo { flex: 0 1 auto; }
 .pl-testo { flex: none; }
 .casella-pl b { font-size: 28px; }
 /* l'andamento del P/L (Luca 13/12): una linea sottile, verde sopra la media, rossa sotto; niente numeri */
-.linea-pl { flex: 1; min-width: 0; height: 44px; overflow: visible; }
+/* Luca 13/12 su Figma (colonna 11): una riga sottile tra il testo e la linea, alla stessa distanza dai due; la linea è
+   alta quanto il testo e prende tutto lo spazio che resta, così è più lunga senza far crescere la casella. Il riquadro
+   del grafico si allunga da solo (stretch) e la linea lo riempie, con 5 px sopra e sotto come su Figma */
+.pl-riga { flex: none; width: 1px; align-self: stretch; background: var(--linea-forte); }
+.pl-grafico { position: relative; flex: 1; min-width: 0; align-self: stretch; }
+.linea-pl { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .linea-pl polyline { fill: none; stroke: var(--verde); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .linea-pl.sotto polyline { stroke: var(--rosso); }
 .confronto { display: block; margin-top: 3px; font-size: 13px; color: var(--g3); }
@@ -415,6 +420,17 @@ button.fc-riga:active { background: var(--scelto); }
 .sw-vista button { position: relative; width: 92px; height: 32px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--g3); transition: color .2s, transform .15s; }
 .sw-vista button[aria-selected="true"] { color: var(--inchiostro); font-weight: 600; }
 .sw-vista button:active { transform: scale(.96); }
+/* i filtri veloci (A chi tocca, Pagamenti, Da vedere, Banca) sono questo switch (Luca 13/12: «qui lo switch fallo così»).
+   Le parti seguono le scritte, quindi la lente cambia anche larghezza (--x e --w da posaLente); ogni parte è già larga
+   quanto la sua scritta in grassetto (la copia nascosta in ::after), così scegliendola non si allarga e niente salta */
+.ff-tocca { cursor: pointer; }
+.ff-tocca:active { background: none; }
+.sw-filtro { display: flex; flex: none; margin-left: auto; }
+.sw-filtro::before { left: 0; width: var(--w, 0); transform: translateX(var(--x, 0)); transition: none; }
+.sw-filtro[data-pronta]::before { transition: transform .28s var(--curva), width .28s var(--curva); }
+.sw-filtro button { width: auto; height: 30px; padding: 0 12px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
+.sw-filtro button::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.sw-filtro button[aria-checked="true"] { color: var(--inchiostro); font-weight: 600; }
 .fc-corpo.entra { animation: fc-entra .24s var(--curva); }
 @keyframes fc-entra { from { opacity: 0; transform: translateY(6px); } }
 .fc-corpo > .f-nome:first-child { margin-top: 4px; }
@@ -668,7 +684,9 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .testo-crema:disabled { color: var(--g4); }
 .f-piede .pieno { flex: 1; max-width: 220px; }
 /* altezza fissa come Linear: aggiungendo o togliendo filtri il foglio non salta e l'elenco dietro resta in vista */
-.foglio.f-filtri { display: flex; flex-direction: column; overflow: hidden; height: max(50dvh, 360px); transition: transform .28s var(--curva), height .3s var(--curva); }
+/* l'elenco è alto almeno mezzo schermo, ma cresce se con i «Filtri attivi» non ci sta più (13/12: con un filtro veloce
+   acceso l'ultima riga, quella dello switch appena toccato, finiva tagliata sotto); altezzaMorbida lo fa crescere piano */
+.foglio.f-filtri { display: flex; flex-direction: column; overflow: hidden; min-height: max(50dvh, 360px); transition: transform .28s var(--curva), height .3s var(--curva); }
 .foglio.f-filtri.alto { height: 92dvh; }
 .foglio.f-filtri.trascina { transition: none; }
 .ff-testa { flex: none; display: flex; align-items: center; gap: 10px; padding: 2px 0 4px; }
@@ -813,7 +831,7 @@ button.nv-voce:active { background: var(--scelto); }
 .menu button .icona { width: 20px; height: 20px; color: var(--g2); }
 .menu button .fine { margin-left: auto; color: var(--g1); }
 .menu hr { height: 1px; margin: 4px 6px; border: 0; background: var(--linea-forte); }
-.menu .pillola-mini, .ff-tocca .pillola-mini { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px; display: flex; align-items: center; overflow: hidden; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); font-size: 14px; font-weight: 600; color: var(--g1); }
+.menu .pillola-mini { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px; display: flex; align-items: center; overflow: hidden; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); font-size: 14px; font-weight: 600; color: var(--g1); }
 .interruttore { position: relative; flex: none; margin-left: auto; width: 40px; height: 24px; border-radius: 12px; background: var(--g4); transition: background .2s; }
 .interruttore::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--g1); transition: transform .2s var(--curva); }
 .interruttore.si { background: var(--verde); }

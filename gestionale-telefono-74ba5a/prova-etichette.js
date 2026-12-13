@@ -29,7 +29,7 @@
     ['#btn-cerca', '0c', 'Cerca (lente): task e clienti'],
     ['#btn-altro', '0d', 'Altro (tre puntini): raggruppa, righe compatte, completate, statistiche, account'],
     ['#btn-vista', '0e', 'La vista: un tocco la cambia (Da fare: Solo mie ⇄ Tutte; Conti: questo mese ⇄ mese scorso, o quest’anno ⇄ anno scorso col periodo «Anno», Luca 13/12)'],
-    ['#btn-filtri', '0f', 'Filtri: il numero accanto all’icona = quanti filtri sono attivi. In ogni sezione i suoi (Luca 13/12): Clienti (Responsabili, Tipo, Stato, pillola Pagamenti), Novità (Da chi, Clienti, Cosa, pillola Da vedere), Conti (Clienti, Categoria, Come, pillola Banca)'],
+    ['#btn-filtri', '0f', 'Filtri: il numero accanto all’icona = quanti filtri sono attivi. In ogni sezione i suoi (Luca 13/12): Clienti (Responsabili, Tipo, Stato, switch Pagamenti), Novità (Da chi, Clienti, Cosa, switch Da vedere), Conti (Clienti, Categoria, Come, switch Banca)'],
 
     ['#lista', '1', 'L’elenco delle task, in gruppi'],
     ['#lista .gruppo-testa', '1a', 'Il titolo di un gruppo (Scadute, Oggi, Prossimi 7 giorni…): tocco = chiude e riapre'],
@@ -73,7 +73,7 @@
     ['#foglio.f-filtri .ff-riga[data-cat="persone"]', '5b', 'Responsabili / Collaboratori (Luca 13/12): chi è responsabile della task (scegliendo qualcuno la vista passa a «Tutte»)'],
     ['#foglio.f-filtri .ff-riga[data-cat="clienti"]', '5c', 'Clienti'],
     ['#foglio.f-filtri .ff-riga[data-cat="tipi"]', '5d', 'Tipo di lavoro (con un tipo scelto, al posto dell’etichetta c’è il suo simbolo)'],
-    ['#foglio.f-filtri .ff-tocca', '5e', 'A chi tocca: «A Veniello» (di partenza) ⇄ «Al cliente», pillola che gira'],
+    ['#foglio.f-filtri .ff-tocca', '5e', 'A chi tocca: «A Veniello» (di partenza) | «Al cliente», switch come Scheda | Roadmap: la lente scorre sotto la scelta (Luca 13/12)'],
     ['#foglio.f-filtri .ff-opz', '5f', 'Una scelta: tocco = la mette o la toglie; il numero = quante task aperte trova'],
     ['#foglio.f-filtri .ff-messi', '5g', 'Filtri attivi (come Linear): tocco = lo cambi, × = lo togli; niente da confermare'],
     ['#foglio.f-filtri .ff-chiudi', '5h', 'Chiudi i filtri'],
