@@ -432,6 +432,26 @@ button.fc-riga:active { background: var(--scelto); }
 .sw-filtro button { width: auto; height: 30px; padding: 0 12px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
 .sw-filtro button::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
 .sw-filtro button[aria-checked="true"] { color: var(--inchiostro); font-weight: 600; }
+/* largo, a due metà uguali, come Scheda | Roadmap (il foglio «Scarica i Conti», Figma colonna 12) */
+.sw-filtro.sw-largo { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0 0 8px; }
+.sw-largo button { height: 32px; }
+
+/* ── 5c · Scarica i Conti in PDF (Luca 13/12, Figma colonna 12): titolo, spiegazione, Periodo e Riepilogo, il tasto ── */
+.f-scarica .sp-titolo { margin: 4px 2px 4px; font-size: 23px; font-weight: 700; line-height: 1.25; color: var(--inchiostro); }
+.f-scarica .sp-titolo.piccolo { margin: 0; font-size: 17px; font-weight: 600; color: var(--g1); }
+.f-scarica .sp-spiega { margin: 0 2px 20px; font-size: 14px; line-height: 1.4; color: var(--g3); }
+.f-scarica .sp-nota { margin: 2px 2px 0; font-size: 13px; }
+.f-scarica .ff-elenco + .f-nome { margin-top: 18px; }
+.sp-righe { margin-bottom: 20px; }
+.sp-riga .ff-nome { color: var(--g3); }
+.sp-riga .sp-val { color: var(--g1); font-weight: 500; }
+.sp-testa { display: flex; align-items: center; gap: 6px; margin: 2px 0 10px; }
+.sp-scarica {
+  display: block; width: 100%; height: 50px; margin-top: 24px; border-radius: 25px;
+  background: var(--lente-leggera), var(--vetro); border: 1px solid var(--linea-chiara); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  color: var(--accento); font-size: 16px; font-weight: 600; transition: transform .15s;
+}
+.sp-scarica:active { transform: scale(.98); }
 .fc-corpo.entra { animation: fc-entra .24s var(--curva); }
 @keyframes fc-entra { from { opacity: 0; transform: translateY(6px); } }
 .fc-corpo > .f-nome:first-child { margin-top: 4px; }

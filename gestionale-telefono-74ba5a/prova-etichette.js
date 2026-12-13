@@ -111,6 +111,8 @@
     ['#lista .riga-conto[data-mov]', '12b', 'I movimenti come la banca (legenda dei Conti, Luca 13/12): niente verde, il + solo sulle entrate; sotto l’importo il giorno con ✓✓ (contabilizzato) o ✓ (da contabilizzare), niente per i contanti; un simbolo per categoria di spesa; la scheda ha lavoro, fattura o ricevuta, nome in banca, ora e note'],
     ['#lista .riga-conto.prog', '12d', 'Programmate (come Trade Republic): abbonamenti e spese fisse dei prossimi 30 giorni, grigie con + e −; i lavori restano in Da incassare'],
     ['#foglio.f-pagamento .ft-completa', '12c', 'Incassato: il pagamento passa nei movimenti, con Annulla; il tasto modifica ha Nota e Riprogramma'],
+    ['#menu-altro [data-azione="scarica-pdf"]', '12e', 'Scarica PDF (Luca 13/12, Figma colonna 12): apre il foglio per scaricare i Conti'],
+    ['#foglio.f-scarica', '12f', 'Scarica i Conti: periodo «Annuale» (un anno) o «Mensile» (da un mese a un altro), riepilogo «Generale» (il totale di ogni mese) o «Dettagliato» (ogni movimento); il PDF è A4, bianco, senza icone (numeri di prova)'],
     ['#foglio.f-cliente .fc-note', '9h', 'Le note del cliente (tocco = modifica)'],
     ['#foglio.f-cliente .sw-vista', '9i', 'Switch Scheda | Roadmap: la scelta è una lastra di vetro che scorre sopra (Luca 13/12, prima crema)'],
     ['#foglio.f-cliente .rm-elenco', '9j', 'Roadmap: prima quello che arriva (rosso = in ritardo, rombo = traguardo, orologio = appuntamento), poi la riga di oggi e quello che è fatto; tocco su una task = la apre, Indietro o Completata tornano alla Roadmap'],

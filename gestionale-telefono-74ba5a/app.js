@@ -218,7 +218,7 @@ function giraPillola(box, scelta) {
    girava): le due scelte affiancate nel riquadro di vetro, la lente scorre sotto quella scelta. Le parti seguono la
    lunghezza delle scritte («Da contabilizzare» è lunga), quindi la lente cambia anche larghezza: --x e --w li mette
    posaLente. Nel menu dei tre puntini resta la pillola che gira: lì lo switch non ci sta */
-const switchHTML = (coppie, scelta, nome) => `<span class="sw-vista sw-filtro" role="radiogroup" aria-label="${esc(nome)}">${coppie.map(([k, n]) => `<button type="button" role="radio" data-sw="${k}" data-t="${esc(n)}" aria-checked="${k === scelta}">${esc(n)}</button>`).join('')}</span>`;
+const switchHTML = (coppie, scelta, nome, k = '', classe = '') => `<span class="sw-vista sw-filtro${classe}" role="radiogroup" aria-label="${esc(nome)}"${k ? ` data-k="${k}"` : ''}>${coppie.map(([k, n]) => `<button type="button" role="radio" data-sw="${k}" data-t="${esc(n)}" aria-checked="${k === scelta}">${esc(n)}</button>`).join('')}</span>`;
 function posaLente(sw) {
   const b = sw.querySelector('[aria-checked="true"]'); if (!b) return;
   sw.style.setProperty('--x', `${b.offsetLeft}px`); sw.style.setProperty('--w', `${b.offsetWidth}px`);
@@ -1839,13 +1839,207 @@ function apriNuova(da = {}) {
   });
 }
 
+/* ── 5c · Scarica i Conti in PDF (Luca 13/12; disegno su Figma colonna 12, approvato con «Annuale» e «Mensile») ─────────
+   Nel menu dei tre puntini dei Conti, per vedere più mesi di fila. Si sceglie il periodo («Annuale»: un anno; «Mensile»:
+   da un mese a un altro, anche a cavallo di due anni) e il riepilogo («Generale»: il totale di ogni mese; «Dettagliato»:
+   ogni entrata e spesa, mese per mese) e si scarica un PDF A4 schematico, bianco, senza icone (pdf.js).
+   Numeri di prova: i movimenti uno per uno ci sono solo per questo mese e per quello scorso; per gli altri l'anteprima se
+   li inventa dai totali del mese (sempre uguali), e il piede del PDF lo dice. */
+const PERIODI_PDF = [['annuale', 'Annuale'], ['mensile', 'Mensile']];
+const RIEPILOGHI_PDF = [['generale', 'Generale'], ['dettagliato', 'Dettagliato']];
+const ANNO_ORA = OGGI.getFullYear(), MESE_ORA = OGGI.getMonth();
+let SP = null; // le scelte del foglio: restano per la volta dopo
+const nomeMesePDF = ([y, m]) => `${MESI_LUNGHI[m]} ${y}`;
+const distanzaMesi = (a, b) => (a[0] - b[0]) * 12 + (a[1] - b[1]);
+const ggmmPDF = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+const mesiDellAnno = (y) => { const l = []; for (let m = y === ANNO_ORA ? MESE_ORA : 11; m >= 0; m--) l.push([y, m]); return l; }; // dal più nuovo
+function totaliMese(y, m) { // [entrate, spese]
+  if (y === ANNO_ORA && m === MESE_ORA) return [somma(MOVIMENTI.filter((x) => x.tipo === 'entrata')), somma(MOVIMENTI.filter((x) => x.tipo === 'spesa'))];
+  return (y === ANNO_ORA ? MESI_FATTI : MESI_ANNO_SCORSO)[m] || [0, 0];
+}
+const rigaPDF = (x) => ({ data: giorno(x.g), cosa: x.cosa, importo: x.tipo === 'entrata' ? x.importo : -x.importo,
+  dettaglio: (x.tipo === 'entrata' ? [CLIENTI[x.cliente], x.come] : [x.come, x.metodo]).filter(Boolean).join(' · ') });
+function movimentiMese(y, m) { // in ordine di data
+  const dal = (l) => l.map(rigaPDF).filter((r) => r.data.getFullYear() === y && r.data.getMonth() === m).sort((a, b) => a.data - b.data);
+  if (y === ANNO_ORA && m === MESE_ORA) return dal(MOVIMENTI);
+  if (distanzaMesi([y, m], [ANNO_ORA, MESE_ORA]) === -1) return dal(MOVIMENTI_SCORSO);
+  return inventaMovimenti(y, m);
+}
+// i movimenti di prova di un mese senza dettaglio: l'abbonamento, due o tre lavori, l'hosting, gli strumenti e una o due
+// spese, che fanno esattamente i totali del mese; sempre uguali, perché il caso parte dal mese
+function inventaMovimenti(y, m) {
+  const [e, s] = totaliMese(y, m);
+  let seme = (y * 100 + m + 1) >>> 0;
+  const caso = () => { seme = (seme + 0x6d2b79f5) >>> 0; let t = seme; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pesca = (l) => l[Math.floor(caso() * l.length)];
+  const ultimo = Math.min(28, new Date(y, m + 1, 0).getDate()), quando = (g) => new Date(y, m, g || 1 + Math.floor(caso() * ultimo));
+  const dividi = (totale, pezzi, passo, minimo) => {
+    const l = []; let resto = totale;
+    for (let i = pezzi; i > 1; i--) { let x = Math.round(((resto / i) * (0.6 + caso() * 0.8)) / passo) * passo; x = Math.max(minimo, Math.min(x, resto - minimo * (i - 1))); l.push(x); resto -= x; }
+    l.push(resto); return l;
+  };
+  const out = [];
+  let restoE = e;
+  if (e >= 800) { out.push({ data: quando(12), cosa: `Abbonamento di ${MESI_LUNGHI[m].toLowerCase()}`, dettaglio: 'Fiori di Lu · Bonifico', importo: 150 }); restoE -= 150; }
+  const lavori = ['Sito vetrina · rata', 'Video promozionale', 'Scheda Google e menu', 'Foto per i social', 'Carosello del mese', 'Logo e biglietti da visita', 'Sito con prenotazioni · rata'].sort(() => caso() - 0.5); // mescolati: nello stesso mese lavori diversi
+  const clienti = [1, 2, 3, 4, 6, 7, 8, 9, 10];
+  if (restoE > 0) dividi(restoE, restoE > 2500 ? 3 : 2, 50, 200).forEach((x, i) => out.push({ data: quando(), cosa: lavori[i], dettaglio: `${CLIENTI[pesca(clienti)]} · ${caso() < 0.15 ? 'Contanti' : 'Bonifico'}`, importo: x }));
+  let restoS = s;
+  if (s >= 60) { out.push({ data: quando(8), cosa: 'Hosting dei siti', dettaglio: 'Strumenti e abbonamenti · Carta', importo: -60 }); restoS -= 60; }
+  if (restoS >= 400) { out.push({ data: quando(11), cosa: 'Strumenti IA', dettaglio: 'Strumenti e abbonamenti · Carta', importo: -220 }); restoS -= 220; }
+  const spese = [['Pubblicità Instagram', 'Pubblicità · Carta'], ['Benzina per le riprese', 'Trasferte · Carta'], ['Treppiede nuovo', 'Attrezzatura · Carta'], ['Fotografo per le riprese', 'Collaboratori · Bonifico'], ['Luci per le foto', 'Attrezzatura · Carta']];
+  if (restoS > 0) dividi(restoS, restoS > 200 ? 2 : 1, 10, 30).forEach((x) => { const [cosa, dettaglio] = pesca(spese); out.push({ data: quando(), cosa, dettaglio, importo: -x }); });
+  return out.sort((a, b) => a.data - b.data);
+}
+// il PDF: la testata (chi, periodo, che riepilogo, quando), poi Generale (una riga per mese, totale e media) o Dettagliato
+// (totale del periodo, poi per ogni mese il suo totale e ogni movimento in ordine di data); in fondo a ogni pagina il piede
+function pdfDeiConti(o) {
+  const mesi = [];
+  if (o.periodo === 'annuale') for (let m = 0; m <= (o.anno === ANNO_ORA ? MESE_ORA : 11); m++) mesi.push([o.anno, m]);
+  else for (let x = [...o.da]; distanzaMesi(x, o.a) <= 0; x = x[1] === 11 ? [x[0] + 1, 0] : [x[0], x[1] + 1]) mesi.push(x);
+  const unAnno = mesi.every(([y]) => y === mesi[0][0]), primo = mesi[0], ultimo = mesi[mesi.length - 1];
+  const periodo = mesi.length === 1 ? nomeMesePDF(primo) : unAnno ? `${MESI_LUNGHI[primo[1]]} – ${MESI_LUNGHI[ultimo[1]]} ${primo[0]}` : `${nomeMesePDF(primo)} – ${nomeMesePDF(ultimo)}`;
+  const inCorso = ([y, m]) => y === ANNO_ORA && m === MESE_ORA, finoA = `fino al ${ggmmPDF(OGGI)}`;
+  const dett = o.riepilogo === 'dettagliato';
+  const dati = mesi.map((x) => {
+    if (!dett) { const [e, s] = totaliMese(...x); return { x, e, s }; }
+    const righe = movimentiMese(...x);
+    return { x, righe, e: righe.filter((r) => r.importo > 0).reduce((t, r) => t + r.importo, 0), s: -righe.filter((r) => r.importo < 0).reduce((t, r) => t + r.importo, 0) };
+  });
+  const E = dati.reduce((t, d) => t + d.e, 0), U = dati.reduce((t, d) => t + d.s, 0);
+  const M = 48, DX = PDF_A4[0] - 48, FONDO = 782, pagine = [];
+  let p, y;
+  const pagina = (prima) => {
+    p = new PaginaPDF(); pagine.push(p);
+    if (!prima) { p.testo(`Conti · ${periodo} · segue`, M, 56, 10, { grassetto: true, grigio: 0.27 }); y = 86; return; }
+    p.testo('Veniello Studio', M, 56, 9, { grigio: 0.47 });
+    p.testo(`Conti · ${periodo}`, M, 80, 18, { grassetto: true });
+    p.testo(`Riepilogo ${dett ? 'dettagliato' : 'generale'} · creato il ${ggmmPDF(OGGI)}/${ANNO_ORA}${mesi.some(inCorso) ? ` · ${MESI_LUNGHI[MESE_ORA].toLowerCase()} ${finoA}` : ''}`, M, 98, 9, { grigio: 0.47 });
+    y = 134;
+  };
+  pagina(true);
+  if (!dett) { // Generale: una riga per mese, poi il totale e la media al mese
+    const X = [380, 465, DX];
+    const testa = () => { p.testo('Mese', M, y, 9, { grassetto: true, grigio: 0.27 }); ['Entrate', 'Spese', 'P/L'].forEach((t, i) => p.testo(t, X[i], y, 9, { grassetto: true, grigio: 0.27, destra: true })); p.riga(M, DX, y + 7, { spessore: 0.75 }); y += 24; };
+    const riga = (nome, e, s, pl, opz = {}) => { p.testo(nome, M, y, 10, opz); [euro(e), euro(s), conSegno(pl)].forEach((t, i) => p.testo(t, X[i], y, 10, { ...opz, destra: true })); };
+    testa();
+    dati.forEach((d, i) => {
+      if (y > FONDO - 50) { pagina(false); testa(); }
+      riga(`${unAnno ? MESI_LUNGHI[d.x[1]] : nomeMesePDF(d.x)}${inCorso(d.x) ? ` (${finoA})` : ''}`, d.e, d.s, d.e - d.s);
+      if (i < dati.length - 1) p.riga(M, DX, y + 8, { grigio: 0.88 });
+      y += 23;
+    });
+    p.riga(M, DX, y - 14, { spessore: 0.75 });
+    y += 4;
+    riga('Totale', E, U, E - U, { grassetto: true });
+    y += 20;
+    const n = dati.length;
+    riga('Media al mese', Math.round(E / n), Math.round(U / n), Math.round((E - U) / n), { grigio: 0.27 });
+  } else { // Dettagliato: il totale del periodo, poi per ogni mese il suo totale e ogni entrata e spesa
+    p.testo('Totale del periodo', M, y, 9, { grassetto: true, grigio: 0.27 });
+    p.testo(`Entrate ${euro(E)}   ·   Spese ${euro(U)}   ·   P/L ${conSegno(E - U)}`, DX, y, 9.5, { destra: true });
+    p.riga(M, DX, y + 7, { spessore: 0.75 });
+    y += 36;
+    for (const d of dati) {
+      if (y + 41 > FONDO) pagina(false);
+      p.testo(`${nomeMesePDF(d.x)}${inCorso(d.x) ? ` · ${finoA}` : ''}`, M, y, 12, { grassetto: true });
+      p.testo(`Entrate ${euro(d.e)}  ·  Spese ${euro(d.s)}  ·  P/L ${conSegno(d.e - d.s)}`, DX, y, 9, { grigio: 0.27, destra: true });
+      p.riga(M, DX, y + 7, { grigio: 0.6 });
+      y += 24;
+      if (!d.righe.length) { p.testo('Nessun movimento.', 86, y, 9.5, { grigio: 0.47 }); y += 17; }
+      for (const r of d.righe) {
+        if (y > FONDO) { pagina(false); p.testo(`${nomeMesePDF(d.x)} · segue`, M, y, 10, { grassetto: true, grigio: 0.27 }); y += 22; }
+        p.testo(ggmmPDF(r.data), M, y, 9, { grigio: 0.47 });
+        p.testo(accorciaPDF(r.cosa, 9.5, false, 200), 86, y, 9.5);
+        p.testo(accorciaPDF(r.dettaglio, 9, false, 165), 296, y, 9, { grigio: 0.47 });
+        p.testo(conSegno(r.importo), DX, y, 9.5, { destra: true });
+        y += 17;
+      }
+      y += 18;
+    }
+  }
+  pagine.forEach((pg, i) => pg.testo(`Veniello Studio · Conti · ${periodo} · pagina ${i + 1} di ${pagine.length} · anteprima con numeri di prova`, M, 812, 8, { grigio: 0.6 }));
+  return { nome: `Conti Veniello ${periodo} (${dett ? 'dettagliato' : 'generale'}).pdf`.replace(/ – /g, ' - '), byte: creaPDF(pagine, `Conti Veniello · ${periodo}`) };
+}
+function scaricaFile(nome, byte, tipo) {
+  const url = URL.createObjectURL(new Blob([byte], { type: tipo }));
+  const a = document.createElement('a');
+  a.href = url; a.download = nome; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// il foglio: come su Figma (colonna 12). Le scelte di «Anno», «Da» e «A» si aprono dentro lo stesso foglio, come i filtri
+const opzionePDF = (attr, nome, si) => `<button type="button" class="ff-opz${si ? ' si' : ''}" ${attr} aria-pressed="${si}"><span class="ff-nome">${nome}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`;
+function disegnaScarica(f) {
+  const c = f.querySelector('.sp-corpo');
+  if (SP.scegli) {
+    const titolo = { anno: 'Anno', da: 'Da', a: 'A' }[SP.scegli];
+    const elenco = SP.scegli === 'anno'
+      ? `<div class="riquadro ff-elenco">${[ANNO_ORA, ANNO_ORA - 1].map((y) => opzionePDF(`data-anno="${y}"`, String(y), SP.anno === y)).join('')}</div>`
+      : [ANNO_ORA, ANNO_ORA - 1].map((y) => `<div class="f-nome">${y}</div><div class="riquadro ff-elenco">${mesiDellAnno(y).map((x) => opzionePDF(`data-mese="${x.join('-')}"`, MESI_LUNGHI[x[1]], distanzaMesi(x, SP[SP.scegli]) === 0)).join('')}</div>`).join('');
+    c.innerHTML = `<div class="sp-testa"><button type="button" class="ff-indietro" data-azione="indietro" aria-label="Torna al foglio" title="Indietro">${ic('i-indietro', 20)}</button><h2 class="sp-titolo piccolo">${titolo}</h2></div>${elenco}`;
+    return;
+  }
+  const riga = (k, nome, val) => `<button type="button" class="ff-riga sp-riga" data-scegli="${k}" aria-label="${nome}: ${val}. Tocca per cambiare"><span class="ff-nome">${nome}</span><span class="sp-val">${val}</span>${ic('i-avanti', 18)}</button>`;
+  c.innerHTML = `
+    <h2 class="sp-titolo">Scarica i Conti</h2>
+    <p class="sp-spiega">Un PDF semplice, senza icone, per vedere più mesi di fila.</p>
+    <div class="f-nome">Periodo</div>
+    ${switchHTML(PERIODI_PDF, SP.periodo, 'Periodo', 'periodo', ' sw-largo')}
+    <div class="riquadro sp-righe">${SP.periodo === 'annuale' ? riga('anno', 'Anno', SP.anno) : riga('da', 'Da', nomeMesePDF(SP.da)) + riga('a', 'A', nomeMesePDF(SP.a))}</div>
+    <div class="f-nome">Riepilogo</div>
+    ${switchHTML(RIEPILOGHI_PDF, SP.riepilogo, 'Riepilogo', 'riepilogo', ' sw-largo')}
+    <p class="sp-spiega sp-nota">${SP.riepilogo === 'generale' ? 'Solo il totale di ogni mese: entrate, spese e P/L.' : 'Ogni entrata e spesa, mese per mese, con il totale di ogni mese.'}</p>
+    <button type="button" class="sp-scarica" data-azione="scarica">Scarica il PDF</button>`;
+  c.querySelectorAll('.sw-filtro').forEach(posaLente);
+}
+function apriScaricaPDF() {
+  SP = SP || { periodo: 'annuale', anno: ANNO_ORA, da: MESE_ORA ? [ANNO_ORA, MESE_ORA - 1] : [ANNO_ORA - 1, 11], a: [ANNO_ORA, MESE_ORA], riepilogo: 'generale' };
+  SP.scegli = null;
+  apriFoglio('scarica', '<div class="sp-corpo"></div>', (f) => {
+    disegnaScarica(f);
+    f.onclick = (e) => {
+      const parte = e.target.closest('[data-sw]');
+      if (parte) { // i due switch (come Scheda | Roadmap): la lente scorre, poi il foglio si aggiorna
+        const box = parte.closest('.sw-filtro'), k = box.dataset.k, v = parte.dataset.sw;
+        if (SP[k] === v) return;
+        SP[k] = v; scegliSwitch(box, v); navigator.vibrate?.(6);
+        dopo(300, () => { if (SP && !SP.scegli && f.classList.contains('f-scarica')) altezzaMorbida(f, () => disegnaScarica(f)); });
+        return;
+      }
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.scegli) { SP.scegli = b.dataset.scegli; altezzaMorbida(f, () => disegnaScarica(f)); f.scrollTop = 0; return; }
+      if (b.dataset.azione === 'indietro') { SP.scegli = null; altezzaMorbida(f, () => disegnaScarica(f)); return; }
+      if (b.dataset.anno || b.dataset.mese) { // la scelta vale subito e si torna al foglio, come nei filtri
+        if (b.dataset.anno) SP.anno = Number(b.dataset.anno);
+        else {
+          SP[SP.scegli] = b.dataset.mese.split('-').map(Number);
+          if (distanzaMesi(SP.da, SP.a) > 0) [SP.da, SP.a] = [SP.a, SP.da]; // «Da» dopo «A»: si scambiano
+        }
+        f.querySelectorAll('.ff-opz.si').forEach((x) => x.classList.remove('si'));
+        b.classList.add('si'); navigator.vibrate?.(6);
+        dopo(150, () => { if (!SP || !f.classList.contains('f-scarica')) return; SP.scegli = null; altezzaMorbida(f, () => disegnaScarica(f)); });
+        return;
+      }
+      if (b.dataset.azione === 'scarica') {
+        const { nome, byte } = pdfDeiConti(SP);
+        scaricaFile(nome, byte, 'application/pdf');
+        navigator.vibrate?.(8);
+        chiudiFoglio();
+        avviso('PDF scaricato');
+      }
+    };
+  });
+  alChiudere = () => { if (SP) SP.scegli = null; };
+}
+
 /* ── 4 · menu dei tre puntini ───────────────────────────────────────────────── */
 function apriMenu() {
   const m = $('#menu-altro'), v = $('#velo');
   const voce = (attr, icona, nome, fine) => `<button type="button" role="menuitem" ${attr}>${ic(icona, 20)}<span>${nome}</span>${fine || ''}</button>`;
   const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
   m.innerHTML = `
-    ${S.sez === 'conti' ? `<button type="button" role="menuitem" class="m-periodo" data-azione="periodo" aria-label="Periodo: ${nomeDi(PERIODI, S.contiPeriodo)}: tocca per ${altraDi(PERIODI, S.contiPeriodo)[1]}">${ic('i-calendario', 20)}<span>Periodo</span><span class="pillola-mini">${testiPillola(PERIODI, S.contiPeriodo)}</span></button><hr class="m-sempre">` : ''}
+    ${S.sez === 'conti' ? `<button type="button" role="menuitem" class="m-periodo" data-azione="periodo" aria-label="Periodo: ${nomeDi(PERIODI, S.contiPeriodo)}: tocca per ${altraDi(PERIODI, S.contiPeriodo)[1]}">${ic('i-calendario', 20)}<span>Periodo</span><span class="pillola-mini">${testiPillola(PERIODI, S.contiPeriodo)}</span></button>${voce('data-azione="scarica-pdf"', 'i-scarica', 'Scarica PDF')}<hr class="m-sempre">` : ''}
     ${S.sez === 'novita' ? `${voce(`data-azione="tutte-viste"${daVedere() ? '' : ' disabled'}`, 'i-spunta-doppia', 'Segna tutte come viste')}<hr class="m-sempre">` : ''}
     <button type="button" role="menuitem" class="m-gruppo" data-azione="gruppo" aria-label="Raggruppa per ${nomeDi(GRUPPI, S.gruppo)}: tocca per ${altraDi(GRUPPI, S.gruppo)[1]}">${ic('i-raggruppa', 20)}<span>Raggruppa per</span><span class="pillola-mini">${testiPillola(GRUPPI, S.gruppo)}</span></button>
     <hr>
@@ -1895,6 +2089,7 @@ $('#menu-altro').addEventListener('click', (e) => {
     avviso('Tutte viste', () => { prima.forEach((n) => { n.nuova = true; }); render(); });
     return;
   }
+  else if (b.dataset.azione === 'scarica-pdf') { chiudiMenu(); dopo(140, apriScaricaPDF); return; } // prima si chiude il menu (anche nella cronologia), poi si apre il foglio
   else if (b.dataset.azione === 'statistiche') { chiudiMenu(); prossimamente('Statistiche'); return; }
   else if (b.dataset.azione === 'account') { chiudiMenu(); prossimamente('Account'); return; }
   salva(); chiudiMenu(); renderMorbido();
