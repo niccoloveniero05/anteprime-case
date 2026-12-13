@@ -478,6 +478,7 @@ button.fc-riga:active { background: var(--scelto); }
 .ft-cartella:active { background: var(--scelto); }
 .ft-cartella > b { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .ft-cartella > b > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-cartella > b > .ft-freccia { flex: none; margin-left: -2px; } /* Luca 13/12: «03 Gestionale ↗» */
 /* Statistiche (13/12 sera): da guardare; barre grigie, il mese scelto in crema, i colori degli stati */
 .st-testa { margin: 6px 0 2px; }
 .st-testa .ft-titolo { margin: 0; }
@@ -982,7 +983,7 @@ button.nv-voce:active { background: var(--scelto); }
 .menu .pillola-mini { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px; display: flex; align-items: center; overflow: hidden; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); font-size: 14px; font-weight: 600; color: var(--g1); }
 .interruttore { position: relative; flex: none; margin-left: auto; width: 40px; height: 24px; border-radius: 12px; background: var(--g4); transition: background .2s; }
 .interruttore::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--g1); transition: transform .2s var(--curva); }
-.interruttore.si { background: var(--verde); }
+.interruttore.si { background: var(--accento); } /* Luca 13/12 su Figma: acceso in crema (prima verde) */
 .interruttore.si::after { transform: translateX(16px); background: #fff; }
 .lettera { flex: none; width: 22px; height: 22px; margin: 0 -1px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--carta2); border: 1px solid var(--linea-forte); color: var(--g2); }
 

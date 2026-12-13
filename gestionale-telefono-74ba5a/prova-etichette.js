@@ -129,7 +129,7 @@
     ['#foglio.f-studio', '14', 'Veniello Studio (13/12 sera): la scheda del cliente interno, dal nome in una task o da Cerca; switch Scheda | Roadmap'],
     ['#foglio.f-studio .st-progetti', '14a', 'Progetti: gli obiettivi dello studio (la task principale, i passi come subtask) con l’anello che si riempie, quante subtask fatte, la scadenza e chi lo segue; tocco = l’obiettivo'],
     ['#foglio.f-studio .fc-piede', '14b', 'In fondo il Drive dello studio («00 Studio») e il sito'],
-    ['#foglio.f-task .ft-cartella', '3k', 'Cartella (13/12 sera): negli obiettivi con una cartella su Drive, il suo nome; tocco = la apre (la regola dei progetti di Luca)'],
+    ['#foglio.f-task .ft-cartella', '3k', 'Cartella (13/12 sera): negli obiettivi con una cartella su Drive, il logo di Drive, il suo nome e ↗ (Luca 13/12 su Figma); tocco = la apre (la regola dei progetti di Luca)'],
     ['#foglio.f-account', '13', 'Account (13/12 sera, dal menu dei tre puntini): la lettera e il nome, poi Notifiche, Strumenti, Accesso'],
     ['#foglio.f-account .ac-notifiche', '13a', 'Notifiche: riepilogo delle 8, task nuove per te, file dei clienti, promemoria, ognuna col suo interruttore (resta come la lasci); Invia una notifica di prova'],
     ['#foglio.f-account .ac-strumenti', '13b', 'Strumenti: Scarica una copia di tutti i clienti (un file per Excel, una riga per servizio), Installa app (come metterlo sulla schermata Home)'],

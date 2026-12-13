@@ -34,7 +34,7 @@ const TASK = [
   { id: 24, titolo: 'Sentire il commercialista', cliente: 0, tipo: null, chi: 'G', g: 6 },
   // i progetti di Veniello Studio (13/12 sera): obiettivi con i passi come subtask e la cartella su Drive («00 Studio / Progetti»);
   // cartella = il link di Drive, cartella_nome = il nome da mostrare (gli stessi campi del gestionale vero, task 398)
-  { id: 40, titolo: 'Gestionale sul telefono', cliente: 0, tipo: null, chi: 'L', g: 6, cartella: 'https://drive.google.com/drive/folders/esempio-03', cartella_nome: '03 Gestionale sul telefono', dettagli: 'Prima il telefono, poi il computer. Ogni schermata nuova prima su Figma.', sub: [{ titolo: 'Da fare', fatta: true }, { titolo: 'Clienti', fatta: true }, { titolo: 'Novità e Conti', fatta: true }, { titolo: 'Account e Statistiche', fatta: false }, { titolo: 'Prova su un telefono vero', fatta: false }] },
+  { id: 40, titolo: 'Gestionale sul telefono', cliente: 0, tipo: null, chi: 'L', g: 6, cartella: 'https://drive.google.com/drive/folders/esempio-03', cartella_nome: '03 Gestionale', dettagli: 'Prima il telefono, poi il computer. Ogni schermata nuova prima su Figma.', sub: [{ titolo: 'Da fare', fatta: true }, { titolo: 'Clienti', fatta: true }, { titolo: 'Novità e Conti', fatta: true }, { titolo: 'Account e Statistiche', fatta: false }, { titolo: 'Prova su un telefono vero', fatta: false }] },
   { id: 41, titolo: 'Spot di Natale dello studio', cliente: 0, tipo: 'Video IA', chi: 'B', g: 4, cartella: 'https://drive.google.com/drive/folders/esempio-04', cartella_nome: '04 Spot di Natale', sub: [{ titolo: 'Copione', fatta: true }, { titolo: 'Scene con l’IA', fatta: true }, { titolo: 'Montaggio', fatta: false }, { titolo: 'Sottotitoli', fatta: false }] },
   { id: 42, titolo: 'Togliere Notion', cliente: 0, tipo: null, chi: 'N', g: 10, cartella: 'https://drive.google.com/drive/folders/esempio-02', cartella_nome: '02 Togliere Notion', sub: [{ titolo: 'Progetti vecchi su Drive', fatta: true }, { titolo: 'Pulsante Cartella nel gestionale', fatta: false }, { titolo: 'Archiviare le pagine', fatta: false }] },
   { id: 25, titolo: 'Scheda Google aggiornata', cliente: 2, tipo: 'Google', chi: 'N', g: null, daClaude: true },
@@ -1673,7 +1673,7 @@ function apriTask(t) {
     <div class="riquadro ft-righe">
       <div class="r"><span>${t.app ? 'Chi ci va' : 'Responsabile'}</span><b>${PERSONE[t.chi]}</b></div>
       <div class="r"><span>${t.app ? 'Quando' : 'Scadenza'}</span><b class="${q.ritardo ? 'ritardo' : ''}">${esc(scadenza)}</b></div>
-      ${t.cartella ? `<button type="button" class="r ft-cartella" data-azione="cartella" aria-label="Apri la cartella del progetto su Drive: ${esc(t.cartella_nome || 'Drive')}"><span>Cartella</span><b>${ic('i-drive', 16)}<span>${esc(t.cartella_nome || 'Drive')}</span></b></button>` : ''}
+      ${t.cartella ? `<button type="button" class="r ft-cartella" data-azione="cartella" aria-label="Apri la cartella del progetto su Drive: ${esc(t.cartella_nome || 'Drive')}"><span>Cartella</span><b>${ic('i-drive', 16)}<span>${esc(t.cartella_nome || 'Drive')}</span><span class="ft-freccia" aria-hidden="true">↗</span></b></button>` : ''}
     </div>
     ${t.dettagli ? `<p class="ft-dettagli">${esc(t.dettagli)}</p>` : ''}
     ${sub}
