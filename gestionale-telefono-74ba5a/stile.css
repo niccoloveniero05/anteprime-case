@@ -268,8 +268,8 @@ body.compatte .titolo { flex: 0 1 auto; }
 .conti-vuoto { margin: 0; padding: 10px var(--lato) 4px; color: var(--g3); font-size: 14.5px; }
 .importo { flex: none; margin-left: auto; padding-left: 8px; font-size: 15px; font-weight: 600; color: var(--g1); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .importo.ritardo, .sotto .ritardo { color: var(--rosso-testo); }
-/* il € nelle righe: più piccolo e più chiaro dello stesso colore delle cifre (Luca 13/12: «sì prova») */
-.valuta { font-size: .8em; font-weight: 500; opacity: .55; }
+/* il € nelle righe: solo più piccolo, stesso colore delle cifre (Luca 13/12: «fallo solo più piccolo, il colore lascialo come prima») */
+.valuta { font-size: .8em; }
 .mov-ic { color: var(--g2); }
 /* la legenda dei Conti (Luca 13/12, approvata; Figma colonna 10): niente verde sugli importi; a destra, sotto l'importo,
    il giorno con il simbolo come Hype (✓✓ passato in banca, ✓ in arrivo, orologio, «?»); le programmate grigie con + e − */
