@@ -162,10 +162,10 @@ const filtriVuotiSez = () => ({
   novita: { da: [], clienti: [], cosa: [], vedere: 'tutte' },
   conti: { clienti: [], categorie: [], come: [], banca: 'tutti' }
 });
-const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese', filtriSez: filtriVuotiSez() },
-  (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate } : {}; } catch (e) { return {}; } })());
+const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese', filtriSez: filtriVuotiSez(), notifiche: { riepilogo: true, assegnate: true, file: true, promemoria: true } },
+  (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate, ...(s.notifiche ? { notifiche: s.notifiche } : {}) } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
-const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate })); } catch (e) { /* niente */ } };
+const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate, notifiche: S.notifiche })); } catch (e) { /* niente */ } };
 
 /* ── piccoli aiuti ──────────────────────────────────────────────────────────── */
 const $ = (s, d = document) => d.querySelector(s);
@@ -2568,9 +2568,117 @@ $('#menu-altro').addEventListener('click', (e) => {
   }
   else if (b.dataset.azione === 'scarica-pdf') { chiudiMenu(); dopo(140, apriScaricaPDF); return; } // prima si chiude il menu (anche nella cronologia), poi si apre il foglio
   else if (b.dataset.azione === 'statistiche') { chiudiMenu(); prossimamente('Statistiche'); return; }
-  else if (b.dataset.azione === 'account') { chiudiMenu(); prossimamente('Account'); return; }
+  else if (b.dataset.azione === 'account') { chiudiMenu(); dopo(140, apriAccount); return; }
   salva(); chiudiMenu(); renderMorbido();
 });
+
+/* ── Account (13/12 sera, Luca: «portati avanti»): dal menu dei tre puntini. Le cose dell'Account del gestionale vecchio
+   (06/12: notifiche a righe, strumenti, password, disconnetti) nello stile delle schede. Il Drive di Veniello sta nella scheda
+   di Veniello Studio, non qui (niente ripetizioni). Niente email né telefoni ── */
+const NOTIFICHE = [
+  ['riepilogo', 'i-orologio', 'Riepilogo delle 8', 'Le tue task di oggi e quelle in ritardo'],
+  ['assegnate', 'i-persona', 'Task nuove per te', 'Quando qualcuno ti dà una task'],
+  ['file', 'i-nuvola', 'File dei clienti', 'Quando un cliente carica dei file nell’area clienti'],
+  ['promemoria', 'i-calendario', 'Promemoria', 'Il giorno della scadenza, alle 8']
+];
+const VERSIONE = (document.querySelector('script[src*="app.js"]')?.src.match(/v=([\w.]+)/) || [])[1] || '';
+function accountHTML() {
+  const n = S.notifiche, spente = NOTIFICHE.every(([k]) => !n[k]);
+  const riga = (azione, icona, nome, fine = '', classe = '') => `<button type="button" class="fc-riga${classe}" data-azione="${azione}">${ic(icona)}<span class="ff-nome">${nome}</span>${fine}</button>`;
+  return `
+    <div class="fc-testa ac-testa"><span class="lettera grande" data-p="${IO}" aria-hidden="true">${IO}</span><div class="fc-chi-e"><h2 class="ft-titolo">${PERSONE[IO]}</h2><div class="fc-sotto">Account di Veniello Studio</div></div></div>
+    <div class="f-nome">Notifiche</div>
+    <div class="riquadro ac-notifiche">
+      ${NOTIFICHE.map(([k, icona, nome, sotto]) => `<button type="button" class="fc-riga ac-riga" data-notifica="${k}" role="switch" aria-checked="${!!n[k]}">${ic(icona)}<span class="ac-testo"><span>${nome}</span><small>${sotto}</small></span><span class="interruttore${n[k] ? ' si' : ''}" aria-hidden="true"></span></button>`).join('')}
+      <button type="button" class="fc-riga" data-azione="prova"${spente ? ' disabled' : ''}>${ic('i-campana')}<span class="ff-nome">Invia una notifica di prova</span></button>
+    </div>
+    <div class="f-nome">Strumenti</div>
+    <div class="riquadro ac-strumenti">
+      ${riga('copia', 'i-scarica', 'Scarica una copia di tutti i clienti')}
+      ${riga('installa', 'i-telefono', 'Installa app', ic('i-avanti', 18))}
+    </div>
+    <div class="f-nome">Accesso</div>
+    <div class="riquadro ac-accesso">
+      ${riga('password', 'i-chiave', 'Cambia password', ic('i-avanti', 18))}
+      ${riga('esci', 'i-disconnetti', 'Disconnetti', '', ' ac-esci')}
+    </div>
+    <p class="ac-versione">Versione ${VERSIONE} · anteprima con dati di prova</p>`;
+}
+function apriAccount() {
+  apriFoglio('account', accountHTML(), (f) => {
+    f.onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.notifica) { // l'interruttore cambia subito e resta (anche ricaricando)
+        const k = b.dataset.notifica; S.notifiche[k] = !S.notifiche[k]; salva(); navigator.vibrate?.(6);
+        b.setAttribute('aria-checked', S.notifiche[k]); b.querySelector('.interruttore').classList.toggle('si', S.notifiche[k]);
+        f.querySelector('[data-azione="prova"]').disabled = NOTIFICHE.every(([x]) => !S.notifiche[x]);
+        return;
+      }
+      const a = b.dataset.azione;
+      if (a === 'prova') avviso('Nella prova le notifiche non partono');
+      else if (a === 'copia') { scaricaFile(`clienti-veniello-${OGGI.getFullYear()}-${due(OGGI.getMonth() + 1)}-${due(OGGI.getDate())}.csv`, copiaClienti(), 'text/csv;charset=utf-8'); navigator.vibrate?.(8); avviso('Copia scaricata'); }
+      else if (a === 'installa') installaApp();
+      else if (a === 'password') cambiaPassword();
+      else if (a === 'esci') disconnetti();
+    };
+  });
+}
+// la copia di tutti i clienti: un file che si apre con Excel o Fogli Google, una riga per servizio
+function copiaClienti() {
+  const cella = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const righe = [['Cliente', 'Città', 'Servizio', 'Tipo di lavoro', 'Stato', 'Prezzo', 'Lo seguono', 'Sito', 'Anteprima']];
+  Object.entries(SCHEDE).forEach(([c, sc]) => sc.servizi.forEach((x) => righe.push([CLIENTI[c], sc.citta, x.nome, x.tipo, x.stato, x.prezzo ?? '', x.persone.map((p) => PERSONE[p]).join(', '), x.sito || '', x.anteprima || ''])));
+  return '\ufeff' + righe.map((r) => r.map(cella).join(';')).join('\r\n');
+}
+// Installa app: come si mette sulla schermata Home (è un sito che si installa, niente store)
+function installaApp() {
+  apriModificaDi(apriAccount, 'Installa app', `
+    <p class="sv-avviso">Il gestionale si installa dal browser, senza store: poi si apre dalla schermata Home come un’app.</p>
+    <div class="riquadro ft-righe ac-passi">
+      <div class="r"><span>iPhone</span><b>Safari › Condividi › Aggiungi alla schermata Home</b></div>
+      <div class="r"><span>Android</span><b>Chrome › tre puntini › Installa app</b></div>
+    </div>
+    <div class="f-piede"><span></span><button type="button" class="pieno" data-azione="torna">Fatto</button></div>`, (f) => {
+    f.onclick = (ev) => { if (ev.target.closest('[data-azione="torna"]')) tornaAllaScheda(); };
+  });
+}
+// Cambia password: la vecchia e due volte la nuova; Salva si accende quando le due nuove sono uguali (nella prova non cambia niente)
+function cambiaPassword() {
+  apriModificaDi(apriAccount, 'Cambia password', `
+    <div class="riquadro ac-password">
+      <input type="password" class="sv-link-campo ac-pw" autocomplete="current-password" placeholder="Password di adesso" aria-label="Password di adesso">
+      <input type="password" class="sv-link-campo ac-pw" autocomplete="new-password" placeholder="Nuova password" aria-label="Nuova password">
+      <input type="password" class="sv-link-campo ac-pw" autocomplete="new-password" placeholder="Ripeti la nuova" aria-label="Ripeti la nuova password">
+    </div>
+    <p class="sv-nota-campo ac-pw-nota">Almeno 10 caratteri.</p>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva" disabled>Salva</button></div>`, (f) => {
+    const [vecchia, nuova, ancora] = f.querySelectorAll('.ac-pw'), salva = f.querySelector('[data-azione="salva"]'), nota = f.querySelector('.ac-pw-nota');
+    const controlla = () => {
+      const corta = nuova.value.length > 0 && nuova.value.length < 10, diverse = ancora.value && ancora.value !== nuova.value;
+      nota.textContent = corta ? 'Almeno 10 caratteri.' : diverse ? 'Le due nuove non sono uguali.' : 'Almeno 10 caratteri.';
+      nota.classList.toggle('ritardo', !!(corta || diverse));
+      salva.disabled = !vecchia.value || nuova.value.length < 10 || nuova.value !== ancora.value;
+    };
+    f.addEventListener('input', controlla);
+    f.onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.azione === 'torna') { tornaAllaScheda(); return; }
+      if (b.dataset.azione === 'salva') { tornaAllaScheda(); avviso('Nella prova la password non cambia'); }
+    };
+  });
+}
+// Disconnetti: chiede prima
+function disconnetti() {
+  apriModificaDi(apriAccount, 'Disconnettersi?', `
+    <p class="sv-avviso">Per rientrare in questo telefono servirà la password.</p>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno rosso" data-azione="esci">Disconnetti</button></div>`, (f) => {
+    f.onclick = (ev) => {
+      const a = ev.target.closest('button')?.dataset.azione;
+      if (a === 'torna') tornaAllaScheda();
+      else if (a === 'esci') { tornaAllaScheda(); avviso('Nella prova non si esce'); }
+    };
+  });
+}
 
 /* ── 7 · cerca ──────────────────────────────────────────────────────────────── */
 function apriCerca() {

@@ -453,6 +453,20 @@ button.fc-riga:active { background: var(--scelto); }
 .sv-link-campo::placeholder { color: var(--g4); }
 .sv-link-x { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--g4); transition: background .15s, color .15s; }
 .sv-link-x:active { background: var(--scelto); color: var(--g2); }
+/* Account (13/12 sera): la lettera grande, le notifiche con gli interruttori, Disconnetti in rosso */
+.lettera.grande { width: 52px; height: 52px; margin: 0; font-size: 22px; }
+.ac-riga { min-height: 64px; padding-top: 9px; padding-bottom: 9px; }
+.ac-testo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ac-testo small { font-size: 13px; line-height: 17px; color: var(--g3); }
+.fc-riga:disabled { opacity: .4; }
+.fc-riga:disabled:active { background: none; }
+.ac-esci, .ac-esci > .icona { color: var(--rosso-testo); }
+.ac-versione { margin: 22px 0 6px; text-align: center; font-size: 12.5px; color: var(--g4); }
+.ac-passi .r { align-items: flex-start; padding-top: 12px; padding-bottom: 12px; }
+.ac-passi .r > b { max-width: 70%; line-height: 20px; }
+.ac-password .ac-pw { display: block; width: 100%; height: 52px; padding: 0 14px; }
+.ac-password .ac-pw + .ac-pw { border-top: 1px solid var(--linea); }
+.ac-pw-nota.ritardo { color: var(--rosso-testo); }
 .f-modifica .sv-nota-campo + .f-nome { margin-top: 20px; }
 .fc-piu-menu button[data-modifica="archivia"] { color: var(--rosso-testo); }
 .sv-avviso { margin: 6px 2px 0; font-size: 15px; line-height: 1.45; color: var(--g2); }

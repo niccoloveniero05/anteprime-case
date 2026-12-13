@@ -66,7 +66,7 @@
     ['#menu-altro .m-periodo', '4e', 'Conti: Periodo, un tocco cambia (Mese ⇄ Anno), come «Raggruppa per» nelle task (Luca 13/12)'],
     ['#menu-altro [data-toggle="compatte"]', '4b', 'Righe compatte: una riga sola per task'],
     ['#menu-altro [data-toggle="completate"]', '4c', 'Mostra completate'],
-    ['#menu-altro .m-altro', '4d', 'Statistiche e Account (segnaposto)'],
+    ['#menu-altro .m-altro', '4d', 'Statistiche e Account (13/12 sera)'],
 
     ['#foglio.f-filtri', '5', 'Filtri (Luca 12/12, come Linear): prima l’elenco dei filtri, poi il foglio si allarga con le scelte'],
     ['#foglio.f-filtri .ff-cerca', '5a', 'Cerca: dall’elenco cerca in tutti i filtri, dentro un filtro solo lì (‹ torna all’elenco)'],
@@ -121,6 +121,10 @@
     ['#foglio.f-servizio .sv-pagamenti', '9m', 'Pagamenti del servizio (Luca 13/12, Figma colonna 14): in cima Prezzo (o Canone; tocco = lo cambi), incassati con data, fattura e spunte, da incassare (rosso se in ritardo), in fondo + Aggiungi una rata (foglio Nuova rata); sotto, se le rate non fanno il prezzo, una riga lo dice. Abbonamenti: il mese da spuntare quando arriva, Disdici / Riattiva'],
     ['#foglio.f-servizio .ft-note', '9n', 'Note come nella task (Luca 13/12: «la nota falla così»): si aggiungono da «Nota» nel tasto modifica; tocco sul testo = la cambi, × = la elimini (con Annulla)'],
     ['#foglio.f-servizio .fc-piede', '9o', 'In fondo la capsula con «Sito» (il sito online) e «Anteprima» (la bozza per il cliente), quello che c’è, niente se mancano (Luca 13/12) e il tasto modifica: Nome e tipo · Sito e anteprima (solo siti e landing) · Nota · Archivia (prezzo e rate si cambiano nel riquadro Pagamenti)'],
+    ['#foglio.f-account', '13', 'Account (13/12 sera, dal menu dei tre puntini): la lettera e il nome, poi Notifiche, Strumenti, Accesso'],
+    ['#foglio.f-account .ac-notifiche', '13a', 'Notifiche: riepilogo delle 8, task nuove per te, file dei clienti, promemoria, ognuna col suo interruttore (resta come la lasci); Invia una notifica di prova'],
+    ['#foglio.f-account .ac-strumenti', '13b', 'Strumenti: Scarica una copia di tutti i clienti (un file per Excel, una riga per servizio), Installa app (come metterlo sulla schermata Home)'],
+    ['#foglio.f-account .ac-accesso', '13c', 'Accesso: Cambia password, Disconnetti (chiede prima)'],
     ['#foglio.f-modifica .sv-link', '9p', 'Sito e anteprima (13/12 sera): l’indirizzo del sito online e il link dell’anteprima, si incollano; la × svuota; Salva vale subito, con Annulla'],
     ['#foglio.f-modifica', '10', 'Modifica dalla scheda del cliente: note, servizi (stato e aggiungi), chi lo segue; ‹ o Indietro tornano alla scheda']
   ];
