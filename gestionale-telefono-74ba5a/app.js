@@ -714,7 +714,7 @@ function rigaPagamentoHTML(p) {
     <span class="cli-av-posto">${casellaCliente(p.cliente)}</span>
     <div class="corpo">
       <div class="linea1"><span class="titolo">${esc(nome)}</span><span class="importo${cl ? ' ritardo' : ''}">${euroLeggero(p.importo)}</span></div>
-      <div class="linea2"><span class="sotto">${esc(p.cosa)}</span>${statoHTML(t, icona, cl)}</div>
+      <div class="linea2"><span class="sotto">${esc(p.cosa)}</span>${statoHTML(t, icona)}</div> <!-- «scaduto il…» grigio come le altre date (Luca 13/12: troppo colorata); rosso solo l'importo -->
     </div>
   </div>`;
 }
