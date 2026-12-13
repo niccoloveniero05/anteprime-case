@@ -1320,3 +1320,5 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .ff-chiudi, .nv-chiudi, .nv-scheda-testa button, .barra-scelte .bs-chiudi { width: auto; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--g2); background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); }
   .cerca-annulla { min-height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; color: var(--g2); background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); }
 }
+/* computer: aprendo il tasto modifica la scheda non diventa grigia (Luca 13/12); sul telefono il velo resta */
+@media (min-width: 1024px) { .foglio.piu-aperto::after { opacity: 0; } }
