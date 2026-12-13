@@ -1366,3 +1366,9 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   body.pannello-aperto::after { right: calc(var(--bordo-app) * 2 + var(--pannello)); }
   body.pannello-aperto .app { margin-right: calc(var(--bordo-app) * 2 + var(--pannello)); }
 }
+
+/* computer (Luca 13/12): il riquadro centrale è aperto in basso. Le due righe verticali arrivano al bordo dello schermo, niente
+   riga orizzontale né angoli tondi in fondo (in alto restano). Il bordo è fatto di tre ombre: sinistra, destra, sopra. */
+@media (min-width: 1024px) {
+  body::after { bottom: 0; border-radius: 14px 14px 0 0; box-shadow: 0 0 0 100vmax var(--sfondo), inset 1px 0 0 var(--linea), inset -1px 0 0 var(--linea), inset 0 1px 0 var(--linea); }
+}

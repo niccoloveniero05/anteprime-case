@@ -3211,7 +3211,8 @@ function aggiornaPiu() { // il nome del tasto dice cosa fa, sezione per sezione
   const nome = voci.length === 1 ? `Nuova ${voci[0][1].toLowerCase()}` : `Aggiungi: ${voci.map((v) => v[1]).join(', ')}`;
   b.setAttribute('aria-label', nome); b.title = nome;
   if (voci.length === 1) b.removeAttribute('aria-haspopup'); else b.setAttribute('aria-haspopup', 'menu');
-  $('#np-testo').textContent = NUOVA_PC[voci[0][0]]; $('#btn-nuova-pc-altre').hidden = voci.length < 2; // computer: subito la prima, la freccia per le altre
+  $('#np-testo').textContent = NUOVA_PC[voci[0][0]]; $('#btn-nuova-pc').title = `${NUOVA_PC[voci[0][0]]} (C)`; // la scorciatoia nel suggerimento, non scritta sul tasto (Luca 13/12)
+  $('#btn-nuova-pc-altre').hidden = voci.length < 2; // computer: subito la prima, la freccia per le altre
 }
 function faiAggiungi(k) {
   apriNuova({ modo: k }); // task, appuntamento, cliente, servizio, spesa, entrata: tutte come «Nuova task»
