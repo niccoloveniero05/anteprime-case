@@ -1322,3 +1322,11 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 }
 /* computer: aprendo il tasto modifica la scheda non diventa grigia (Luca 13/12); sul telefono il velo resta */
 @media (min-width: 1024px) { .foglio.piu-aperto::after { opacity: 0; } }
+/* computer: tutte le sezioni larghe come Da fare (Luca 13/12: «la schermata Da fare va bene la larghezza; Clienti e Conti pure si
+   può allargare»), dal menu laterale fino a 1600 px; col pannello aperto da 1280 px l'elenco si stringe accanto, come in Da fare.
+   Novità, Clienti e Conti per ora sono le righe del telefono, solo più larghe (Clienti e Conti si ridisegnano nei passi 6 e 8). */
+@media (min-width: 1024px) {
+  body { --colonna: 1600px; }
+  .testa-riga, .viste, .lista { margin-left: 0; margin-right: auto; max-width: var(--colonna); }
+  body:not([data-sez="dafare"]) .lista { padding: 0 12px; } /* il testo delle righe in fila col titolo */
+}
