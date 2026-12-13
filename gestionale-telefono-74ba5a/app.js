@@ -664,8 +664,8 @@ const MESI_ANNO_SCORSO = [[1900, 450], [2100, 480], [2300, 500], [2500, 520], [2
 const PERIODI = [['mese', 'Mese'], ['anno', 'Anno']];
 const mesePrima = () => (OGGI.getMonth() + 11) % 12;
 const vistaConti = () => (S.contiPeriodo === 'anno'
-  ? [['questo', String(OGGI.getFullYear())], ['scorso', String(OGGI.getFullYear() - 1)]]
-  : [['questo', MESI_LUNGHI[OGGI.getMonth()]], ['scorso', MESI_LUNGHI[mesePrima()]]]);
+  ? [['questo', String(OGGI.getFullYear())], ['scorso', 'Anno scorso']]
+  : [['questo', MESI_LUNGHI[OGGI.getMonth()]], ['scorso', 'Mese scorso']]); // «Mese scorso» e non il nome del mese (Luca 13/12); così anche «Anno scorso»
 const vistePer = (sez) => (sez === 'conti' ? vistaConti() : VISTE[sez]);
 const lunediDi = (g) => g - ((giorno(g).getDay() + 6) % 7); // il lunedì della settimana di quel giorno
 const GRUPPI_INCASSO = [['ritardo', 'In ritardo'], ['attesa', 'In attesa'], ['verificare', 'Da verificare']];
