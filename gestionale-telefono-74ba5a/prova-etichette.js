@@ -27,7 +27,7 @@
     ['#titolo', '0a', 'Il titolo della sezione («Da fare»)'],
     ['#testa-azioni', '0b', 'La pillola in alto a destra: Cerca e Altro'],
     ['#btn-cerca', '0c', 'Cerca (lente): task e clienti'],
-    ['#btn-altro', '0d', 'Altro (tre puntini): raggruppa, righe compatte, completate, statistiche, account'],
+    ['#btn-altro', '0d', 'Altro (tre puntini): raggruppa, righe compatte, completate, archiviate, statistiche, account. Sul computer sta a destra di «Nuova task»: Raggruppa per, Completate e Archiviate (aprono il loro elenco al centro); cambiando le scelte il menu resta aperto (Luca 13/12)'],
     ['#btn-vista', '0e', 'La vista: un tocco la cambia (Da fare: Solo mie ⇄ Tutte; Conti: questo mese ⇄ mese scorso, o quest’anno ⇄ anno scorso col periodo «Anno», Luca 13/12)'],
     ['#btn-filtri', '0f', 'Filtri: il numero accanto all’icona = quanti filtri sono attivi. In ogni sezione i suoi (Luca 13/12): Clienti (Responsabili, Tipo, Stato, switch Pagamenti), Novità (Da chi, Clienti, Cosa, switch Non lette), Conti (Clienti, Categoria, Come, switch Banca)'],
 
@@ -56,8 +56,7 @@
     ['#foglio .pannello-testa', '2i', 'Computer: le schede si aprono nel pannello a destra, con l’elenco accanto; si chiude col tasto «Esc» in alto (Luca 13/12, prima la ×), col tasto Esc, con Indietro o con un clic sul vuoto dell’elenco'],
     ['#laterale [data-azione="scorciatoie"]', '2j', 'Computer: Scorciatoie (anche il tasto ?): C nuova task, / cerca, Ctrl+K comandi, J e K su e giù, Invio apre, X sceglie, E completata, R riprogramma, A responsabile, Esc chiude'],
     ['#comandi', '2k', 'Computer: il menu dei comandi (Ctrl+K): scrivi cosa vuoi fare; in alto le azioni sulla task scelta, poi Crea, Vai a, Aiuto'],
-    ['#laterale .lat-cerca', '2l', 'Computer: Cerca (anche col tasto /), nel menu laterale: in alto a destra non c’è più la pillola (Luca 13/12)'],
-    ['#lat-opzioni-sez', '2m', 'Computer: «Opzioni · <sezione>»: le impostazioni che sul telefono stanno nei tre puntini (Da fare: Raggruppa per, Mostra completate, Mostra archiviate; Novità: Segna tutte come lette; Conti: Periodo, Scarica PDF). Cambiandole il menu resta com’è (Luca 13/12)'],
+    ['#laterale .lat-cerca', '2l', 'Computer: Cerca (anche col tasto /) sta nel menu laterale; in alto a destra restano solo «Nuova task» e i tre puntini (Luca 13/12)'],
     ['#lista .tc-scad', '1q', 'Computer: clic sulla data = il calendario lì sotto, senza aprire la task (così anche Responsabile e Tipo; il cliente apre la sua scheda)'],
 
     ['#foglio.f-task', '3', 'La task aperta'],

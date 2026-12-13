@@ -230,8 +230,8 @@ function gruppi(lista) {
       { k: 'senza', nome: 'Senza scadenza', righe: aperte.filter((t) => t.g == null) }
     ];
   }
-  if (S.completate) out.push({ k: 'fatte', nome: 'Completate', righe: lista.filter((t) => t.fatta) });
-  if (S.archiviate) out.push({ k: 'archiviate', nome: 'Archiviate', righe: taskDellaVista(true, S.vista.dafare, ARCHIVIATE).sort(ordineVista()) }); // in fondo, in grigio (Luca 13/12)
+  if (S.completate && !sulComputer()) out.push({ k: 'fatte', nome: 'Completate', righe: lista.filter((t) => t.fatta) }); // computer: sono voci del menu laterale
+  if (S.archiviate && !sulComputer()) out.push({ k: 'archiviate', nome: 'Archiviate', righe: taskDellaVista(true, S.vista.dafare, ARCHIVIATE).sort(ordineVista()) }); // in fondo, in grigio (Luca 13/12)
   return out.filter((g) => g.righe.length);
 }
 
@@ -342,7 +342,28 @@ function rigaHTML(t, gr = {}) {
   </div>`;
 }
 
+/* computer (Luca 13/12): Completate e Archiviate si aprono dal menu dei tre puntini come elenchi a parte, al
+   posto dei gruppi in fondo che si aprivano e chiudevano. sottoVista: null = Da fare, 'fatte' o 'archiviate' */
+let sottoVista = null;
+const contaSottoViste = () => ({ fatte: taskDellaVista().filter((t) => t.fatta).length, archiviate: taskDellaVista(true, S.vista.dafare, ARCHIVIATE).length });
+function disegnaSottoVista() {
+  const fatte = sottoVista === 'fatte';
+  const righe = fatte ? taskDellaVista().filter((t) => t.fatta).sort((x, y) => (y.fattaG ?? -999) - (x.fattaG ?? -999) || ordineVista()(x, y))
+    : taskDellaVista(true, S.vista.dafare, ARCHIVIATE).sort(ordineVista());
+  const g = { k: sottoVista, nome: fatte ? 'Completate' : 'Archiviate', righe };
+  $('#lista').innerHTML = righe.length
+    ? intestazioneHTML() + `<section class="gruppo solo-righe" data-vista="${sottoVista}"><div class="righe">${righe.map((t) => rigaHTML(t, g)).join('')}</div></section>`
+    : `<div class="vuoto"><b>${fatte ? 'Nessuna task completata.' : 'Nessuna task archiviata.'}</b>${filtriAttivi() ? 'Con questi filtri.' : ''}</div>`;
+}
+function apriSottoVista(k) { // di nuovo la stessa = torna a Da fare
+  sottoVista = sottoVista === k ? null : k;
+  if (strati.includes('menu')) chiudiMenu();
+  if (strati.includes('foglio')) chiudiFoglio();
+  togliScelte(); scrollTo(0, 0); renderMorbido();
+}
+
 function disegnaDaFare() {
+  if (sulComputer() && sottoVista) { disegnaSottoVista(); return; }
   const lista = taskDellaVista();
   const gg = gruppi(lista);
   if (!gg.some((g) => g.k !== 'fatte' && g.k !== 'archiviate')) {
@@ -355,7 +376,7 @@ function disegnaDaFare() {
   $('#lista').innerHTML = intestazioneHTML() + gg.map(gruppoHTML).join('');
 }
 function gruppoHTML(g) {
-  const chiuso = S.chiusi[g.k];
+  const chiuso = S.chiusi[g.k] && !(sulComputer() && S.sez === 'dafare'); // computer: i gruppi di Da fare non si chiudono (Luca 13/12)
   return `<section class="gruppo${chiuso ? ' chiuso' : ''}" data-gruppo="${g.k}">
     <button type="button" class="gruppo-testa${g.ritardo ? ' ritardo' : ''}" aria-expanded="${!chiuso}"><span>${esc(g.nome)}</span><span class="n">· ${g.righe.length}</span>${ic('i-giu', 18).replace('class="icona"', 'class="icona freccia"')}</button>
     <div class="righe">${g.righe.map((t) => rigaHTML(t, g)).join('')}</div>
@@ -1526,14 +1547,15 @@ function render() {
   document.body.classList.toggle('senza-chi', S.vista.dafare === 'mie' || S.filtri.tocca === 'cliente');
   if (S.sez !== 'dafare') SCELTE.clear();
   document.body.classList.toggle('compatte', S.compatte);
-  $('#titolo').textContent = TITOLI[S.sez];
+  if (S.sez !== 'dafare' || !sulComputer()) sottoVista = null;
+  document.body.classList.toggle('sotto-vista', !!sottoVista);
+  $('#titolo').textContent = sottoVista === 'fatte' ? 'Completate' : sottoVista === 'archiviate' ? 'Archiviate' : TITOLI[S.sez];
   disegnaPillola();
   if (S.sez === 'dafare') disegnaDaFare(); else if (S.sez === 'clienti') disegnaClienti(); else if (S.sez === 'novita') disegnaNovita(); else disegnaConti();
   aggiornaBarra();
   ridisegnaRoadmapAperta();
   aggiornaScelte();
   segnaFuoco();
-  if ($('#lat-opzioni').dataset.sez !== S.sez || S.sez === 'novita') disegnaOpzioniLat();
 }
 // la Roadmap aperta segue le task: completata, riprogrammata o rimessa da fare (anche con «Annulla»), si sposta subito
 function ridisegnaRoadmapAperta() {
@@ -2011,7 +2033,7 @@ function apriFiltri() {
   apriFoglio('filtri', `
     <div class="ff-testa">
       <label class="cerca-campo ff-cerca"><span class="ff-sx"></span><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
-      <button type="button" class="ff-chiudi" data-azione="chiudi" aria-label="Chiudi i filtri" title="Chiudi">${ic('i-chiudi', 20)}</button>
+      <button type="button" class="ff-chiudi" data-azione="chiudi" aria-label="Chiudi i filtri" title="Chiudi (Esc)">${ic('i-chiudi', 20)}<span class="testo-esc">Esc</span></button>
     </div>
     <div class="ff-corpo"></div>`, (f) => {
     disegnaFiltri(f);
@@ -2164,7 +2186,7 @@ function apriFiltriSez() {
   apriFoglio('filtri', `
     <div class="ff-testa">
       <label class="cerca-campo ff-cerca"><span class="ff-sx"></span><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
-      <button type="button" class="ff-chiudi" data-azione="chiudi" aria-label="Chiudi i filtri" title="Chiudi">${ic('i-chiudi', 20)}</button>
+      <button type="button" class="ff-chiudi" data-azione="chiudi" aria-label="Chiudi i filtri" title="Chiudi (Esc)">${ic('i-chiudi', 20)}<span class="testo-esc">Esc</span></button>
     </div>
     <div class="ff-corpo"></div>`, (f) => {
     disegnaFiltriSez(f);
@@ -2271,7 +2293,7 @@ function apriNuova(da = {}) {
   const opzScadenza = M.passato ? { veloci: [[0, 'Oggi'], [-1, 'Ieri']], senzaScadenza: false, ora: false } : modo === 'appuntamento' ? { senzaScadenza: false } : {};
   const lettera = (p) => '<span class="lettera' + (p === 'C' ? ' c' : '') + '" data-p="' + p + '">' + p + '</span>';
   apriFoglio('nuova', '<div class="nv-tutto" data-modo="' + modo + '">' +
-    '<div class="nv-testa"><button type="button" class="nv-chiudi" data-azione="chiudi" aria-label="Chiudi senza salvare" title="Chiudi">' + ic('i-chiudi', 22) + '</button>' +
+    '<div class="nv-testa"><button type="button" class="nv-chiudi" data-azione="chiudi" aria-label="Chiudi senza salvare" title="Chiudi (Esc)">' + ic('i-chiudi', 22) + '<span class="testo-esc">Esc</span></button>' +
     '<button type="button" class="nv-salva" data-azione="salva" aria-label="' + M.salva + '" title="Salva" disabled>' + ic('i-su', 20) + '</button></div>' +
     (M.importo ? '<label class="nv-importo"><input id="nv-importo" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Importo in euro"><span aria-hidden="true">€</span></label>' : '') +
     '<input class="nv-titolo" id="nv-titolo" placeholder="' + M.titolo + '" autocomplete="off" enterkeyhint="done" aria-label="' + M.titolo + '">' +
@@ -2325,7 +2347,7 @@ function apriNuova(da = {}) {
     };
     const apriScheda = (k) => {
       campo = k; chiudiSchedaNuova = () => { chiudiScheda(); };
-      const testa = '<div class="nv-scheda-testa"><span>' + TITOLI_CAMPI[k] + '</span><button type="button" data-azione="chiudi-scheda" aria-label="Chiudi">' + ic('i-chiudi', 20) + '</button></div>';
+      const testa = '<div class="nv-scheda-testa"><span>' + TITOLI_CAMPI[k] + '</span><button type="button" data-azione="chiudi-scheda" aria-label="Chiudi" title="Chiudi (Esc)">' + ic('i-chiudi', 20) + '<span class="testo-esc">Esc</span></button></div>';
       if (k === 'scadenza') {
         if (!mese) { const d = giorno(bozza.g ?? 0); mese = new Date(d.getFullYear(), d.getMonth(), 1); }
         scheda.innerHTML = testa + '<div class="nv-elenco">' + schedaScadenza() + '</div>';
@@ -2672,7 +2694,7 @@ function apriScaricaPDF() {
 }
 
 /* ── 4 · menu dei tre puntini ───────────────────────────────────────────────── */
-// le voci del menu dei tre puntini: sul telefono nel menu, sul computer nella sezione «Opzioni · …» del menu laterale (Luca 13/12)
+// le voci del menu dei tre puntini (telefono e computer; sul computer in più Completate e Archiviate, che aprono il loro elenco)
 function vociMenuHTML() {
   const voce = (attr, icona, nome, fine) => `<button type="button" role="menuitem" ${attr}>${ic(icona, 20)}<span>${nome}</span>${fine || ''}</button>`;
   const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
@@ -2690,23 +2712,15 @@ function vociMenuHTML() {
       <button type="button" role="menuitem" data-azione="account"><span class="lettera" data-p="${IO}">${IO}</span><span>Account · ${PERSONE[IO]}</span></button>
     </div>`;
 }
-// computer: la sezione «Opzioni · <sezione>» del menu laterale, con le stesse voci; si ridisegna quando cambia la sezione
-function disegnaOpzioniLat() {
-  const box = $('#lat-opzioni');
-  box.dataset.sez = S.sez;
-  box.innerHTML = vociMenuHTML();
-  if (S.sez !== 'dafare') box.querySelectorAll('.m-gruppo, [data-toggle], hr:not(.m-sempre)').forEach((x) => { x.hidden = true; });
-  box.querySelectorAll('[role="menuitemcheckbox"]').forEach((x) => x.setAttribute('role', 'switch')); // qui sono interruttori, non voci di un menu
-  box.querySelectorAll('[role="menuitem"]').forEach((x) => x.removeAttribute('role'));
-  const ci = [...box.querySelectorAll('button')].some((x) => !x.hidden && !x.closest('.m-altro') && x.dataset.toggle !== 'compatte');
-  $('#lat-opzioni-sez').hidden = !ci;
-  $('#lat-opzioni-titolo').textContent = `Opzioni · ${TITOLI[S.sez]}`;
-}
 function apriMenu() {
   const m = $('#menu-altro'), v = $('#velo');
   const voce = (attr, icona, nome, fine) => `<button type="button" role="menuitem" ${attr}>${ic(icona, 20)}<span>${nome}</span>${fine || ''}</button>`;
   const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
   m.innerHTML = vociMenuHTML();
+  if (sulComputer() && S.sez === 'dafare') { // computer: Completate e Archiviate aprono il loro elenco (al posto di «Mostra…» e dei gruppi in fondo)
+    const n = contaSottoViste(), voce = (k, icona, nome) => `<button type="button" role="menuitem" data-sotto="${k}" class="${sottoVista === k ? 'attiva' : ''}"${sottoVista === k ? ' aria-current="page"' : ''}>${ic(icona, 20)}<span>${nome}</span><span class="m-n">${n[k] || ''}</span></button>`;
+    m.querySelector('.m-gruppo')?.insertAdjacentHTML('afterend', '<hr class="m-sempre">' + voce('fatte', 'i-completate', 'Completate') + voce('archiviate', 'i-archivia', 'Archiviate'));
+  }
   if (S.sez !== 'dafare') m.querySelectorAll('.m-gruppo, [data-toggle], hr:not(.m-sempre)').forEach((x) => { x.hidden = true; });
   posaMenuPc(m, $('#btn-altro')); // computer: sotto il tasto (Statistiche e Account stanno nel menu laterale)
   m.hidden = false; v.hidden = false; v.classList.add('trasparente');
@@ -2737,6 +2751,7 @@ function apriMenuNuova() {
 }
 function cliccaMenu(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.sotto) { apriSottoVista(b.dataset.sotto); return; } // computer: Completate e Archiviate
   if (b.dataset.aggiungi) { const k = b.dataset.aggiungi; chiudiMenu(); dopo(140, () => faiAggiungi(k)); return; }
   if (b.dataset.chiTask) { // computer, modifica nella riga: il responsabile di una task, con «Annulla»
     const t = trova(b.dataset.chiTask), p = b.dataset.p, prima = t.chi;
@@ -2794,7 +2809,6 @@ function cliccaMenu(e) {
   salva(); chiudiMenu(); renderMorbido();
 }
 $('#menu-altro').addEventListener('click', cliccaMenu);
-$('#lat-opzioni').addEventListener('click', cliccaMenu); // computer: le stesse opzioni nel menu laterale
 
 /* ── Statistiche (13/12 sera, Luca: «portati avanti»): dal menu dei tre puntini, da guardare (niente da modificare). I
    contenuti scelti da Luca il 06/12 per il gestionale vecchio nello stile nuovo: barre grigie, il mese scelto in crema, i
@@ -2980,7 +2994,7 @@ function apriCerca() {
   c.innerHTML = `
     <div class="cerca-testa">
       <label class="cerca-campo">${ic('i-lente', 19)}<input id="cerca-input" type="search" placeholder="Cerca una task o un cliente" autocomplete="off" enterkeyhint="search" aria-label="Cerca"></label>
-      <button type="button" class="testo-crema" data-azione="annulla">Annulla</button>
+      <button type="button" class="testo-crema cerca-annulla" data-azione="annulla"><span class="testo-annulla">Annulla</span><span class="testo-esc">Esc</span></button>
     </div>
     <div class="cerca-risultati" id="cerca-risultati"><p class="aiuto">Scrivi una parola: cerca nei titoli delle task e nei nomi dei clienti.</p></div>`;
   c.hidden = false;
@@ -3029,7 +3043,7 @@ $('#lista').addEventListener('click', (e) => {
   if (th) { const k = th.dataset.ordina; ORDINA = ORDINA.col === k ? { col: k, giu: !ORDINA.giu } : { col: k, giu: true }; render(); return; }
   if (e.target.closest('[data-azione="togli-filtri"]')) { if (S.sez === 'dafare') S.filtri = filtriVuoti(); else S.filtriSez[S.sez] = filtriVuotiSez()[S.sez]; renderMorbido(); return; }
   const testa = e.target.closest('.gruppo-testa');
-  if (testa && testa.closest('.gruppo')?.dataset.gruppo) { // i gruppi si chiudono in tutte le sezioni
+  if (testa && testa.closest('.gruppo')?.dataset.gruppo && !(sulComputer() && S.sez === 'dafare')) { // i gruppi si chiudono in tutte le sezioni
     const g = testa.closest('.gruppo'), k = g.dataset.gruppo;
     S.chiusi[k] = !S.chiusi[k];
     g.classList.toggle('chiuso', S.chiusi[k]); testa.setAttribute('aria-expanded', !S.chiusi[k]);
@@ -3058,7 +3072,7 @@ $('#lista').addEventListener('click', (e) => {
 /* ── computer · più task scelte insieme (passo 3; Figma, pagina «Computer», schermata 2): la barra in basso con Completata,
    Responsabile, Riprogramma e Archivia; ogni azione ha «Annulla»; Esc o la × tolgono la scelta ── */
 function scegliRiga(t, tratto) {
-  if (t.archiviata) return; // le archiviate non si scelgono: si apre la scheda e si ripristinano
+  if (t.archiviata || sottoVista) return; // le archiviate (e le viste Completate e Archiviate del computer) non si scelgono: si apre la scheda e si ripristinano
   if (tratto && ancoraScelta != null) { // Maiusc+clic: tutte le righe tra quella di prima e questa, nell'ordine dell'elenco
     const ids = [...document.querySelectorAll('#lista .riga[data-id]:not(.archiviata)')].map((r) => Number(r.dataset.id));
     const i = ids.indexOf(ancoraScelta), j = ids.indexOf(t.id);
@@ -3222,10 +3236,11 @@ $('#btn-nuova-pc').addEventListener('click', () => faiAggiungi(vociAggiungi()[0]
 $('#btn-nuova-pc-altre').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenuNuova()));
 // il menu laterale del computer: le sezioni come la barra del telefono; cambiando sezione il pannello si chiude
 $('#laterale').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b || b.closest('#lat-opzioni')) return;
+  const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.azione === 'cerca') { apriCerca(); return; }
   if (b.dataset.sez) {
     if (strati.includes('foglio')) chiudiFoglio();
+    if (b.dataset.sez === 'dafare' && S.sez === 'dafare' && sottoVista) { sottoVista = null; togliScelte(); scrollTo(0, 0); renderMorbido(); return; } // da Completate o Archiviate si torna a Da fare
     if (b.dataset.sez === S.sez) { scrollTo({ top: 0, behavior: piano.matches ? 'auto' : 'smooth' }); return; }
     S.sez = b.dataset.sez;
     aggiornaBarra(); scrollTo(0, 0); renderMorbido();
@@ -3265,6 +3280,7 @@ function faiSuTask(k) {
 }
 function vaiSezione(k) {
   if (strati.includes('foglio')) chiudiFoglio();
+  if (k === 'dafare' && sottoVista) { sottoVista = null; renderMorbido(); return; }
   if (k === S.sez) return;
   S.sez = k; aggiornaBarra(); scrollTo(0, 0); renderMorbido();
 }

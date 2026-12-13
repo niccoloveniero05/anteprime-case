@@ -992,7 +992,7 @@ button.nv-voce:active { background: var(--scelto); }
 .menu button .icona { width: 20px; height: 20px; color: var(--g2); }
 .menu button .fine { margin-left: auto; color: var(--g1); }
 .menu hr { height: 1px; margin: 4px 6px; border: 0; background: var(--linea-forte); }
-.menu .pillola-mini, .lat-opzioni .pillola-mini { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px; display: flex; align-items: center; overflow: hidden; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); font-size: 14px; font-weight: 600; color: var(--g1); }
+.menu .pillola-mini { margin-left: auto; height: 30px; padding: 0 12px; border-radius: 15px; display: flex; align-items: center; overflow: hidden; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); font-size: 14px; font-weight: 600; color: var(--g1); }
 /* interruttore (Luca 13/12, scelta E di interruttore.html, pallino bianco): acceso = la lente di vetro degli switch col pallino
    bianco; spento = vetro scuro col pallino grigio (con il grigio pieno di prima acceso e spento quasi non si distinguevano) */
 .interruttore { position: relative; flex: none; margin-left: auto; width: 40px; height: 24px; border-radius: 12px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); transition: background .2s, box-shadow .2s; }
@@ -1286,25 +1286,35 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   body[data-sez="dafare"] .lista .riga:not(.chiusa):not(.archiviata) .tc-cliente:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
 }
 
-/* ── computer: Cerca e le opzioni della sezione nel menu laterale (Luca 13/12: via la pillola in alto a destra) ── */
+/* ── computer: Cerca nel menu laterale, i tre puntini a destra di «Nuova task» (Luca 13/12) ── */
 @media (min-width: 1024px) {
-  .pillola-azioni { display: none; }
+  #btn-cerca { display: none; }
+  .testa-riga .nuova-pc { order: 1; }
+  .testa-riga .pillola-azioni { order: 2; }
   .laterale button.lat-cerca { margin-bottom: 10px; }
-  .lat-opzioni-sez { margin-top: 30px; }
-  .lat-titoletto { margin: 0 10px 6px; font-size: 12.5px; font-weight: 600; color: var(--g3); }
-  .lat-opzioni { display: flex; flex-direction: column; gap: 2px; }
-  .lat-opzioni hr, .lat-opzioni .m-altro, .lat-opzioni [data-toggle="compatte"] { display: none !important; }
-  .lat-opzioni button { padding-right: 8px; }
-  .lat-opzioni button:disabled { opacity: .45; cursor: default; }
-  .lat-opzioni .pillola-mini { height: 26px; padding: 0 10px; font-size: 13px; }
 }
-/* computer: nel menu laterale le opzioni stanno su una riga (larghezza 208): testo 13,5, interruttore e pillola più piccoli */
+
+/* ── computer: Completate e Archiviate nel menu laterale, gruppi di Da fare fissi (Luca 13/12) ── */
 @media (min-width: 1024px) {
-  .lat-opzioni button { gap: 8px; padding: 0 6px 0 9px; font-size: 13.5px; }
-  .lat-opzioni button > span:not([class]) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lat-opzioni button .icona { width: 18px; height: 18px; }
-  .lat-opzioni .pillola-mini { flex: none; height: 24px; padding: 0 8px; font-size: 12.5px; }
-  .lat-opzioni .interruttore { width: 34px; height: 20px; border-radius: 10px; }
-  .lat-opzioni .interruttore::after { top: 3px; left: 3px; width: 14px; height: 14px; }
-  .lat-opzioni .interruttore.si::after { transform: translateX(14px); }
+  .menu [data-toggle="completate"], .menu [data-toggle="archiviate"] { display: none; } /* sul computer sono Completate e Archiviate, qui sotto */
+  body.sotto-vista .menu .m-gruppo, body.sotto-vista .menu .m-gruppo + hr { display: none; }
+  .menu [data-sotto].attiva { background: var(--scelto); }
+  .menu .m-n { margin-left: auto; font-size: 13px; color: var(--g3); font-variant-numeric: tabular-nums; }
+  body[data-sez="dafare"] .gruppo-testa { cursor: default; }
+  body[data-sez="dafare"] .gruppo-testa .freccia { display: none; }
+  body[data-sez="dafare"] .gruppo-testa:hover { color: var(--g3); }
+  body[data-sez="dafare"] .gruppo-testa.ritardo:hover { color: var(--rosso-testo); }
+  body.sotto-vista .tc-scegli .tc-casella { display: none; }
+  .gruppo.solo-righe { padding-top: 4px; }
+}
+@media (min-width: 1024px) { .menu hr:has(+ [data-toggle="compatte"]) { display: none; } } /* computer: senza la riga in fondo al menu, sotto Archiviate */
+
+/* ── computer: i tasti che chiudono come il tasto Esc dicono «Esc» (Luca 13/12: «cambia tutti i pulsanti in Esc se premendo Esc
+   ti tolgono la scheda attiva»): filtri, Nuova task e le sue finestrelle, barra delle scelte, Cerca. Sul telefono resta la × ── */
+.testo-esc { display: none; }
+@media (min-width: 1024px) {
+  .ff-chiudi .icona, .nv-chiudi .icona, .nv-scheda-testa button .icona, .bs-chiudi .icona, .cerca-annulla .testo-annulla { display: none; }
+  .testo-esc { display: inline; }
+  .ff-chiudi, .nv-chiudi, .nv-scheda-testa button, .barra-scelte .bs-chiudi { width: auto; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--g2); background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); }
+  .cerca-annulla { min-height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; color: var(--g2); background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); }
 }
