@@ -131,7 +131,7 @@ function quando(t, inOggi) {
 const CHIAVE = 'gestionale-telefono-da-zero';
 // tocca: 'noi' (di partenza) o 'cliente' (era la linguetta «Tocca al cliente»); persone = chi fa la task (Luca 12/12)
 const filtriVuoti = () => ({ tocca: 'noi', persone: [], clienti: [], tipi: [] });
-const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'mese' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true }, novitaViste: false },
+const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'mese' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true }, novitaViste: false, contiFiltro: null },
   (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate })); } catch (e) { /* niente */ } };
@@ -647,6 +647,8 @@ function scadenzaPag(p) { // la regola delle date: a parole fino a 3 giorni, poi
   if (p.g < 0) return p.g >= -3 ? `scaduto ${p.g === -1 ? 'ieri' : `${-p.g} giorni fa`}` : `scaduto il ${dataCorta(p.g)}`;
   return p.g === 0 ? 'scade oggi' : p.g === 1 ? 'scade domani' : p.g <= 3 ? `scade fra ${p.g} giorni` : `scade il ${dataCorta(p.g)}`;
 }
+// il confronto del P/L (Luca 13/12, scelta B): il mese con lo stesso giorno del mese prima, l'anno con l'anno scorso (inventati)
+const PL_PRIMA = { mese: 2450, anno: 28200 };
 function numeriConti(anno) {
   const prima = anno ? MESI_FATTI.slice(0, OGGI.getMonth()) : [];
   const e = somma(MOVIMENTI.filter((m) => m.tipo === 'entrata')) + prima.reduce((t, m) => t + m[0], 0);
@@ -715,8 +717,13 @@ function rigaMeseHTML(i, e, s, attuale) {
 }
 function disegnaConti() {
   const anno = S.vista.conti === 'anno', N = numeriConti(anno);
-  const caselle = [['Entrate', euro(N.entrate)], ['Crediti', euro(N.crediti)], ['Spese', euro(N.spese)], ['P/L', conSegno(N.pl)]];
-  let html = `<div class="caselle">${caselle.map(([n, v]) => `<div class="casella"><small>${n}</small><b>${v}</b></div>`).join('')}</div>`;
+  const prima = PL_PRIMA[anno ? 'anno' : 'mese'], diff = Math.round((N.pl - prima) / Math.abs(prima) * 100);
+  const confronto = `${diff >= 0 ? '↑' : '↓'} ${Math.abs(diff)}% rispetto ${anno ? `al ${OGGI.getFullYear() - 1}` : `allo stesso giorno di ${MESI_LUNGHI[(OGGI.getMonth() + 11) % 12].toLowerCase()}`}`;
+  const tasto = (k, nome, icona, v) => `<button type="button" class="casella-tasto" data-filtro-conti="${k}" aria-pressed="${S.contiFiltro === k}" aria-label="${nome}: ${euro(v)}. Tocca per vedere solo ${nome.toLowerCase()}"><span class="ct-testa">${ic(icona, 17)}<span>${nome}</span>${ic('i-avanti', 14)}</span><b>${euro(v)}</b></button>`;
+  let html = `<div class="conti-riassunto">
+    <div class="conti-due">${tasto('entrata', 'Entrate', 'i-entra', N.entrate)}${tasto('spesa', 'Spese', 'i-esce', N.spese)}</div>
+    <div class="casella casella-pl"><small>P/L</small><b>${conSegno(N.pl)}</b><span class="confronto">${confronto}</span></div>
+  </div>`;
   html += `<h2 class="conti-titolo">Da incassare<span>${euro(N.crediti)}</span></h2>`;
   html += PAGAMENTI.length ? GRUPPI_INCASSO.map(([k, nome]) => {
     const righe = PAGAMENTI.filter((p) => statoPagamento(p) === k).sort((a, b) => a.g - b.g);
@@ -727,16 +734,26 @@ function disegnaConti() {
     const mesi = [[OGGI.getMonth(), e, s, true], ...MESI_FATTI.slice(0, OGGI.getMonth()).map(([me, ms], i) => [i, me, ms, false]).reverse()];
     html += `<h2 class="conti-titolo">Mesi<span>${OGGI.getFullYear()}</span></h2><div class="righe">${mesi.map((x) => rigaMeseHTML(...x)).join('')}</div>`;
   } else {
-    html += `<h2 class="conti-titolo">Movimenti<span>${MESI_LUNGHI[OGGI.getMonth()]}</span></h2>`;
-    const prog = PROGRAMMATE.filter((p) => p.g >= 0 && p.g <= 30).sort((a, b) => a.g - b.g);
+    const solo = S.contiFiltro, tipoOk = (x) => !solo || x.tipo === solo;
+    html += `<h2 class="conti-titolo" id="conti-movimenti">Movimenti<span>${MESI_LUNGHI[OGGI.getMonth()]}${solo ? ` · solo le ${solo === 'entrata' ? 'entrate' : 'spese'}` : ''}</span></h2>`;
+    const prog = PROGRAMMATE.filter((p) => p.g >= 0 && p.g <= 30 && tipoOk(p)).sort((a, b) => a.g - b.g);
     if (prog.length) html += gruppoContiHTML('mv-prog', 'Programmate', prog, rigaProgrammataHTML, ' · prossimi 30 giorni');
-    const lista = [...MOVIMENTI].sort((a, b) => b.g - a.g);
+    const lista = MOVIMENTI.filter(tipoOk).sort((a, b) => b.g - a.g);
     html += lista.length ? GRUPPI_MOVIMENTI.map(([k, nome]) => {
       const righe = lista.filter((m) => gruppoMov(m) === k);
       return righe.length ? gruppoContiHTML('mv-' + k, nome, righe, rigaMovimentoHTML) : '';
     }).join('') : '<p class="conti-vuoto">Ancora nessun movimento questo mese.</p>';
   }
   $('#lista').innerHTML = html;
+}
+function filtraConti(e) {
+  const b = e.target.closest('[data-filtro-conti]'); if (!b) return false;
+  const k = b.dataset.filtroConti;
+  S.contiFiltro = S.contiFiltro === k ? null : k;
+  if (S.vista.conti === 'anno') { S.vista.conti = 'mese'; disegnaPillola(); }
+  navigator.vibrate?.(6); render();
+  if (S.contiFiltro) $('#conti-movimenti')?.scrollIntoView({ block: 'start', behavior: piano.matches ? 'auto' : 'smooth' });
+  return true;
 }
 function apriRigaConti(e) {
   const r = e.target.closest('[data-pag], [data-mov], [data-prog], [data-mese-conti]'); if (!r) return false;
@@ -1640,7 +1657,7 @@ $('#lista').addEventListener('click', (e) => {
   if (rc) { apriCliente(Number(rc.dataset.cliente)); return; }
   const rn = e.target.closest('.riga-nov');
   if (rn) { const n = NOVITA.find((x) => x.id === Number(rn.dataset.nov)); if (n) apriNovita(n); return; }
-  if (apriRigaConti(e)) return;
+  if (filtraConti(e) || apriRigaConti(e)) return;
   const riga = e.target.closest('.riga'); if (!riga) return;
   const t = trova(riga.dataset.id); if (!t) return;
   if (e.target.closest('[data-azione="spunta"]')) { t.fatta ? rifai(t) : completa(t, riga); return; }

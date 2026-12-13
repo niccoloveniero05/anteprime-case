@@ -259,7 +259,19 @@ body.compatte .titolo { flex: 0 1 auto; }
 .nov-lettera { width: 30px; height: 30px; margin: 0; font-size: 13.5px; }
 
 /* ── 11 · Conti (13/12 notte): le caselle, «Da incassare» nei tre gruppi e i movimenti come l'app della banca ── */
-.caselle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px var(--lato) 4px; }
+/* in alto (Luca 13/12, scelta B, come Hype): Entrate e Spese da toccare, sotto, larga, il P/L col confronto */
+.conti-riassunto { display: grid; gap: 8px; padding: 6px var(--lato) 4px; }
+.conti-due { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.casella-tasto { display: block; width: 100%; padding: 12px 14px; border-radius: 14px; text-align: left; background: var(--lente-leggera), var(--carta2); box-shadow: var(--lente-leggera-bordo); transition: transform .15s, background .2s; }
+.casella-tasto:active { transform: scale(.98); }
+.casella-tasto[aria-pressed="true"] { background: var(--lente), var(--carta2); box-shadow: var(--lente-bordo), var(--lente-ombra); }
+.ct-testa { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--g3); }
+.ct-testa .icona { color: var(--g2); }
+.ct-testa .icona:last-child { margin-left: auto; color: var(--g4); }
+.casella-tasto[aria-pressed="true"] .ct-testa { color: var(--g1); }
+.casella-tasto b { display: block; margin-top: 4px; font-size: 21px; font-weight: 650; letter-spacing: -.02em; color: var(--g1); font-variant-numeric: tabular-nums; }
+.casella-pl b { font-size: 28px; }
+.confronto { display: block; margin-top: 3px; font-size: 13px; color: var(--g3); }
 .casella { padding: 12px 14px; border-radius: 14px; background: var(--carta2); }
 .casella small { display: block; font-size: 13px; color: var(--g3); }
 .casella b { display: block; margin-top: 2px; font-size: 21px; font-weight: 650; letter-spacing: -.02em; color: var(--g1); font-variant-numeric: tabular-nums; }

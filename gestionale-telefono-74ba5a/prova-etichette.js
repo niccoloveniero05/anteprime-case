@@ -105,7 +105,7 @@
     ['#lista .riga-nov', '11', 'Novità (13/12 notte): gruppi per giorno, la riga di Clienti; tocco = segna vista e apre la task, il cliente o i Conti'],
     ['#lista .riga-nov .cli-av-posto', '11a', 'Chi l’ha fatta: la stella di Claude, la casella del cliente, la lettera della persona'],
     ['#lista .nov-punto', '11b', 'Da vedere: puntino crema e titolo più forte; «Segna tutte come viste» nei tre puntini'],
-    ['#lista .caselle', '12', 'Conti (13/12 notte): le caselle del mese o dell’anno (la pillola): Entrate, Crediti, Spese, P/L'],
+    ['#lista .conti-riassunto', '12', 'Conti, in alto (Luca 13/12, scelta B, come Hype): Entrate e Spese si toccano e i movimenti mostrano solo quelle (un altro tocco le toglie); sotto, larga, il P/L col confronto; «Crediti» tolto, è il totale di Da incassare'],
     ['#lista .riga-conto[data-pag]', '12a', 'Da incassare nei tre gruppi del gestionale (In ritardo, In attesa, Da verificare); tocco = scheda con «Incassato»'],
     ['#lista .riga-conto[data-mov]', '12b', 'I movimenti come la banca (legenda dei Conti, Luca 13/12): niente verde, il + solo sulle entrate; sotto l’importo il giorno con ✓✓ (passato in banca) o ✓ (in arrivo); un simbolo per categoria di spesa'],
     ['#lista .riga-conto.prog', '12d', 'Programmate (come Trade Republic): abbonamenti e spese fisse dei prossimi 30 giorni, grigie con + e −; i lavori restano in Da incassare'],
