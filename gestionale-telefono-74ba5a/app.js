@@ -1668,6 +1668,7 @@ $('#foglio').addEventListener('click', (e) => {
     avviso('Nota eliminata', () => { x.note.splice(i, 0, n); if (f.noteDi === x) ridisegnaNote(f); });
     return;
   }
+  if (sulComputer()) { notaSulPosto(f, x, Number(b.dataset.nota), b); return; } // computer: la nota si cambia lì (Luca 13/12)
   scriviNota(x, f.riapriNote, f.titoloNote, Number(b.dataset.nota));
 }, true);
 function ridisegnaNote(f) { // solo il riquadro delle note: la scheda resta dov'era
@@ -1827,17 +1828,20 @@ function apriTask(t) {
   const scadenza = t.archiviata ? 'archiviata' : t.fatta ? 'completata' : t.g == null ? 'nessuna' : q.testo;
   const sub = t.sub?.length ? `<div class="ft-sub"><div class="sez">Subtask · ${t.sub.filter((s) => s.fatta).length}/${t.sub.length}</div>${t.sub.map((s) => `<div class="s${s.fatta ? ' fatta' : ''}"><span class="cerchio${s.fatta ? ' fatta' : ''}">${ic('i-spunta', 12)}</span><span>${esc(s.titolo)}</span></div>`).join('')}</div>` : '';
   const voci = MODIFICA_TASK.filter(([k]) => !((t.fatta || t.archiviata) && (k === 'riprogramma' || k === 'archivia'))); // completata o archiviata: niente da riprogrammare né da archiviare
+  const aperta = !t.fatta && !t.archiviata; // computer: le pillole e i dettagli da scrivere solo per le task aperte
   apriFoglio('task', `
     <div class="ft-testa"><button type="button" class="ft-cliente" data-azione="cliente">${esc(nomeCliente(t))}${tipoDi(t) ? ' · ' + esc(tipoDi(t)) : ''} <span aria-hidden="true">›</span></button></div>
     <h2 class="ft-titolo">${esc(t.titolo)}</h2>
     <div class="riquadro ft-righe">
-      <div class="r"><span>${t.app ? 'Chi ci va' : 'Responsabile'}</span><b>${PERSONE[t.chi]}</b></div>
-      <div class="r"><span>${t.app ? 'Quando' : 'Scadenza'}</span><b class="${q.ritardo ? 'ritardo' : ''}">${esc(scadenza)}</b></div>
+      <div class="r"><span>${t.app ? 'Chi ci va' : 'Responsabile'}</span><b${aperta ? ' class="solo-tel"' : ''}>${PERSONE[t.chi]}</b>${aperta ? `<button type="button" class="ft-pillola" data-azione="pill-chi" title="Cambia (A)">${PERSONE[t.chi]}</button>` : ''}</div>
+      <div class="r"><span>${t.app ? 'Quando' : 'Scadenza'}</span><b class="${q.ritardo ? 'ritardo' : ''}${aperta ? ' solo-tel' : ''}">${esc(scadenza)}</b>${aperta ? `<button type="button" class="ft-pillola${q.ritardo ? ' ritardo' : ''}" data-azione="pill-scad" title="Cambia (R)">${esc(scadenza)}</button>` : ''}</div>
       ${t.cartella ? `<button type="button" class="r ft-cartella" data-azione="cartella" aria-label="Apri la cartella del progetto su Drive: ${esc(t.cartella_nome || 'Drive')}"><span>Cartella</span><b>${ic('i-drive', 16)}<span>${esc(t.cartella_nome || 'Drive')}</span><span class="ft-freccia" aria-hidden="true">↗</span></b></button>` : ''}
     </div>
-    ${t.dettagli ? `<p class="ft-dettagli">${esc(t.dettagli)}</p>` : ''}
+    ${t.dettagli ? `<p class="ft-dettagli${aperta ? ' solo-tel' : ''}">${esc(t.dettagli)}</p>` : ''}
+    ${aperta ? `<button type="button" class="ft-dett-pc${t.dettagli ? '' : ' vuoto'}" data-azione="dettagli">${t.dettagli ? esc(t.dettagli) : 'Aggiungi dettagli…'}</button>` : ''}
     ${sub}
-    ${t.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${t.note.length}</div>${noteTaskHTML(t.note)}</div>` : ''}
+    <div class="ft-note"${t.note?.length ? '' : ' hidden'}>${t.note?.length ? `<div class="f-nome">Note · ${t.note.length}</div>${noteTaskHTML(t.note)}` : ''}</div>
+    <div class="ft-nota-nuova"><textarea rows="3" placeholder="Aggiungi nota…" aria-label="Aggiungi nota"></textarea></div>
     <div class="ft-piede">
       <button type="button" class="ft-completa" data-azione="completa">${t.archiviata ? 'Ripristina' : t.fatta ? 'Riattiva' : t.app ? 'Fatto' : 'Completata'}</button>
       <div class="fc-piu ft-piu">
@@ -1846,6 +1850,12 @@ function apriTask(t) {
       </div>
     </div>`, (f) => {
     f.dataset.task = t.id;
+    if (sulComputer() && aperta) f.querySelector('.pannello-testa')?.insertAdjacentHTML('afterbegin', `<button type="button" class="pannello-archivia" data-azione="archivia-pc" title="Archivia" aria-label="Archivia la task">${ic('i-archivia', 18)}</button>`);
+    const nuova = f.querySelector('.ft-nota-nuova textarea');
+    nuova.addEventListener('keydown', (e) => { // Invio aggiunge la nota (Maiusc+Invio va a capo), Esc svuota il campo
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const v = nuova.value.trim(); if (!v) return; (t.note ||= []).push({ chi: IO, testo: v, g: 0 }); nuova.value = ''; ridisegnaNote(f); avviso('Nota aggiunta', () => { t.note.pop(); if (f.noteDi === t) ridisegnaNote(f); }); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (nuova.value) nuova.value = ''; else nuova.blur(); }
+    });
     f.onclick = (e) => {
       // con il menu aperto, un tocco fuori lo chiude e basta
       if (f.classList.contains('piu-aperto') && !e.target.closest('.fc-piu')) { chiudiPiu(); return; }
@@ -1864,9 +1874,61 @@ function apriTask(t) {
         t.archiviata ? ripristinaTask(t) : t.fatta ? rifai(t) : completa(t);
       }
       else if (a === 'cliente') apriCliente(t.cliente); // dalla task alla scheda del suo cliente (o di Veniello Studio)
+      else if (a === 'pill-chi') apriMenuCella(b, 'chi', t); // computer: la pillola apre il menu sotto
+      else if (a === 'pill-scad') apriMenuScadenza(b, t);
+      else if (a === 'dettagli') dettagliSulPosto(f, t, b);
+      else if (a === 'archivia-pc') { if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio(); archiviaTask(t); } // aperta dalla Roadmap: si torna lì
       else if (a === 'cartella') avviso('Nella prova i collegamenti non si aprono');
     };
   });
+}
+
+/* computer (Luca 13/12): la scheda della task si cambia sui blocchi. La scadenza: le date veloci in un menu sotto la pillola,
+   «Scegli un giorno…» apre il calendario nel pannello e poi torna alla task */
+function apriMenuScadenza(pill, t) {
+  const m = $('#menu-altro'), v = $('#velo');
+  const voce = (g, nome, icona) => `<button type="button" role="menuitem" data-scad-task="${t.id}" data-g="${g}">${ic(icona, 20)}<span>${nome}</span>${g === '' ? '' : `<span class="m-n">${GIORNI[giorno(g).getDay()]} ${giorno(g).getDate()}</span>`}</button>`;
+  m.innerHTML = '<p class="m-titoletto">Scadenza</p>' + voce(0, 'Oggi', 'i-calendario') + voce(1, 'Domani', 'i-calendario') + voce(7, 'Fra una settimana', 'i-calendario') + voce('', 'Senza scadenza', 'i-nessuna') +
+    `<hr class="m-sempre"><button type="button" role="menuitem" data-scad-task="${t.id}" data-scegli="1">${ic('i-riprogramma', 20)}<span>Scegli un giorno…</span></button>`;
+  const r = pill.getBoundingClientRect();
+  m.style.transformOrigin = 'top right'; m.style.bottom = ''; m.style.top = `${Math.round(r.bottom + 6)}px`; m.style.right = `${Math.round(Math.max(12, innerWidth - r.right))}px`;
+  m.hidden = false; v.hidden = false; v.classList.add('trasparente');
+  void m.offsetHeight; m.classList.add('su'); v.classList.add('su');
+  pill.classList.add('in-modifica');
+  apriStrato('menu');
+  m.querySelector('button')?.focus({ preventScroll: true });
+}
+function cambiaScadenza(t, g, ora) {
+  const prima = { g: t.g, ora: t.ora };
+  t.g = g; if (g != null && ora) t.ora = ora; else delete t.ora;
+  if (strati.includes('foglio')) apriTask(t); // dal menu o dal calendario si resta sulla task (Esc torna alla Roadmap, se era aperta da lì)
+  render();
+  avviso(testoRiprogrammata(g, t.ora), () => { t.g = prima.g; if (prima.ora) t.ora = prima.ora; else delete t.ora; render(); if (taskAperta === t.id && strati.includes('foglio')) apriTask(t); });
+}
+// i dettagli: il clic li trasforma in un campo; Invio salva (Maiusc+Invio va a capo), Esc lascia com'erano
+function dettagliSulPosto(f, t, el) {
+  const ta = document.createElement('textarea'); ta.className = 'campo-sul-posto'; ta.rows = 3; ta.value = t.dettagli || ''; ta.placeholder = 'Aggiungi dettagli…';
+  el.replaceWith(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  let fatto = false;
+  const fine = (salva) => { if (fatto) return; fatto = true; const v = ta.value.trim(); const prima = t.dettagli;
+    if (salva && v !== (prima || '')) { if (v) t.dettagli = v; else delete t.dettagli; apriTask(t); avviso(v ? 'Dettagli salvati' : 'Dettagli tolti', () => { if (prima) t.dettagli = prima; else delete t.dettagli; if (taskAperta === t.id) apriTask(t); }); }
+    else apriTask(t); };
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fine(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fine(false); } });
+  ta.addEventListener('blur', () => fine(true));
+}
+// una nota: il clic sul testo la trasforma in un campo, lì; Invio salva, Esc annulla (vale in tutte le schede con le note)
+function notaSulPosto(f, x, i, el) {
+  const n = x.note?.[i]; if (!n) return;
+  const ta = document.createElement('textarea'); ta.className = 'campo-sul-posto'; ta.value = n.testo; ta.rows = Math.max(2, Math.ceil(n.testo.length / 46));
+  const aiuto = document.createElement('small'); aiuto.className = 'campo-aiuto'; aiuto.textContent = 'Invio salva · Esc annulla';
+  const box = document.createElement('div'); box.className = 'nota-sul-posto'; box.append(ta, aiuto);
+  el.replaceWith(box); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  let fatto = false;
+  const fine = (salva) => { if (fatto) return; fatto = true; const v = ta.value.trim(), prima = n.testo;
+    if (salva && v && v !== prima) { n.testo = v; ridisegnaNote(f); avviso('Nota cambiata', () => { n.testo = prima; if (f.noteDi === x) ridisegnaNote(f); }); }
+    else ridisegnaNote(f); };
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fine(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fine(false); } });
+  ta.addEventListener('blur', () => fine(true));
 }
 
 // le modifiche (di una task, di un pagamento) si aprono come quelle del cliente: la freccia in alto e «Annulla»/«Salva»
@@ -2748,7 +2810,7 @@ function chiudiMenu(daIndietro) {
   chiudiStrato('menu', daIndietro);
   const m = $('#menu-altro'), v = $('#velo');
   m.classList.remove('su'); $('#btn-altro').setAttribute('aria-expanded', 'false'); $('#btn-nuova-pc-altre').setAttribute('aria-expanded', 'false');
-  document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica');
+  document.querySelectorAll('.tc.in-modifica, .ft-pillola.in-modifica').forEach((x) => x.classList.remove('in-modifica'));
   if (!strati.includes('foglio')) { v.classList.remove('su', 'trasparente'); }
   dopo(200, () => { if (!strati.includes('menu')) { m.hidden = true; if (!strati.includes('foglio')) v.hidden = true; } });
 }
@@ -2767,10 +2829,16 @@ function cliccaMenu(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.sotto) { const k = b.dataset.sotto; chiudiMenu(); dopo(140, () => apriElencoPannello(k)); return; } // computer: Completate e Archiviate nel pannello a destra (Luca 13/12)
   if (b.dataset.aggiungi) { const k = b.dataset.aggiungi; chiudiMenu(); dopo(140, () => faiAggiungi(k)); return; }
+  if (b.dataset.scadTask) { // computer: la scadenza dal menu della pillola
+    const t = trova(b.dataset.scadTask); chiudiMenu();
+    if (b.dataset.scegli) { dopo(140, () => riprogrammaDi(t, () => apriTask(t), (g, ora) => cambiaScadenza(t, g, ora), { titolo: 'Scadenza' })); return; }
+    cambiaScadenza(t, b.dataset.g === '' ? null : Number(b.dataset.g), '');
+    return;
+  }
   if (b.dataset.chiTask) { // computer, modifica nella riga: il responsabile di una task, con «Annulla»
     const t = trova(b.dataset.chiTask), p = b.dataset.p, prima = t.chi;
     chiudiMenu();
-    if (p !== prima) { t.chi = p; render(); avviso(p === 'C' ? 'Ora tocca al cliente' : p === IO ? 'Ora il responsabile sei tu' : `Responsabile: ${PERSONE[p]}`, () => { t.chi = prima; render(); }); }
+    if (p !== prima) { t.chi = p; render(); if (taskAperta === t.id && strati.includes('foglio')) apriTask(t); avviso(p === 'C' ? 'Ora tocca al cliente' : p === IO ? 'Ora il responsabile sei tu' : `Responsabile: ${PERSONE[p]}`, () => { t.chi = prima; render(); if (taskAperta === t.id && strati.includes('foglio')) apriTask(t); }); }
     return;
   }
   if (b.dataset.tipoTask) { // computer, modifica nella riga: il tipo di lavoro, con «Annulla»
@@ -3288,7 +3356,8 @@ function faiSuTask(k) {
   const t = taskDiTurno(); if (!t || t.archiviata) return;
   const aperta = taskAperta === t.id && strati.includes('foglio'), riga = document.querySelector(`#lista .riga[data-id="${t.id}"]`);
   if (k === 'e') { if (aperta) chiudiFoglio(); if (t.fatta) rifai(t); else completa(t, aperta ? null : riga); return; }
-  if (k === 'r') { if (aperta) { riprogrammaTask(t); return; } vicino = riga?.querySelector('.tc-scad') || null; riprogrammaDi(t, () => chiudiFoglio(), (g, ora) => rimanda(t, g, ora), { titolo: 'Scadenza' }); return; }
+  if (k === 'r') { if (aperta && sulComputer() && document.querySelector('#foglio [data-azione="pill-scad"]')) { apriMenuScadenza(document.querySelector('#foglio [data-azione="pill-scad"]'), t); return; } if (aperta) { riprogrammaTask(t); return; } vicino = riga?.querySelector('.tc-scad') || null; riprogrammaDi(t, () => chiudiFoglio(), (g, ora) => rimanda(t, g, ora), { titolo: 'Scadenza' }); return; }
+  if (aperta && sulComputer() && document.querySelector('#foglio [data-azione="pill-chi"]')) { apriMenuCella(document.querySelector('#foglio [data-azione="pill-chi"]'), 'chi', t); return; }
   if (aperta) { chiTask(t); return; }
   const c = [...(riga?.querySelectorAll('.tc-chi, .tc-scad') || [])].find((x) => x.offsetParent);
   if (c) apriMenuCella(c, 'chi', t);
