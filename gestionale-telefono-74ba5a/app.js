@@ -679,6 +679,13 @@ const MOVIMENTI_SCORSO = [
 const MESI_ANNO_SCORSO = [[1900, 450], [2100, 480], [2300, 500], [2500, 520], [2600, 560], [2400, 540], [2200, 500], [1700, 420], [2800, 600], [3000, 640], [3600, 700], [3900, 800]];
 const PERIODI = [['mese', 'Mese'], ['anno', 'Anno']];
 const mesePrima = () => (OGGI.getMonth() + 11) % 12;
+/* la settimana scritta con le date (Luca 13/12: «scrivi direttamente 2 - 9 settembre, così si capisce meglio», al posto di
+   «Settimana del 2 nov»): da lunedì a domenica, «2 – 8 novembre»; un pezzo di settimana a cavallo del mese ha solo i giorni
+   del mese che si guarda («1 novembre», «30 novembre»), perché lì ci sono solo i suoi movimenti */
+const settimanaDi = (l, g0, g1) => {
+  const a = Math.max(l, g0), b = Math.min(l + 6, g1), mese = MESI_LUNGHI[giorno(a).getMonth()].toLowerCase();
+  return a === b ? `${giorno(a).getDate()} ${mese}` : `${giorno(a).getDate()} – ${giorno(b).getDate()} ${mese}`;
+};
 const vistaConti = () => (S.contiPeriodo === 'anno'
   ? [['questo', String(OGGI.getFullYear())], ['scorso', 'Anno scorso']]
   : [['questo', MESI_LUNGHI[OGGI.getMonth()]], ['scorso', 'Mese scorso']]); // «Mese scorso» e non il nome del mese (Luca 13/12); così anche «Anno scorso»
@@ -829,9 +836,10 @@ function disegnaConti() {
     const prog = PROGRAMMATE.filter((p) => p.g >= 0 && p.g <= 30 && tipoOk(p) && passaSez('conti', p, 'prog')).sort((a, b) => a.g - b.g);
     if (prog.length && !scorso) html += gruppoContiHTML('mv-prog', 'Programmate', prog, rigaProgrammataHTML, ' · prossimi 30 giorni');
     const lista = (scorso ? MOVIMENTI_SCORSO : MOVIMENTI).filter((m) => tipoOk(m) && passaSez('conti', m, 'mov')).sort((a, b) => b.g - a.g);
-    if (scorso) { // il mese scorso: una settimana per gruppo, da lunedì
+    if (scorso) { // il mese scorso: una settimana per gruppo, da lunedì, scritta con le date («2 – 8 novembre»)
       const settimane = [...new Set(lista.map((m) => lunediDi(m.g)))].sort((a, b) => b - a);
-      html += settimane.map((l) => gruppoContiHTML('ms-' + l, `Settimana del ${giorno(l).getDate()} ${MESI[giorno(l).getMonth()]}`, lista.filter((m) => lunediDi(m.g) === l), rigaMovimentoHTML)).join('') || '<p class="conti-vuoto">Nessun movimento.</p>';
+      const g0 = gDaData(new Date(OGGI.getFullYear(), OGGI.getMonth() - 1, 1)), g1 = gDaData(new Date(OGGI.getFullYear(), OGGI.getMonth(), 0));
+      html += settimane.map((l) => gruppoContiHTML('ms-' + l, settimanaDi(l, g0, g1), lista.filter((m) => lunediDi(m.g) === l), rigaMovimentoHTML)).join('') || '<p class="conti-vuoto">Nessun movimento.</p>';
     } else html += lista.length ? GRUPPI_MOVIMENTI.map(([k, nome]) => {
       const righe = lista.filter((m) => gruppoMov(m) === k);
       return righe.length ? gruppoContiHTML('mv-' + k, nome, righe, rigaMovimentoHTML) : '';
