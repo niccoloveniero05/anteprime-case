@@ -1457,9 +1457,33 @@ function aggiornaBarra() {
   n.hidden = !scadute; // il pallino rosso, senza numero (Luca 13/12, scelta B): il numero è in «Scadute» e qui sotto per il lettore dello schermo
   $('#sezioni [data-sez="dafare"]').setAttribute('aria-label', scadute ? `Da fare: ${scadute} task scadute` : 'Da fare');
   $('#pallino-novita').hidden = !daVedere(); // finché c'è una novità non letta
+  // il menu laterale del computer: la sezione scelta e gli stessi pallini (rosso = tue task in ritardo, blu = novità non lette)
+  document.querySelectorAll('#laterale [data-sez]').forEach((b) => {
+    const si = b.dataset.sez === S.sez;
+    b.classList.toggle('attiva', si);
+    if (si) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  $('#lat-ritardo').hidden = !scadute; $('#lat-novita').hidden = !daVedere();
+  $('#laterale [data-sez="dafare"]').setAttribute('aria-label', scadute ? `Da fare: ${scadute} task scadute` : 'Da fare');
+}
+
+/* ── computer (da 1024 px): passo 2 del piano «computer da zero» (Luca 13/12: «VAI»; disegno su Figma, pagina «Computer»).
+   Lo stesso codice del telefono: qui solo quello che il computer fa diverso. Le schede si aprono nel pannello a destra, senza
+   velo e con l'elenco visibile accanto: si chiudono con ×, Esc, Indietro o un clic sul vuoto dell'elenco. I menu si aprono
+   sotto i loro tasti; il menu laterale prende il posto della barra in basso; Cerca è una finestra al centro. ── */
+const SCHERMO_PC = matchMedia('(min-width: 1024px)');
+const sulComputer = () => SCHERMO_PC.matches;
+const NUOVA_PC = { task: 'Nuova task', appuntamento: 'Nuovo appuntamento', cliente: 'Nuovo cliente', servizio: 'Nuovo servizio', spesa: 'Nuova spesa', entrata: 'Nuova entrata' };
+const testaPannello = () => `<div class="pannello-testa"><kbd>Esc</kbd><button type="button" class="pannello-chiudi" data-azione="chiudi-pannello" aria-label="Chiudi" title="Chiudi (Esc)">${ic('i-chiudi', 20)}</button></div>`;
+// un menu sotto il suo tasto, allineato a destra (sul telefono resta dove lo mette lo stile)
+function posaMenuPc(m, tasto) {
+  if (!sulComputer() || !tasto) { m.style.top = m.style.right = ''; return; }
+  const r = tasto.getBoundingClientRect();
+  m.style.top = `${Math.round(r.bottom + 8)}px`; m.style.right = `${Math.round(innerWidth - r.right)}px`;
 }
 
 function render() {
+  document.body.dataset.sez = S.sez; // lo stile del computer dà a ogni sezione la sua larghezza
   document.body.classList.toggle('compatte', S.compatte);
   $('#titolo').textContent = TITOLI[S.sez];
   disegnaPillola();
@@ -1520,16 +1544,20 @@ function apriFoglio(tipo, html, poi) {
   const f = $('#foglio'), v = $('#velo');
   const giaAperto = strati.includes('foglio');
   tornaAlCliente = null; // un foglio nuovo: se è una modifica della scheda del cliente, apriModifica lo rimette
+  const suPc = sulComputer(), pannello = suPc && tipo !== 'filtri'; // sul computer i filtri sono una finestrella sotto il loro tasto
   f.className = `foglio f-${tipo}${giaAperto ? ' su' : ''}`;
   f.style.bottom = ''; f.style.height = ''; f.style.maxHeight = ''; clearTimeout(f.timerAltezza);
-  f.innerHTML = '<div class="maniglia" aria-hidden="true"></div>' + html;
+  f.innerHTML = '<div class="maniglia" aria-hidden="true"></div>' + (pannello && tipo !== 'nuova' ? testaPannello() : '') + html;
   f.scrollTop = 0;
-  f.hidden = false; v.hidden = false; v.classList.remove('trasparente');
-  document.body.classList.add('bloccato');
+  if (suPc && !pannello) { const r = $('#btn-filtri')?.getBoundingClientRect(); if (r) { f.style.setProperty('--fx', `${Math.round(r.left)}px`); f.style.setProperty('--fy', `${Math.round(r.bottom + 8)}px`); } }
+  f.hidden = false;
+  if (suPc) { v.hidden = true; v.classList.remove('su'); } // sul computer niente velo: l'elenco resta visibile e cliccabile accanto
+  else { v.hidden = false; v.classList.remove('trasparente'); document.body.classList.add('bloccato'); }
+  document.body.classList.toggle('pannello-aperto', pannello);
   if (!giaAperto) {
     apriStrato('foglio');
     void f.offsetHeight;
-    f.classList.add('su'); v.classList.add('su');
+    f.classList.add('su'); if (!suPc) v.classList.add('su');
   }
   f.noteDi = noteProssime?.x || null; f.riapriNote = noteProssime?.riapri || null; f.titoloNote = noteProssime?.titolo || ''; noteProssime = null;
   poi && poi(f);
@@ -1562,12 +1590,20 @@ function chiudiFoglio(daIndietro) {
   tornaAlCliente = null;
   const f = $('#foglio'), v = $('#velo');
   f.classList.remove('su'); v.classList.remove('su');
+  document.body.classList.remove('pannello-aperto');
   document.activeElement?.blur?.();
   if (!strati.length) document.body.classList.remove('bloccato');
   dopo(280, () => { if (!strati.includes('foglio')) { f.hidden = true; f.innerHTML = ''; if (!strati.includes('menu')) v.hidden = true; } });
   const fn = alChiudere; alChiudere = null; fn && fn();
 }
-$('#velo').addEventListener('click', () => { const cima = strati[strati.length - 1]; if (cima === 'aggiungi') chiudiAggiungi(); else if (cima === 'menu') chiudiMenu(); else chiudiFoglio(); });
+$('#velo').addEventListener('click', () => { const cima = strati[strati.length - 1]; if (cima === 'aggiungi') chiudiAggiungi(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else chiudiFoglio(); });
+// computer: la × in alto nel pannello; un clic sul vuoto dell'elenco lo chiude (le righe e i tasti fanno la loro cosa)
+$('#foglio').addEventListener('click', (e) => { if (e.target.closest('[data-azione="chiudi-pannello"]')) chiudiFoglio(); });
+document.addEventListener('click', (e) => {
+  if (!sulComputer() || strati[strati.length - 1] !== 'foglio' || !e.target.closest('.app')) return;
+  if (e.target.closest('button, a, input, textarea, select, label, [role="button"], [tabindex], .riga')) return;
+  chiudiFoglio();
+});
 
 /* trascinare giù il foglio lo chiude (oltre 120 px, o 50 px se veloce) */
 (function trascina() {
@@ -2596,6 +2632,7 @@ function apriMenu() {
       <button type="button" role="menuitem" data-azione="account"><span class="lettera" data-p="${IO}">${IO}</span><span>Account · ${PERSONE[IO]}</span></button>
     </div>`;
   if (S.sez !== 'dafare') m.querySelectorAll('.m-gruppo, [data-toggle], hr:not(.m-sempre)').forEach((x) => { x.hidden = true; });
+  posaMenuPc(m, $('#btn-altro')); // computer: sotto il tasto (Statistiche e Account stanno nel menu laterale)
   m.hidden = false; v.hidden = false; v.classList.add('trasparente');
   void m.offsetHeight; m.classList.add('su'); v.classList.add('su');
   $('#btn-altro').setAttribute('aria-expanded', 'true');
@@ -2606,12 +2643,24 @@ function chiudiMenu(daIndietro) {
   if (!strati.includes('menu')) return;
   chiudiStrato('menu', daIndietro);
   const m = $('#menu-altro'), v = $('#velo');
-  m.classList.remove('su'); $('#btn-altro').setAttribute('aria-expanded', 'false');
+  m.classList.remove('su'); $('#btn-altro').setAttribute('aria-expanded', 'false'); $('#btn-nuova-pc-altre').setAttribute('aria-expanded', 'false');
   if (!strati.includes('foglio')) { v.classList.remove('su', 'trasparente'); }
   dopo(200, () => { if (!strati.includes('menu')) { m.hidden = true; if (!strati.includes('foglio')) v.hidden = true; } });
 }
+// computer: la freccia accanto a «Nuova task» apre qui le altre cose da aggiungere della sezione
+function apriMenuNuova() {
+  const m = $('#menu-altro'), v = $('#velo'), b = $('#btn-nuova-pc-altre');
+  m.innerHTML = vociAggiungi().map(([k, , icona]) => `<button type="button" role="menuitem" data-aggiungi="${k}">${ic(icona, 20)}<span>${NUOVA_PC[k]}</span></button>`).join('');
+  posaMenuPc(m, b);
+  m.hidden = false; v.hidden = false; v.classList.add('trasparente');
+  void m.offsetHeight; m.classList.add('su'); v.classList.add('su');
+  b.setAttribute('aria-expanded', 'true');
+  apriStrato('menu');
+  m.querySelector('button')?.focus({ preventScroll: true });
+}
 $('#menu-altro').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.aggiungi) { const k = b.dataset.aggiungi; chiudiMenu(); dopo(140, () => faiAggiungi(k)); return; }
   if (b.dataset.azione === 'gruppo') { // la pillola gira (Data ⇄ Cliente), poi il menu si chiude e l'elenco si raggruppa
     S.gruppo = altraDi(GRUPPI, S.gruppo)[0]; salva();
     giraPillola(b, S.gruppo); navigator.vibrate?.(6);
@@ -2828,7 +2877,8 @@ function apriCerca() {
     </div>
     <div class="cerca-risultati" id="cerca-risultati"><p class="aiuto">Scrivi una parola: cerca nei titoli delle task e nei nomi dei clienti.</p></div>`;
   c.hidden = false;
-  document.body.classList.add('bloccato');
+  if (sulComputer()) { const v = $('#velo'); v.hidden = false; v.classList.remove('trasparente'); void v.offsetHeight; v.classList.add('su'); } // computer: una finestra al centro, l'elenco scurito dietro
+  else document.body.classList.add('bloccato');
   apriStrato('cerca');
   const input = c.querySelector('input');
   input.focus();
@@ -2850,6 +2900,7 @@ function chiudiCerca(daIndietro) {
   chiudiStrato('cerca', daIndietro);
   const c = $('#cerca'); c.hidden = true; c.innerHTML = '';
   if (!strati.length) document.body.classList.remove('bloccato');
+  if (sulComputer() && !strati.includes('menu')) { const v = $('#velo'); v.classList.remove('su'); dopo(240, () => { if (!strati.includes('cerca') && !strati.includes('menu')) v.hidden = true; }); }
 }
 $('#cerca').addEventListener('click', (e) => {
   if (e.target.closest('[data-azione="annulla"]')) { chiudiCerca(); return; }
@@ -2933,6 +2984,7 @@ function aggiornaPiu() { // il nome del tasto dice cosa fa, sezione per sezione
   const nome = voci.length === 1 ? `Nuova ${voci[0][1].toLowerCase()}` : `Aggiungi: ${voci.map((v) => v[1]).join(', ')}`;
   b.setAttribute('aria-label', nome); b.title = nome;
   if (voci.length === 1) b.removeAttribute('aria-haspopup'); else b.setAttribute('aria-haspopup', 'menu');
+  $('#np-testo').textContent = NUOVA_PC[voci[0][0]]; $('#btn-nuova-pc-altre').hidden = voci.length < 2; // computer: subito la prima, la freccia per le altre
 }
 function faiAggiungi(k) {
   apriNuova({ modo: k }); // task, appuntamento, cliente, servizio, spesa, entrata: tutte come «Nuova task»
@@ -2967,6 +3019,24 @@ $('#aggiungi-menu').addEventListener('click', (e) => {
 $('#btn-nuova').addEventListener('click', () => (aggiungiAperto() ? chiudiAggiungi() : apriAggiungi()));
 $('#btn-cerca').addEventListener('click', apriCerca);
 $('#btn-altro').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenu()));
+$('#btn-nuova-pc').addEventListener('click', () => faiAggiungi(vociAggiungi()[0][0]));
+$('#btn-nuova-pc-altre').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenuNuova()));
+// il menu laterale del computer: le sezioni come la barra del telefono; cambiando sezione il pannello si chiude
+$('#laterale').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sez) {
+    if (strati.includes('foglio')) chiudiFoglio();
+    if (b.dataset.sez === S.sez) { scrollTo({ top: 0, behavior: piano.matches ? 'auto' : 'smooth' }); return; }
+    S.sez = b.dataset.sez;
+    aggiornaBarra(); scrollTo(0, 0); renderMorbido();
+    return;
+  }
+  if (b.dataset.azione === 'studio') apriCliente(0);
+  else if (b.dataset.azione === 'statistiche') apriStatistiche();
+  else if (b.dataset.azione === 'account') apriAccount();
+});
+// passando sopra o sotto i 1024 px (finestra stretta o allargata) si chiude quello che è aperto e si ridisegna
+SCHERMO_PC.addEventListener('change', () => { chiudiMenu(); chiudiCerca(); chiudiFoglio(); render(); });
 
 addEventListener('scroll', () => $('#testata').classList.toggle('scorsa', scrollY > 2), { passive: true });
 

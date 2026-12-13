@@ -48,6 +48,9 @@
     ['#sezioni [data-sez="clienti"]', '2d', 'Clienti'],
     ['#sezioni [data-sez="conti"]', '2e', 'Conti'],
     ['#btn-nuova', '2f', 'Il + cambia con la sezione (Da fare: Task, Appuntamento · Clienti: Cliente, Servizio · Novità: Task · Conti: Spesa, Entrata); menu di vetro nero, icone crema, il + resta + (Luca 13/12); ogni voce apre la sua aggiunta come «Nuova task»'],
+    ['#laterale', '2g', 'Computer (da 1024 px): il menu laterale al posto della barra in basso. In cima Veniello Studio (apre la scheda dello studio, coi progetti); le sezioni coi pallini; in fondo Statistiche e Account'],
+    ['#nuova-pc', '2h', 'Computer: il + diventa il tasto in alto a destra; fa subito la cosa più usata della sezione (Nuova task, Nuovo cliente, Nuova spesa), la freccia apre le altre'],
+    ['#foglio .pannello-testa', '2i', 'Computer: le schede si aprono nel pannello a destra, con l’elenco accanto; si chiude con ×, Esc, Indietro o un clic sul vuoto dell’elenco'],
 
     ['#foglio.f-task', '3', 'La task aperta'],
     ['#foglio.f-task .ft-cliente', '3a', 'Cliente e tipo di lavoro: porterà alla scheda del cliente'],

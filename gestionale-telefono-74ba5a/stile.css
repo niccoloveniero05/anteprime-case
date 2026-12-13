@@ -1058,3 +1058,104 @@ mark { background: none; color: var(--inchiostro); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── computer (da 1024 px) · passo 2 del piano «computer da zero» (Luca 13/12: «VAI»; disegno su Figma, pagina «Computer») ──
+   Lo stesso codice del telefono: qui solo la disposizione. Menu laterale al posto della barra in basso; il contenuto in un
+   riquadro coi bordi tondi; le schede nel pannello a destra con l'elenco visibile accanto (da 1280 px l'elenco si stringe, sotto
+   il pannello gli passa sopra); i menu sotto i loro tasti; Cerca al centro. Novità, Clienti e Conti per ora come sul telefono,
+   in una colonna al centro: le versioni larghe arrivano coi passi 3-9. */
+.laterale, .nuova-pc { display: none; }
+kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px; font: 500 11.5px/1 'Inter', system-ui, sans-serif; color: var(--g3); background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px var(--linea-forte); }
+@media (min-width: 1024px) {
+  :root { --lat: 232px; --bordo-app: 8px; --pannello: 464px; --colonna: 760px; }
+  .barra { display: none; }
+  /* il riquadro del contenuto: una «finestra» coi bordi tondi; fuori il colore della pagina copre quello che scorre */
+  body::after { content: ''; position: fixed; z-index: 25; pointer-events: none; top: var(--bordo-app); right: var(--bordo-app); bottom: var(--bordo-app); left: calc(var(--lat) + var(--bordo-app)); border-radius: 14px; box-shadow: 0 0 0 100vmax var(--sfondo), inset 0 0 0 1px var(--linea); }
+  body.bloccato { overflow: auto; }
+  .app { max-width: none; margin: 0 var(--bordo-app) 0 calc(var(--lat) + var(--bordo-app)); padding: var(--bordo-app) 0 40px; min-height: 100dvh; transition: margin-right .28s var(--curva); }
+
+  /* menu laterale */
+  .laterale { display: flex; flex-direction: column; gap: 2px; position: fixed; z-index: 30; top: 0; left: 0; bottom: 0; width: var(--lat); padding: 12px 12px 14px; }
+  .lat-sezioni, .lat-fondo { display: flex; flex-direction: column; gap: 2px; }
+  .lat-fondo { margin-top: auto; }
+  .laterale button { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 12px 0 10px; border-radius: 9px; font-size: 14.5px; font-weight: 500; letter-spacing: -.005em; color: var(--g2); text-align: left; transition: background .15s, color .15s; }
+  .laterale button .icona { width: 20px; height: 20px; color: var(--g3); }
+  .laterale button.attiva { color: var(--inchiostro); background: var(--lente); box-shadow: var(--lente-bordo), var(--lente-ombra); }
+  .laterale button.attiva .icona { color: var(--inchiostro); stroke-width: 2.1; }
+  .laterale .pallino-nuovo, .laterale .pallino-ritardo { position: static; margin-left: auto; box-shadow: none; }
+  .laterale button.lat-studio { height: 40px; margin-bottom: 12px; padding-left: 8px; font-size: 15px; font-weight: 600; color: var(--inchiostro); }
+  .lat-studio .av-cli { width: 22px; height: 22px; border-radius: 7px; }
+  .laterale .lettera { width: 26px; height: 26px; margin: 0 -3px 0 -3px; font-size: 12px; }
+  .laterale button.lat-account { height: 40px; margin-top: 6px; color: var(--g1); }
+
+  /* testata: titolo, la pillola della ricerca e dei tre puntini, «Nuova task» */
+  .testata { top: var(--bordo-app); padding: 18px 28px 10px; border-radius: 14px 14px 0 0; }
+  .testa-riga, .viste, .lista { max-width: var(--colonna); margin-left: auto; margin-right: auto; }
+  .testa-riga { justify-content: flex-start; gap: 8px; min-height: 40px; }
+  .testa-riga h1 { margin-right: auto; }
+  .pillola-azioni { height: 36px; border-radius: 11px; }
+  .pillola-azioni button { width: 38px; height: 34px; border-radius: 10px; }
+  .nuova-pc { display: flex; align-items: center; height: 36px; border-radius: 11px; overflow: hidden; background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); }
+  .nuova-pc button { height: 36px; display: flex; align-items: center; gap: 7px; color: var(--inchiostro); font-size: 14.5px; font-weight: 600; transition: background .15s; }
+  .np-principale { padding: 0 12px 0 10px; }
+  .np-altre { width: 30px; justify-content: center; box-shadow: inset 1px 0 0 rgba(255, 255, 255, .08); color: var(--g2) !important; }
+  .np-principale:active, .np-altre:active { background: var(--scelto); }
+
+  /* il pannello a destra: le schede del telefono, uguali */
+  .foglio {
+    --lato: 24px;
+    left: auto; right: calc(var(--bordo-app) + 1px);
+    top: calc(var(--bordo-app) + 1px) !important; bottom: calc(var(--bordo-app) + 1px) !important;
+    width: var(--pannello); height: auto !important; max-height: none !important;
+    padding: 12px var(--lato) 22px;
+    border-top: 0; border-left: 1px solid var(--linea); border-radius: 0 13px 13px 0;
+    box-shadow: -20px 0 40px rgba(0, 0, 0, .35);
+    transform: translateX(calc(100% + 24px));
+  }
+  .foglio.su { transform: none; }
+  .foglio .maniglia { display: none; }
+  .pannello-testa { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 34px; margin-bottom: 2px; }
+  .pannello-chiudi { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--g2); background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); }
+  .pannello-chiudi:active { background: var(--scelto); }
+  /* i filtri: una finestrella sotto il loro tasto (--fx, --fy dal tasto), non il pannello */
+  .foglio.f-filtri {
+    left: var(--fx, 300px) !important; right: auto; top: var(--fy, 120px) !important; bottom: auto !important;
+    width: 380px; min-height: 0; max-height: min(70vh, 560px) !important; height: auto !important;
+    border: 1px solid var(--vetro-bordo); border-radius: 14px; background: var(--sopra); box-shadow: var(--ombra);
+    transform: translateY(-6px); opacity: 0; transition: transform .2s var(--curva), opacity .15s;
+  }
+  .foglio.f-filtri.su { transform: none; opacity: 1; }
+  .foglio.f-filtri.alto { height: auto !important; }
+
+  /* menu dei tre puntini e della freccia di «Nuova task»: sotto il tasto (top e right li mette posaMenuPc) */
+  .menu { transform-origin: top right; }
+  .menu .m-altro, .menu hr:has(+ .m-altro) { display: none; }
+
+  /* Cerca: una finestra al centro */
+  .cerca { inset: 12vh auto auto 50%; transform: translateX(-50%); width: 640px; max-height: 70vh; border-radius: 16px; border: 1px solid var(--vetro-bordo); background: var(--sopra); box-shadow: 0 24px 60px rgba(0, 0, 0, .6); padding-bottom: 8px; }
+  .cerca-testa { padding: 12px 14px; background: var(--sopra); border-bottom: 1px solid var(--linea-forte); }
+  .cerca-campo { height: 42px; background: transparent; border-color: transparent; }
+
+  /* l'avviso in basso, al centro del riquadro */
+  .avviso { bottom: 28px; left: calc(50% + (var(--lat) + var(--bordo-app)) / 2); }
+}
+/* da 1280 px c'è posto: col pannello aperto l'elenco si stringe e resta tutto visibile accanto */
+@media (min-width: 1280px) {
+  body.pannello-aperto .app { margin-right: calc(var(--bordo-app) + var(--pannello)); }
+  .foglio:not(.f-filtri) { box-shadow: none; }
+}
+/* col mouse: le righe e i tasti si illuminano passandoci sopra */
+@media (min-width: 1024px) and (hover: hover) {
+  .lista .riga:hover, .lista .riga-cliente:hover, .lista .riga-nov:hover, .lista [role="button"]:hover { background: var(--premuto); }
+  .laterale button:not(.attiva):hover, .menu button:hover, .pillola-azioni button:hover, .nuova-pc button:hover, .pannello-chiudi:hover { background: rgba(255, 255, 255, .06); }
+  .gruppo-testa:hover { color: var(--g1); }
+}
+/* computer: il pannello è alto quanto lo schermo; i tasti delle schede (Completata, modifica, Annulla/Salva) stanno in fondo,
+   come nel disegno su Figma e come sul telefono, invece che a metà dopo l'ultima riga */
+@media (min-width: 1024px) {
+  .foglio.f-task, .foglio.f-pagamento, .foglio.f-movimento, .foglio.f-modifica, .foglio.f-cliente { display: flex; flex-direction: column; }
+  .foglio.f-task > *, .foglio.f-pagamento > *, .foglio.f-movimento > *, .foglio.f-modifica > *, .foglio.f-cliente > * { flex-shrink: 0; }
+  .foglio.f-cliente .fc-corpo { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .foglio.f-cliente .fc-corpo > * { flex-shrink: 0; }
+  .foglio .ft-piede, .foglio .fc-piede, .foglio.f-modifica .f-piede { margin-top: auto; }
+}
