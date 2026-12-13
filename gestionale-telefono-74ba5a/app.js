@@ -1321,7 +1321,7 @@ $('#foglio').addEventListener('click', (e) => {
   if (b.dataset.togliNota != null) {
     const i = Number(b.dataset.togliNota), n = x.note[i]; if (!n) return;
     x.note.splice(i, 1); navigator.vibrate?.(6); ridisegnaNote(f);
-    avviso('Nota tolta', () => { x.note.splice(i, 0, n); if (f.noteDi === x) ridisegnaNote(f); });
+    avviso('Nota eliminata', () => { x.note.splice(i, 0, n); if (f.noteDi === x) ridisegnaNote(f); });
     return;
   }
   scriviNota(x, f.riapriNote, f.titoloNote, Number(b.dataset.nota));
@@ -1447,7 +1447,7 @@ function noteTaskHTML(note) {
   });
   // Luca 13/12: «non c'è modo di modificare le note? Al massimo una piccola x per eliminarle»: il tocco sul testo la riapre
   // nel foglio «Nota» per cambiarla, la × la toglie subito (con «Annulla»)
-  return gruppi.map((x) => `<div class="ft-nota${x.testi.length > 1 ? ' piu' : ''}"><span class="lettera" data-p="${x.chi}">${x.chi}</span><div class="ft-nota-testo"><small>${esc(PERSONE[x.chi])} · ${dataPassata(x.g)}</small>${x.testi.map(([testo, i]) => `<div class="ft-nota-riga"><button type="button" class="ft-nota-p" data-nota="${i}" aria-label="Nota: ${esc(testo)}. Tocca per cambiarla">${esc(testo)}</button><button type="button" class="ft-nota-x" data-togli-nota="${i}" aria-label="Togli la nota" title="Togli la nota">${ic('i-chiudi', 14)}</button></div>`).join('')}</div></div>`).join('');
+  return gruppi.map((x) => `<div class="ft-nota${x.testi.length > 1 ? ' piu' : ''}"><span class="lettera" data-p="${x.chi}">${x.chi}</span><div class="ft-nota-testo"><small>${esc(PERSONE[x.chi])} · ${dataPassata(x.g)}</small>${x.testi.map(([testo, i]) => `<div class="ft-nota-riga"><button type="button" class="ft-nota-p" data-nota="${i}" aria-label="Nota: ${esc(testo)}. Tocca per cambiarla">${esc(testo)}</button><button type="button" class="ft-nota-x" data-togli-nota="${i}" aria-label="Elimina la nota" title="Elimina la nota">${ic('i-chiudi', 14)}</button></div>`).join('')}</div></div>`).join('');
 }
 function apriTask(t) {
   conNote(t, () => apriTask(t), `Nota · ${esc(t.titolo)}`);
