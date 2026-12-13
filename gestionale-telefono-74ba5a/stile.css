@@ -331,16 +331,16 @@ button.fc-riga:active { background: var(--scelto); }
 .fc-piu-icone { display: grid; }
 /* il menu come Google Keep: pillole con icona e nome, una sopra l'altra, salgono una dopo l'altra dal tasto; di vetro nero
    con le icone crema, come il tasto (Luca 13/12) */
-.fc-piu-menu { position: absolute; right: 0; bottom: calc(100% + 12px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.fc-piu-menu { position: absolute; right: 0; bottom: calc(100% + 12px); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
 .fc-piu-menu button {
   display: flex; align-items: center; gap: 8px;
-  height: 42px; padding: 0 18px 0 14px; border-radius: 21px;
-  background: var(--lente-leggera), var(--vetro); color: var(--g1); font-size: 15.5px; font-weight: 600; white-space: nowrap;
+  height: 48px; padding: 0 20px 0 16px; border-radius: 24px; /* un po' più grandi (Luca 13/12) */
+  background: var(--lente-leggera), var(--vetro); color: var(--g1); font-size: 16.5px; font-weight: 600; white-space: nowrap;
   box-shadow: var(--lente-leggera-bordo), var(--ombra);
   opacity: 0; transform: translateY(12px) scale(.9); transform-origin: right center;
   transition: opacity .16s, transform .22s var(--curva), filter .15s;
 }
-.fc-piu-menu button .icona { width: 18px; height: 18px; stroke-width: 2; color: var(--accento); }
+.fc-piu-menu button .icona { width: 20px; height: 20px; stroke-width: 2; color: var(--accento); }
 .fc-piu-menu button:active { filter: brightness(1.3); }
 .foglio.piu-aperto .fc-piu-menu { pointer-events: auto; }
 .foglio.piu-aperto .fc-piu-menu button { opacity: 1; transform: none; }
@@ -513,16 +513,16 @@ body.aggiungi-aperto .sezioni { opacity: .3; pointer-events: none; }
 .sezioni { transition: opacity .2s; }
 /* aperto resta nero col suo + (Luca 13/12: «usa sempre il solito logo», come il tasto modifica): cambia solo il bordo */
 body.aggiungi-aperto #btn-nuova { border-color: var(--arco); background: var(--lente), var(--vetro); }
-.aggiungi-menu { position: absolute; right: 0; bottom: calc(100% + 14px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.aggiungi-menu { position: absolute; right: 0; bottom: calc(100% + 14px); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
 .aggiungi-menu button {
   display: flex; align-items: center; gap: 8px;
-  height: 44px; padding: 0 18px 0 14px; border-radius: 22px;
-  background: var(--lente-leggera), var(--vetro); color: var(--g1); font-size: 15.5px; font-weight: 600; white-space: nowrap;
+  height: 48px; padding: 0 20px 0 16px; border-radius: 24px; /* come quelle del tasto modifica */
+  background: var(--lente-leggera), var(--vetro); color: var(--g1); font-size: 16.5px; font-weight: 600; white-space: nowrap;
   box-shadow: var(--lente-leggera-bordo), var(--ombra);
   opacity: 0; transform: translateY(12px) scale(.9); transform-origin: right center;
   transition: opacity .16s, transform .22s var(--curva), filter .15s;
 }
-.aggiungi-menu button .icona { width: 18px; height: 18px; stroke-width: 2; color: var(--accento); }
+.aggiungi-menu button .icona { width: 20px; height: 20px; stroke-width: 2; color: var(--accento); }
 .aggiungi-menu button:active { filter: brightness(1.3); }
 body.aggiungi-aperto .aggiungi-menu { pointer-events: auto; }
 body.aggiungi-aperto .aggiungi-menu button { opacity: 1; transform: none; }

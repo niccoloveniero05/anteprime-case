@@ -968,10 +968,10 @@ function rimanda(t, g, ora) {
 /* ── 3 · la task aperta (Luca 13/12: scelta C su Figma, colonna 9) ───────────────
    Come la scheda del cliente: le righe da leggere, i dettagli, le subtask e le note del team (chi le ha scritte e quando).
    In fondo «Completata» larga e il tasto modifica, un filo più piccolo (46 px contro 50, Luca), con il menu alla Google
-   Keep: Nota, Chi la fa e Riprogramma, la più usata, vicino al tasto (come le Note nella scheda del cliente). Ogni voce
+   Keep: Nota, Responsabile (prima «Chi la fa», Luca 13/12) e Riprogramma, la più usata, vicino al tasto (come le Note nella scheda del cliente). Ogni voce
    apre la sua scheda con la freccia per tornare alla task; Riprogramma, scelto il giorno, chiude con «Annulla» come prima.
    «Riprogramma», non «Rimanda» (Luca 12/12). */
-const MODIFICA_TASK = [['nota', 'Nota', 'i-matita'], ['chi', 'Chi la fa', 'i-persona'], ['riprogramma', 'Riprogramma', 'i-riprogramma']];
+const MODIFICA_TASK = [['nota', 'Nota', 'i-matita'], ['chi', 'Responsabile', 'i-persona'], ['riprogramma', 'Riprogramma', 'i-riprogramma']];
 // le note di fila della stessa persona nello stesso giorno stanno sotto un solo cerchio, una sotto l'altra, con la riga come
 // le subtask (Luca 13/12: «per evitare troppi cerchi»); il testo resta uguale per tutte («con la stessa importanza»)
 function noteTaskHTML(note) {
@@ -992,7 +992,7 @@ function apriTask(t) {
     <div class="ft-testa"><button type="button" class="ft-cliente" data-azione="cliente">${esc(nomeCliente(t))}${tipoDi(t) ? ' · ' + esc(tipoDi(t)) : ''} <span aria-hidden="true">›</span></button></div>
     <h2 class="ft-titolo">${esc(t.titolo)}</h2>
     <div class="riquadro ft-righe">
-      <div class="r"><span>${t.app ? 'Chi ci va' : 'Chi la fa'}</span><b>${PERSONE[t.chi]}</b></div>
+      <div class="r"><span>${t.app ? 'Chi ci va' : 'Responsabile'}</span><b>${PERSONE[t.chi]}</b></div>
       <div class="r"><span>${t.app ? 'Quando' : 'Scadenza'}</span><b class="${q.ritardo ? 'ritardo' : ''}">${esc(scadenza)}</b></div>
     </div>
     ${t.dettagli ? `<p class="ft-dettagli">${esc(t.dettagli)}</p>` : ''}
@@ -1058,20 +1058,20 @@ function scriviNota(x, riapri, titolo) {
 }
 const notaTask = (t) => scriviNota(t, () => apriTask(t), `Nota · ${esc(t.titolo)}`);
 
-// Chi la fa: un tocco sceglie e si torna alla task
+// Responsabile (Luca 13/12, prima «Chi la fa»): un tocco sceglie e si torna alla task
 function chiTask(t) {
   const righe = [IO, ...Object.keys(PERSONE).filter((p) => p !== IO)].map((p) => {
     const si = t.chi === p, nota = p === IO ? ' · tu' : p === 'C' ? ' · tocca a lui' : '';
     return `<button type="button" class="ff-opz${si ? ' si' : ''}" data-p="${p}" aria-pressed="${si}"><span class="lettera${p === 'C' ? ' c' : ''}" data-p="${p}">${p}</span><span class="ff-nome">${esc(PERSONE[p])}${nota ? `<small>${nota}</small>` : ''}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`;
   }).join('');
-  apriModificaTask(t, 'Chi la fa', `<div class="riquadro fm-elenco">${righe}</div>`, (f) => {
+  apriModificaTask(t, 'Responsabile', `<div class="riquadro fm-elenco">${righe}</div>`, (f) => {
     f.onclick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.azione === 'torna') { tornaAllaScheda(); return; }
       const p = b.dataset.p; if (!p) return;
       const cambia = p !== t.chi;
       t.chi = p; navigator.vibrate?.(6); render(); tornaAllaScheda();
-      if (cambia) avviso(p === 'C' ? 'Ora tocca al cliente' : p === IO ? 'Ora la fai tu' : `Ora la fa ${PERSONE[p]}`);
+      if (cambia) avviso(p === 'C' ? 'Ora tocca al cliente' : p === IO ? 'Ora il responsabile sei tu' : `Responsabile: ${PERSONE[p]}`);
     };
   });
 }
@@ -1303,7 +1303,7 @@ function apriNuova(da = {}) {
   const bozza = { cliente: da.cliente ?? null, g: 0, ora: '', chi: IO, tipo: null, stato: STATI_SERVIZIO[0], categoria: null, metodo: METODI[0], ...M.bozza };
   if (da.cliente != null) bozza.cliente = da.cliente;
   let mese = null, campo = null; // il mese del calendario, il campo con la scheda aperta
-  const TITOLI_CAMPI = { cliente: 'Cliente', scadenza: 'Scadenza', chi: 'Chi la fa', tipo: 'Tipo di lavoro', stato: 'Stato', categoria: 'Categoria', metodo: 'Come', ...M.nomi };
+  const TITOLI_CAMPI = { cliente: 'Cliente', scadenza: 'Scadenza', chi: 'Responsabile', tipo: 'Tipo di lavoro', stato: 'Stato', categoria: 'Categoria', metodo: 'Come', ...M.nomi };
   const CERCA_CAMPI = { cliente: 'Cerca un cliente…', chi: 'Assegna a…' };
   const opzScadenza = M.passato ? { veloci: [[0, 'Oggi'], [-1, 'Ieri']], senzaScadenza: false, ora: false } : modo === 'appuntamento' ? { senzaScadenza: false } : {};
   const lettera = (p) => '<span class="lettera' + (p === 'C' ? ' c' : '') + '" data-p="' + p + '">' + p + '</span>';
