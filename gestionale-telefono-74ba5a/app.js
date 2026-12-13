@@ -633,7 +633,9 @@ const iconaCategoria = (c) => ICONE_CATEGORIA[c] || 'i-esce';
 // i mesi prima di questo [entrate, spese], inventati: con dicembre fanno 38.400 € di entrate e 7.950 € di spese nell'anno
 const MESI_FATTI = [[2400, 520], [2650, 580], [2900, 610], [3100, 640], [3300, 700], [3050, 660], [2800, 590], [2200, 480], [3500, 720], [3900, 760], [5150, 1050]];
 const GRUPPI_INCASSO = [['ritardo', 'In ritardo'], ['attesa', 'In attesa'], ['verificare', 'Da verificare']];
-const GRUPPI_MOVIMENTI = [['oggi', 'Oggi'], ['ieri', 'Ieri'], ['settimana', 'Questa settimana'], ['prima', 'Precedenti']];
+// i movimenti per settimana, da lunedì a domenica (Luca 13/12: «il punto della situazione lo facciamo ogni fine settimana»):
+// niente gruppi Oggi e Ieri, il giorno lo dice già la riga a destra
+const GRUPPI_MOVIMENTI = [['settimana', 'Questa settimana'], ['scorsa', 'Settimana scorsa'], ['prima', 'Precedenti']];
 const somma = (l) => l.reduce((t, x) => t + x.importo, 0);
 const mancaDi = (c) => somma(PAGAMENTI.filter((p) => p.cliente === c));
 const statoPagamento = (p) => (p.verificare ? 'verificare' : p.g < 0 ? 'ritardo' : 'attesa');
@@ -641,7 +643,7 @@ const conSegno = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + euro(Math.abs(n));
 // nelle righe dei Conti il € più piccolo e più chiaro, attaccato alle cifre (Luca 13/12): si legge il numero, il simbolo c'è ma non pesa
 const euroLeggero = (n) => euro(n).replace(/ €$/, '<span class="valuta"> €</span>');
 const giornoMov = (g) => (g === 0 ? 'oggi' : g === -1 ? 'ieri' : giornoBreve(giorno(g)));
-const gruppoMov = (m) => (m.g === 0 ? 'oggi' : m.g === -1 ? 'ieri' : m.g >= -6 ? 'settimana' : 'prima');
+const gruppoMov = (m) => { const lunedi = -((OGGI.getDay() + 6) % 7); return m.g >= lunedi ? 'settimana' : m.g >= lunedi - 7 ? 'scorsa' : 'prima'; };
 function scadenzaPag(p) { // la regola delle date: a parole fino a 3 giorni, poi gg/mm/aa
   if (p.verificare) return 'dicono di aver pagato';
   if (p.g < 0) return p.g >= -3 ? `scaduto ${p.g === -1 ? 'ieri' : `${-p.g} giorni fa`}` : `scaduto il ${dataCorta(p.g)}`;
