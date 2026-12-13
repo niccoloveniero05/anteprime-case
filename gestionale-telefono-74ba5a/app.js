@@ -46,6 +46,11 @@ const TASK = [
   { id: 33, titolo: 'Scegliere la musica dello spot', cliente: 4, tipo: 'Video reale', chi: 'C', g: 4 },
   { id: 34, titolo: 'Mandare il listino dei gusti', cliente: 8, tipo: 'Social', chi: 'C', g: 2 }
 ];
+/* le task archiviate (Luca 13/12: «sì» alla proposta di Claude): quelle aperte che non servono più. Stanno qui, fuori da TASK,
+   così nessun elenco, numero o Roadmap le conta; si vedono con «Mostra archiviate» (menu dei tre puntini) */
+const ARCHIVIATE = [
+  { id: 13, titolo: 'Prima bozza del menu', cliente: 2, tipo: 'Sito', chi: 'L', g: -9, archiviata: true, dettagli: 'Superata: il menu va direttamente sul sito.' }
+];
 let prossimoId = 1000; // sopra gli id dei dati di prova (i movimenti del mese scorso partono da 101)
 
 /* Novità (13/12 notte, con il via libera di Luca): il posto unico per le novità. da = chi l'ha fatta ('claude', 'cliente' o
@@ -168,10 +173,10 @@ const filtriVuotiSez = () => ({
   novita: { da: [], clienti: [], cosa: [], vedere: 'tutte' },
   conti: { clienti: [], categorie: [], come: [], banca: 'tutti' }
 });
-const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese', filtriSez: filtriVuotiSez(), notifiche: { riepilogo: true, assegnate: true, file: true, promemoria: true } },
-  (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate, ...(s.notifiche ? { notifiche: s.notifiche } : {}) } : {}; } catch (e) { return {}; } })());
+const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, archiviate: false, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true, 'mv-prog': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese', filtriSez: filtriVuotiSez(), notifiche: { riepilogo: true, assegnate: true, file: true, promemoria: true } },
+  (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate, archiviate: !!s.archiviate, ...(s.notifiche ? { notifiche: s.notifiche } : {}) } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
-const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate, notifiche: S.notifiche })); } catch (e) { /* niente */ } };
+const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate, archiviate: S.archiviate, notifiche: S.notifiche })); } catch (e) { /* niente */ } };
 
 /* ── piccoli aiuti ──────────────────────────────────────────────────────────── */
 const $ = (s, d = document) => d.querySelector(s);
@@ -198,9 +203,9 @@ function passaFiltri(t, salta) {
     && (salta === 'clienti' || !F.clienti.length || F.clienti.includes(t.cliente))
     && (salta === 'tipi' || !F.tipi.length || F.tipi.includes(t.tipo));
 }
-function taskDellaVista(conFiltri = true, v = S.vista.dafare) {
+function taskDellaVista(conFiltri = true, v = S.vista.dafare, fonte = TASK) {
   const F = S.filtri;
-  return TASK.filter((t) => {
+  return fonte.filter((t) => {
     if (F.tocca === 'cliente') { if (t.chi !== 'C' || (v === 'mie' && !lavoroPer(t.cliente))) return false; }
     else if (t.chi === 'C' || (v === 'mie' && t.chi !== IO)) return false;
     return !conFiltri || passaFiltri(t);
@@ -226,6 +231,7 @@ function gruppi(lista) {
     ];
   }
   if (S.completate) out.push({ k: 'fatte', nome: 'Completate', righe: lista.filter((t) => t.fatta) });
+  if (S.archiviate) out.push({ k: 'archiviate', nome: 'Archiviate', righe: taskDellaVista(true, S.vista.dafare, ARCHIVIATE).sort(ordine) }); // in fondo, in grigio (Luca 13/12)
   return out.filter((g) => g.righe.length);
 }
 
@@ -280,11 +286,18 @@ function rigaHTML(t, gr = {}) {
   const cli = nomeCliente(t);
   const pezzi = [gr.perCliente ? '' : cli, tipoDi(t)].filter(Boolean);
   if (t.sub?.length) pezzi.push(`${t.sub.filter((s) => s.fatta).length}/${t.sub.length} subtask`);
-  if (t.fatta) pezzi.push('completata');
+  if (t.archiviata) pezzi.push('archiviata'); else if (t.fatta) pezzi.push('completata');
   if (gr.perCliente && q.testo === '' && t.g === 0) pezzi.push('oggi');
   const cerchio = ['cerchio', t.fatta && 'fatta', !t.fatta && t.app && 'appuntamento', !t.fatta && t.daClaude && 'claude', !t.fatta && t.chi === 'C' && 'cliente'].filter(Boolean).join(' ');
   const chi = S.vista.dafare === 'tutte' && S.filtri.tocca !== 'cliente' ? `<span class="chi" data-p="${t.chi}" title="${PERSONE[t.chi]}">${t.chi}</span>` : ''; // con «Al cliente» sarebbe sempre C: lo dice già il cerchio giallo
   const nome = `${t.titolo}, ${cli}${q.testo ? (q.ritardo ? ', scaduta ' : ', ') + q.testo : ''}`;
+  if (t.archiviata) return `<div class="riga archiviata" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}, archiviata">
+    <span class="cerchio-btn" aria-hidden="true"><span class="cerchio archiviata">${ic('i-archivia', 14)}</span></span>
+    <div class="corpo">
+      <div class="linea1"><span class="titolo">${esc(t.titolo)}</span>${gr.perCliente ? '' : `<span class="cli-inline">${esc(cli)}</span>`}</div>
+      <div class="sotto">${esc(pezzi.join(' · '))}</div>
+    </div>${chi}
+  </div>`;
   return `<div class="riga${t.fatta ? ' chiusa' : ''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}">
     <button type="button" class="cerchio-btn" data-azione="spunta" aria-label="${t.fatta ? 'Riattiva' : 'Completata'}: ${esc(t.titolo)}"><span class="${cerchio}">${ic(!t.fatta && t.app ? 'i-orologio' : 'i-spunta', 14)}</span></button>
     <div class="corpo">
@@ -297,7 +310,7 @@ function rigaHTML(t, gr = {}) {
 function disegnaDaFare() {
   const lista = taskDellaVista();
   const gg = gruppi(lista);
-  if (!gg.some((g) => g.k !== 'fatte')) {
+  if (!gg.some((g) => g.k !== 'fatte' && g.k !== 'archiviate')) {
     const n = filtriAttivi();
     const testo = !n ? '<b>Niente da fare.</b>Ben fatto!' : S.filtri.tocca === 'cliente' && n === 1 ? '<b>Non aspettiamo niente dai clienti.</b>' : '<b>Nessuna task con questi filtri.</b>';
     $('#lista').innerHTML = `<div class="vuoto">${testo}${n ? '<button type="button" class="testo-crema" data-azione="togli-filtri">Togli i filtri</button>' : ''}</div>` +
@@ -1610,13 +1623,30 @@ function chiudiAvviso() { const a = $('#avviso'); a.classList.remove('su'); clea
 const prossimamente = (cosa) => avviso(`${cosa}: arriva in un prossimo giro`);
 
 /* ── azioni sulle task ──────────────────────────────────────────────────────── */
-const trova = (id) => TASK.find((t) => t.id === Number(id));
+const trova = (id) => TASK.find((t) => t.id === Number(id)) || ARCHIVIATE.find((t) => t.id === Number(id));
 function completa(t, riga) {
   t.fatta = true; t.fattaG = 0; // fatta oggi: la Roadmap del cliente la mette in cima a «Fatto»
   navigator.vibrate?.(10);
   if (riga) riga.classList.add('appena-fatta');
   dopo(riga ? 650 : 0, render);
   avviso('Task completata', () => { t.fatta = false; render(); });
+}
+// Archivia (task aperte che non servono più: segnarle completate sarebbe falso, finirebbero nel «Fatto» della Roadmap e nelle
+// statistiche) e Ripristina (la rimette com'era). Tutte e due con «Annulla»
+const spostaTask = (t, inArchivio) => {
+  const da = inArchivio ? TASK : ARCHIVIATE, a = inArchivio ? ARCHIVIATE : TASK, i = da.indexOf(t);
+  if (i < 0) return false;
+  da.splice(i, 1); a.push(t); t.archiviata = inArchivio; return true;
+};
+function archiviaTask(t) {
+  if (!spostaTask(t, true)) return;
+  navigator.vibrate?.(8); render();
+  avviso('Task archiviata', () => { spostaTask(t, false); render(); });
+}
+function ripristinaTask(t) {
+  if (!spostaTask(t, false)) return;
+  navigator.vibrate?.(8); render();
+  avviso('Task ripristinata', () => { spostaTask(t, true); render(); });
 }
 function rifai(t) {
   t.fatta = false; render();
@@ -1647,7 +1677,7 @@ function rimanda(t, g, ora) {
    Keep: Nota, Responsabile (prima «Chi la fa», Luca 13/12) e Riprogramma, la più usata, vicino al tasto (come le Note nella scheda del cliente). Ogni voce
    apre la sua scheda con la freccia per tornare alla task; Riprogramma, scelto il giorno, chiude con «Annulla» come prima.
    «Riprogramma», non «Rimanda» (Luca 12/12). */
-const MODIFICA_TASK = [['nota', 'Nota', 'i-matita'], ['chi', 'Responsabile', 'i-persona'], ['riprogramma', 'Riprogramma', 'i-riprogramma']];
+const MODIFICA_TASK = [['archivia', 'Archivia', 'i-archivia'], ['nota', 'Nota', 'i-matita'], ['chi', 'Responsabile', 'i-persona'], ['riprogramma', 'Riprogramma', 'i-riprogramma']];
 // le note di fila della stessa persona nello stesso giorno stanno sotto un solo cerchio, una sotto l'altra, con la riga come
 // le subtask (Luca 13/12: «per evitare troppi cerchi»); il testo resta uguale per tutte («con la stessa importanza»)
 function noteTaskHTML(note) {
@@ -1664,9 +1694,9 @@ function noteTaskHTML(note) {
 function apriTask(t) {
   conNote(t, () => apriTask(t), `Nota · ${esc(t.titolo)}`);
   const q = quando(t);
-  const scadenza = t.fatta ? 'completata' : t.g == null ? 'nessuna' : q.testo;
+  const scadenza = t.archiviata ? 'archiviata' : t.fatta ? 'completata' : t.g == null ? 'nessuna' : q.testo;
   const sub = t.sub?.length ? `<div class="ft-sub"><div class="sez">Subtask · ${t.sub.filter((s) => s.fatta).length}/${t.sub.length}</div>${t.sub.map((s) => `<div class="s${s.fatta ? ' fatta' : ''}"><span class="cerchio${s.fatta ? ' fatta' : ''}">${ic('i-spunta', 12)}</span><span>${esc(s.titolo)}</span></div>`).join('')}</div>` : '';
-  const voci = MODIFICA_TASK.filter(([k]) => !(t.fatta && k === 'riprogramma')); // completata: niente da riprogrammare
+  const voci = MODIFICA_TASK.filter(([k]) => !((t.fatta || t.archiviata) && (k === 'riprogramma' || k === 'archivia'))); // completata o archiviata: niente da riprogrammare né da archiviare
   apriFoglio('task', `
     <div class="ft-testa"><button type="button" class="ft-cliente" data-azione="cliente">${esc(nomeCliente(t))}${tipoDi(t) ? ' · ' + esc(tipoDi(t)) : ''} <span aria-hidden="true">›</span></button></div>
     <h2 class="ft-titolo">${esc(t.titolo)}</h2>
@@ -1679,7 +1709,7 @@ function apriTask(t) {
     ${sub}
     ${t.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${t.note.length}</div>${noteTaskHTML(t.note)}</div>` : ''}
     <div class="ft-piede">
-      <button type="button" class="ft-completa" data-azione="completa">${t.fatta ? 'Riattiva' : t.app ? 'Fatto' : 'Completata'}</button>
+      <button type="button" class="ft-completa" data-azione="completa">${t.archiviata ? 'Ripristina' : t.fatta ? 'Riattiva' : t.app ? 'Fatto' : 'Completata'}</button>
       <div class="fc-piu ft-piu">
         <div class="fc-piu-menu" role="menu" aria-label="Modifica la task">${voci.map(([k, nome, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nome}</span></button>`).join('')}</div>
         <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica la task" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 22)}</span></button>
@@ -1692,14 +1722,16 @@ function apriTask(t) {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.modifica) {
         const k = b.dataset.modifica; chiudiPiu();
-        if (k === 'nota') notaTask(t); else if (k === 'chi') chiTask(t); else riprogrammaTask(t);
+        if (k === 'nota') notaTask(t); else if (k === 'chi') chiTask(t);
+        else if (k === 'archivia') { if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio(); archiviaTask(t); } // aperta dalla Roadmap: si torna lì
+        else riprogrammaTask(t);
         return;
       }
       const a = b.dataset.azione;
       if (a === 'piu') giraPiu(f, b);
       else if (a === 'completa') { // aperta dalla Roadmap del cliente: si torna lì e la task cambia posto
         if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio();
-        t.fatta ? rifai(t) : completa(t);
+        t.archiviata ? ripristinaTask(t) : t.fatta ? rifai(t) : completa(t);
       }
       else if (a === 'cliente') apriCliente(t.cliente); // dalla task alla scheda del suo cliente (o di Veniello Studio)
       else if (a === 'cartella') avviso('Nella prova i collegamenti non si aprono');
@@ -2557,6 +2589,7 @@ function apriMenu() {
     <hr>
     ${voce(`data-toggle="compatte" role="menuitemcheckbox" aria-checked="${S.compatte}"`, 'i-righe', 'Righe compatte', leva(S.compatte))}
     ${voce(`data-toggle="completate" role="menuitemcheckbox" aria-checked="${S.completate}"`, 'i-completate', 'Mostra completate', leva(S.completate))}
+    ${voce(`data-toggle="archiviate" role="menuitemcheckbox" aria-checked="${S.archiviate}"`, 'i-archivia', 'Mostra archiviate', leva(S.archiviate))}
     <hr>
     <div class="m-altro">
       ${voce('data-azione="statistiche"', 'i-barre', 'Statistiche')}

@@ -203,6 +203,11 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
 .cerchio.appuntamento { border: 0; }
 .cerchio.appuntamento .icona { width: 21px; height: 21px; stroke-width: 1.75; color: var(--g2); opacity: 1; transform: none; }
 .cerchio.fatta .icona { opacity: 1; transform: none; }
+/* task archiviata (Luca 13/12): niente cerchio da spuntare, il simbolo dell'archivio; titolo grigio */
+.cerchio.archiviata { border: 0; background: none; box-shadow: none; }
+.cerchio.archiviata .icona { width: 19px; height: 19px; stroke-width: 1.75; color: var(--g4); opacity: 1; transform: none; }
+.riga.archiviata .titolo { color: var(--g3); }
+.riga.archiviata .sotto { color: var(--g4); }
 .cerchio-btn:active .cerchio { transform: scale(.88); }
 
 .corpo { flex: 1; min-width: 0; padding-top: 1px; }
