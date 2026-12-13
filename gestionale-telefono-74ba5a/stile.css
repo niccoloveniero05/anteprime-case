@@ -73,7 +73,10 @@ body {
   overscroll-behavior-y: none;
 }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; border-radius: 8px; }
+/* l'anello di chi usa la tastiera: bianco tenue, non crema (Luca 13/12: con la tastiera rotta l'anello crema intorno a «Roadmap»
+   sembrava il vecchio switch); gli switch e la barra in basso non lo hanno, la lente dice già dove sei */
+button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2px solid rgba(255, 255, 255, .3); outline-offset: 2px; border-radius: 8px; }
+.sw-vista button:focus-visible, .sezioni button:focus-visible { outline: none; }
 .icona { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
 [hidden] { display: none !important; }
 /* niente barre di scorrimento, come sul telefono (Luca 12/12: «togli la barra») */
@@ -121,7 +124,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 720; letter-spac
   height: 44px; border-radius: 22px; overflow: hidden; /* gli angoli li taglia la pillola: dentro, ogni punto è un tasto */
   background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); /* lente leggera (Luca 13/12) */
 }
-.pillola-vista:has(.pv-nome:focus-visible) { outline: 2px solid var(--accento); outline-offset: 2px; }
+.pillola-vista:has(.pv-nome:focus-visible) { outline: 2px solid rgba(255, 255, 255, .3); outline-offset: 2px; }
 /* la vista passa sotto la metà sinistra del cerchio: fuori dal cerchio, anche negli angoli accanto alla curva, il tocco è suo */
 .pv-nome { position: relative; height: 42px; margin-right: -21px; padding: 0 33px 0 16px; overflow: hidden; font-size: 15px; font-weight: 600; color: var(--g1); }
 .pv-nome:focus-visible { outline: none; border-radius: 0; }
