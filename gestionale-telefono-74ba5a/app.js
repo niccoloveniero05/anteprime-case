@@ -555,7 +555,7 @@ function apriCliente(c, vista = 'scheda') {
    Ieri, Prima), la riga come Da fare. A sinistra chi l'ha fatta: la stella di Claude, la casella del cliente, la lettera
    della persona; il titolo è il cliente, sotto cosa è successo, a destra l'ora. Quelle da vedere hanno il puntino crema e
    il titolo più forte; il tocco la segna vista e apre quello di cui parla. Nei tre puntini «Segna tutte come viste». */
-const GRUPPI_NOVITA = [['oggi', 'Oggi'], ['ieri', 'Ieri'], ['prima', 'Prima']];
+const GRUPPI_NOVITA = [['oggi', 'Oggi'], ['ieri', 'Ieri'], ['prima', 'Precedenti']];
 const gruppoNovita = (n) => (n.g === 0 ? 'oggi' : n.g === -1 ? 'ieri' : 'prima');
 const tempoNovita = (n) => (n.g >= -1 ? n.ora : n.g >= -3 ? `${-n.g} giorni fa` : dataCorta(n.g)); // la regola delle date
 function rigaNovitaHTML(n) {
@@ -633,7 +633,7 @@ const iconaCategoria = (c) => ICONE_CATEGORIA[c] || 'i-esce';
 // i mesi prima di questo [entrate, spese], inventati: con dicembre fanno 38.400 € di entrate e 7.950 € di spese nell'anno
 const MESI_FATTI = [[2400, 520], [2650, 580], [2900, 610], [3100, 640], [3300, 700], [3050, 660], [2800, 590], [2200, 480], [3500, 720], [3900, 760], [5150, 1050]];
 const GRUPPI_INCASSO = [['ritardo', 'In ritardo'], ['attesa', 'In attesa'], ['verificare', 'Da verificare']];
-const GRUPPI_MOVIMENTI = [['oggi', 'Oggi'], ['ieri', 'Ieri'], ['settimana', 'Questa settimana'], ['prima', 'Prima']];
+const GRUPPI_MOVIMENTI = [['oggi', 'Oggi'], ['ieri', 'Ieri'], ['settimana', 'Questa settimana'], ['prima', 'Precedenti']];
 const somma = (l) => l.reduce((t, x) => t + x.importo, 0);
 const mancaDi = (c) => somma(PAGAMENTI.filter((p) => p.cliente === c));
 const statoPagamento = (p) => (p.verificare ? 'verificare' : p.g < 0 ? 'ritardo' : 'attesa');
