@@ -3217,7 +3217,7 @@ function apriMenuCella(cella, k, t) {
   const m = $('#menu-altro'), v = $('#velo'), spunta = ic('i-spunta', 18).replace('class="icona"', 'class="icona fine"');
   if (k === 'chi') {
     const persone = [IO, ...Object.keys(PERSONE).filter((p) => p !== IO)];
-    m.innerHTML = '<p class="m-titoletto">Responsabile</p>' + persone.map((p) => `<button type="button" role="menuitem" data-chi-task="${t.id}" data-p="${p}"><span class="lettera${p === 'C' ? ' c' : ''}" data-p="${p}">${p}</span><span>${esc(PERSONE[p])}${p === IO ? ' · tu' : p === 'C' ? ' · tocca a lui' : ''}</span>${t.chi === p ? spunta : ''}</button>`).join('');
+    m.innerHTML = '<p class="m-titoletto">Responsabile</p>' + persone.map((p) => `${p === 'C' ? '<hr class="m-sempre">' : ''}<button type="button" role="menuitem" data-chi-task="${t.id}" data-p="${p}"><span class="lettera${p === 'C' ? ' c' : ''}" data-p="${p}">${p}</span><span>${esc(PERSONE[p])}${p === IO ? ' · tu' : p === 'C' ? ' · tocca a lui' : ''}</span>${t.chi === p ? spunta : ''}</button>`).join('');
   } else {
     m.innerHTML = '<p class="m-titoletto">Tipo di lavoro</p>' + TIPI_LAVORO.map((x) => `<button type="button" role="menuitem" data-tipo-task="${t.id}" data-tipo="${esc(x)}">${ic(iconaTipo(x), 20)}<span>${esc(x)}</span>${t.tipo === x ? spunta : ''}</button>`).join('');
   }
