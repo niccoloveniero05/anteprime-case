@@ -274,12 +274,12 @@ body.compatte .titolo { flex: 0 1 auto; }
 .pl-testo { flex: none; }
 .casella-pl b { font-size: 28px; }
 /* l'andamento del P/L (Luca 13/12): una linea sottile, verde sopra la media, rossa sotto; niente numeri */
-/* Luca 13/12 su Figma (colonna 11): una riga sottile tra il testo e la linea, alla stessa distanza dai due; la linea è
-   alta quanto il testo e prende tutto lo spazio che resta, così è più lunga senza far crescere la casella. Il riquadro
-   del grafico si allunga da solo (stretch) e la linea lo riempie, con 5 px sopra e sotto come su Figma */
+/* Luca 13/12 su Figma (colonna 11): una riga sottile 14 px dopo il testo; la linea sta in un riquadro largo 140 e alto
+   quanto il testo («leggermente più schiacciato, 140 - 70»), al centro dello spazio a destra della riga; la casella non
+   cresce. 5 px sopra e sotto la linea, come su Figma */
 .pl-riga { flex: none; width: 1px; align-self: stretch; background: var(--linea-forte); }
-.pl-grafico { position: relative; flex: 1; min-width: 0; align-self: stretch; }
-.linea-pl { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pl-grafico { position: relative; flex: 1; min-width: 0; align-self: stretch; margin-left: -14px; } /* parte subito dopo la riga: la linea sta a metà tra la riga e il bordo, come su Figma */
+.linea-pl { position: absolute; top: 0; left: 50%; width: 140px; max-width: 100%; height: 100%; transform: translateX(-50%); overflow: visible; }
 .linea-pl polyline { fill: none; stroke: var(--verde); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .linea-pl.sotto polyline { stroke: var(--rosso); }
 .confronto { display: block; margin-top: 3px; font-size: 13px; color: var(--g3); }
