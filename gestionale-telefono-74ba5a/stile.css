@@ -1351,3 +1351,18 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   body[data-sez="dafare"] .lista { padding: 0 20px 0 36px; }
   body:not([data-sez="dafare"]) .lista { padding: 0 12px 0 28px; }
 }
+/* computer (Luca 13/12, su Figma: «mi piace che le schede centrali siano leggermente più basse della scheda a sinistra e a
+   destra»): il riquadro centrale parte 44 px più in basso, all'altezza della riga di Veniello Studio; il menu laterale e la scheda
+   a destra partono dall'alto. La scheda a destra è un riquadro a sé (bordi tondi); da 1280 px il riquadro centrale si ferma
+   8 px prima. */
+@media (min-width: 1024px) {
+  :root { --alto-app: 44px; }
+  body::after { top: var(--alto-app); transition: right .28s var(--curva); }
+  .app { padding-top: var(--alto-app); }
+  .testata { top: var(--alto-app); }
+  .foglio:not(.f-filtri):not(.f-vicino) { top: var(--bordo-app) !important; bottom: var(--bordo-app) !important; right: var(--bordo-app); border: 1px solid var(--linea); border-radius: 14px; }
+}
+@media (min-width: 1280px) {
+  body.pannello-aperto::after { right: calc(var(--bordo-app) * 2 + var(--pannello)); }
+  body.pannello-aperto .app { margin-right: calc(var(--bordo-app) * 2 + var(--pannello)); }
+}
