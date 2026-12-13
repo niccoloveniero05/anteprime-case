@@ -679,11 +679,17 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .ft-nota .lettera { margin: 2px 0 0; }
 .ft-nota-testo { flex: 1; min-width: 0; }
 .ft-nota small { display: block; font-size: 12.5px; font-weight: 500; color: var(--g3); }
-.ft-nota p { position: relative; margin: 3px 0 0; font-size: 15px; line-height: 21px; color: var(--g1); overflow-wrap: anywhere; }
+/* ogni nota: il testo si tocca (la cambi), la × piccola la toglie (Luca 13/12) */
+.ft-nota-riga { display: flex; align-items: flex-start; gap: 4px; }
+.ft-nota-p { position: relative; flex: 1; min-width: 0; margin: 3px 0 0; padding: 0; font-size: 15px; line-height: 21px; color: var(--g1); text-align: left; overflow-wrap: anywhere; border-radius: 6px; transition: background .15s; }
+.ft-nota-p:active { background: var(--scelto); }
+.ft-nota-x { flex: none; width: 28px; height: 28px; margin: -1px -7px 0 0; border-radius: 50%; display: grid; place-items: center; color: var(--g4); transition: background .15s, color .15s; }
+.ft-nota-x:active { background: var(--scelto); color: var(--g2); }
 /* più note di fila della stessa persona: un cerchio solo e la riga come le subtask (dal cerchio scende e va a ogni nota),
    il testo uguale per tutte. La riga sta sotto il centro del cerchio (11 px), il testo parte a 32 px */
-.ft-nota.piu p + p { margin-top: 0; padding-top: 10px; }
-.ft-nota.piu p::before { content: ''; position: absolute; left: -21.75px; top: 0; bottom: 0; width: 1.5px; background: var(--linea-forte); }
+.ft-nota.piu .ft-nota-riga + .ft-nota-riga .ft-nota-p { margin-top: 0; padding-top: 10px; }
+.ft-nota.piu .ft-nota-riga + .ft-nota-riga .ft-nota-x { margin-top: 6px; }
+.ft-nota.piu .ft-nota-p::before { content: ''; position: absolute; left: -21.75px; top: 0; bottom: 0; width: 1.5px; background: var(--linea-forte); }
 .ft-nota.piu p:first-of-type::before { top: 7px; } /* parte da sotto il cerchio */
 .ft-nota.piu p:last-child::before { bottom: auto; height: calc(10px + 10.5px + .75px); } /* si ferma sul ramo dell'ultima */
 .ft-nota.piu p + p::after { content: ''; position: absolute; left: -20.25px; top: calc(10px + 10.5px - .75px); width: 14px; height: 1.5px; background: var(--linea-forte); }

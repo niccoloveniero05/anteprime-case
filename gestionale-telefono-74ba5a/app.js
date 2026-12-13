@@ -664,6 +664,7 @@ function apriServizio(c, id, vista = 'scheda') {
   const nomeC = CLIENTI[c];
   const corpoDi = (v) => (v === 'roadmap' ? roadmapClienteHTML(c, x) : schedaServizioHTML(c, x));
   const torna = (v = 'scheda') => () => apriServizio(c, id, v);
+  conNote(x, torna(), `Nota · ${esc(x.nome)}`);
   apriFoglio('cliente f-servizio', `
     <div class="fc-sopra"><button type="button" class="sv-torna" data-azione="cliente" aria-label="Torna alla scheda di ${esc(nomeC)}">${ic('i-indietro', 20)}<span>${esc(nomeC)}</span></button><div class="sw-vista" role="tablist" aria-label="Vista di ${esc(x.nome)}" data-scelta="${vista}">${VISTE_CLIENTE.map(([k, n]) => `<button type="button" role="tab" data-vista="${k}" aria-selected="${k === vista}">${n}</button>`).join('')}</div></div>
     <div class="sv-testa"><h2 class="ft-titolo">${esc(x.nome)}</h2><div class="fc-sotto sv-sotto">${ic(iconaTipo(x.tipo), 16)}<span>${esc(x.tipo)}${x.inizio != null ? ` · iniziato il ${ggmm(x.inizio)}` : ''}</span></div></div>
@@ -1093,6 +1094,7 @@ function apriRigaConti(e) {
 // la scheda di un pagamento: come la task aperta
 const MODIFICA_PAGAMENTO = [['nota', 'Nota', 'i-matita'], ['riprogramma', 'Riprogramma', 'i-riprogramma']];
 function apriPagamento(p) {
+  conNote(p, () => apriPagamento(p), `Nota · ${esc(p.cosa)}`);
   const st = statoPagamento(p);
   apriFoglio('pagamento', `
     <div class="ft-testa"><button type="button" class="ft-cliente" data-azione="cliente">${esc(CLIENTI[p.cliente])} · ${esc(p.tipo)} <span aria-hidden="true">›</span></button></div>
@@ -1146,6 +1148,7 @@ function spostaScadenza(p, g) {
 // un movimento (Luca 13/12): importo, giorno e ora, come o categoria, lavoro collegato, fattura o ricevuta, nome in banca,
 // contabilizzato o no; il tasto modifica con Nota e, per le spese, Ricevuta (la foto) o, per le entrate, Fattura (il numero)
 function apriMovimento(m) {
+  conNote(m, () => apriMovimento(m), `Nota · ${esc(m.cosa)}`);
   const entrata = m.tipo === 'entrata', da = daContabilizzare(m), cash = contanti(m);
   const voci = [['nota', 'Nota', 'i-matita'], entrata ? ['fattura', 'Fattura', 'i-righe'] : ['ricevuta', m.ricevuta ? 'Cambia la ricevuta' : 'Ricevuta', 'i-fotocamera']];
   const r = (nome, valore, classe = '') => `<div class="r"><span>${nome}</span><b${classe ? ` class="${classe}"` : ''}>${valore}</b></div>`;
@@ -1303,7 +1306,30 @@ function apriFoglio(tipo, html, poi) {
     void f.offsetHeight;
     f.classList.add('su'); v.classList.add('su');
   }
+  f.noteDi = noteProssime?.x || null; f.riapriNote = noteProssime?.riapri || null; f.titoloNote = noteProssime?.titolo || ''; noteProssime = null;
   poi && poi(f);
+}
+// di chi sono le note del prossimo foglio: chi apre una task, un servizio, un pagamento o un movimento lo dice prima
+let noteProssime = null;
+const conNote = (x, riapri, titolo) => { noteProssime = { x, riapri, titolo }; };
+// tocco sul testo di una nota = la cambi nel foglio «Nota»; × = la togli subito, con «Annulla» (vale in tutte le schede)
+$('#foglio').addEventListener('click', (e) => {
+  const f = e.currentTarget, b = e.target.closest('[data-nota], [data-togli-nota]');
+  if (!b || !f.noteDi || f.classList.contains('piu-aperto')) return;
+  e.stopImmediatePropagation();
+  const x = f.noteDi;
+  if (b.dataset.togliNota != null) {
+    const i = Number(b.dataset.togliNota), n = x.note[i]; if (!n) return;
+    x.note.splice(i, 1); navigator.vibrate?.(6); ridisegnaNote(f);
+    avviso('Nota tolta', () => { x.note.splice(i, 0, n); if (f.noteDi === x) ridisegnaNote(f); });
+    return;
+  }
+  scriviNota(x, f.riapriNote, f.titoloNote, Number(b.dataset.nota));
+}, true);
+function ridisegnaNote(f) { // solo il riquadro delle note: la scheda resta dov'era
+  const x = f.noteDi, box = f.querySelector('.ft-note'); if (!box) return;
+  box.hidden = !x.note.length;
+  box.innerHTML = x.note.length ? `<div class="f-nome">Note · ${x.note.length}</div>${noteTaskHTML(x.note)}` : '';
 }
 function chiudiFoglio(daIndietro) {
   if (!strati.includes('foglio')) return;
@@ -1414,14 +1440,17 @@ const MODIFICA_TASK = [['nota', 'Nota', 'i-matita'], ['chi', 'Responsabile', 'i-
 // le subtask (Luca 13/12: «per evitare troppi cerchi»); il testo resta uguale per tutte («con la stessa importanza»)
 function noteTaskHTML(note) {
   const gruppi = [];
-  for (const n of note) {
+  note.forEach((n, i) => {
     const ultimo = gruppi[gruppi.length - 1];
-    if (ultimo && ultimo.chi === n.chi && ultimo.g === n.g) ultimo.testi.push(n.testo);
-    else gruppi.push({ chi: n.chi, g: n.g, testi: [n.testo] });
-  }
-  return gruppi.map((x) => `<div class="ft-nota${x.testi.length > 1 ? ' piu' : ''}"><span class="lettera" data-p="${x.chi}">${x.chi}</span><div class="ft-nota-testo"><small>${esc(PERSONE[x.chi])} · ${dataPassata(x.g)}</small>${x.testi.map((s) => `<p>${esc(s)}</p>`).join('')}</div></div>`).join('');
+    if (ultimo && ultimo.chi === n.chi && ultimo.g === n.g) ultimo.testi.push([n.testo, i]);
+    else gruppi.push({ chi: n.chi, g: n.g, testi: [[n.testo, i]] });
+  });
+  // Luca 13/12: «non c'è modo di modificare le note? Al massimo una piccola x per eliminarle»: il tocco sul testo la riapre
+  // nel foglio «Nota» per cambiarla, la × la toglie subito (con «Annulla»)
+  return gruppi.map((x) => `<div class="ft-nota${x.testi.length > 1 ? ' piu' : ''}"><span class="lettera" data-p="${x.chi}">${x.chi}</span><div class="ft-nota-testo"><small>${esc(PERSONE[x.chi])} · ${dataPassata(x.g)}</small>${x.testi.map(([testo, i]) => `<div class="ft-nota-riga"><button type="button" class="ft-nota-p" data-nota="${i}" aria-label="Nota: ${esc(testo)}. Tocca per cambiarla">${esc(testo)}</button><button type="button" class="ft-nota-x" data-togli-nota="${i}" aria-label="Togli la nota" title="Togli la nota">${ic('i-chiudi', 14)}</button></div>`).join('')}</div></div>`).join('');
 }
 function apriTask(t) {
+  conNote(t, () => apriTask(t), `Nota · ${esc(t.titolo)}`);
   const q = quando(t);
   const scadenza = t.fatta ? 'completata' : t.g == null ? 'nessuna' : q.testo;
   const sub = t.sub?.length ? `<div class="ft-sub"><div class="sez">Subtask · ${t.sub.filter((s) => s.fatta).length}/${t.sub.length}</div>${t.sub.map((s) => `<div class="s${s.fatta ? ' fatta' : ''}"><span class="cerchio${s.fatta ? ' fatta' : ''}">${ic('i-spunta', 12)}</span><span>${esc(s.titolo)}</span></div>`).join('')}</div>` : '';
@@ -1475,21 +1504,23 @@ function apriModificaDi(riapri, titolo, html, poi) {
 const apriModificaTask = (t, titolo, html, poi) => apriModificaDi(() => apriTask(t), titolo, html, poi);
 
 // Nota: due righe per il team, con chi l'ha scritta e quando (niente telefoni, email o dati personali, regola del gestionale)
-function scriviNota(x, riapri, titolo) {
+function scriviNota(x, riapri, titolo, i = null) {
+  const vecchia = i != null ? x.note?.[i] : null; // una nota da cambiare (tocco sul suo testo)
   apriModificaDi(riapri, titolo, `
-    <label class="fm-nota-campo">${ic('i-matita', 18)}<textarea class="fm-nota-testo" rows="6" placeholder="Aggiungi nota…" aria-label="Nota"></textarea></label>
+    <label class="fm-nota-campo">${ic('i-matita', 18)}<textarea class="fm-nota-testo" rows="6" placeholder="Aggiungi nota…" aria-label="Nota">${vecchia ? esc(vecchia.testo) : ''}</textarea></label>
     <p class="ff-nota">Niente telefoni, email o dati personali.</p>
     <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva" disabled>Salva</button></div>`, (f) => {
     f.classList.add('scrive'); // con la tastiera aperta la scheda resta sopra (vedi seguiTastiera)
     const testo = f.querySelector('.fm-nota-testo'), salva = f.querySelector('[data-azione="salva"]');
     testo.addEventListener('input', () => { salva.disabled = !testo.value.trim(); });
-    testo.focus(); seguiTastiera();
+    salva.disabled = !testo.value.trim();
+    testo.focus(); testo.setSelectionRange(testo.value.length, testo.value.length); seguiTastiera();
     f.onclick = (e) => {
       const a = e.target.closest('button')?.dataset.azione;
       if (a === 'torna') tornaAllaScheda();
       else if (a === 'salva' && testo.value.trim()) {
-        (x.note ||= []).push({ chi: IO, testo: testo.value.trim(), g: 0 });
-        tornaAllaScheda(); avviso('Nota aggiunta');
+        if (vecchia) vecchia.testo = testo.value.trim(); else (x.note ||= []).push({ chi: IO, testo: testo.value.trim(), g: 0 });
+        tornaAllaScheda(); avviso(vecchia ? 'Nota cambiata' : 'Nota aggiunta');
       }
     };
   });
