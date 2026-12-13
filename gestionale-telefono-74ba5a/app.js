@@ -295,7 +295,7 @@ const celleTabella = (t, q) => {
     `<span class="tc tc-chi"><span class="lettera${t.chi === 'C' ? ' c' : ''}" data-p="${t.chi}">${t.chi}</span><span>${esc(PERSONE[t.chi] || t.chi)}</span></span>` +
     `<span class="tc tc-scad${q.ritardo ? ' ritardo' : ''}">${q.testo}</span>`;
 };
-const casellaScelta = (t) => `<button type="button" class="tc-scegli" data-azione="scegli" aria-pressed="${SCELTE.has(t.id)}" aria-label="Scegli: ${esc(t.titolo)}" tabindex="-1"><span class="casella">${ic('i-spunta', 12)}</span></button>`;
+const casellaScelta = (t) => `<button type="button" class="tc-scegli" data-azione="scegli" aria-pressed="${SCELTE.has(t.id)}" aria-label="Scegli: ${esc(t.titolo)}" tabindex="-1"><span class="tc-casella">${ic('i-spunta', 12)}</span></button>`;
 function intestazioneHTML() {
   return `<div class="tab-testa"><span class="th-posto" aria-hidden="true"></span>${COLONNE.map(([k, nome]) => {
     const si = ORDINA.col === k;

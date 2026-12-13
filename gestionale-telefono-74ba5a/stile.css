@@ -1203,13 +1203,14 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .riga.chiusa .tc, .riga.archiviata .tc { color: var(--g3); }
   body.senza-chi .tc-chi, body.senza-chi .th-chi { display: none !important; }
 
-  /* la casella per scegliere: compare passando col mouse, resta quando c'è almeno una task scelta */
+  /* la casella per scegliere: compare passando col mouse, resta quando c'è almeno una task scelta. Ha un nome suo
+     («tc-casella»): con «casella» prendeva margini e sfondo delle caselle dei Conti e usciva grande (Luca 13/12: «buggato») */
   body[data-sez="dafare"] .tc-scegli, body[data-sez="dafare"] .tc-scegli-posto { display: grid; place-items: center; flex: none; width: 26px; height: 44px; }
-  .tc-scegli .casella { width: 16px; height: 16px; border-radius: 4.5px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.25px var(--linea-chiara); opacity: 0; transition: opacity .12s; }
-  .tc-scegli .casella .icona { width: 12px; height: 12px; stroke-width: 2.4; color: var(--inchiostro); opacity: 0; }
-  .lista .riga:hover .tc-scegli .casella, body.con-scelte .tc-scegli .casella, .tc-scegli:focus-visible .casella { opacity: 1; }
-  .riga.scelta .tc-scegli .casella { opacity: 1; background: var(--lente); box-shadow: var(--lente-bordo); }
-  .riga.scelta .tc-scegli .casella .icona { opacity: 1; }
+  .tc-scegli .tc-casella { width: 16px; height: 16px; border-radius: 4.5px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.25px var(--linea-chiara); opacity: 0; transition: opacity .12s; }
+  .tc-scegli .tc-casella .icona { width: 12px; height: 12px; stroke-width: 2.4; color: var(--inchiostro); opacity: 0; }
+  .lista .riga:hover .tc-scegli .tc-casella, body.con-scelte .tc-scegli .tc-casella, .tc-scegli:focus-visible .tc-casella { opacity: 1; }
+  .riga.scelta .tc-scegli .tc-casella { opacity: 1; background: var(--lente); box-shadow: var(--lente-bordo); }
+  .riga.scelta .tc-scegli .tc-casella .icona { opacity: 1; }
   body[data-sez="dafare"] .lista .riga.scelta { background: rgba(255, 255, 255, .06); }
   body[data-sez="dafare"] .lista .riga.aperta { background: var(--lente); box-shadow: var(--lente-bordo); }
 
