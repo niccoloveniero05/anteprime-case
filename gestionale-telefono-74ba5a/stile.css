@@ -268,9 +268,18 @@ body.compatte .titolo { flex: 0 1 auto; }
 .conti-vuoto { margin: 0; padding: 10px var(--lato) 4px; color: var(--g3); font-size: 14.5px; }
 .importo { flex: none; margin-left: auto; padding-left: 8px; font-size: 15px; font-weight: 600; color: var(--g1); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .importo.ritardo, .sotto .ritardo { color: var(--rosso-testo); }
-.importo.entrata, .riquadro .r > b.entrata { color: var(--verde); }
 .mov-ic { color: var(--g2); }
-.mov-ic.entra { color: var(--verde); }
+/* la legenda dei Conti (Luca 13/12, approvata; Figma colonna 10): niente verde sugli importi; a destra, sotto l'importo,
+   il giorno con il simbolo come Hype (✓✓ passato in banca, ✓ in arrivo, orologio, «?»); le programmate grigie con + e − */
+.linea2 { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+.linea2 .sotto { flex: 1; min-width: 0; margin: 0; }
+.stato { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--g3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stato .icona { width: 15px; height: 15px; align-self: center; }
+.stato.ritardo { color: var(--rosso-testo); }
+.riga.prog .titolo, .riga.prog .importo, .riga.prog .mov-ic { color: var(--g3); }
+.riga.prog .av-cli { opacity: .55; }
+.ft-banca { display: inline-flex; align-items: center; gap: 6px; }
+.ft-banca .icona { width: 16px; height: 16px; color: var(--g3); }
 .riga-mese.ferma { cursor: default; }
 .riga-mese.ferma:active { background: none; }
 

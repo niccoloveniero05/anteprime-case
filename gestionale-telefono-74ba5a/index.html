@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Anteprima · Gestionale da telefono, da zero</title>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stile.css?v=1213g">
+<link rel="stylesheet" href="stile.css?v=1213h">
 </head>
 <body>
 <!-- Gestionale Veniello, anteprima «Telefono da zero» (Luca 12/12/2026, chat «VenS - gestionale - L»).
@@ -27,6 +27,11 @@
     <symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-su" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="i-riprogramma" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 14.75h6.5M12.75 12.5l2.25 2.25-2.25 2.25"/></symbol>
+    <symbol id="i-abbonamento" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.2M4.5 12a7.5 7.5 0 0 1 12.9-5.2"/><path d="M17.6 3.4v3.4h-3.4M6.4 20.6v-3.4h3.4"/></symbol>
+    <symbol id="i-megafono" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2.2L13 18.8V5.2L7.2 9H5a1 1 0 0 0-1 1z"/><path d="M16.5 9.2a3.8 3.8 0 0 1 0 5.6"/><path d="M8 15.2l1.2 4.3"/></symbol>
+    <symbol id="i-fotocamera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.4"/><path d="M8.6 7l1.4-2.5h4L15.4 7"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><path d="M5 14.5l1.4-4.3A2 2 0 0 1 8.3 8.8h7.4a2 2 0 0 1 1.9 1.4l1.4 4.3"/><rect x="3.5" y="14.5" width="17" height="4" rx="1.6"/><path d="M6.5 18.5v1.5M17.5 18.5v1.5"/></symbol>
+    <symbol id="i-domanda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 0 1 4.6 1c0 1.7-2.3 2-2.3 3.5"/><path d="M12 17.1v.1"/></symbol>
     <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></symbol>
     <symbol id="i-nessuna" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.5 2.5"/></symbol>
     <symbol id="i-drive" viewBox="0 0 24 24"><path d="M8 3.5L1.5 14.5L5 20.5L11.5 9.5Z" fill="#0F9D58" stroke="none"/><path d="M8 3.5H16L22.5 14.5H14.5Z" fill="#F4B400" stroke="none"/><path d="M5 20.5H19L22.5 14.5H8.5Z" fill="#4285F4" stroke="none"/></symbol>
@@ -103,13 +108,13 @@
 <section class="cerca" id="cerca" role="dialog" aria-modal="true" aria-label="Cerca" hidden></section>
 <div class="avviso" id="avviso" role="status" aria-live="polite" hidden></div>
 
-<script src="app.js?v=1213g"></script>
+<script src="app.js?v=1213h"></script>
 
 <!-- STRUMENTI DI PROVA: numeri verdi, righello e Ispeziona. Si tolgono nella versione vera (o con ?etichette=0).
      Il righello è sospeso (Luca 12/12: «la riga verde per ora non serve»): per riaccenderlo togliere «hidden». -->
 <div id="righello" hidden aria-hidden="true" style="position:fixed;left:0;right:0;top:50%;height:0;border-top:1px solid rgba(57,255,20,.8);z-index:2147483646;pointer-events:none"><span style="position:absolute;left:6px;top:3px;font:500 11px/1 ui-monospace,monospace;color:#39FF14;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap"></span></div>
 <script>(function(){var r=document.getElementById('righello');if(/[?&]etichette=0/.test(location.search)){r.remove();return}var t=r.firstChild,f=0;function m(){f=0;t.textContent=Math.round(scrollY+innerHeight/2)+' px'}addEventListener('scroll',function(){if(!f){f=1;requestAnimationFrame(m)}},{passive:true});addEventListener('resize',m);m()})();</script>
-<script src="prova-etichette.js?v=1213g"></script>
-<script src="prova-ispettore.js?v=1213g"></script>
+<script src="prova-etichette.js?v=1213h"></script>
+<script src="prova-ispettore.js?v=1213h"></script>
 </body>
 </html>

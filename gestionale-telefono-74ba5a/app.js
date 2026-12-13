@@ -606,18 +606,30 @@ const PAGAMENTI = [ // g = la scadenza; verificare = il cliente dice di aver pag
   { id: 4, cliente: 3, cosa: 'Reel di Natale', tipo: 'Video IA', importo: 350, g: 5 },
   { id: 5, cliente: 4, cosa: 'Spot con riprese · acconto', tipo: 'Video reale', importo: 600, g: 10 }
 ];
-const MOVIMENTI = [ // di questo mese; g = il giorno, come = come è arrivata l'entrata o la categoria della spesa
-  { id: 1, tipo: 'spesa', cosa: 'Pubblicità Instagram', importo: 120, g: 0, come: 'Pubblicità' },
+const MOVIMENTI = [ // di questo mese; g = il giorno; come = come è arrivata l'entrata, o la categoria della spesa (con metodo);
+  // stato 'arrivo' = pagato con la carta ma la banca non l'ha ancora registrato (✓); senza stato = passato in banca (✓✓)
+  { id: 1, tipo: 'spesa', cosa: 'Pubblicità Instagram', importo: 120, g: 0, come: 'Pubblicità', metodo: 'Carta', stato: 'arrivo' },
   { id: 2, tipo: 'entrata', cliente: 5, cosa: 'Abbonamento di dicembre', importo: 150, g: -1, come: 'Bonifico' },
-  { id: 3, tipo: 'spesa', cosa: 'Strumenti IA', importo: 220, g: -2, come: 'Strumenti e abbonamenti' },
+  { id: 3, tipo: 'spesa', cosa: 'Strumenti IA', importo: 220, g: -2, come: 'Strumenti e abbonamenti', metodo: 'Carta' },
   { id: 4, tipo: 'entrata', cliente: 1, cosa: 'Sito con prenotazioni · 1ª rata', importo: 1200, g: -3, come: 'Bonifico' },
-  { id: 5, tipo: 'spesa', cosa: 'Hosting dei siti', importo: 60, g: -4, come: 'Strumenti e abbonamenti' },
+  { id: 5, tipo: 'spesa', cosa: 'Hosting dei siti', importo: 60, g: -4, come: 'Strumenti e abbonamenti', metodo: 'Carta' },
   { id: 6, tipo: 'entrata', cliente: 3, cosa: 'Foto del locale', importo: 450, g: -5, come: 'Contanti' },
-  { id: 7, tipo: 'spesa', cliente: 4, cosa: 'Benzina per le riprese', importo: 90, g: -7, come: 'Trasferte' },
+  { id: 7, tipo: 'spesa', cliente: 4, cosa: 'Benzina per le riprese', importo: 90, g: -7, come: 'Trasferte', metodo: 'Carta' },
   { id: 8, tipo: 'entrata', cliente: 2, cosa: 'Scheda Google e menu', importo: 800, g: -8, come: 'Bonifico' },
-  { id: 9, tipo: 'spesa', cosa: 'Microfono nuovo', importo: 150, g: -9, come: 'Attrezzatura' },
+  { id: 9, tipo: 'spesa', cosa: 'Microfono nuovo', importo: 150, g: -9, come: 'Attrezzatura', metodo: 'Carta' },
   { id: 10, tipo: 'entrata', cliente: 9, cosa: 'Saldo del sito vetrina', importo: 850, g: -11, come: 'Bonifico' }
 ];
+/* Programmate (Luca 13/12, come Trade Republic): le entrate e le spese che si ripetono, calcolate dal gestionale (abbonamenti
+   dei clienti, spese fisse); grigie con + e − finché non succedono. I pagamenti dei lavori restano in «Da incassare». */
+const PROGRAMMATE = [
+  { id: 1, tipo: 'entrata', cliente: 1, cosa: 'Report e post ogni mese', importo: 250, g: 7, ogni: 'ogni mese' },
+  { id: 2, tipo: 'spesa', cosa: 'Hosting dei siti', importo: 60, g: 22, come: 'Strumenti e abbonamenti', ogni: 'ogni mese' },
+  { id: 3, tipo: 'spesa', cosa: 'Strumenti IA', importo: 220, g: 28, come: 'Strumenti e abbonamenti', ogni: 'ogni mese' },
+  { id: 4, tipo: 'entrata', cliente: 5, cosa: 'Post e reel ogni mese', importo: 150, g: 30, ogni: 'ogni mese' }
+];
+// un simbolo per categoria di spesa (legenda dei Conti, Luca 13/12)
+const ICONE_CATEGORIA = { 'Strumenti e abbonamenti': 'i-abbonamento', Pubblicità: 'i-megafono', Attrezzatura: 'i-fotocamera', Trasferte: 'i-auto', Collaboratori: 'i-team', Altro: 'i-altro' };
+const iconaCategoria = (c) => ICONE_CATEGORIA[c] || 'i-esce';
 // i mesi prima di questo [entrate, spese], inventati: con dicembre fanno 38.400 € di entrate e 7.950 € di spese nell'anno
 const MESI_FATTI = [[2400, 520], [2650, 580], [2900, 610], [3100, 640], [3300, 700], [3050, 660], [2800, 590], [2200, 480], [3500, 720], [3900, 760], [5150, 1050]];
 const GRUPPI_INCASSO = [['ritardo', 'In ritardo'], ['attesa', 'In attesa'], ['verificare', 'Da verificare']];
@@ -647,25 +659,46 @@ function gruppoContiHTML(k, nome, righe, rigaHTML, extra = '', rosso = false) {
     <div class="righe">${righe.map(rigaHTML).join('')}</div>
   </section>`;
 }
+// a destra, sotto l'importo, il giorno con il suo simbolo (legenda dei Conti): ✓✓ passato in banca, ✓ in arrivo, orologio, «?»
+const statoHTML = (testo, icona, classe = '') => `<span class="stato${classe ? ' ' + classe : ''}">${esc(testo)}${icona ? ic(icona, 15) : ''}</span>`;
+const giornoCorto = (g) => (g === 0 ? 'oggi' : g === -1 ? 'ieri' : `${giorno(g).getDate()} ${MESI[giorno(g).getMonth()]}`);
+const quandoProg = (g) => (g === 0 ? 'oggi' : g === 1 ? 'domani' : g <= 3 ? `fra ${g} giorni` : dataCorta(g));
+function quandoPag(p) { // [testo, simbolo, classe]
+  if (p.verificare) return ['dicono di aver pagato', 'i-domanda', ''];
+  if (p.g < 0) return [p.g >= -3 ? `scaduto ${p.g === -1 ? 'ieri' : `${-p.g} giorni fa`}` : `scaduto il ${dataCorta(p.g)}`, 'i-orologio', 'ritardo'];
+  return [quandoProg(p.g), 'i-orologio', ''];
+}
 function rigaPagamentoHTML(p) {
-  const rit = statoPagamento(p) === 'ritardo', nome = CLIENTI[p.cliente];
+  const [t, icona, cl] = quandoPag(p), nome = CLIENTI[p.cliente];
   return `<div class="riga riga-conto" data-pag="${p.id}" role="button" tabindex="0" aria-label="${esc(`${nome}, ${p.cosa}: ${euro(p.importo)}, ${scadenzaPag(p)}`)}">
     <span class="cli-av-posto">${casellaCliente(p.cliente)}</span>
     <div class="corpo">
-      <div class="linea1"><span class="titolo">${esc(nome)}</span><span class="importo${rit ? ' ritardo' : ''}">${euro(p.importo)}</span></div>
-      <div class="sotto">${esc(p.cosa)} · <span class="${rit ? 'ritardo' : ''}">${esc(scadenzaPag(p))}</span></div>
+      <div class="linea1"><span class="titolo">${esc(nome)}</span><span class="importo${cl ? ' ritardo' : ''}">${euro(p.importo)}</span></div>
+      <div class="linea2"><span class="sotto">${esc(p.cosa)}</span>${statoHTML(t, icona, cl)}</div>
     </div>
   </div>`;
 }
 function rigaMovimentoHTML(m) {
-  const entrata = m.tipo === 'entrata', cli = m.cliente != null ? CLIENTI[m.cliente] : '';
-  const av = entrata && m.cliente != null ? casellaCliente(m.cliente) : `<span class="mov-ic${entrata ? ' entra' : ''}">${ic(entrata ? 'i-entra' : 'i-esce', 16)}</span>`;
-  const sotto = [cli, m.come, m.g < -1 ? giornoMov(m.g) : ''].filter(Boolean).join(' · ');
-  return `<div class="riga riga-conto" data-mov="${m.id}" role="button" tabindex="0" aria-label="${esc(`${entrata ? 'Entrata' : 'Spesa'}: ${m.cosa}, ${euro(m.importo)}, ${giornoMov(m.g)}`)}">
+  const entrata = m.tipo === 'entrata', cli = m.cliente != null ? CLIENTI[m.cliente] : '', arrivo = m.stato === 'arrivo';
+  const av = entrata && m.cliente != null ? casellaCliente(m.cliente) : `<span class="mov-ic">${ic(entrata ? 'i-entra' : iconaCategoria(m.come), 16)}</span>`;
+  const sotto = (entrata ? [cli, m.come] : [m.come, m.metodo, cli]).filter(Boolean).join(' · ');
+  return `<div class="riga riga-conto" data-mov="${m.id}" role="button" tabindex="0" aria-label="${esc(`${entrata ? 'Entrata' : 'Spesa'}: ${m.cosa}, ${euro(m.importo)}, ${giornoMov(m.g)}, ${arrivo ? 'in arrivo' : 'passato in banca'}`)}">
     <span class="cli-av-posto">${av}</span>
     <div class="corpo">
-      <div class="linea1"><span class="titolo">${esc(m.cosa)}</span><span class="importo${entrata ? ' entrata' : ''}">${entrata ? '+' : '−'}${euro(m.importo)}</span></div>
-      <div class="sotto">${esc(sotto)}</div>
+      <div class="linea1"><span class="titolo">${esc(m.cosa)}</span><span class="importo">${entrata ? '+' : ''}${euro(m.importo)}</span></div>
+      <div class="linea2"><span class="sotto">${esc(sotto)}</span>${statoHTML(giornoCorto(m.g), arrivo ? 'i-spunta' : 'i-spunta-doppia', arrivo ? 'arrivo' : '')}</div>
+    </div>
+  </div>`;
+}
+function rigaProgrammataHTML(p) {
+  const entrata = p.tipo === 'entrata', cli = p.cliente != null ? CLIENTI[p.cliente] : '';
+  const av = entrata && p.cliente != null ? casellaCliente(p.cliente) : `<span class="mov-ic">${ic(entrata ? 'i-entra' : iconaCategoria(p.come), 16)}</span>`;
+  const sotto = [entrata ? cli : p.come, p.ogni].filter(Boolean).join(' · ');
+  return `<div class="riga riga-conto prog" data-prog="${p.id}" role="button" tabindex="0" aria-label="${esc(`Programmata: ${p.cosa}, ${entrata ? 'entrata' : 'spesa'} di ${euro(p.importo)}, ${quandoProg(p.g)}`)}">
+    <span class="cli-av-posto">${av}</span>
+    <div class="corpo">
+      <div class="linea1"><span class="titolo">${esc(p.cosa)}</span><span class="importo">${entrata ? '+' : '−'}${euro(p.importo)}</span></div>
+      <div class="linea2"><span class="sotto">${esc(sotto)}</span>${statoHTML(quandoProg(p.g), 'i-orologio')}</div>
     </div>
   </div>`;
 }
@@ -693,6 +726,8 @@ function disegnaConti() {
     html += `<h2 class="conti-titolo">Mesi<span>${OGGI.getFullYear()}</span></h2><div class="righe">${mesi.map((x) => rigaMeseHTML(...x)).join('')}</div>`;
   } else {
     html += `<h2 class="conti-titolo">Movimenti<span>${MESI_LUNGHI[OGGI.getMonth()]}</span></h2>`;
+    const prog = PROGRAMMATE.filter((p) => p.g >= 0 && p.g <= 30).sort((a, b) => a.g - b.g);
+    if (prog.length) html += gruppoContiHTML('mv-prog', 'Programmate', prog, rigaProgrammataHTML, ' · prossimi 30 giorni');
     const lista = [...MOVIMENTI].sort((a, b) => b.g - a.g);
     html += lista.length ? GRUPPI_MOVIMENTI.map(([k, nome]) => {
       const righe = lista.filter((m) => gruppoMov(m) === k);
@@ -702,9 +737,10 @@ function disegnaConti() {
   $('#lista').innerHTML = html;
 }
 function apriRigaConti(e) {
-  const r = e.target.closest('[data-pag], [data-mov], [data-mese-conti]'); if (!r) return false;
+  const r = e.target.closest('[data-pag], [data-mov], [data-prog], [data-mese-conti]'); if (!r) return false;
   if (r.dataset.pag) { const p = PAGAMENTI.find((x) => x.id === Number(r.dataset.pag)); if (p) apriPagamento(p); }
   else if (r.dataset.mov) { const m = MOVIMENTI.find((x) => x.id === Number(r.dataset.mov)); if (m) apriMovimento(m); }
+  else if (r.dataset.prog) { const p = PROGRAMMATE.find((x) => x.id === Number(r.dataset.prog)); if (p) apriProgrammata(p); }
   else { S.vista.conti = 'mese'; disegnaPillola(); renderMorbido(true); }
   return true;
 }
@@ -748,7 +784,7 @@ function apriPagamento(p) {
 function incassa(p) {
   const i = PAGAMENTI.indexOf(p); if (i < 0) return;
   PAGAMENTI.splice(i, 1);
-  const m = { id: prossimoId++, tipo: 'entrata', cliente: p.cliente, cosa: p.cosa, importo: p.importo, g: 0, come: 'Bonifico' };
+  const m = { id: prossimoId++, tipo: 'entrata', cliente: p.cliente, cosa: p.cosa, importo: p.importo, g: 0, come: 'Bonifico', stato: 'arrivo' };
   MOVIMENTI.push(m);
   if (tornaAlCliente) tornaAllaScheda(); else chiudiFoglio();
   navigator.vibrate?.(10); render();
@@ -761,19 +797,36 @@ function spostaScadenza(p, g) {
   render();
   avviso(`Scadenza: ${testoScadenza(g).toLowerCase()}`, () => { p.g = prima; render(); });
 }
-// un movimento: da leggere (la banca non si cambia dal telefono)
+// un movimento: da leggere (la banca non si cambia dal telefono); dice se è passato in banca
 function apriMovimento(m) {
-  const entrata = m.tipo === 'entrata';
+  const entrata = m.tipo === 'entrata', arrivo = m.stato === 'arrivo';
   apriFoglio('movimento', `
     <div class="ft-testa">${m.cliente != null ? `<button type="button" class="ft-cliente" data-azione="cliente">${esc(CLIENTI[m.cliente])} <span aria-hidden="true">›</span></button>` : `<span class="ft-cliente">${entrata ? 'Entrata' : 'Spesa'}</span>`}</div>
     <h2 class="ft-titolo">${esc(m.cosa)}</h2>
     <div class="riquadro ft-righe">
-      <div class="r"><span>${entrata ? 'Entrata' : 'Spesa'}</span><b class="${entrata ? 'entrata' : ''}">${entrata ? '+' : '−'}${euro(m.importo)}</b></div>
+      <div class="r"><span>${entrata ? 'Entrata' : 'Spesa'}</span><b>${entrata ? '+' : ''}${euro(m.importo)}</b></div>
       <div class="r"><span>Giorno</span><b>${esc(giornoMov(m.g))}</b></div>
       <div class="r"><span>${entrata ? 'Come' : 'Categoria'}</span><b>${esc(m.come)}</b></div>
+      ${m.metodo ? `<div class="r"><span>Pagata con</span><b>${esc(m.metodo)}</b></div>` : ''}
+      <div class="r"><span>Banca</span><b class="ft-banca">${arrivo ? 'In arrivo' : 'Passato in banca'}${ic(arrivo ? 'i-spunta' : 'i-spunta-doppia', 16)}</b></div>
     </div>
     ${m.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${m.note.length}</div>${noteTaskHTML(m.note)}</div>` : ''}`, (f) => {
     f.onclick = (e) => { if (e.target.closest('[data-azione="cliente"]')) apriCliente(m.cliente); };
+  });
+}
+function apriProgrammata(p) {
+  const entrata = p.tipo === 'entrata';
+  apriFoglio('movimento', `
+    <div class="ft-testa">${p.cliente != null ? `<button type="button" class="ft-cliente" data-azione="cliente">${esc(CLIENTI[p.cliente])} <span aria-hidden="true">›</span></button>` : '<span class="ft-cliente">Programmata</span>'}</div>
+    <h2 class="ft-titolo">${esc(p.cosa)}</h2>
+    <div class="riquadro ft-righe">
+      <div class="r"><span>${entrata ? 'Entrata prevista' : 'Spesa prevista'}</span><b>${entrata ? '+' : '−'}${euro(p.importo)}</b></div>
+      <div class="r"><span>Giorno</span><b>${esc(quandoProg(p.g))}</b></div>
+      <div class="r"><span>Si ripete</span><b>${esc(p.ogni)}</b></div>
+      ${entrata ? '' : `<div class="r"><span>Categoria</span><b>${esc(p.come)}</b></div>`}
+    </div>
+    <p class="ft-dettagli">Calcolata dal gestionale: quando passa in banca diventa un movimento.</p>`, (f) => {
+    f.onclick = (e) => { if (e.target.closest('[data-azione="cliente"]')) apriCliente(p.cliente); };
   });
 }
 
@@ -1324,7 +1377,7 @@ function apriNuova(da = {}) {
       if (k === 'scadenza') return [ic(bozza.g == null ? 'i-nessuna' : 'i-calendario', 16), bozza.g === -1 ? 'Ieri' : testoScadenza(bozza.g, bozza.ora), false];
       if (k === 'chi') return [lettera(bozza.chi), PERSONE[bozza.chi], false];
       if (k === 'stato') return [ic('i-traguardo', 16), bozza.stato, false];
-      if (k === 'categoria') return bozza.categoria ? [ic('i-esce', 16), bozza.categoria, false] : [ic('i-esce', 16), 'Categoria', true];
+      if (k === 'categoria') return bozza.categoria ? [ic(iconaCategoria(bozza.categoria), 16), bozza.categoria, false] : [ic('i-esce', 16), 'Categoria', true];
       if (k === 'metodo') return [ic('i-entra', 16), bozza.metodo, false];
       return bozza.tipo ? [ic(iconaTipo(bozza.tipo), 16), bozza.tipo, false] : [ic('i-tipo', 16), modo === 'task' ? 'Tipo' : TITOLI_CAMPI.tipo, true];
     };
@@ -1346,7 +1399,7 @@ function apriNuova(da = {}) {
       tipo: () => [...(modo === 'task' ? [['', ic('i-nessuna', 20), 'Nessun tipo']] : []), ...TIPI_LAVORO.map((t) => [t, ic(iconaTipo(t), 20), t])]
         .map(([v, segno, n]) => ({ html: voceHTML(v, segno, n, (bozza.tipo || '') === v), cerca: n })),
       stato: () => STATI_SERVIZIO.map((s) => ({ html: voceHTML(s, ic('i-traguardo', 20), s, bozza.stato === s), cerca: s })),
-      categoria: () => CATEGORIE_SPESA.map((s) => ({ html: voceHTML(s, ic('i-esce', 20), s, bozza.categoria === s), cerca: s })),
+      categoria: () => CATEGORIE_SPESA.map((s) => ({ html: voceHTML(s, ic(iconaCategoria(s), 20), s, bozza.categoria === s), cerca: s })),
       metodo: () => METODI.map((s) => ({ html: voceHTML(s, ic('i-entra', 20), s, bozza.metodo === s), cerca: s }))
     };
     const disegnaElenco = (q = '') => {
@@ -1419,7 +1472,8 @@ function apriNuova(da = {}) {
     const salvaMovimento = () => {
       const n = importoDa(importo.value), cosa = titolo.value.trim();
       if (!n) { importo.focus(); return; } if (!cosa) { titolo.focus(); return; }
-      const m = { id: prossimoId++, tipo: modo, cosa, importo: n, g: bozza.g ?? 0, come: modo === 'spesa' ? (bozza.categoria || 'Altro') : bozza.metodo };
+      const m = { id: prossimoId++, tipo: modo, cosa, importo: n, g: bozza.g ?? 0, come: modo === 'spesa' ? (bozza.categoria || 'Altro') : bozza.metodo, stato: 'arrivo' };
+      if (modo === 'spesa') m.metodo = 'Carta';
       if (bozza.cliente) m.cliente = bozza.cliente;
       MOVIMENTI.push(m);
       S.sez = 'conti'; S.vista.conti = 'mese'; chiudiFoglio(); scrollTo(0, 0); render();
@@ -1595,7 +1649,7 @@ $('#lista').addEventListener('keydown', (e) => {
   e.preventDefault();
   if (e.target.classList.contains('riga-cliente')) apriCliente(Number(e.target.dataset.cliente));
   else if (e.target.dataset.nov) apriNovita(NOVITA.find((x) => x.id === Number(e.target.dataset.nov)));
-  else if (e.target.dataset.pag || e.target.dataset.mov || e.target.dataset.meseConti) e.target.click(); // Conti: come il tocco
+  else if (e.target.dataset.pag || e.target.dataset.mov || e.target.dataset.prog || e.target.dataset.meseConti) e.target.click(); // Conti: come il tocco
   else apriTask(trova(e.target.dataset.id));
 });
 
