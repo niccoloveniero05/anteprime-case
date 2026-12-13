@@ -73,14 +73,14 @@ const SCHEDE = {
 };
 /* i dati della scheda del servizio (Luca 13/12, Figma colonna 13; inventati): inizio e consegna (g; la consegna è anche il
    traguardo della Roadmap), chi lo segue (di partenza chi segue il cliente), note (come nella task), prezzo (se manca, la
-   somma dei pagamenti), da dove arriva, quando è stato chiesto e acquistato; online = il sito è online, anteprima = c'è solo la
-   bozza da far vedere al cliente. id e chiave non cambiano: la chiave lega i
+   somma dei pagamenti), da dove arriva, quando è stato chiesto e acquistato; sito = l'indirizzo del sito online, anteprima = il link
+   della bozza da far vedere al cliente (si segnano da «Sito e anteprima» nel tasto modifica). id e chiave non cambiano: la chiave lega i
    pagamenti al servizio anche se il nome cambia */
 const DATI_SERVIZI = {
-  '1-0': { inizio: -20, consegna: 5, prezzo: 3600, anteprima: true, arriva: 'Passaparola', richiesto: -23, acquistato: -20, note: [{ chi: 'N', g: -3, testo: 'Il modulo per prenotare va collegato al loro gestionale delle camere: le credenziali le dà il titolare.' }, { chi: 'L', g: -1, testo: 'Il titolare vuole vedere prima le foto delle camere nuove, poi la v3.' }] },
+  '1-0': { inizio: -20, consegna: 5, prezzo: 3600, anteprima: 'esempio.github.io/hotel-belvedere', arriva: 'Passaparola', richiesto: -23, acquistato: -20, note: [{ chi: 'N', g: -3, testo: 'Il modulo per prenotare va collegato al loro gestionale delle camere: le credenziali le dà il titolare.' }, { chi: 'L', g: -1, testo: 'Il titolare vuole vedere prima le foto delle camere nuove, poi la v3.' }] },
   '1-1': { inizio: -60, persone: ['L'], arriva: 'Era già cliente', richiesto: -62, acquistato: -60 },
   '2-0': { inizio: -14, consegna: 18, prezzo: 250, arriva: 'Instagram', richiesto: -16, acquistato: -14 },
-  '2-1': { inizio: -10, consegna: 9, prezzo: 300, online: true, arriva: 'Era già cliente', richiesto: -11, acquistato: -10 },
+  '2-1': { inizio: -10, consegna: 9, prezzo: 300, sito: 'pizzeriadagino.it', arriva: 'Era già cliente', richiesto: -11, acquistato: -10 },
   '2-2': { inizio: -10, consegna: 4, prezzo: 250, arriva: 'Era già cliente', richiesto: -11, acquistato: -10 },
   '3-0': { inizio: -8, consegna: 1, persone: ['L', 'E'], prezzo: 350, arriva: 'Passaparola', richiesto: -9, acquistato: -8 },
   '3-1': { inizio: -5, consegna: 4, persone: ['E'], prezzo: 200, arriva: 'Passaparola', richiesto: -6, acquistato: -5, note: [{ chi: 'E', g: -2, testo: 'Passo giovedì di mattina, prima che apra: mi servono venti minuti con il locale vuoto.' }] },
@@ -89,7 +89,7 @@ const DATI_SERVIZI = {
   '6-0': { inizio: -4, arriva: 'Sito di Veniello', richiesto: -4 },
   '7-0': { inizio: -15, consegna: 6, prezzo: 200, arriva: 'Passaparola', richiesto: -17, acquistato: -15 },
   '8-0': { inizio: -3, consegna: 2, prezzo: 120, arriva: 'Instagram', richiesto: -4, acquistato: -3 },
-  '9-0': { inizio: -70, consegna: -40, prezzo: 2350, online: true, arriva: 'Passaparola', richiesto: -74, acquistato: -70 },
+  '9-0': { inizio: -70, consegna: -40, prezzo: 2350, sito: 'otticalenti.it', arriva: 'Passaparola', richiesto: -74, acquistato: -70 },
   '10-0': { inizio: -80, consegna: -62, prezzo: 1200, arriva: 'Passaparola', richiesto: -85, acquistato: -80 }
 };
 Object.entries(SCHEDE).forEach(([c, s]) => s.servizi.forEach((x, i) => {
@@ -613,7 +613,7 @@ function apriCliente(c, vista = 'scheda') {
    pagamenti del servizio (incassati con data, fattura e spunta; da incassare, rossi se in ritardo; il prossimo degli
    abbonamenti); le note come nella task (Luca 13/12: «la nota falla così»); i dettagli; in fondo «Sito» (solo siti e
    landing) e il tasto modifica: Nome e tipo, Pagamenti, Nota, Archivia. La consegna è anche il traguardo della Roadmap. */
-const MODIFICA_SERVIZIO = [['nome', 'Nome e tipo', 'i-tipo'], ['nota', 'Nota', 'i-matita'], ['archivia', 'Archivia', 'i-archivia']]; // «Pagamenti» non c'è più: prezzo e rate si cambiano nel riquadro (Figma colonna 14)
+const MODIFICA_SERVIZIO = [['nome', 'Nome e tipo', 'i-tipo'], ['sito', 'Sito e anteprima', 'i-sito'], ['nota', 'Nota', 'i-matita'], ['archivia', 'Archivia', 'i-archivia']]; // «Pagamenti» non c'è più: prezzo e rate si cambiano nel riquadro (Figma colonna 14)
 const servizioDi = (c, id) => SCHEDE[c]?.servizi.find((x) => x.id === id);
 const dataPiena = (g) => { const d = giorno(g); return `${due(d.getDate())}/${due(d.getMonth() + 1)}/${d.getFullYear()}`; };
 // i pagamenti di un servizio: le entrate col suo lavoro (o col suo nome prima del «·»), quelli da incassare, gli abbonamenti
@@ -661,9 +661,10 @@ function schedaServizioHTML(c, x) {
     if (prezzo != null && rateTot > 0 && rateTot !== prezzo) avvisoPag = rateTot < prezzo ? `Le rate fanno ${euro(rateTot)}: mancano ${euro(prezzo - rateTot)} da mettere in una rata.` : `Le rate fanno ${euro(rateTot)}: superano il prezzo di ${euro(rateTot - prezzo)}.`;
   }
   const dettagli = [['Acquistato il', x.acquistato != null ? dataPiena(x.acquistato) : ''], ['Da dove arriva', x.arriva || ''], ['Richiesto il', x.richiesto != null ? dataPiena(x.richiesto) : '']].filter(([, v]) => v);
-  // il pulsante in fondo (Luca 13/12: «se non ha il sito cambia?»): «Sito» se è online, «Anteprima» se c'è solo la bozza da
-  // far vedere al cliente, niente se non c'è nessuno dei due (e per i lavori che non sono siti)
-  const link = x.online ? ['Sito', 'i-sito', 'Apri il sito'] : x.anteprima ? ['Anteprima', 'i-occhio', 'Apri l’anteprima del sito'] : null;
+  // la capsula in fondo (Luca 13/12: «se non ha il sito cambia?»): «Sito» se c'è l'indirizzo del sito online, «Anteprima» se
+  // c'è il link della bozza, tutte e due se ci sono tutti e due (come Drive · Area clienti del cliente), niente se mancano
+  const links = [x.sito && ['Sito', 'i-sito', `Apri il sito ${x.sito}`], x.anteprima && ['Anteprima', 'i-occhio', 'Apri l’anteprima del sito']].filter(Boolean);
+  const voci = MODIFICA_SERVIZIO.filter(([k]) => k !== 'sito' || TIPI_SITO.includes(x.tipo) || x.sito || x.anteprima);
   return `
     <div class="riquadro fc-altro sv-dati">
       ${riga('stato', 'i-traguardo', 'Stato', esc(x.stato), x.stato === 'In attesa del cliente' ? ' cliente' : x.stato === 'Consegnato' ? ' fine' : '')}
@@ -677,9 +678,9 @@ function schedaServizioHTML(c, x) {
     ${x.note.length ? `<div class="ft-note"><div class="f-nome">Note · ${x.note.length}</div>${noteTaskHTML(x.note)}</div>` : ''}
     ${dettagli.length ? `<div class="f-nome">Dettagli</div><div class="riquadro ft-righe">${dettagli.map(([k, v]) => `<div class="r"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
     <div class="fc-piede">
-      ${link ? `<div class="fc-collegamenti" role="group" aria-label="Collegamenti del servizio"><button type="button" data-azione="link" aria-label="${link[2]}">${ic(link[1], 18)}<span>${link[0]}</span></button></div>` : '<span></span>'}
+      ${links.length ? `<div class="fc-collegamenti" role="group" aria-label="Collegamenti del servizio">${links.map(([nome, icona, etichetta]) => `<button type="button" data-azione="link" aria-label="${esc(etichetta)}">${ic(icona, 18)}<span>${nome}</span></button>`).join('')}</div>` : '<span></span>'}
       <div class="fc-piu">
-        <div class="fc-piu-menu" role="menu" aria-label="Modifica ${esc(x.nome)}">${MODIFICA_SERVIZIO.map(([k, nomeV, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nomeV}</span></button>`).join('')}</div>
+        <div class="fc-piu-menu" role="menu" aria-label="Modifica ${esc(x.nome)}">${voci.map(([k, nomeV, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nomeV}</span></button>`).join('')}</div>
         <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica ${esc(x.nome)}" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 24)}</span></button>
       </div>
     </div>`;
@@ -725,6 +726,7 @@ function apriServizio(c, id, vista = 'scheda') {
         const k = b.dataset.modifica; chiudiPiu();
         if (k === 'nota') scriviNota(x, torna(), `Nota · ${esc(x.nome)}`);
         else if (k === 'nome') nomeServizio(c, x);
+        else if (k === 'sito') sitoServizio(c, x);
         else if (k === 'archivia') archiviaServizio(c, x);
         return;
       }
@@ -810,6 +812,34 @@ function nomeServizio(c, x) {
       if (a === 'torna') { tornaAllaScheda(); return; }
       if (a === 'salva') { x.nome = nomeIn.value.trim() || x.nome; x.tipo = tipo; render(); tornaAllaScheda(); avviso('Servizio aggiornato'); return; }
       if (b.dataset.tipo) { tipo = b.dataset.tipo; f.querySelectorAll('.fm-tipi .chip').forEach((y) => y.classList.toggle('si', y.dataset.tipo === tipo)); }
+    };
+  });
+}
+// Sito e anteprima (Luca 13/12: «se non ha il sito cambia?», poi «portati avanti»): l'indirizzo del sito quando è online sul
+// suo dominio e il link della bozza da far vedere al cliente. In fondo alla scheda compare quello che c'è
+const TIPI_SITO = ['Sito', 'Landing'];
+const pulisciLink = (v) => v.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '');
+function sitoServizio(c, x) {
+  const campo = (k, icona, nome, segnaposto, valore) => `<label class="sv-link-riga">${ic(icona, 18)}<span class="sv-link-nome">${nome}</span><input class="sv-link-campo" data-campo="${k}" type="url" inputmode="url" placeholder="${segnaposto}" value="${esc(valore || '')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${nome}"><button type="button" class="sv-link-x" data-svuota="${k}" aria-label="Svuota: ${nome}"${valore ? '' : ' hidden'}>${ic('i-chiudi', 14)}</button></label>`;
+  apriModificaDi(() => apriServizio(c, x.id), 'Sito e anteprima', `
+    <div class="riquadro sv-link">${campo('sito', 'i-sito', 'Sito', `es. ${CLIENTI[c].toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')}.it`, x.sito)}${campo('anteprima', 'i-occhio', 'Anteprima', 'incolla il link', x.anteprima)}</div>
+    <p class="sv-nota-campo">Il sito quando è online sul suo dominio; l’anteprima è la bozza da far vedere al cliente. In fondo alla scheda compare quello che c’è.</p>
+    <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva">Salva</button></div>`, (f) => {
+    const campi = [...f.querySelectorAll('.sv-link-campo')];
+    const mostraX = (i) => { f.querySelector(`[data-svuota="${i.dataset.campo}"]`).hidden = !i.value.trim(); };
+    campi.forEach((i) => i.addEventListener('input', () => mostraX(i)));
+    f.onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.svuota) { const i = f.querySelector(`[data-campo="${b.dataset.svuota}"]`); i.value = ''; mostraX(i); i.focus(); return; }
+      const a = b.dataset.azione;
+      if (a === 'torna') { tornaAllaScheda(); return; }
+      if (a !== 'salva') return;
+      const prima = { sito: x.sito, anteprima: x.anteprima };
+      campi.forEach((i) => { x[i.dataset.campo] = pulisciLink(i.value) || null; });
+      if (x.sito === prima.sito && x.anteprima === prima.anteprima) { tornaAllaScheda(); return; }
+      render(); tornaAllaScheda();
+      const detto = x.sito && x.anteprima ? 'Sito e anteprima salvati' : x.sito ? 'Sito salvato' : x.anteprima ? 'Anteprima salvata' : 'Sito e anteprima tolti';
+      avviso(detto, () => { Object.assign(x, prima); render(); ridisegnaServizioAperto(); });
     };
   });
 }

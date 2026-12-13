@@ -120,7 +120,8 @@
     ['#foglio.f-servizio .sv-dati', '9l', 'Stato, Consegna (è anche il traguardo della Roadmap), Lo seguono, Da fare (tocco = Da fare con il cliente e il tipo di lavoro)'],
     ['#foglio.f-servizio .sv-pagamenti', '9m', 'Pagamenti del servizio (Luca 13/12, Figma colonna 14): in cima Prezzo (o Canone; tocco = lo cambi), incassati con data, fattura e spunte, da incassare (rosso se in ritardo), in fondo + Aggiungi una rata (foglio Nuova rata); sotto, se le rate non fanno il prezzo, una riga lo dice. Abbonamenti: il mese da spuntare quando arriva, Disdici / Riattiva'],
     ['#foglio.f-servizio .ft-note', '9n', 'Note come nella task (Luca 13/12: «la nota falla così»): si aggiungono da «Nota» nel tasto modifica; tocco sul testo = la cambi, × = la elimini (con Annulla)'],
-    ['#foglio.f-servizio .fc-piede', '9o', 'In fondo «Sito» se il sito è online, «Anteprima» se c’è solo la bozza, niente se non c’è (Luca 13/12) e il tasto modifica: Nome e tipo · Nota · Archivia (prezzo e rate si cambiano nel riquadro Pagamenti)'],
+    ['#foglio.f-servizio .fc-piede', '9o', 'In fondo la capsula con «Sito» (il sito online) e «Anteprima» (la bozza per il cliente), quello che c’è, niente se mancano (Luca 13/12) e il tasto modifica: Nome e tipo · Sito e anteprima (solo siti e landing) · Nota · Archivia (prezzo e rate si cambiano nel riquadro Pagamenti)'],
+    ['#foglio.f-modifica .sv-link', '9p', 'Sito e anteprima (13/12 sera): l’indirizzo del sito online e il link dell’anteprima, si incollano; la × svuota; Salva vale subito, con Annulla'],
     ['#foglio.f-modifica', '10', 'Modifica dalla scheda del cliente: note, servizi (stato e aggiungi), chi lo segue; ‹ o Indietro tornano alla scheda']
   ];
 
