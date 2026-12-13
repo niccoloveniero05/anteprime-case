@@ -39,6 +39,7 @@
     ['#lista .riga .sotto', '1e', 'Cliente e tipo di lavoro (con le subtask fatte, se ci sono)'],
     ['#lista .riga .quando', '1f', 'La scadenza, a parole fino a 3 giorni (rossa se scaduta)'],
     ['#lista .riga .chi', '1g', 'Chi la fa (solo in «Tutte»): la lettera con lo sfondo sfumato della persona'],
+    ['#lista .cerchio.appuntamento', '1j', 'Un appuntamento (13/12 notte): l’orologio al posto del cerchio; tocco = fatto. Compare anche nella Roadmap del cliente'],
 
     ['#barra', '2', 'La barra in basso'],
     ['#sezioni', '2a', 'Le sezioni: Novità · Da fare · Clienti · Conti'],
@@ -46,7 +47,7 @@
     ['#sezioni [data-sez="dafare"]', '2c', 'Da fare (numero rosso = le tue task scadute)'],
     ['#sezioni [data-sez="clienti"]', '2d', 'Clienti'],
     ['#sezioni [data-sez="conti"]', '2e', 'Conti'],
-    ['#btn-nuova', '2f', 'Il tasto + cambia con la sezione (Luca 12/12): Da fare Task · Appuntamento, Clienti Cliente · Servizio, Conti Spesa · Entrata (menu tipo Google Keep), Novità solo Task (si apre subito)'],
+    ['#btn-nuova', '2f', 'Il + cambia con la sezione (Da fare: Task, Appuntamento · Clienti: Cliente, Servizio · Novità: Task · Conti: Spesa, Entrata); menu di vetro nero, icone crema, il + resta + (Luca 13/12); ogni voce apre la sua aggiunta come «Nuova task»'],
 
     ['#foglio.f-task', '3', 'La task aperta'],
     ['#foglio.f-task .ft-cliente', '3a', 'Cliente e tipo di lavoro: porterà alla scheda del cliente'],
@@ -82,6 +83,7 @@
     ['#foglio.f-nuova .nv-campi', '6c', 'Come Linear (Luca 12/12): cliente, scadenza, chi la fa, tipo; pillole sopra la tastiera, ognuna apre una scheda al centro (ricerca, elenco, ✓; la scadenza ha calendario e ora)'],
     ['#foglio.f-nuova .nv-salva', '6d', 'Salva: la freccia in alto a destra; con il titolo diventa di vetro nero col bordo chiaro e la freccia crema (Luca 13/12)'],
     ['#foglio.f-nuova .nv-chiudi', '6e', 'Chiudi senza salvare'],
+    ['#foglio.f-nuova .nv-importo', '6f', 'Spesa ed entrata: l’importo grande in alto, come le app delle banche (13/12 notte)'],
 
     ['#cerca', '7', 'Cerca'],
     ['#cerca .cerca-campo', '7a', 'Il campo'],

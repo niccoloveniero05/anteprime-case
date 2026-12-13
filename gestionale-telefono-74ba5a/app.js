@@ -142,7 +142,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const ic = (id, m = 20) => `<svg class="icona" width="${m}" height="${m}" aria-hidden="true"><use href="#${id}"/></svg>`;
 const piano = matchMedia('(prefers-reduced-motion: reduce)');
 const dopo = (ms, f) => setTimeout(f, piano.matches ? 0 : ms);
-const euro = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} €`; // «1.200 €» (toLocaleString non mette il punto sotto i 10.000)
+const euro = (n) => { const [i, d] = (Math.round(Math.abs(n) * 100) / 100).toFixed(2).split('.'); return `${n < 0 ? '-' : ''}${i.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}${d === '00' ? '' : ',' + d} €`; }; // «1.200 €» (toLocaleString non mette il punto sotto i 10.000)
 const ordine = (a, b) => (a.g ?? 9999) - (b.g ?? 9999) || (a.ora || '99').localeCompare(b.ora || '99') || a.titolo.localeCompare(b.titolo, 'it');
 const nomeCliente = (t) => CLIENTI[t.cliente] ?? 'Veniello Studio';
 const tipoDi = (t) => t.tipo || (t.cliente === 0 ? 'Promemoria' : '');
@@ -229,11 +229,11 @@ function rigaHTML(t, gr = {}) {
   if (t.sub?.length) pezzi.push(`${t.sub.filter((s) => s.fatta).length}/${t.sub.length} subtask`);
   if (t.fatta) pezzi.push('completata');
   if (gr.perCliente && q.testo === '' && t.g === 0) pezzi.push('oggi');
-  const cerchio = ['cerchio', t.fatta && 'fatta', !t.fatta && t.daClaude && 'claude', !t.fatta && t.chi === 'C' && 'cliente'].filter(Boolean).join(' ');
+  const cerchio = ['cerchio', t.fatta && 'fatta', !t.fatta && t.app && 'appuntamento', !t.fatta && t.daClaude && 'claude', !t.fatta && t.chi === 'C' && 'cliente'].filter(Boolean).join(' ');
   const chi = S.vista.dafare === 'tutte' && S.filtri.tocca !== 'cliente' ? `<span class="chi" data-p="${t.chi}" title="${PERSONE[t.chi]}">${t.chi}</span>` : ''; // con «Al cliente» sarebbe sempre C: lo dice già il cerchio giallo
   const nome = `${t.titolo}, ${cli}${q.testo ? (q.ritardo ? ', scaduta ' : ', ') + q.testo : ''}`;
   return `<div class="riga${t.fatta ? ' chiusa' : ''}" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(nome)}">
-    <button type="button" class="cerchio-btn" data-azione="spunta" aria-label="${t.fatta ? 'Da rifare' : 'Completata'}: ${esc(t.titolo)}"><span class="${cerchio}">${ic('i-spunta', 14)}</span></button>
+    <button type="button" class="cerchio-btn" data-azione="spunta" aria-label="${t.fatta ? 'Da rifare' : 'Completata'}: ${esc(t.titolo)}"><span class="${cerchio}">${ic(!t.fatta && t.app ? 'i-orologio' : 'i-spunta', 14)}</span></button>
     <div class="corpo">
       <div class="linea1"><span class="titolo">${esc(t.titolo)}</span>${gr.perCliente ? '' : `<span class="cli-inline">${esc(cli)}</span>`}${q.testo ? `<span class="quando${q.ritardo ? ' ritardo' : ''}">${q.testo}</span>` : ''}</div>
       <div class="sotto">${esc(pezzi.join(' · '))}</div>
@@ -280,7 +280,7 @@ const contattoTesto = (g) => (g === 0 ? 'oggi' : g === -1 ? 'ieri' : g >= -6 ? `
 const lettereHTML = (persone, classe) => persone.map((p) => `<span class="${classe}" data-p="${p}" title="${esc(PERSONE[p])}">${p}</span>`).join('');
 function rigaClienteHTML(c) {
   const s = SCHEDE[c], nome = CLIENTI[c];
-  const tipi = [...new Set(s.servizi.map((x) => x.tipo))].join(', '), stato = s.servizi[0].stato; // lo stato del servizio principale
+  const tipi = [...new Set(s.servizi.map((x) => x.tipo))].join(', '), stato = s.servizi[0]?.stato || 'Nessun servizio'; // lo stato del servizio principale
   const q = quando({ g: scadenzaDi(c) });
   const chi = S.vista.clienti === 'tutti' ? `<span class="chi-gruppo">${lettereHTML(s.persone, 'chi')}</span>` : '';
   const detto = `${nome}: ${tipi}, ${stato.toLowerCase()}${q.testo ? (q.ritardo ? '. In ritardo: ' : '. Prossima scadenza: ') + q.testo : ''}`;
@@ -316,7 +316,7 @@ let tornaAlCliente = null; // aperta una modifica dalla scheda: Indietro e «Fat
 // a chi tocca si legge dai servizi: tutti consegnati = finito; il principale in attesa del cliente = tocca a lui
 function aggiornaTocca(c) {
   const sv = SCHEDE[c].servizi;
-  SCHEDE[c].tocca = sv.every((x) => x.stato === 'Consegnato') ? 'fine' : sv[0]?.stato === 'In attesa del cliente' ? 'cliente' : 'noi';
+  SCHEDE[c].tocca = sv.length && sv.every((x) => x.stato === 'Consegnato') ? 'fine' : sv[0]?.stato === 'In attesa del cliente' ? 'cliente' : 'noi';
 }
 function apriModifica(c, titolo, html, poi) {
   apriFoglio('modifica', `<div class="fm-testa"><button type="button" class="ff-indietro" data-azione="torna" aria-label="Torna alla scheda di ${esc(CLIENTI[c])}" title="Indietro">${ic('i-indietro', 20)}</button><h2 class="f-titolo">${titolo}</h2></div>${html}`, poi);
@@ -440,7 +440,7 @@ function roadmapClienteHTML(c) {
       // fatta: il giorno in cui è stata fatta (fattaG, 0 = oggi); per quelle dei dati finti, la scadenza se è passata
       g: t.fatta ? (t.fattaG ?? (t.g != null && t.g < 0 ? t.g : 0)) : t.g, ora: t.ora, titolo: t.titolo, id: t.id, fatto: !!t.fatta, sub: t.sub,
       cosa: `${tipoDi(t) || 'Lavoro'} · ${t.chi === 'C' ? 'tocca al cliente' : PERSONE[t.chi]}`,
-      classe: t.chi === 'C' ? 'cliente' : t.daClaude ? 'claude' : ''
+      classe: t.chi === 'C' ? 'cliente' : t.daClaude ? 'claude' : '', icona: t.app ? 'i-orologio' : ''
     })),
     ...(TAPPE_CLIENTI[c] || []).map((x) => ({ ...x, fatto: x.g < 0, icona: x.cosa === 'Traguardo' ? 'i-traguardo' : x.cosa === 'Appuntamento' ? 'i-orologio' : '' }))
   ];
@@ -483,7 +483,7 @@ function schedaClienteHTML(c) {
     <div class="riquadro fc-claude"><div class="fc-claude-testa">In breve · scritto da Claude stamattina</div><ul>${s.breve.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>
     ${s.note ? `<div class="f-nome">Note</div><button type="button" class="riquadro fc-note" data-modifica="note" aria-label="Note: ${esc(s.note)}. Tocca per modificare">${esc(s.note)}</button>` : ''}
     <div class="f-nome">Servizi · ${s.servizi.length}</div>
-    <div class="riquadro fc-servizi">${s.servizi.map((x, i) => riga(`data-servizio="${i}"`, iconaTipo(x.tipo), esc(x.nome), esc(x.stato), classeStato(x))).join('')}</div>
+    ${s.servizi.length ? '' : '<p class="fc-vuoto">Ancora nessun servizio: aggiungilo dal tasto modifica, «Servizi».</p>'}<div class="riquadro fc-servizi"${s.servizi.length ? '' : ' hidden'}>${s.servizi.map((x, i) => riga(`data-servizio="${i}"`, iconaTipo(x.tipo), esc(x.nome), esc(x.stato), classeStato(x))).join('')}</div>
     <div class="riquadro fc-altro">
       ${riga('data-azione="dafare"', 'i-dafare', 'Da fare', aperte.length ? `${aperte.length} apert${aperte.length === 1 ? 'a' : 'e'}${scadute ? ` · ${scadute} in ritardo` : ''}` : 'niente', scadute ? ' ritardo' : '')}
       ${riga('data-azione="conti"', 'i-conti', 'Conti', mancaDi(c) ? `mancano ${euro(mancaDi(c))}` : 'tutto pagato')}
@@ -504,7 +504,7 @@ function apriCliente(c, vista = 'scheda') {
   const corpoDi = (v) => (v === 'roadmap' ? roadmapClienteHTML(c) : schedaClienteHTML(c));
   apriFoglio('cliente', `
     <div class="fc-sopra"><div class="sw-vista" role="tablist" aria-label="Vista di ${esc(nome)}" data-scelta="${vista}">${VISTE_CLIENTE.map(([k, n]) => `<button type="button" role="tab" data-vista="${k}" aria-selected="${k === vista}">${n}</button>`).join('')}</div></div>
-    <div class="fc-testa">${casellaCliente(c, true)}<div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc(s.citta)} · ultimo contatto ${contattoTesto(s.contatto)}</div></div></div>
+    <div class="fc-testa">${casellaCliente(c, true)}<div class="fc-chi-e"><h2 class="ft-titolo">${esc(nome)}</h2><div class="fc-sotto">${esc([s.citta, `ultimo contatto ${contattoTesto(s.contatto)}`].filter(Boolean).join(' · '))}</div></div></div>
     <div class="fc-corpo">${corpoDi(vista)}</div>`, (f) => {
     f.dataset.cliente = c;
     f.onclick = (e) => {
@@ -989,14 +989,14 @@ function apriTask(t) {
     <div class="ft-testa"><button type="button" class="ft-cliente" data-azione="cliente">${esc(nomeCliente(t))}${tipoDi(t) ? ' · ' + esc(tipoDi(t)) : ''} <span aria-hidden="true">›</span></button></div>
     <h2 class="ft-titolo">${esc(t.titolo)}</h2>
     <div class="riquadro ft-righe">
-      <div class="r"><span>Chi la fa</span><b>${PERSONE[t.chi]}</b></div>
-      <div class="r"><span>Scadenza</span><b class="${q.ritardo ? 'ritardo' : ''}">${esc(scadenza)}</b></div>
+      <div class="r"><span>${t.app ? 'Chi ci va' : 'Chi la fa'}</span><b>${PERSONE[t.chi]}</b></div>
+      <div class="r"><span>${t.app ? 'Quando' : 'Scadenza'}</span><b class="${q.ritardo ? 'ritardo' : ''}">${esc(scadenza)}</b></div>
     </div>
     ${t.dettagli ? `<p class="ft-dettagli">${esc(t.dettagli)}</p>` : ''}
     ${sub}
     ${t.note?.length ? `<div class="ft-note"><div class="f-nome">Note · ${t.note.length}</div>${noteTaskHTML(t.note)}</div>` : ''}
     <div class="ft-piede">
-      <button type="button" class="ft-completa" data-azione="completa">${t.fatta ? 'Da rifare' : 'Completata'}</button>
+      <button type="button" class="ft-completa" data-azione="completa">${t.fatta ? 'Da rifare' : t.app ? 'Fatto' : 'Completata'}</button>
       <div class="fc-piu ft-piu">
         <div class="fc-piu-menu" role="menu" aria-label="Modifica la task">${voci.map(([k, nome, icona]) => `<button type="button" role="menuitem" data-modifica="${k}" tabindex="-1">${ic(icona, 18)}<span>${nome}</span></button>`).join('')}</div>
         <button type="button" class="tondo fc-piu-btn" data-azione="piu" aria-label="Modifica la task" aria-expanded="false"><span class="fc-piu-icone">${ic('i-modifica', 22)}</span></button>
@@ -1264,8 +1264,8 @@ const voceCampo = (valore, segno, nome, scelta, sotto) => '<button type="button"
 // la scadenza: scelte veloci, il calendario del mese (b = { g, ora }) e l'ora facoltativa
 function scadenzaHTML(b, mese, opz = {}) {
   // «Fra una settimana» tolto (Luca 12/12): per i giorni più in là c'è il calendario; di domenica «Lunedì» è già «Domani»
-  const veloci = [[0, 'Oggi'], [1, 'Domani'], ...(finoALunedi() > 1 ? [[finoALunedi(), 'Lunedì']] : [])];
-  let html = veloci.map(([g, n]) => voceCampo(g, ic(g < 2 ? 'i-orologio' : 'i-calendario', 20), n, b.g === g, giornoBreve(giorno(g)))).join('') +
+  const veloci = opz.veloci || [[0, 'Oggi'], [1, 'Domani'], ...(finoALunedi() > 1 ? [[finoALunedi(), 'Lunedì']] : [])];
+  let html = veloci.map(([g, n]) => voceCampo(g, ic(g < 2 && g >= 0 ? 'i-orologio' : 'i-calendario', 20), n, b.g === g, giornoBreve(giorno(g)))).join('') +
     (opz.senzaScadenza === false ? '' : voceCampo('', ic('i-nessuna', 20), 'Senza scadenza', b.g == null));
   const y = mese.getFullYear(), m = mese.getMonth(), primo = (new Date(y, m, 1).getDay() + 6) % 7, nGiorni = new Date(y, m + 1, 0).getDate();
   let celle = ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((x) => '<span class="gs">' + x + '</span>').join('') + '<span></span>'.repeat(primo);
@@ -1280,51 +1280,77 @@ function scadenzaHTML(b, mese, opz = {}) {
     : '<button type="button" class="nv-voce" data-azione="aggiungi-ora"><span class="nv-v-segno">' + ic('i-orologio', 20) + '</span><span class="nv-v-nome">Aggiungi un\'ora</span><span class="nv-v-sotto">facoltativa</span></button>';
   return html;
 }
+/* le aggiunte del «+» (13/12 notte, con il via libera di Luca): tutte come «Nuova task» (Linear). Per ognuna i testi, le
+   pillole dei campi e cosa fa la freccia; la task resta com'era. Spesa ed entrata hanno l'importo grande in alto. */
+const CATEGORIE_SPESA = ['Strumenti e abbonamenti', 'Pubblicità', 'Attrezzatura', 'Trasferte', 'Collaboratori', 'Altro'];
+const METODI = ['Bonifico', 'Contanti', 'Carta', 'PayPal'];
+const MODI_NUOVA = {
+  task: { titolo: 'Nuova task', dettagli: 'Aggiungi dettagli', campi: ['cliente', 'scadenza', 'chi', 'tipo'], salva: 'Salva la task' },
+  appuntamento: { titolo: 'Nuovo appuntamento', dettagli: 'Dove, cosa portare', campi: ['cliente', 'scadenza', 'chi'], nomi: { scadenza: 'Giorno e ora', chi: 'Chi ci va' }, bozza: { ora: '10:00' }, salva: 'Salva l’appuntamento' },
+  cliente: { titolo: 'Nome del cliente', dettagli: 'Città', campi: ['chi', 'tipo'], nomi: { chi: 'Chi lo segue', tipo: 'Primo servizio' }, salva: 'Salva il cliente' },
+  servizio: { titolo: 'Nome del servizio', dettagli: 'Note (facoltative)', campi: ['cliente', 'tipo', 'stato'], salva: 'Salva il servizio', servono: ['cliente', 'tipo'] },
+  spesa: { titolo: 'Cosa hai pagato', importo: true, campi: ['scadenza', 'categoria', 'cliente'], nomi: { scadenza: 'Giorno', cliente: 'Per chi' }, bozza: { cliente: 0 }, passato: true, salva: 'Salva la spesa' },
+  entrata: { titolo: 'Cosa è entrato', importo: true, campi: ['cliente', 'scadenza', 'metodo'], nomi: { scadenza: 'Giorno' }, passato: true, salva: 'Salva l’entrata', servono: ['cliente'] }
+};
+const importoDa = (s) => { const n = Number(String(s).replace(/\s|€/g, '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
 let chiudiSchedaNuova = null; // c'è quando una scheda dei campi è aperta: Indietro chiude quella
 const schedaNuovaAperta = () => { const x = document.querySelector('#foglio.f-nuova .nv-scheda'); return !!x && !x.hidden; };
 function apriNuova(da = {}) {
-  const bozza = { cliente: da.cliente ?? null, g: 0, ora: '', chi: IO, tipo: null };
+  const M = MODI_NUOVA[da.modo] || MODI_NUOVA.task, modo = MODI_NUOVA[da.modo] ? da.modo : 'task';
+  const bozza = { cliente: da.cliente ?? null, g: 0, ora: '', chi: IO, tipo: null, stato: STATI_SERVIZIO[0], categoria: null, metodo: METODI[0], ...M.bozza };
+  if (da.cliente != null) bozza.cliente = da.cliente;
   let mese = null, campo = null; // il mese del calendario, il campo con la scheda aperta
-  const TITOLI_CAMPI = { cliente: 'Cliente', scadenza: 'Scadenza', chi: 'Chi la fa', tipo: 'Tipo di lavoro' };
+  const TITOLI_CAMPI = { cliente: 'Cliente', scadenza: 'Scadenza', chi: 'Chi la fa', tipo: 'Tipo di lavoro', stato: 'Stato', categoria: 'Categoria', metodo: 'Come', ...M.nomi };
   const CERCA_CAMPI = { cliente: 'Cerca un cliente…', chi: 'Assegna a…' };
+  const opzScadenza = M.passato ? { veloci: [[0, 'Oggi'], [-1, 'Ieri']], senzaScadenza: false, ora: false } : modo === 'appuntamento' ? { senzaScadenza: false } : {};
   const lettera = (p) => '<span class="lettera' + (p === 'C' ? ' c' : '') + '" data-p="' + p + '">' + p + '</span>';
-  apriFoglio('nuova', '<div class="nv-tutto">' +
+  apriFoglio('nuova', '<div class="nv-tutto" data-modo="' + modo + '">' +
     '<div class="nv-testa"><button type="button" class="nv-chiudi" data-azione="chiudi" aria-label="Chiudi senza salvare" title="Chiudi">' + ic('i-chiudi', 22) + '</button>' +
-    '<button type="button" class="nv-salva" data-azione="salva" aria-label="Salva la task" title="Salva" disabled>' + ic('i-su', 20) + '</button></div>' +
-    '<input class="nv-titolo" id="nv-titolo" placeholder="Nuova task" autocomplete="off" enterkeyhint="done" aria-label="Titolo">' +
-    '<input class="nv-dettagli" id="nv-dettagli" placeholder="Aggiungi dettagli" autocomplete="off" aria-label="Dettagli">' +
+    '<button type="button" class="nv-salva" data-azione="salva" aria-label="' + M.salva + '" title="Salva" disabled>' + ic('i-su', 20) + '</button></div>' +
+    (M.importo ? '<label class="nv-importo"><input id="nv-importo" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Importo in euro"><span aria-hidden="true">€</span></label>' : '') +
+    '<input class="nv-titolo" id="nv-titolo" placeholder="' + M.titolo + '" autocomplete="off" enterkeyhint="done" aria-label="' + M.titolo + '">' +
+    (M.dettagli ? '<input class="nv-dettagli" id="nv-dettagli" placeholder="' + M.dettagli + '" autocomplete="off" aria-label="' + M.dettagli + '">' : '') +
     '<div class="nv-spazio"></div>' +
-    '<div class="nv-campi" role="group" aria-label="Campi della task">' + ['cliente', 'scadenza', 'chi', 'tipo'].map((k) => '<button type="button" class="nv-campo" data-campo="' + k + '"></button>').join('') + '</div>' +
+    '<div class="nv-campi" role="group" aria-label="Campi">' + M.campi.map((k) => '<button type="button" class="nv-campo" data-campo="' + k + '"></button>').join('') + '</div>' +
     '<div class="nv-velo" hidden></div><div class="nv-scheda" role="dialog" aria-modal="true" hidden></div></div>', (f) => {
     const tutto = f.querySelector('.nv-tutto'), titolo = f.querySelector('#nv-titolo'), salvaBtn = f.querySelector('.nv-salva');
+    const importo = f.querySelector('#nv-importo'), dettagli = f.querySelector('#nv-dettagli');
     const velo = f.querySelector('.nv-velo'), scheda = f.querySelector('.nv-scheda');
     const pillola = (k) => {
-      if (k === 'cliente') { const c = bozza.cliente; return c == null ? [ic('i-valigetta', 16), 'Cliente', true] : [casellaCliente(c), c === 0 ? 'Veniello Studio' : CLIENTI[c], false]; }
-      if (k === 'scadenza') return [ic(bozza.g == null ? 'i-nessuna' : 'i-calendario', 16), testoScadenza(bozza.g, bozza.ora), false];
+      if (k === 'cliente') { const c = bozza.cliente; return c == null ? [ic('i-valigetta', 16), TITOLI_CAMPI.cliente, true] : [casellaCliente(c), c === 0 ? (modo === 'spesa' ? 'Veniello Studio' : 'Veniello Studio') : CLIENTI[c], false]; }
+      if (k === 'scadenza') return [ic(bozza.g == null ? 'i-nessuna' : 'i-calendario', 16), bozza.g === -1 ? 'Ieri' : testoScadenza(bozza.g, bozza.ora), false];
       if (k === 'chi') return [lettera(bozza.chi), PERSONE[bozza.chi], false];
-      return bozza.tipo ? [ic(iconaTipo(bozza.tipo), 16), bozza.tipo, false] : [ic('i-tipo', 16), 'Tipo', true];
+      if (k === 'stato') return [ic('i-traguardo', 16), bozza.stato, false];
+      if (k === 'categoria') return bozza.categoria ? [ic('i-esce', 16), bozza.categoria, false] : [ic('i-esce', 16), 'Categoria', true];
+      if (k === 'metodo') return [ic('i-entra', 16), bozza.metodo, false];
+      return bozza.tipo ? [ic(iconaTipo(bozza.tipo), 16), bozza.tipo, false] : [ic('i-tipo', 16), modo === 'task' ? 'Tipo' : TITOLI_CAMPI.tipo, true];
     };
+    const pronto = () => !!titolo.value.trim() && (!M.importo || importoDa(importo.value) > 0);
     const aggiorna = () => {
       f.querySelectorAll('[data-campo]').forEach((b) => {
         const [icona, testo, vuoto] = pillola(b.dataset.campo);
         b.innerHTML = icona + '<span>' + esc(testo) + '</span>'; b.classList.toggle('vuoto', vuoto);
         b.setAttribute('aria-label', TITOLI_CAMPI[b.dataset.campo] + ': ' + testo);
       });
-      salvaBtn.disabled = !titolo.value.trim();
+      salvaBtn.disabled = !pronto();
     };
     const voceHTML = voceCampo; // le stesse voci le usa Riprogramma, nella task aperta
     const elenchi = {
-      cliente: () => [[0, 'Veniello Studio', 'interno'], ...Object.keys(CLIENTI).map(Number).filter((c) => c !== 0).sort((a, b) => CLIENTI[a].localeCompare(CLIENTI[b], 'it')).map((c) => [c, CLIENTI[c], ''])]
+      cliente: () => [[0, 'Veniello Studio', modo === 'spesa' ? 'nessun cliente' : 'interno'], ...Object.keys(CLIENTI).map(Number).filter((c) => c !== 0).sort((a, b) => CLIENTI[a].localeCompare(CLIENTI[b], 'it')).map((c) => [c, CLIENTI[c], ''])]
+        .filter(([v]) => !(v === 0 && (modo === 'servizio' || modo === 'entrata')))
         .map(([v, n, sotto]) => ({ html: voceHTML(v, casellaCliente(v), n, bozza.cliente === v, sotto), cerca: n })),
-      chi: () => Object.keys(PERSONE).map((p) => ({ html: voceHTML(p, lettera(p), PERSONE[p], bozza.chi === p, p === 'C' ? 'tocca a lui' : ''), cerca: PERSONE[p] })),
-      tipo: () => [['', ic('i-nessuna', 20), 'Nessun tipo'], ...TIPI_LAVORO.map((t) => [t, ic(iconaTipo(t), 20), t])]
-        .map(([v, segno, n]) => ({ html: voceHTML(v, segno, n, (bozza.tipo || '') === v), cerca: n }))
+      chi: () => Object.keys(PERSONE).filter((p) => modo === 'task' || p !== 'C').map((p) => ({ html: voceHTML(p, lettera(p), PERSONE[p], bozza.chi === p, p === 'C' ? 'tocca a lui' : p === IO ? 'tu' : ''), cerca: PERSONE[p] })),
+      tipo: () => [...(modo === 'task' ? [['', ic('i-nessuna', 20), 'Nessun tipo']] : []), ...TIPI_LAVORO.map((t) => [t, ic(iconaTipo(t), 20), t])]
+        .map(([v, segno, n]) => ({ html: voceHTML(v, segno, n, (bozza.tipo || '') === v), cerca: n })),
+      stato: () => STATI_SERVIZIO.map((s) => ({ html: voceHTML(s, ic('i-traguardo', 20), s, bozza.stato === s), cerca: s })),
+      categoria: () => CATEGORIE_SPESA.map((s) => ({ html: voceHTML(s, ic('i-esce', 20), s, bozza.categoria === s), cerca: s })),
+      metodo: () => METODI.map((s) => ({ html: voceHTML(s, ic('i-entra', 20), s, bozza.metodo === s), cerca: s }))
     };
     const disegnaElenco = (q = '') => {
       const voci = elenchi[campo]().filter((x) => !q || piatto(x.cerca).includes(piatto(q)));
       scheda.querySelector('.nv-elenco').innerHTML = voci.length ? voci.map((x) => x.html).join('') : '<p class="nv-vuoto">Nessun risultato.</p>';
     };
-    const schedaScadenza = () => scadenzaHTML(bozza, mese);
+    const schedaScadenza = () => scadenzaHTML(bozza, mese, opzScadenza);
     const chiudiScheda = () => {
       if (!campo) return;
       campo = null; chiudiSchedaNuova = null;
@@ -1350,12 +1376,14 @@ function apriNuova(da = {}) {
     };
     const salvaTask = () => {
       const testo = titolo.value.trim(); if (!testo) { titolo.focus(); return; }
-      const t = { id: prossimoId++, titolo: testo, cliente: bozza.cliente ?? 0, tipo: bozza.tipo, chi: bozza.chi, g: bozza.g, dettagli: f.querySelector('#nv-dettagli').value.trim() };
+      const t = { id: prossimoId++, titolo: testo, cliente: bozza.cliente ?? 0, tipo: bozza.tipo, chi: bozza.chi, g: bozza.g, dettagli: dettagli ? dettagli.value.trim() : '' };
       if (bozza.ora && bozza.g != null) t.ora = bozza.ora;
+      if (modo === 'appuntamento') { t.app = true; t.tipo = 'Appuntamento'; if (t.g == null) t.g = 0; }
       TASK.push(t);
+      const detto = modo === 'appuntamento' ? 'Appuntamento aggiunto' : 'Task aggiunta';
       if (da.poi) { // aggiunta dalla scheda del cliente: si torna lì, con il conto delle task già aggiornato
         render(); da.poi();
-        avviso('Task aggiunta', () => { TASK.splice(TASK.indexOf(t), 1); render(); if ($('#foglio').classList.contains('f-cliente')) da.poi(); });
+        avviso(detto, () => { TASK.splice(TASK.indexOf(t), 1); render(); if ($('#foglio').classList.contains('f-cliente')) da.poi(); });
         return;
       }
       S.filtri = filtriVuoti(); // la task nuova deve vedersi
@@ -1365,7 +1393,42 @@ function apriNuova(da = {}) {
       chiudiFoglio(); render();
       const riga = document.querySelector('.riga[data-id="' + t.id + '"]');
       if (riga) { riga.classList.add('aggiunta'); riga.scrollIntoView({ block: 'center', behavior: piano.matches ? 'auto' : 'smooth' }); }
-      avviso('Task aggiunta', () => { TASK.splice(TASK.indexOf(t), 1); render(); });
+      avviso(detto, () => { TASK.splice(TASK.indexOf(t), 1); render(); });
+    };
+    const salvaCliente = () => {
+      const nome = titolo.value.trim(); if (!nome) { titolo.focus(); return; }
+      const c = Math.max(...Object.keys(CLIENTI).map(Number)) + 1;
+      CLIENTI[c] = nome;
+      SCHEDE[c] = { citta: dettagli.value.trim(), persone: [bozza.chi], tocca: 'noi', contatto: 0, manca: 0, breve: ['Cliente nuovo: qui Claude scriverà il riassunto quando arrivano i primi messaggi.'], servizi: bozza.tipo ? [{ tipo: bozza.tipo, nome: bozza.tipo, stato: STATI_SERVIZIO[0] }] : [] };
+      if (S.vista.clienti === 'miei' && bozza.chi !== IO) S.vista.clienti = 'tutti';
+      S.sez = 'clienti'; chiudiFoglio(); render();
+      dopo(300, () => apriCliente(c));
+      avviso('Cliente aggiunto', () => { delete CLIENTI[c]; delete SCHEDE[c]; if ($('#foglio').dataset.cliente == c) chiudiFoglio(); render(); });
+    };
+    const salvaServizio = () => {
+      const nome = titolo.value.trim(); if (!nome) { titolo.focus(); return; }
+      const c = bozza.cliente, s = { tipo: bozza.tipo, nome, stato: bozza.stato };
+      SCHEDE[c].servizi.push(s); aggiornaTocca(c);
+      S.sez = 'clienti'; chiudiFoglio(); render();
+      dopo(300, () => apriCliente(c));
+      avviso(`Servizio aggiunto a ${CLIENTI[c]}`, () => { const l = SCHEDE[c].servizi; l.splice(l.indexOf(s), 1); aggiornaTocca(c); render(); if ($('#foglio').dataset.cliente == c) apriCliente(c); });
+    };
+    const salvaMovimento = () => {
+      const n = importoDa(importo.value), cosa = titolo.value.trim();
+      if (!n) { importo.focus(); return; } if (!cosa) { titolo.focus(); return; }
+      const m = { id: prossimoId++, tipo: modo, cosa, importo: n, g: bozza.g ?? 0, come: modo === 'spesa' ? (bozza.categoria || 'Altro') : bozza.metodo };
+      if (bozza.cliente) m.cliente = bozza.cliente;
+      MOVIMENTI.push(m);
+      S.sez = 'conti'; S.vista.conti = 'mese'; chiudiFoglio(); scrollTo(0, 0); render();
+      const riga = document.querySelector('[data-mov="' + m.id + '"]');
+      if (riga) { riga.classList.add('aggiunta'); riga.scrollIntoView({ block: 'center', behavior: piano.matches ? 'auto' : 'smooth' }); }
+      avviso(modo === 'spesa' ? `Spesa aggiunta: ${euro(n)}` : `Entrata aggiunta: ${euro(n)}`, () => { MOVIMENTI.splice(MOVIMENTI.indexOf(m), 1); render(); });
+    };
+    const salva = () => {
+      if (!pronto()) { (M.importo && !importoDa(importo.value) ? importo : titolo).focus(); return; }
+      const manca = (M.servono || []).find((k) => (k === 'cliente' ? bozza.cliente == null : !bozza[k]));
+      if (manca) { apriScheda(manca); avviso(`Scegli ${manca === 'cliente' ? 'il cliente' : manca === 'tipo' ? 'il tipo di lavoro' : 'come'}`); return; }
+      if (modo === 'cliente') salvaCliente(); else if (modo === 'servizio') salvaServizio(); else if (M.importo) salvaMovimento(); else salvaTask();
     };
     const scegli = (fai) => { fai(); aggiorna(); chiudiScheda(); titolo.focus({ preventScroll: true }); };
     tutto.addEventListener('click', (e) => {
@@ -1373,7 +1436,7 @@ function apriNuova(da = {}) {
       const b = e.target.closest('button'); if (!b) return;
       const a = b.dataset.azione;
       if (a === 'chiudi') { chiudiFoglio(); return; }
-      if (a === 'salva') { salvaTask(); return; }
+      if (a === 'salva') { salva(); return; }
       if (a === 'chiudi-scheda') { chiudiScheda(); titolo.focus({ preventScroll: true }); return; }
       if (b.dataset.campo) { if (campo === b.dataset.campo) chiudiScheda(); else apriScheda(b.dataset.campo); return; }
       if (b.dataset.mese) { mese = new Date(mese.getFullYear(), mese.getMonth() + Number(b.dataset.mese), 1); scheda.querySelector('.nv-elenco').innerHTML = schedaScadenza(); return; }
@@ -1385,15 +1448,21 @@ function apriNuova(da = {}) {
       if (campo === 'cliente') scegli(() => { bozza.cliente = Number(v); });
       else if (campo === 'scadenza') scegli(() => { bozza.g = v === '' ? null : Number(v); });
       else if (campo === 'chi') scegli(() => { bozza.chi = v; });
-      else scegli(() => { bozza.tipo = v || null; });
+      else if (campo === 'tipo') scegli(() => { bozza.tipo = v || null; });
+      else scegli(() => { bozza[campo] = v; }); // stato, categoria, come
     });
     scheda.addEventListener('input', (e) => { if (e.target.matches('.nv-cerca input')) disegnaElenco(e.target.value); });
     scheda.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.nv-cerca input')) { e.preventDefault(); scheda.querySelector('.nv-voce')?.click(); } });
     scheda.addEventListener('change', (e) => { if (e.target.matches('.nv-ora input')) { bozza.ora = e.target.value; aggiorna(); } });
     titolo.addEventListener('input', aggiorna);
-    titolo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); salvaTask(); } });
+    titolo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); salva(); } });
+    if (importo) {
+      const larghezza = () => { importo.style.width = (Math.max(1, importo.value.length) + .6) + 'ch'; }; // il simbolo € resta attaccato alle cifre
+      larghezza(); importo.addEventListener('input', () => { larghezza(); aggiorna(); });
+      importo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); titolo.focus(); } });
+    }
     aggiorna();
-    titolo.focus(); // subito, dentro il tocco: così sul telefono si apre la tastiera
+    (importo || titolo).focus(); // subito, dentro il tocco: così sul telefono si apre la tastiera
     seguiTastiera();
   });
 }
@@ -1549,16 +1618,15 @@ $('#sezioni').addEventListener('click', (e) => {
 });
 /* ── il «+» in basso a destra cambia con la sezione (Luca 12/12) ──────────────
    Una cosa sola da aggiungere: il tocco la apre subito. Più cose: il menu come Google Keep (come il tasto modifica della
-   scheda del cliente): pillole chiare che salgono dal tasto, la più usata vicino al tasto, il tasto diventa chiaro con la ×,
-   il resto si scurisce; Indietro o un tocco fuori lo chiudono. Per ora solo «Task» apre qualcosa: gli altri fogli
-   (appuntamento, cliente, servizio, spesa, entrata) arrivano nei prossimi giri. */
+   scheda del cliente): pillole di vetro nero con le icone crema che salgono dal tasto, la più usata vicino al tasto; il tasto resta
+   nero col suo + (Luca 13/12, come il tasto modifica); il resto si scurisce; Indietro o un tocco fuori lo chiudono.
+   Ogni voce apre la sua aggiunta, tutte come «Nuova task» (13/12 notte). */
 const AGGIUNGI = { // [chiave, nome, icona]; la prima è la più usata
   dafare: [['task', 'Task', 'i-dafare'], ['appuntamento', 'Appuntamento', 'i-orologio']],
   clienti: [['cliente', 'Cliente', 'i-valigetta'], ['servizio', 'Servizio', 'i-tipo']],
   novita: [['task', 'Task', 'i-dafare']],
   conti: [['spesa', 'Spesa', 'i-esce'], ['entrata', 'Entrata', 'i-entra']]
 };
-const IN_ARRIVO = { appuntamento: 'Il nuovo appuntamento', cliente: 'Il nuovo cliente', servizio: 'Il nuovo servizio', spesa: 'La nuova spesa', entrata: 'La nuova entrata' };
 const aggiungiAperto = () => strati.includes('aggiungi');
 const vociAggiungi = () => AGGIUNGI[S.sez] || AGGIUNGI.dafare;
 function aggiornaPiu() { // il nome del tasto dice cosa fa, sezione per sezione
@@ -1568,7 +1636,7 @@ function aggiornaPiu() { // il nome del tasto dice cosa fa, sezione per sezione
   if (voci.length === 1) b.removeAttribute('aria-haspopup'); else b.setAttribute('aria-haspopup', 'menu');
 }
 function faiAggiungi(k) {
-  if (k === 'task') apriNuova(); else prossimamente(IN_ARRIVO[k] || 'Questa aggiunta');
+  apriNuova({ modo: k }); // task, appuntamento, cliente, servizio, spesa, entrata: tutte come «Nuova task»
 }
 function apriAggiungi() {
   const voci = vociAggiungi();
