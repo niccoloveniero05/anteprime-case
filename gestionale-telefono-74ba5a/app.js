@@ -635,15 +635,15 @@ const MOVIMENTI = [ // di questo mese; g = il giorno e ora; come = come è arriv
   // (✓✓); i contanti non passano in banca. lavoro = il servizio del cliente; fattura (entrate) o ricevuta (spese); banca = il
   // nome come arriva dalla banca (Luca 13/12)
   { id: 1, tipo: 'spesa', cosa: 'Pubblicità Instagram', importo: 120, g: 0, ora: '08:15', come: 'Pubblicità', metodo: 'Carta', stato: 'da', ricevuta: true, banca: 'META PLATFORMS IRELAND' },
-  { id: 2, tipo: 'entrata', cliente: 5, cosa: 'Abbonamento di dicembre', importo: 150, g: -1, ora: '11:02', come: 'Bonifico', lavoro: 'Post e reel ogni mese', fattura: 'n. 23/2026', banca: 'BONIFICO DA FIORI DI LU' },
+  { id: 2, tipo: 'entrata', cliente: 5, cosa: 'Abbonamento di dicembre', importo: 150, g: -1, ora: '11:02', come: 'Bonifico', lavoro: 'Post e reel ogni mese', fattura: 'n. 47/2026', banca: 'BONIFICO DA FIORI DI LU' },
   { id: 3, tipo: 'spesa', cosa: 'Strumenti IA', importo: 220, g: -2, ora: '18:30', come: 'Strumenti e abbonamenti', metodo: 'Carta', ricevuta: true, banca: 'ABBONAMENTO STRUMENTI IA' },
-  { id: 4, tipo: 'entrata', cliente: 1, cosa: 'Sito con prenotazioni · 1ª rata', importo: 1200, g: -3, ora: '10:15', come: 'Bonifico', lavoro: 'Sito con prenotazioni', fattura: 'n. 22/2026', banca: 'BONIFICO DA HOTEL BELVEDERE SRL' },
+  { id: 4, tipo: 'entrata', cliente: 1, cosa: 'Sito con prenotazioni · 1ª rata', importo: 1200, g: -3, ora: '10:15', come: 'Bonifico', lavoro: 'Sito con prenotazioni', fattura: 'n. 46/2026', banca: 'BONIFICO DA HOTEL BELVEDERE SRL' },
   { id: 5, tipo: 'spesa', cosa: 'Hosting dei siti', importo: 60, g: -4, ora: '07:00', come: 'Strumenti e abbonamenti', metodo: 'Carta', ricevuta: true, banca: 'HOSTING WEB' },
   { id: 6, tipo: 'entrata', cliente: 3, cosa: 'Foto del locale', importo: 450, g: -5, ora: '17:40', come: 'Contanti', lavoro: 'Foto del locale' },
   { id: 7, tipo: 'spesa', cliente: 4, cosa: 'Benzina per le riprese', importo: 90, g: -7, ora: '09:42', come: 'Trasferte', metodo: 'Carta', lavoro: 'Spot con riprese', ricevuta: false, banca: 'ENI STATION MONSUMMANO' },
-  { id: 8, tipo: 'entrata', cliente: 2, cosa: 'Scheda Google e menu', importo: 800, g: -8, ora: '15:20', come: 'Bonifico', lavoro: 'Scheda Google', fattura: 'n. 21/2026', banca: 'BONIFICO DA PIZZERIA DA GINO' },
+  { id: 8, tipo: 'entrata', cliente: 2, cosa: 'Scheda Google e menu', importo: 800, g: -8, ora: '15:20', come: 'Bonifico', lavoro: 'Scheda Google', fattura: 'n. 45/2026', banca: 'BONIFICO DA PIZZERIA DA GINO' },
   { id: 9, tipo: 'spesa', cosa: 'Microfono nuovo', importo: 150, g: -9, ora: '12:10', come: 'Attrezzatura', metodo: 'Carta', ricevuta: true, banca: 'NEGOZIO ELETTRONICA' },
-  { id: 10, tipo: 'entrata', cliente: 9, cosa: 'Saldo del sito vetrina', importo: 850, g: -11, ora: '09:05', come: 'Bonifico', lavoro: 'Sito vetrina', fattura: 'n. 20/2026', banca: 'BONIFICO DA OTTICA LENTI' }
+  { id: 10, tipo: 'entrata', cliente: 9, cosa: 'Saldo del sito vetrina', importo: 850, g: -11, ora: '09:05', come: 'Bonifico', lavoro: 'Sito vetrina', fattura: 'n. 44/2026', banca: 'BONIFICO DA OTTICA LENTI' }
 ];
 const daContabilizzare = (m) => m.stato === 'da';
 const contanti = (m) => m.come === 'Contanti' || m.metodo === 'Contanti'; // non passano in banca: niente spunte
@@ -664,16 +664,16 @@ const MESI_FATTI = [[2400, 520], [2650, 580], [2900, 610], [3100, 640], [3300, 7
    nell'anno la pillola diventa «quest'anno ⇄ anno scorso». Dati di prova del mese scorso (novembre: 5.150 € di entrate e
    1.050 € di spese, come nei mesi dell'anno) e dell'anno scorso, inventati */
 const MOVIMENTI_SCORSO = [
-  { id: 101, tipo: 'entrata', cliente: 1, cosa: 'Sito con prenotazioni · acconto', importo: 1500, g: -40, ora: '10:20', come: 'Bonifico', lavoro: 'Sito con prenotazioni', fattura: 'n. 14/2026', banca: 'BONIFICO DA HOTEL BELVEDERE SRL' },
+  { id: 101, tipo: 'entrata', cliente: 1, cosa: 'Sito con prenotazioni · acconto', importo: 1500, g: -40, ora: '10:20', come: 'Bonifico', lavoro: 'Sito con prenotazioni', fattura: 'n. 38/2026', banca: 'BONIFICO DA HOTEL BELVEDERE SRL' },
   { id: 102, tipo: 'spesa', cosa: 'Hosting dei siti', importo: 60, g: -35, ora: '07:00', come: 'Strumenti e abbonamenti', metodo: 'Carta', ricevuta: true, banca: 'HOSTING WEB' },
-  { id: 103, tipo: 'entrata', cliente: 10, cosa: 'Saldo del video della vendemmia', importo: 1200, g: -33, ora: '16:45', come: 'Bonifico', lavoro: 'Video della vendemmia', fattura: 'n. 15/2026', banca: 'BONIFICO DA AGRITURISMO IL POGGIO' },
+  { id: 103, tipo: 'entrata', cliente: 10, cosa: 'Saldo del video della vendemmia', importo: 1200, g: -33, ora: '16:45', come: 'Bonifico', lavoro: 'Video della vendemmia', fattura: 'n. 39/2026', banca: 'BONIFICO DA AGRITURISMO IL POGGIO' },
   { id: 104, tipo: 'spesa', cosa: 'Strumenti IA', importo: 220, g: -32, ora: '18:30', come: 'Strumenti e abbonamenti', metodo: 'Carta', ricevuta: true, banca: 'ABBONAMENTO STRUMENTI IA' },
-  { id: 105, tipo: 'entrata', cliente: 5, cosa: 'Abbonamento di novembre', importo: 150, g: -31, ora: '11:00', come: 'Bonifico', lavoro: 'Post e reel ogni mese', fattura: 'n. 16/2026', banca: 'BONIFICO DA FIORI DI LU' },
+  { id: 105, tipo: 'entrata', cliente: 5, cosa: 'Abbonamento di novembre', importo: 150, g: -31, ora: '11:00', come: 'Bonifico', lavoro: 'Post e reel ogni mese', fattura: 'n. 40/2026', banca: 'BONIFICO DA FIORI DI LU' },
   { id: 106, tipo: 'spesa', cosa: 'Pubblicità Instagram', importo: 300, g: -28, ora: '09:10', come: 'Pubblicità', metodo: 'Carta', ricevuta: true, banca: 'META PLATFORMS IRELAND' },
-  { id: 107, tipo: 'entrata', cliente: 9, cosa: 'Sito vetrina · 1ª rata', importo: 1500, g: -25, ora: '12:30', come: 'Bonifico', lavoro: 'Sito vetrina', fattura: 'n. 17/2026', banca: 'BONIFICO DA OTTICA LENTI' },
+  { id: 107, tipo: 'entrata', cliente: 9, cosa: 'Sito vetrina · 1ª rata', importo: 1500, g: -25, ora: '12:30', come: 'Bonifico', lavoro: 'Sito vetrina', fattura: 'n. 41/2026', banca: 'BONIFICO DA OTTICA LENTI' },
   { id: 108, tipo: 'spesa', cosa: 'Treppiede nuovo', importo: 250, g: -22, ora: '15:00', come: 'Attrezzatura', metodo: 'Carta', ricevuta: true, banca: 'NEGOZIO FOTOGRAFIA' },
   { id: 109, tipo: 'spesa', cliente: 10, cosa: 'Benzina per la vendemmia', importo: 90, g: -20, ora: '08:20', come: 'Trasferte', metodo: 'Carta', lavoro: 'Video della vendemmia', ricevuta: true, banca: 'STAZIONE DI SERVIZIO VINCI' },
-  { id: 110, tipo: 'entrata', cliente: 2, cosa: 'Carosello di novembre', importo: 800, g: -18, ora: '19:15', come: 'Contanti', fattura: 'n. 18/2026' },
+  { id: 110, tipo: 'entrata', cliente: 2, cosa: 'Carosello di novembre', importo: 800, g: -18, ora: '19:15', come: 'Contanti', fattura: 'n. 42/2026' },
   { id: 111, tipo: 'spesa', cosa: 'Fotografo per le riprese', importo: 130, g: -15, ora: '17:00', come: 'Collaboratori', metodo: 'Bonifico', ricevuta: false, banca: 'BONIFICO A FOTOGRAFO' }
 ];
 const MESI_ANNO_SCORSO = [[1900, 450], [2100, 480], [2300, 500], [2500, 520], [2600, 560], [2400, 540], [2200, 500], [1700, 420], [2800, 600], [3000, 640], [3600, 700], [3900, 800]];
@@ -963,7 +963,7 @@ function apriMovimento(m) {
 // Fattura: il numero, scritto a mano (nel gestionale vero arriverà dalla fatturazione)
 function numeroFattura(m) {
   apriModificaDi(() => apriMovimento(m), `Fattura · ${esc(m.cosa)}`, `
-    <label class="fm-nota-campo">${ic('i-righe', 18)}<input class="fm-fattura" value="${esc(m.fattura || '')}" placeholder="Numero, es. n. 25/2026" autocomplete="off" aria-label="Numero della fattura"></label>
+    <label class="fm-nota-campo">${ic('i-righe', 18)}<input class="fm-fattura" value="${esc(m.fattura || '')}" placeholder="Numero, es. n. 48/2026" autocomplete="off" aria-label="Numero della fattura"></label>
     <div class="f-piede"><button type="button" class="testo-crema" data-azione="torna">Annulla</button><button type="button" class="pieno" data-azione="salva">Salva</button></div>`, (f) => {
     const campo = f.querySelector('.fm-fattura'); campo.focus();
     f.onclick = (ev) => {
@@ -1651,7 +1651,7 @@ function scadenzaHTML(b, mese, opz = {}) {
 }
 /* le aggiunte del «+» (13/12 notte, con il via libera di Luca): tutte come «Nuova task» (Linear). Per ognuna i testi, le
    pillole dei campi e cosa fa la freccia; la task resta com'era. Spesa ed entrata hanno l'importo grande in alto. */
-const CATEGORIE_SPESA = ['Strumenti e abbonamenti', 'Pubblicità', 'Attrezzatura', 'Trasferte', 'Collaboratori', 'Altro'];
+const CATEGORIE_SPESA = ['Strumenti e abbonamenti', 'Pubblicità', 'Attrezzatura', 'Trasferte', 'Collaboratori', 'Contributi INPS', 'Altro']; // «Contributi INPS» (13/12): il PDF dei Conti li conta a parte
 const METODI = ['Bonifico', 'Contanti', 'Carta', 'PayPal'];
 const MODI_NUOVA = {
   task: { titolo: 'Nuova task', dettagli: 'Aggiungi dettagli', campi: ['cliente', 'scadenza', 'chi', 'tipo'], salva: 'Salva la task' },
@@ -1858,7 +1858,8 @@ function totaliMese(y, m) { // [entrate, spese]
   return (y === ANNO_ORA ? MESI_FATTI : MESI_ANNO_SCORSO)[m] || [0, 0];
 }
 const rigaPDF = (x) => ({ data: giorno(x.g), cosa: x.cosa, importo: x.tipo === 'entrata' ? x.importo : -x.importo,
-  dettaglio: (x.tipo === 'entrata' ? [CLIENTI[x.cliente], x.come] : [x.come, x.metodo]).filter(Boolean).join(' · ') });
+  dettaglio: (x.tipo === 'entrata' ? [CLIENTI[x.cliente], x.come] : [x.come, x.metodo]).filter(Boolean).join(' · '),
+  fattura: x.tipo === 'entrata' ? x.fattura || null : null, categoria: x.tipo === 'spesa' ? x.come : null });
 function movimentiMese(y, m) { // in ordine di data
   const dal = (l) => l.map(rigaPDF).filter((r) => r.data.getFullYear() === y && r.data.getMonth() === m).sort((a, b) => a.data - b.data);
   if (y === ANNO_ORA && m === MESE_ORA) return dal(MOVIMENTI);
@@ -1867,7 +1868,9 @@ function movimentiMese(y, m) { // in ordine di data
 }
 // i movimenti di prova di un mese senza dettaglio: l'abbonamento, due o tre lavori, l'hosting, gli strumenti e una o due
 // spese, che fanno esattamente i totali del mese; sempre uguali, perché il caso parte dal mese
+const PROVA_MESI = {}; // i mesi inventati: fatti una volta sola
 function inventaMovimenti(y, m) {
+  if (PROVA_MESI[`${y}-${m}`]) return PROVA_MESI[`${y}-${m}`];
   const [e, s] = totaliMese(y, m);
   let seme = (y * 100 + m + 1) >>> 0;
   const caso = () => { seme = (seme + 0x6d2b79f5) >>> 0; let t = seme; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -1889,7 +1892,13 @@ function inventaMovimenti(y, m) {
   if (restoS >= 400) { out.push({ data: quando(11), cosa: 'Strumenti IA', dettaglio: 'Strumenti e abbonamenti · Carta', importo: -220 }); restoS -= 220; }
   const spese = [['Pubblicità Instagram', 'Pubblicità · Carta'], ['Benzina per le riprese', 'Trasferte · Carta'], ['Treppiede nuovo', 'Attrezzatura · Carta'], ['Fotografo per le riprese', 'Collaboratori · Bonifico'], ['Luci per le foto', 'Attrezzatura · Carta']];
   if (restoS > 0) dividi(restoS, restoS > 200 ? 2 : 1, 10, 30).forEach((x) => { const [cosa, dettaglio] = pesca(spese); out.push({ data: quando(), cosa, dettaglio, importo: -x }); });
-  return out.sort((a, b) => a.data - b.data);
+  out.sort((a, b) => a.data - b.data);
+  out.forEach((r) => { if (r.importo < 0) r.categoria = r.dettaglio.split(' · ')[0]; });
+  // le fatture di prova: numerate in ordine nell'anno, dopo quelle dei mesi prima (inventati anche loro)
+  let n = 0;
+  for (let mm = 0; mm < m; mm++) n += inventaMovimenti(y, mm).filter((r) => r.importo > 0).length;
+  out.filter((r) => r.importo > 0).forEach((r) => { r.fattura = `n. ${++n}/${y}`; });
+  return (PROVA_MESI[`${y}-${m}`] = out);
 }
 // il PDF: la testata (chi, periodo, che riepilogo, quando), poi Generale (una riga per mese, totale e media) o Dettagliato
 // (totale del periodo, poi per ogni mese il suo totale e ogni movimento in ordine di data); in fondo a ogni pagina il piede
@@ -1918,6 +1927,23 @@ function pdfDeiConti(o) {
     y = 134;
   };
   pagina(true);
+  // «Fatture e forfettario» (Luca 13/12: «va bene come dici tu… serve più a noi che al commercialista»): i controlli del
+  // regime forfettario, in alto. La soglia degli 85.000 € è sull'anno intero, non sul periodo; «Da incassare» solo se il
+  // periodo arriva a oggi; le fatture da emettere sono le entrate senza numero di fattura
+  const tutti = mesi.flatMap((x) => movimentiMese(...x));
+  const daEmettere = tutti.filter((r) => r.importo > 0 && !r.fattura);
+  const inps = -tutti.filter((r) => r.importo < 0 && r.categoria === 'Contributi INPS').reduce((t, r) => t + r.importo, 0);
+  const incassatoAnno = (anno) => mesiDellAnno(anno).reduce((t, [aa, mm]) => t + totaliMese(aa, mm)[0], 0);
+  p.testo('Fatture e forfettario', M, y, 9, { grassetto: true, grigio: 0.27 });
+  p.riga(M, DX, y + 7, { spessore: 0.75 });
+  y += 24;
+  const voce = (nome, valore, forte) => { p.testo(nome, M, y, 10); p.testo(valore, DX, y, 10, { destra: true, grassetto: !!forte }); p.riga(M, DX, y + 8, { grigio: 0.88 }); y += 23; };
+  [...new Set(mesi.map(([anno]) => anno))].forEach((anno) => { const inc = incassatoAnno(anno); voce(`Incassato nel ${anno}${anno === ANNO_ORA ? `, ${finoA}` : ''}`, `${euro(inc)} su 85.000 € · ${Math.round(inc / 850)}%`); });
+  voce(daEmettere.length ? `Entrate con la fattura da emettere (${dett ? 'segnate sotto' : 'elenco in fondo'})` : 'Entrate con la fattura da emettere', daEmettere.length ? `${daEmettere.length} · ${euro(daEmettere.reduce((t, r) => t + r.importo, 0))}` : 'nessuna', daEmettere.length > 0);
+  if (mesi.some(inCorso)) voce('Da incassare oggi', euro(somma(PAGAMENTI)));
+  voce('Contributi INPS versati', inps ? euro(inps) : 'nessuno');
+  p.testo('Nel forfettario contano gli incassi, nel giorno in cui arrivano; le spese non si scaricano, i contributi INPS sì.', M, y - 6, 8, { grigio: 0.47 });
+  y += 30;
   if (!dett) { // Generale: una riga per mese, poi il totale e la media al mese
     const X = [380, 465, DX];
     const testa = () => { p.testo('Mese', M, y, 9, { grassetto: true, grigio: 0.27 }); ['Entrate', 'Spese', 'P/L'].forEach((t, i) => p.testo(t, X[i], y, 9, { grassetto: true, grigio: 0.27, destra: true })); p.riga(M, DX, y + 7, { spessore: 0.75 }); y += 24; };
@@ -1935,6 +1961,20 @@ function pdfDeiConti(o) {
     y += 20;
     const n = dati.length;
     riga('Media al mese', Math.round(E / n), Math.round(U / n), Math.round((E - U) / n), { grigio: 0.27 });
+    if (daEmettere.length) { // le entrate senza fattura, da sistemare
+      y += 34;
+      if (y + 30 + daEmettere.length * 17 > FONDO) pagina(false);
+      p.testo('Fatture da emettere', M, y, 9, { grassetto: true, grigio: 0.27 });
+      p.riga(M, DX, y + 7, { spessore: 0.75 });
+      y += 24;
+      daEmettere.forEach((r) => {
+        p.testo(unAnno ? ggmmPDF(r.data) : `${ggmmPDF(r.data)}/${String(r.data.getFullYear()).slice(2)}`, M, y, 9, { grigio: 0.47 });
+        p.testo(accorciaPDF(r.cosa, 9.5, false, 175), 86, y, 9.5);
+        p.testo(accorciaPDF(r.dettaglio, 9, false, 150), 268, y, 9, { grigio: 0.47 });
+        p.testo(conSegno(r.importo), DX, y, 9.5, { destra: true });
+        y += 17;
+      });
+    }
   } else { // Dettagliato: il totale del periodo, poi per ogni mese il suo totale e ogni entrata e spesa
     p.testo('Totale del periodo', M, y, 9, { grassetto: true, grigio: 0.27 });
     p.testo(`Entrate ${euro(E)}   ·   Spese ${euro(U)}   ·   P/L ${conSegno(E - U)}`, DX, y, 9.5, { destra: true });
@@ -1950,8 +1990,9 @@ function pdfDeiConti(o) {
       for (const r of d.righe) {
         if (y > FONDO) { pagina(false); p.testo(`${nomeMesePDF(d.x)} · segue`, M, y, 10, { grassetto: true, grigio: 0.27 }); y += 22; }
         p.testo(ggmmPDF(r.data), M, y, 9, { grigio: 0.47 });
-        p.testo(accorciaPDF(r.cosa, 9.5, false, 200), 86, y, 9.5);
-        p.testo(accorciaPDF(r.dettaglio, 9, false, 165), 296, y, 9, { grigio: 0.47 });
+        p.testo(accorciaPDF(r.cosa, 9.5, false, 175), 86, y, 9.5);
+        p.testo(accorciaPDF(r.dettaglio, 9, false, 150), 268, y, 9, { grigio: 0.47 });
+        if (r.importo > 0) p.testo(r.fattura || 'da emettere', 425, y, 8.5, r.fattura ? { grigio: 0.47 } : { grassetto: true });
         p.testo(conSegno(r.importo), DX, y, 9.5, { destra: true });
         y += 17;
       }
