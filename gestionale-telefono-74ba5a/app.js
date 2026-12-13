@@ -355,6 +355,19 @@ function disegnaSottoVista() {
     ? intestazioneHTML() + `<section class="gruppo solo-righe" data-vista="${sottoVista}"><div class="righe">${righe.map((t) => rigaHTML(t, g)).join('')}</div></section>`
     : `<div class="vuoto"><b>${fatte ? 'Nessuna task completata.' : 'Nessuna task archiviata.'}</b>${filtriAttivi() ? 'Con questi filtri.' : ''}</div>`;
 }
+// computer (Luca 13/12: «Completate e Archiviate fai aprire la scheda laterale, basta titolo e cliente»): l'elenco nel pannello a
+// destra, Da fare resta visibile accanto. Il clic apre la task nello stesso pannello; Esc (o Indietro) riporta all'elenco
+function apriElencoPannello(k) {
+  const fatte = k === 'fatte';
+  const righe = fatte ? taskDellaVista().filter((t) => t.fatta).sort((x, y) => (y.fattaG ?? -999) - (x.fattaG ?? -999) || ordine(x, y))
+    : taskDellaVista(true, S.vista.dafare, ARCHIVIATE).sort(ordine);
+  const segno = fatte ? `<span class="cerchio fatta">${ic('i-spunta', 14)}</span>` : `<span class="cerchio archiviata">${ic('i-archivia', 14)}</span>`;
+  apriFoglio('elenco', `<h2 class="f-titolo">${fatte ? 'Completate' : 'Archiviate'} <span class="el-n">· ${righe.length}</span></h2>` +
+    (righe.length ? `<div class="riquadro el-righe">${righe.map((t) => `<button type="button" class="el-riga" data-task="${t.id}">${segno}<span class="el-testo"><b>${esc(t.titolo)}</b><small>${esc(nomeCliente(t))}</small></span></button>`).join('')}</div>`
+      : `<p class="el-vuoto">${fatte ? 'Nessuna task completata.' : 'Nessuna task archiviata.'}</p>`), (f) => {
+    f.onclick = (e) => { const b = e.target.closest('[data-task]'); const t = b && trova(b.dataset.task); if (!t) return; apriTask(t); tornaAlCliente = () => apriElencoPannello(k); };
+  });
+}
 function apriSottoVista(k) { // di nuovo la stessa = torna a Da fare
   sottoVista = sottoVista === k ? null : k;
   if (strati.includes('menu')) chiudiMenu();
@@ -1617,6 +1630,7 @@ function apriFoglio(tipo, html, poi) {
   f.className = `foglio f-${tipo}${suPc && ancora ? ' f-vicino' : ''}${giaAperto ? ' su' : ''}`;
   f.style.bottom = ''; f.style.height = ''; f.style.maxHeight = ''; clearTimeout(f.timerAltezza);
   f.innerHTML = '<div class="maniglia" aria-hidden="true"></div>' + (pannello && tipo !== 'nuova' ? testaPannello() : '') + html;
+  f.onclick = null; // ogni foglio mette i suoi clic: quelli del foglio di prima non devono restare
   f.scrollTop = 0;
   document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica');
   if (suPc && ancora) { // sotto la cella, allineata a destra; se sotto non c'è posto, sopra
@@ -2751,7 +2765,7 @@ function apriMenuNuova() {
 }
 function cliccaMenu(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.sotto) { apriSottoVista(b.dataset.sotto); return; } // computer: Completate e Archiviate
+  if (b.dataset.sotto) { const k = b.dataset.sotto; chiudiMenu(); dopo(140, () => apriElencoPannello(k)); return; } // computer: Completate e Archiviate nel pannello a destra (Luca 13/12)
   if (b.dataset.aggiungi) { const k = b.dataset.aggiungi; chiudiMenu(); dopo(140, () => faiAggiungi(k)); return; }
   if (b.dataset.chiTask) { // computer, modifica nella riga: il responsabile di una task, con «Annulla»
     const t = trova(b.dataset.chiTask), p = b.dataset.p, prima = t.chi;

@@ -1330,3 +1330,24 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .testa-riga, .viste, .lista { margin-left: 0; margin-right: auto; max-width: var(--colonna); }
   body:not([data-sez="dafare"]) .lista { padding: 0 12px; } /* il testo delle righe in fila col titolo */
 }
+
+/* computer: Completate e Archiviate nel pannello a destra, solo titolo e cliente (Luca 13/12) */
+.f-titolo .el-n { font-weight: 500; color: var(--g3); }
+.el-righe { margin-top: 12px; }
+.el-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; text-align: left; }
+.el-riga + .el-riga { border-top: 1px solid var(--linea); }
+.el-riga .cerchio { flex: none; }
+.el-testo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.el-testo b { font-size: 15px; font-weight: 500; color: var(--g1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.el-testo small { font-size: 13px; color: var(--g3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.el-vuoto { margin: 14px 2px; font-size: 14.5px; color: var(--g3); }
+@media (hover: hover) { .el-riga:hover { background: var(--premuto); } }
+/* computer (Luca 13/12): «allarghiamo le schede laterali» e «a sinistra troppo attaccato all'altra barra».
+   Il pannello cresce con lo schermo: 464 px fino a circa 1360, 540 a 1440, 640 da 1540 in su (l'elenco accanto resta largo
+   almeno circa 640 px). Il contenuto parte 16 px più in là dal menu laterale. */
+@media (min-width: 1024px) {
+  :root { --pannello: clamp(464px, calc(100vw - 900px), 640px); }
+  .testata { padding-left: 44px; }
+  body[data-sez="dafare"] .lista { padding: 0 20px 0 36px; }
+  body:not([data-sez="dafare"]) .lista { padding: 0 12px 0 28px; }
+}
