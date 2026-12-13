@@ -28,7 +28,7 @@
     ['#testa-azioni', '0b', 'La pillola in alto a destra: Cerca e Altro'],
     ['#btn-cerca', '0c', 'Cerca (lente): task e clienti'],
     ['#btn-altro', '0d', 'Altro (tre puntini): raggruppa, righe compatte, completate, statistiche, account'],
-    ['#btn-vista', '0e', 'La vista: un tocco la cambia (Solo mie ⇄ Tutte)'],
+    ['#btn-vista', '0e', 'La vista: un tocco la cambia (Da fare: Solo mie ⇄ Tutte; Conti: questo mese ⇄ mese scorso, o quest’anno ⇄ anno scorso col periodo «Anno», Luca 13/12)'],
     ['#btn-filtri', '0f', 'Filtri: il numero accanto all’icona = quanti filtri sono attivi'],
 
     ['#lista', '1', 'L’elenco delle task, in gruppi'],
@@ -63,6 +63,7 @@
 
     ['#menu-altro', '4', 'Il menu dei tre puntini'],
     ['#menu-altro .m-gruppo', '4a', 'Raggruppa per: un tocco cambia (Data ⇄ Cliente)'],
+    ['#menu-altro .m-periodo', '4e', 'Conti: Periodo, un tocco cambia (Mese ⇄ Anno), come «Raggruppa per» nelle task (Luca 13/12)'],
     ['#menu-altro [data-toggle="compatte"]', '4b', 'Righe compatte: una riga sola per task'],
     ['#menu-altro [data-toggle="completate"]', '4c', 'Mostra completate'],
     ['#menu-altro .m-altro', '4d', 'Statistiche e Account (segnaposto)'],

@@ -131,7 +131,7 @@ function quando(t, inOggi) {
 const CHIAVE = 'gestionale-telefono-da-zero';
 // tocca: 'noi' (di partenza) o 'cliente' (era la linguetta «Tocca al cliente»); persone = chi fa la task (Luca 12/12)
 const filtriVuoti = () => ({ tocca: 'noi', persone: [], clienti: [], tipi: [] });
-const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'mese' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true }, novitaViste: false, contiFiltro: null },
+const S = Object.assign({ sez: 'dafare', vista: { dafare: 'mie', novita: 'tutte', clienti: 'miei', conti: 'questo' }, gruppo: 'scadenza', compatte: false, completate: true, filtri: filtriVuoti(), chiusi: { fatte: true, 'cl-fine': true }, novitaViste: false, contiFiltro: null, contiPeriodo: 'mese' },
   (() => { try { const s = JSON.parse(localStorage.getItem(CHIAVE)); return s ? { gruppo: s.gruppo, compatte: s.compatte, completate: s.completate } : {}; } catch (e) { return {}; } })());
 S.sez = 'dafare'; // l'app si apre sempre su Da fare
 const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ gruppo: S.gruppo, compatte: S.compatte, completate: S.completate })); } catch (e) { /* niente */ } };
@@ -210,7 +210,7 @@ function giraPillola(box, scelta) {
 
 /* 0e-0f · sotto il titolo: [vista | filtri] */
 function disegnaPillola() {
-  const sez = S.sez, box = $('#viste'), coppie = VISTE[sez], ora = S.vista[sez];
+  const sez = S.sez, box = $('#viste'), coppie = vistePer(sez), ora = S.vista[sez];
   if (box.dataset.sez !== sez) {
     box.dataset.sez = sez;
     box.innerHTML = `<div class="pillola-vista"><button type="button" class="pv-nome" id="btn-vista">${testiPillola(coppie, ora)}</button><button type="button" class="btn-filtri" id="btn-filtri" title="Filtri">${ic('i-filtri', 19)}<span class="n-filtri"></span></button></div>`;
@@ -544,7 +544,7 @@ function apriCliente(c, vista = 'scheda') {
         S.filtri = filtriVuoti(); S.filtri.clienti = [c]; S.vista.dafare = 'tutte'; S.sez = 'dafare';
         chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return;
       }
-      if (a === 'conti') { S.sez = 'conti'; S.vista.conti = 'mese'; chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return; } // ai Conti (i suoi pagamenti sono in «Da incassare»)
+      if (a === 'conti') { S.sez = 'conti'; S.contiPeriodo = 'mese'; S.vista.conti = 'questo'; chiudiFoglio(); scrollTo(0, 0); renderMorbido(); return; } // ai Conti (i suoi pagamenti sono in «Da incassare»)
       if (a === 'link') avviso('Nella prova i collegamenti non si aprono');
     };
   });
@@ -636,6 +636,30 @@ const ICONE_CATEGORIA = { 'Strumenti e abbonamenti': 'i-abbonamento', Pubblicit�
 const iconaCategoria = (c) => ICONE_CATEGORIA[c] || 'i-esce';
 // i mesi prima di questo [entrate, spese], inventati: con dicembre fanno 38.400 € di entrate e 7.950 € di spese nell'anno
 const MESI_FATTI = [[2400, 520], [2650, 580], [2900, 610], [3100, 640], [3300, 700], [3050, 660], [2800, 590], [2200, 480], [3500, 720], [3900, 760], [5150, 1050]];
+/* la pillola dei Conti (Luca 13/12): «questo mese ⇄ mese scorso»; nel menu dei tre puntini il periodo «Mese ⇄ Anno», e
+   nell'anno la pillola diventa «quest'anno ⇄ anno scorso». Dati di prova del mese scorso (novembre: 5.150 € di entrate e
+   1.050 € di spese, come nei mesi dell'anno) e dell'anno scorso, inventati */
+const MOVIMENTI_SCORSO = [
+  { id: 101, tipo: 'entrata', cliente: 1, cosa: 'Sito con prenotazioni · acconto', importo: 1500, g: -40, ora: '10:20', come: 'Bonifico', lavoro: 'Sito con prenotazioni', fattura: 'n. 14/2026', banca: 'BONIFICO DA HOTEL BELVEDERE SRL' },
+  { id: 102, tipo: 'spesa', cosa: 'Hosting dei siti', importo: 60, g: -35, ora: '07:00', come: 'Strumenti e abbonamenti', metodo: 'Carta', ricevuta: true, banca: 'HOSTING WEB' },
+  { id: 103, tipo: 'entrata', cliente: 10, cosa: 'Saldo del video della vendemmia', importo: 1200, g: -33, ora: '16:45', come: 'Bonifico', lavoro: 'Video della vendemmia', fattura: 'n. 15/2026', banca: 'BONIFICO DA AGRITURISMO IL POGGIO' },
+  { id: 104, tipo: 'spesa', cosa: 'Strumenti IA', importo: 220, g: -32, ora: '18:30', come: 'Strumenti e abbonamenti', metodo: 'Carta', ricevuta: true, banca: 'ABBONAMENTO STRUMENTI IA' },
+  { id: 105, tipo: 'entrata', cliente: 5, cosa: 'Abbonamento di novembre', importo: 150, g: -31, ora: '11:00', come: 'Bonifico', lavoro: 'Post e reel ogni mese', fattura: 'n. 16/2026', banca: 'BONIFICO DA FIORI DI LU' },
+  { id: 106, tipo: 'spesa', cosa: 'Pubblicità Instagram', importo: 300, g: -28, ora: '09:10', come: 'Pubblicità', metodo: 'Carta', ricevuta: true, banca: 'META PLATFORMS IRELAND' },
+  { id: 107, tipo: 'entrata', cliente: 9, cosa: 'Sito vetrina · 1ª rata', importo: 1500, g: -25, ora: '12:30', come: 'Bonifico', lavoro: 'Sito vetrina', fattura: 'n. 17/2026', banca: 'BONIFICO DA OTTICA LENTI' },
+  { id: 108, tipo: 'spesa', cosa: 'Treppiede nuovo', importo: 250, g: -22, ora: '15:00', come: 'Attrezzatura', metodo: 'Carta', ricevuta: true, banca: 'NEGOZIO FOTOGRAFIA' },
+  { id: 109, tipo: 'spesa', cliente: 10, cosa: 'Benzina per la vendemmia', importo: 90, g: -20, ora: '08:20', come: 'Trasferte', metodo: 'Carta', lavoro: 'Video della vendemmia', ricevuta: true, banca: 'STAZIONE DI SERVIZIO VINCI' },
+  { id: 110, tipo: 'entrata', cliente: 2, cosa: 'Carosello di novembre', importo: 800, g: -18, ora: '19:15', come: 'Contanti', fattura: 'n. 18/2026' },
+  { id: 111, tipo: 'spesa', cosa: 'Fotografo per le riprese', importo: 130, g: -15, ora: '17:00', come: 'Collaboratori', metodo: 'Bonifico', ricevuta: false, banca: 'BONIFICO A FOTOGRAFO' }
+];
+const MESI_ANNO_SCORSO = [[1900, 450], [2100, 480], [2300, 500], [2500, 520], [2600, 560], [2400, 540], [2200, 500], [1700, 420], [2800, 600], [3000, 640], [3600, 700], [3900, 800]];
+const PERIODI = [['mese', 'Mese'], ['anno', 'Anno']];
+const mesePrima = () => (OGGI.getMonth() + 11) % 12;
+const vistaConti = () => (S.contiPeriodo === 'anno'
+  ? [['questo', String(OGGI.getFullYear())], ['scorso', String(OGGI.getFullYear() - 1)]]
+  : [['questo', MESI_LUNGHI[OGGI.getMonth()]], ['scorso', MESI_LUNGHI[mesePrima()]]]);
+const vistePer = (sez) => (sez === 'conti' ? vistaConti() : VISTE[sez]);
+const lunediDi = (g) => g - ((giorno(g).getDay() + 6) % 7); // il lunedì della settimana di quel giorno
 const GRUPPI_INCASSO = [['ritardo', 'In ritardo'], ['attesa', 'In attesa'], ['verificare', 'Da verificare']];
 // i movimenti per settimana, da lunedì a domenica (Luca 13/12: «il punto della situazione lo facciamo ogni fine settimana»):
 // niente gruppi Oggi e Ieri, il giorno lo dice già la riga a destra
@@ -656,10 +680,13 @@ function scadenzaPag(p) { // la regola delle date: a parole fino a 3 giorni, poi
 // il confronto del P/L con la media mensile (Luca 13/12: «lo metterei in relazione alla media dell'intero mese»): la media dei mesi
 // già chiusi dell'anno; nella vista dell'anno, la media al mese
 const mediaMensile = () => { const m = MESI_FATTI.slice(0, OGGI.getMonth()); return m.length ? Math.round(m.reduce((t, x) => t + x[0] - x[1], 0) / m.length) : 0; };
-function numeriConti(anno) {
-  const prima = anno ? MESI_FATTI.slice(0, OGGI.getMonth()) : [];
-  const e = somma(MOVIMENTI.filter((m) => m.tipo === 'entrata')) + prima.reduce((t, m) => t + m[0], 0);
-  const s = somma(MOVIMENTI.filter((m) => m.tipo === 'spesa')) + prima.reduce((t, m) => t + m[1], 0);
+function numeriConti() {
+  const anno = S.contiPeriodo === 'anno', scorso = S.vista.conti === 'scorso';
+  const tot = (l, tipo) => somma(l.filter((m) => m.tipo === tipo));
+  let e, s;
+  if (anno && scorso) { e = MESI_ANNO_SCORSO.reduce((t, m) => t + m[0], 0); s = MESI_ANNO_SCORSO.reduce((t, m) => t + m[1], 0); }
+  else if (anno) { const prima = MESI_FATTI.slice(0, OGGI.getMonth()); e = tot(MOVIMENTI, 'entrata') + prima.reduce((t, m) => t + m[0], 0); s = tot(MOVIMENTI, 'spesa') + prima.reduce((t, m) => t + m[1], 0); }
+  else { const l = scorso ? MOVIMENTI_SCORSO : MOVIMENTI; e = tot(l, 'entrata'); s = tot(l, 'spesa'); }
   return { entrate: e, spese: s, crediti: somma(PAGAMENTI), pl: e - s };
 }
 const frecciaGruppo = () => ic('i-giu', 18).replace('class="icona"', 'class="icona freccia"');
@@ -725,31 +752,35 @@ function rigaMeseHTML(i, e, s, attuale) {
   </div>`;
 }
 function disegnaConti() {
-  const anno = S.vista.conti === 'anno', N = numeriConti(anno);
+  const anno = S.contiPeriodo === 'anno', scorso = S.vista.conti === 'scorso', N = numeriConti();
   const media = mediaMensile(), diff = media ? Math.round((N.pl - media) / Math.abs(media) * 100) : 0;
-  const confronto = anno ? `Media mensile: ${conSegno(Math.round(N.pl / (OGGI.getMonth() + 1)))}`
+  const confronto = anno ? `Media mensile: ${conSegno(Math.round(N.pl / (scorso ? 12 : OGGI.getMonth() + 1)))}`
     : media ? `${diff >= 0 ? '↑' : '↓'} ${Math.abs(diff)}% rispetto alla media mensile (${conSegno(media)})` : '';
   const tasto = (k, nome, icona, v) => `<button type="button" class="casella-tasto" data-filtro-conti="${k}" aria-pressed="${S.contiFiltro === k}" aria-label="${nome}: ${euro(v)}. Tocca per vedere solo ${nome.toLowerCase()}"><span class="ct-testa">${ic(icona, 17)}<span>${nome}</span>${ic('i-avanti', 14)}</span><b>${euro(v)}</b></button>`;
   let html = `<div class="conti-riassunto">
     <div class="conti-due">${tasto('entrata', 'Entrate', 'i-entra', N.entrate)}${tasto('spesa', 'Spese', 'i-esce', N.spese)}</div>
     <div class="casella casella-pl"><small>P/L</small><b>${conSegno(N.pl)}</b><span class="confronto">${confronto}</span></div>
   </div>`;
-  html += `<h2 class="conti-titolo">Da incassare<span>${euro(N.crediti)}</span></h2>`;
-  html += PAGAMENTI.length ? GRUPPI_INCASSO.map(([k, nome]) => {
+  if (!scorso) html += `<h2 class="conti-titolo">Da incassare<span>${euro(N.crediti)}</span></h2>`;
+  if (!scorso) html += PAGAMENTI.length ? GRUPPI_INCASSO.map(([k, nome]) => {
     const righe = PAGAMENTI.filter((p) => statoPagamento(p) === k).sort((a, b) => a.g - b.g);
     return righe.length ? gruppoContiHTML('ct-' + k, nome, righe, rigaPagamentoHTML, ` · ${euro(somma(righe))}`, k === 'ritardo') : '';
   }).join('') : '<p class="conti-vuoto">Tutto incassato.</p>';
   if (anno) {
     const e = somma(MOVIMENTI.filter((m) => m.tipo === 'entrata')), s = somma(MOVIMENTI.filter((m) => m.tipo === 'spesa'));
-    const mesi = [[OGGI.getMonth(), e, s, true], ...MESI_FATTI.slice(0, OGGI.getMonth()).map(([me, ms], i) => [i, me, ms, false]).reverse()];
-    html += `<h2 class="conti-titolo">Mesi<span>${OGGI.getFullYear()}</span></h2><div class="righe">${mesi.map((x) => rigaMeseHTML(...x)).join('')}</div>`;
+    const mesi = scorso ? MESI_ANNO_SCORSO.map(([me, ms], i) => [i, me, ms, false]).reverse()
+      : [[OGGI.getMonth(), e, s, true], ...MESI_FATTI.slice(0, OGGI.getMonth()).map(([me, ms], i) => [i, me, ms, false]).reverse()];
+    html += `<h2 class="conti-titolo">Mesi<span>${OGGI.getFullYear() - (scorso ? 1 : 0)}</span></h2><div class="righe">${mesi.map((x) => rigaMeseHTML(...x)).join('')}</div>`;
   } else {
     const solo = S.contiFiltro, tipoOk = (x) => !solo || x.tipo === solo;
-    html += `<h2 class="conti-titolo" id="conti-movimenti">Movimenti<span>${MESI_LUNGHI[OGGI.getMonth()]}${solo ? ` · solo le ${solo === 'entrata' ? 'entrate' : 'spese'}` : ''}</span></h2>`;
+    html += `<h2 class="conti-titolo" id="conti-movimenti">Movimenti<span>${MESI_LUNGHI[scorso ? mesePrima() : OGGI.getMonth()]}${solo ? ` · solo le ${solo === 'entrata' ? 'entrate' : 'spese'}` : ''}</span></h2>`;
     const prog = PROGRAMMATE.filter((p) => p.g >= 0 && p.g <= 30 && tipoOk(p)).sort((a, b) => a.g - b.g);
-    if (prog.length) html += gruppoContiHTML('mv-prog', 'Programmate', prog, rigaProgrammataHTML, ' · prossimi 30 giorni');
-    const lista = MOVIMENTI.filter(tipoOk).sort((a, b) => b.g - a.g);
-    html += lista.length ? GRUPPI_MOVIMENTI.map(([k, nome]) => {
+    if (prog.length && !scorso) html += gruppoContiHTML('mv-prog', 'Programmate', prog, rigaProgrammataHTML, ' · prossimi 30 giorni');
+    const lista = (scorso ? MOVIMENTI_SCORSO : MOVIMENTI).filter(tipoOk).sort((a, b) => b.g - a.g);
+    if (scorso) { // il mese scorso: una settimana per gruppo, da lunedì
+      const settimane = [...new Set(lista.map((m) => lunediDi(m.g)))].sort((a, b) => b - a);
+      html += settimane.map((l) => gruppoContiHTML('ms-' + l, `Settimana del ${giorno(l).getDate()} ${MESI[giorno(l).getMonth()]}`, lista.filter((m) => lunediDi(m.g) === l), rigaMovimentoHTML)).join('') || '<p class="conti-vuoto">Nessun movimento.</p>';
+    } else html += lista.length ? GRUPPI_MOVIMENTI.map(([k, nome]) => {
       const righe = lista.filter((m) => gruppoMov(m) === k);
       return righe.length ? gruppoContiHTML('mv-' + k, nome, righe, rigaMovimentoHTML) : '';
     }).join('') : '<p class="conti-vuoto">Ancora nessun movimento questo mese.</p>';
@@ -760,7 +791,7 @@ function filtraConti(e) {
   const b = e.target.closest('[data-filtro-conti]'); if (!b) return false;
   const k = b.dataset.filtroConti;
   S.contiFiltro = S.contiFiltro === k ? null : k;
-  if (S.vista.conti === 'anno') { S.vista.conti = 'mese'; disegnaPillola(); }
+  if (S.contiPeriodo === 'anno') { S.contiPeriodo = 'mese'; S.vista.conti = 'questo'; $('#viste').dataset.sez = ''; disegnaPillola(); }
   navigator.vibrate?.(6); render();
   if (S.contiFiltro) $('#conti-movimenti')?.scrollIntoView({ block: 'start', behavior: piano.matches ? 'auto' : 'smooth' });
   return true;
@@ -768,9 +799,9 @@ function filtraConti(e) {
 function apriRigaConti(e) {
   const r = e.target.closest('[data-pag], [data-mov], [data-prog], [data-mese-conti]'); if (!r) return false;
   if (r.dataset.pag) { const p = PAGAMENTI.find((x) => x.id === Number(r.dataset.pag)); if (p) apriPagamento(p); }
-  else if (r.dataset.mov) { const m = MOVIMENTI.find((x) => x.id === Number(r.dataset.mov)); if (m) apriMovimento(m); }
+  else if (r.dataset.mov) { const m = [...MOVIMENTI, ...MOVIMENTI_SCORSO].find((x) => x.id === Number(r.dataset.mov)); if (m) apriMovimento(m); }
   else if (r.dataset.prog) { const p = PROGRAMMATE.find((x) => x.id === Number(r.dataset.prog)); if (p) apriProgrammata(p); }
-  else { S.vista.conti = 'mese'; disegnaPillola(); renderMorbido(true); }
+  else { S.contiPeriodo = 'mese'; S.vista.conti = 'questo'; $('#viste').dataset.sez = ''; disegnaPillola(); renderMorbido(true); }
   return true;
 }
 
@@ -1546,7 +1577,7 @@ function apriNuova(da = {}) {
       if (modo === 'spesa') m.metodo = 'Carta';
       if (bozza.cliente) m.cliente = bozza.cliente;
       MOVIMENTI.push(m);
-      S.sez = 'conti'; S.vista.conti = 'mese'; chiudiFoglio(); scrollTo(0, 0); render();
+      S.sez = 'conti'; S.contiPeriodo = 'mese'; S.vista.conti = 'questo'; $('#viste').dataset.sez = ''; chiudiFoglio(); scrollTo(0, 0); render();
       const riga = document.querySelector('[data-mov="' + m.id + '"]');
       if (riga) { riga.classList.add('aggiunta'); riga.scrollIntoView({ block: 'center', behavior: piano.matches ? 'auto' : 'smooth' }); }
       avviso(modo === 'spesa' ? `Spesa aggiunta: ${euro(n)}` : `Entrata aggiunta: ${euro(n)}`, () => { MOVIMENTI.splice(MOVIMENTI.indexOf(m), 1); render(); });
@@ -1600,6 +1631,7 @@ function apriMenu() {
   const voce = (attr, icona, nome, fine) => `<button type="button" role="menuitem" ${attr}>${ic(icona, 20)}<span>${nome}</span>${fine || ''}</button>`;
   const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
   m.innerHTML = `
+    ${S.sez === 'conti' ? `<button type="button" role="menuitem" class="m-periodo" data-azione="periodo" aria-label="Periodo: ${nomeDi(PERIODI, S.contiPeriodo)}: tocca per ${altraDi(PERIODI, S.contiPeriodo)[1]}">${ic('i-calendario', 20)}<span>Periodo</span><span class="pillola-mini">${testiPillola(PERIODI, S.contiPeriodo)}</span></button><hr class="m-sempre">` : ''}
     ${S.sez === 'novita' ? `${voce(`data-azione="tutte-viste"${daVedere() ? '' : ' disabled'}`, 'i-spunta-doppia', 'Segna tutte come viste')}<hr class="m-sempre">` : ''}
     <button type="button" role="menuitem" class="m-gruppo" data-azione="gruppo" aria-label="Raggruppa per ${nomeDi(GRUPPI, S.gruppo)}: tocca per ${altraDi(GRUPPI, S.gruppo)[1]}">${ic('i-raggruppa', 20)}<span>Raggruppa per</span><span class="pillola-mini">${testiPillola(GRUPPI, S.gruppo)}</span></button>
     <hr>
@@ -1635,6 +1667,13 @@ $('#menu-altro').addEventListener('click', (e) => {
     return;
   }
   if (b.dataset.toggle) { S[b.dataset.toggle] = !S[b.dataset.toggle]; }
+  else if (b.dataset.azione === 'periodo') { // Conti: il periodo gira (Mese ⇄ Anno), poi il menu si chiude e la pagina cambia
+    S.contiPeriodo = altraDi(PERIODI, S.contiPeriodo)[0]; S.vista.conti = 'questo'; S.contiFiltro = null;
+    giraPillola(b, S.contiPeriodo); navigator.vibrate?.(6);
+    b.setAttribute('aria-label', `Periodo: ${nomeDi(PERIODI, S.contiPeriodo)}: tocca per ${altraDi(PERIODI, S.contiPeriodo)[1]}`);
+    dopo(280, () => { chiudiMenu(); $('#viste').dataset.sez = ''; renderMorbido(true); });
+    return;
+  }
   else if (b.dataset.azione === 'tutte-viste') { // Novità: via tutti i puntini, con «Annulla»
     const prima = NOVITA.filter((n) => n.nuova);
     prima.forEach((n) => { n.nuova = false; });
@@ -1730,7 +1769,7 @@ $('#viste').addEventListener('click', (e) => {
   const c = $('#btn-filtri').getBoundingClientRect();
   const filtri = e.target.closest('#btn-filtri') || (e.target === p && e.clientX >= c.left + c.width / 2);
   if (filtri) { S.sez === 'dafare' ? apriFiltri() : prossimamente('I filtri di questa sezione'); return; }
-  S.vista[S.sez] = altraDi(VISTE[S.sez], S.vista[S.sez])[0]; // i filtri restano: valgono in tutte e due le viste
+  S.vista[S.sez] = altraDi(vistePer(S.sez), S.vista[S.sez])[0]; // i filtri restano: valgono in tutte e due le viste
   navigator.vibrate?.(6);
   disegnaPillola(); // la scritta gira subito, l'elenco segue
   renderMorbido(true);
