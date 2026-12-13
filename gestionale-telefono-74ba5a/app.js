@@ -638,6 +638,8 @@ const somma = (l) => l.reduce((t, x) => t + x.importo, 0);
 const mancaDi = (c) => somma(PAGAMENTI.filter((p) => p.cliente === c));
 const statoPagamento = (p) => (p.verificare ? 'verificare' : p.g < 0 ? 'ritardo' : 'attesa');
 const conSegno = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + euro(Math.abs(n));
+// nelle righe dei Conti il € più piccolo e più chiaro, attaccato alle cifre (Luca 13/12): si legge il numero, il simbolo c'è ma non pesa
+const euroLeggero = (n) => euro(n).replace(/ €$/, '<span class="valuta"> €</span>');
 const giornoMov = (g) => (g === 0 ? 'oggi' : g === -1 ? 'ieri' : giornoBreve(giorno(g)));
 const gruppoMov = (m) => (m.g === 0 ? 'oggi' : m.g === -1 ? 'ieri' : m.g >= -6 ? 'settimana' : 'prima');
 function scadenzaPag(p) { // la regola delle date: a parole fino a 3 giorni, poi gg/mm/aa
@@ -673,7 +675,7 @@ function rigaPagamentoHTML(p) {
   return `<div class="riga riga-conto" data-pag="${p.id}" role="button" tabindex="0" aria-label="${esc(`${nome}, ${p.cosa}: ${euro(p.importo)}, ${scadenzaPag(p)}`)}">
     <span class="cli-av-posto">${casellaCliente(p.cliente)}</span>
     <div class="corpo">
-      <div class="linea1"><span class="titolo">${esc(nome)}</span><span class="importo${cl ? ' ritardo' : ''}">${euro(p.importo)}</span></div>
+      <div class="linea1"><span class="titolo">${esc(nome)}</span><span class="importo${cl ? ' ritardo' : ''}">${euroLeggero(p.importo)}</span></div>
       <div class="linea2"><span class="sotto">${esc(p.cosa)}</span>${statoHTML(t, icona, cl)}</div>
     </div>
   </div>`;
@@ -685,7 +687,7 @@ function rigaMovimentoHTML(m) {
   return `<div class="riga riga-conto" data-mov="${m.id}" role="button" tabindex="0" aria-label="${esc(`${entrata ? 'Entrata' : 'Spesa'}: ${m.cosa}, ${euro(m.importo)}, ${giornoMov(m.g)}, ${arrivo ? 'in arrivo' : 'passato in banca'}`)}">
     <span class="cli-av-posto">${av}</span>
     <div class="corpo">
-      <div class="linea1"><span class="titolo">${esc(m.cosa)}</span><span class="importo">${entrata ? '+' : ''}${euro(m.importo)}</span></div>
+      <div class="linea1"><span class="titolo">${esc(m.cosa)}</span><span class="importo">${entrata ? '+' : ''}${euroLeggero(m.importo)}</span></div>
       <div class="linea2"><span class="sotto">${esc(sotto)}</span>${statoHTML(giornoCorto(m.g), arrivo ? 'i-spunta' : 'i-spunta-doppia', arrivo ? 'arrivo' : '')}</div>
     </div>
   </div>`;
@@ -697,7 +699,7 @@ function rigaProgrammataHTML(p) {
   return `<div class="riga riga-conto prog" data-prog="${p.id}" role="button" tabindex="0" aria-label="${esc(`Programmata: ${p.cosa}, ${entrata ? 'entrata' : 'spesa'} di ${euro(p.importo)}, ${quandoProg(p.g)}`)}">
     <span class="cli-av-posto">${av}</span>
     <div class="corpo">
-      <div class="linea1"><span class="titolo">${esc(p.cosa)}</span><span class="importo">${entrata ? '+' : '−'}${euro(p.importo)}</span></div>
+      <div class="linea1"><span class="titolo">${esc(p.cosa)}</span><span class="importo">${entrata ? '+' : '−'}${euroLeggero(p.importo)}</span></div>
       <div class="linea2"><span class="sotto">${esc(sotto)}</span>${statoHTML(quandoProg(p.g), 'i-orologio')}</div>
     </div>
   </div>`;
@@ -706,7 +708,7 @@ function rigaMeseHTML(i, e, s, attuale) {
   return `<div class="riga riga-conto riga-mese${attuale ? '' : ' ferma'}"${attuale ? ` data-mese-conti="1" role="button" tabindex="0" aria-label="${MESI_LUNGHI[i]}: apri i movimenti del mese"` : ''}>
     <span class="cli-av-posto"><span class="mov-ic">${ic('i-calendario', 16)}</span></span>
     <div class="corpo">
-      <div class="linea1"><span class="titolo">${MESI_LUNGHI[i]}</span><span class="importo">${conSegno(e - s)}</span></div>
+      <div class="linea1"><span class="titolo">${MESI_LUNGHI[i]}</span><span class="importo">${(e - s > 0 ? '+' : e - s < 0 ? '−' : '') + euroLeggero(Math.abs(e - s))}</span></div>
       <div class="sotto">Entrate ${euro(e)} · Spese ${euro(s)}</div>
     </div>
   </div>`;
