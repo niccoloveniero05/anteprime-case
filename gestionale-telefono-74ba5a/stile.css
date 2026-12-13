@@ -1403,3 +1403,32 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 @media (min-width: 1024px) {
   body.pannello-aperto .avviso { left: calc((var(--lat) - var(--bordo-app) + 100vw - var(--pannello)) / 2); width: min(100vw - var(--lat) - var(--bordo-app) * 3 - var(--pannello) - 32px, 488px); }
 }
+
+/* computer (Luca 14/12: «fai la stessa cosa che hai fatto per il basso anche per destra»): il riquadro centrale è aperto anche a
+   destra. Restano la riga a sinistra e quella in alto, che arriva al bordo dello schermo; tondo solo l'angolo in alto a sinistra.
+   Col pannello aperto il riquadro non si stringe più: la riga in alto passa dietro al pannello */
+@media (min-width: 1024px) {
+  body::after { right: 0; border-radius: 14px 0 0 0; box-shadow: 0 0 0 100vmax var(--sfondo), inset 1px 0 0 var(--linea), inset 0 1px 0 var(--linea); }
+  .testata { border-radius: 14px 0 0 0; }
+}
+@media (min-width: 1280px) {
+  body.pannello-aperto::after { right: 0; }
+}
+/* computer (Luca 14/12: «troppo larghe e vuote le pillole, anche il grafico è troppo largo»): Entrate, Spese e P/L in una riga,
+   le due caselle larghe 232 px, il P/L al massimo 472. Se non c'è posto (pannello aperto, schermo stretto) il P/L va sotto,
+   largo quanto le due caselle insieme */
+@media (min-width: 1024px) {
+  .conti-riassunto { display: flex; flex-wrap: wrap; align-items: stretch; }
+  .conti-due { display: contents; }
+  .conti-riassunto .casella-tasto { flex: 0 0 232px; display: flex; flex-direction: column; justify-content: flex-start; } /* il tasto metteva il testo a metà altezza: in alto, in fila con P/L */
+  .conti-riassunto .casella-pl { flex: 1 1 280px; max-width: 472px; }
+}
+/* computer (Luca 14/12: «anche la scheda se contiene poche cose falla più piccola»; «questo pannello [il cliente] va bene lungo
+   tutto lo schermo»): il pannello è alto almeno metà schermo e cresce con quello che contiene fino a tutto lo schermo (poi scorre);
+   i tasti in fondo seguono il fondo del pannello. Cliente, servizio e Veniello Studio restano alti tutto lo schermo */
+@media (min-width: 1024px) {
+  .foglio:not(.f-filtri):not(.f-vicino):not(.f-cliente) { bottom: auto !important; min-height: min(50dvh, calc(100dvh - 2 * var(--bordo-app))); max-height: calc(100dvh - 2 * var(--bordo-app)) !important; }
+  .pannello-testa .sw-vista { margin-right: auto; }
+  .pannello-testa .sw-vista button { height: 28px; }
+  body[data-sez="clienti"] #testa-azioni { display: none; } /* i tre puntini: in Clienti il menu sarebbe vuoto */
+}

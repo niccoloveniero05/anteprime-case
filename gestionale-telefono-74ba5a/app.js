@@ -1631,6 +1631,10 @@ function apriFoglio(tipo, html, poi) {
   f.style.bottom = ''; f.style.height = ''; f.style.maxHeight = ''; clearTimeout(f.timerAltezza);
   f.innerHTML = '<div class="maniglia" aria-hidden="true"></div>' + (pannello && tipo !== 'nuova' ? testaPannello() : '') + html;
   f.onclick = null; // ogni foglio mette i suoi clic: quelli del foglio di prima non devono restare
+  if (pannello) { // computer (Luca 14/12: «qui i tasti vanno staccati meglio»): Scheda | Roadmap nella riga di Esc, a sinistra
+    const sw = f.querySelector('.fc-sopra > .sw-vista'), testa = f.querySelector('.pannello-testa');
+    if (sw && testa) { testa.prepend(sw); const sopra = f.querySelector('.fc-sopra'); if (!sopra.children.length) sopra.remove(); }
+  }
   f.scrollTop = 0;
   document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica');
   if (suPc && ancora) { // sotto la cella, allineata a destra; se sotto non c'è posto, sopra
@@ -2789,6 +2793,7 @@ function vociMenuHTML() {
     </div>`;
 }
 function apriMenu() {
+  if (sulComputer() && S.sez === 'clienti') return; // sul computer qui il menu non ha voci (Luca 14/12: «apre un menu vuoto»)
   const m = $('#menu-altro'), v = $('#velo');
   const voce = (attr, icona, nome, fine) => `<button type="button" role="menuitem" ${attr}>${ic(icona, 20)}<span>${nome}</span>${fine || ''}</button>`;
   const leva = (si) => `<span class="interruttore${si ? ' si' : ''}" aria-hidden="true"></span>`;
