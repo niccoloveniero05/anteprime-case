@@ -267,6 +267,54 @@ function scegliSwitch(sw, scelta) {
   posaLente(sw);
 }
 
+/* computer (Luca 14/12: «la barra deve essere contestuale, si deve aggiornare con i pulsanti in base a dove sei»): i comandi
+   di ogni sezione, che stavano nel menu dei tre puntini, sono tasti della barra in basso. Da fare: come raggruppare (Per data
+   ⇄ Per cliente, la scritta gira come quella della vista), Completate e Archiviate con quante sono (aprono il loro elenco nel
+   pannello; un altro clic lo chiude). Novità: Segna tutte lette. Conti: il periodo (Mese ⇄ Anno) e Scarica PDF. Clienti:
+   niente in più. Sul telefono restano i tre puntini */
+const GRUPPI_BARRA = [['scadenza', 'Per data'], ['cliente', 'Per cliente']];
+let elencoAperto = null; // Completate o Archiviate nel pannello: il suo tasto nella barra resta acceso
+function disegnaComandiSezione() {
+  const box = $('#ba-sezione'), k = S.sez; if (!box) return;
+  const tasto = (attr, icona, testo, fine = '') => `<button type="button" class="ba-tasto" ${attr}>${ic(icona, 18)}<span class="ba-testo">${testo}</span>${fine}</button>`;
+  if (box.dataset.sez !== k) {
+    box.dataset.sez = k;
+    box.innerHTML = k === 'dafare' ? tasto('data-ba="gruppo"', 'i-raggruppa', testiPillola(GRUPPI_BARRA, S.gruppo)) + tasto('data-ba="fatte" aria-pressed="false"', 'i-completate', 'Completate', '<span class="ba-n"></span>') + tasto('data-ba="archiviate" aria-pressed="false"', 'i-archivia', 'Archiviate', '<span class="ba-n"></span>')
+      : k === 'novita' ? tasto('data-ba="lette" title="Segna tutte come lette"', 'i-spunta-doppia', 'Segna tutte lette')
+      : k === 'conti' ? tasto('data-ba="periodo"', 'i-calendario', testiPillola(PERIODI, S.contiPeriodo)) + tasto('data-ba="pdf" title="Scarica il PDF dei conti"', 'i-scarica', 'Scarica PDF')
+      : '';
+  }
+  const g = box.querySelector('[data-ba="gruppo"]');
+  if (g) { giraPillola(g, S.gruppo); g.title = `Raggruppate ${nomeDi(GRUPPI_BARRA, S.gruppo).toLowerCase()}: clic per ${altraDi(GRUPPI_BARRA, S.gruppo)[1].toLowerCase()}`; }
+  if (k === 'dafare') {
+    const n = contaSottoViste();
+    ['fatte', 'archiviate'].forEach((x) => { const b = box.querySelector(`[data-ba="${x}"]`); b.querySelector('.ba-n').textContent = n[x] || ''; b.title = `${x === 'fatte' ? 'Completate' : 'Archiviate'}: ${n[x] || 'nessuna'}`; });
+  }
+  const l = box.querySelector('[data-ba="lette"]'); if (l) l.disabled = !daVedere();
+  const p = box.querySelector('[data-ba="periodo"]');
+  if (p) { giraPillola(p, S.contiPeriodo); p.title = `Periodo: ${nomeDi(PERIODI, S.contiPeriodo).toLowerCase()}: clic per ${altraDi(PERIODI, S.contiPeriodo)[1].toLowerCase()}`; }
+  segnaElenco();
+}
+function segnaElenco() { document.querySelectorAll('#ba-sezione [aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ba === elencoAperto))); }
+function cliccaComandoSezione(e) {
+  const b = e.target.closest('[data-ba]'); if (!b || b.disabled) return;
+  const k = b.dataset.ba;
+  if (k === 'gruppo') { S.gruppo = altraDi(GRUPPI, S.gruppo)[0]; salva(); giraPillola(b, S.gruppo); renderMorbido(); }
+  else if (k === 'fatte' || k === 'archiviate') { if (elencoAperto === k) chiudiFoglio(); else apriElencoPannello(k); }
+  else if (k === 'lette') { const prima = NOVITA.filter((n) => n.nuova); prima.forEach((n) => { n.nuova = false; }); renderMorbido(); avviso('Tutte lette', () => { prima.forEach((n) => { n.nuova = true; }); render(); }); }
+  else if (k === 'periodo') { S.contiPeriodo = altraDi(PERIODI, S.contiPeriodo)[0]; S.vista.conti = 'questo'; S.contiFiltro = null; giraPillola(b, S.contiPeriodo); $('#viste').dataset.sez = ''; renderMorbido(true); }
+  else if (k === 'pdf') apriScaricaPDF();
+}
+// computer: se la barra non sta nella parte libera (schermo stretto, pannello aperto), i tasti perdono la scritta e restano
+// icona e numero (il suggerimento la dice); la vista e Nuova la tengono
+function adattaBarra() {
+  const b = $('#barra-azioni');
+  if (!b || !sulComputer() || S.barraGiu) return;
+  b.classList.remove('stretta');
+  const pann = document.body.classList.contains('pannello-aperto') && innerWidth >= 1280 ? Math.min(640, Math.max(464, innerWidth - 900)) : 0;
+  b.classList.toggle('stretta', b.offsetWidth > innerWidth - 240 - pann - 48);
+}
+
 /* 0e-0f · sotto il titolo: [vista | filtri] */
 function disegnaPillola() {
   const sez = S.sez, box = $('#viste'), coppie = vistePer(sez), ora = S.vista[sez];
@@ -358,6 +406,7 @@ function disegnaSottoVista() {
 // computer (Luca 13/12: «Completate e Archiviate fai aprire la scheda laterale, basta titolo e cliente»): l'elenco nel pannello a
 // destra, Da fare resta visibile accanto. Il clic apre la task nello stesso pannello; Esc (o Indietro) riporta all'elenco
 function apriElencoPannello(k) {
+  elencoAperto = k; // il suo tasto nella barra resta acceso finché l'elenco è nel pannello
   const fatte = k === 'fatte';
   const righe = fatte ? taskDellaVista().filter((t) => t.fatta).sort((x, y) => (y.fattaG ?? -999) - (x.fattaG ?? -999) || ordine(x, y))
     : taskDellaVista(true, S.vista.dafare, ARCHIVIATE).sort(ordine);
@@ -1543,19 +1592,41 @@ function aggiornaBarra() {
 const SCHERMO_PC = matchMedia('(min-width: 1024px)');
 let vicino = null; // passo 4: la cella della tabella da cui si apre la prossima scheda (finestrella lì sotto, non il pannello)
 const sulComputer = () => SCHERMO_PC.matches;
-// computer (Luca 14/12): vista e filtri, Nuova e i tre puntini nella barra in basso; sotto i 1024 px tornano nella testata
+// computer (Luca 14/12): vista e filtri e Nuova nella barra in basso; sotto i 1024 px tornano nella testata. I tre puntini
+// restano in alto, nascosti sul computer: i loro comandi sono tasti della barra (disegnaComandiSezione)
 function posaComandi() {
-  const b = $('#barra-azioni'), righe = b.querySelectorAll('.ba-riga');
-  if (sulComputer()) { b.prepend($('#viste')); righe[0].after($('#nuova-pc')); righe[1].after($('#testa-azioni')); }
+  const b = $('#barra-azioni');
+  if (sulComputer()) { b.prepend($('#viste')); b.querySelector('.ba-riga-sez').after($('#nuova-pc')); posaPillola(); }
   else { $('.testa-riga').append($('#testa-azioni'), $('#nuova-pc')); $('#testata').append($('#viste')); }
 }
 SCHERMO_PC.addEventListener('change', posaComandi);
-// la barra va giù (ne restano fuori 16 px, come su Figma) con H o «Nascondi»; torna su con H o con un clic su quello che resta
+/* computer (Luca 14/12: «se la barra al posto di chiudersi verso il basso si accorciasse fino a diventare una pillola andando
+   verso sinistra nel menu, e diventasse un vero tasto con scritto H Espandi?»): H o «Nascondi» la stringono e la fanno
+   scivolare nel menu a sinistra, sopra Statistiche, dove resta la pillola «H Espandi»; H o un clic sulla pillola la riaprono.
+   La larghezza da «auto» non scorre da sola: la si misura prima e dopo e la si fa scorrere con un'animazione */
+function posaPillola() { // 12 px sopra Statistiche: il fondo del menu è sempre alla stessa distanza dal basso
+  const f = document.querySelector('.lat-fondo'); if (!f || !sulComputer()) return;
+  document.body.style.setProperty('--ba-giu-y', `${Math.round(innerHeight - f.getBoundingClientRect().top + 12)}px`);
+}
 function giraBarra(giu = !S.barraGiu) {
-  S.barraGiu = giu; salva();
-  document.body.classList.toggle('barra-giu', giu);
-  $('#barra-azioni').setAttribute('aria-label', giu ? 'Mostra la barra (H)' : 'Vista, filtri e comandi');
+  const b = $('#barra-azioni');
   if (giu && strati.includes('menu')) chiudiMenu();
+  if (giu && strati.includes('foglio') && $('#foglio').classList.contains('f-filtri')) chiudiFoglio(); // i filtri aperti sopra la barra
+  S.barraGiu = giu; salva();
+  posaPillola();
+  const da = b.offsetWidth;
+  b.anima?.cancel();
+  document.body.classList.toggle('barra-giu', giu);
+  if (!giu) adattaBarra();
+  const fine = b.offsetWidth; // la larghezza d'arrivo: la pillola o tutta la barra
+  if (sulComputer() && !piano.matches && da && fine && da !== fine && b.animate) {
+    b.style.overflow = 'hidden';
+    const an = b.animate([{ width: `${da}px` }, { width: `${fine}px` }], { duration: 380, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+    b.anima = an;
+    an.onfinish = an.oncancel = () => { if (b.anima === an) { b.style.overflow = ''; b.anima = null; } };
+  }
+  $('#btn-espandi').tabIndex = giu ? 0 : -1; $('#btn-nascondi').tabIndex = giu ? -1 : 0;
+  if (giu && document.activeElement?.closest?.('#barra-azioni')) $('#btn-espandi').focus({ preventScroll: true });
 }
 const NUOVA_PC = { task: 'Nuova task', appuntamento: 'Nuovo appuntamento', cliente: 'Nuovo cliente', servizio: 'Nuovo servizio', spesa: 'Nuova spesa', entrata: 'Nuova entrata' };
 // Luca 13/12: «scrivi direttamente Esc dentro il pulsante al posto della x» (prima la x con «Esc» accanto)
@@ -1584,6 +1655,7 @@ function render() {
   disegnaPillola();
   if (S.sez === 'dafare') disegnaDaFare(); else if (S.sez === 'clienti') disegnaClienti(); else if (S.sez === 'novita') disegnaNovita(); else disegnaConti();
   aggiornaBarra();
+  disegnaComandiSezione(); adattaBarra(); // computer: i tasti della sezione nella barra in basso; se non ci sta, senza scritte
   ridisegnaRoadmapAperta();
   aggiornaScelte();
   segnaFuoco();
@@ -1665,6 +1737,7 @@ function apriFoglio(tipo, html, poi) {
   if (suPc) { v.hidden = true; v.classList.remove('su'); } // sul computer niente velo: l'elenco resta visibile e cliccabile accanto
   else { v.hidden = false; v.classList.remove('trasparente'); document.body.classList.add('bloccato'); }
   document.body.classList.toggle('pannello-aperto', pannello);
+  if (tipo !== 'elenco') elencoAperto = null; adattaBarra(); segnaElenco(); // col pannello la barra forse non ci sta più
   if (tipo !== 'task' && tipo !== 'modifica') taskAperta = null; // un'altra scheda: nessuna riga evidenziata
   segnaAperta();
   if (!giaAperto) {
@@ -1705,6 +1778,7 @@ function chiudiFoglio(daIndietro) {
   const f = $('#foglio'), v = $('#velo');
   f.classList.remove('su'); v.classList.remove('su');
   document.body.classList.remove('pannello-aperto');
+  elencoAperto = null; adattaBarra(); segnaElenco();
   taskAperta = null; segnaAperta();
   document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica');
   document.activeElement?.blur?.();
@@ -3340,8 +3414,10 @@ $('#btn-cerca').addEventListener('click', apriCerca);
 $('#btn-altro').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenu()));
 $('#btn-nuova-pc').addEventListener('click', () => faiAggiungi(vociAggiungi()[0][0]));
 $('#btn-nascondi').addEventListener('click', () => giraBarra(true));
-$('#barra-azioni').addEventListener('click', (e) => { if (S.barraGiu) { e.stopPropagation(); giraBarra(false); } }, true); // giù, tutta la barra è un tasto solo
-posaComandi(); document.body.classList.toggle('barra-giu', !!S.barraGiu); if (S.barraGiu) $('#barra-azioni').setAttribute('aria-label', 'Mostra la barra (H)');
+$('#barra-azioni').addEventListener('click', (e) => { if (S.barraGiu) { e.stopPropagation(); giraBarra(false); } }, true); // stretta, tutta la pillola è il tasto «Espandi»
+$('#ba-sezione').addEventListener('click', cliccaComandoSezione);
+posaComandi(); document.body.classList.add('fermo'); document.body.classList.toggle('barra-giu', !!S.barraGiu); void $('#barra-azioni').offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('fermo'))); $('#btn-espandi').tabIndex = S.barraGiu ? 0 : -1; $('#btn-nascondi').tabIndex = S.barraGiu ? -1 : 0; // all'apertura della pagina la barra è già dove l'hai lasciata, senza scorrere
+addEventListener('resize', () => { posaPillola(); adattaBarra(); });
 $('#btn-nuova-pc-altre').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenuNuova()));
 // il menu laterale del computer: le sezioni come la barra del telefono; cambiando sezione il pannello si chiude
 $('#laterale').addEventListener('click', (e) => {
@@ -3411,7 +3487,7 @@ function comandi() {
   lista.push({ g: 'Vai a', nome: 'Statistiche', icona: 'i-barre', fai: apriStatistiche });
   lista.push({ g: 'Vai a', nome: 'Veniello Studio', icona: 'i-valigetta', fai: () => apriCliente(0) });
   lista.push({ g: 'Vai a', nome: 'Account', icona: 'i-persona', fai: apriAccount });
-  lista.push({ g: 'Aiuto', nome: S.barraGiu ? 'Mostra la barra in basso' : 'Nascondi la barra in basso', icona: 'i-giu', tasti: ['H'], fai: () => giraBarra() });
+  lista.push({ g: 'Aiuto', nome: S.barraGiu ? 'Espandi la barra in basso' : 'Nascondi la barra in basso', icona: 'i-giu', tasti: ['H'], fai: () => giraBarra() });
   lista.push({ g: 'Aiuto', nome: 'Tutte le scorciatoie', icona: 'i-domanda', tasti: ['?'], fai: apriScorciatoie });
   return lista;
 }
@@ -3472,7 +3548,7 @@ function chiudiComandi(daIndietro) {
 $('#comandi').addEventListener('click', (e) => { const b = e.target.closest('.cm-voce'); if (b) eseguiComando(Number(b.dataset.n)); });
 $('#comandi').addEventListener('mousemove', (e) => { const b = e.target.closest('.cm-voce'); if (b && Number(b.dataset.n) !== comandoScelto) { comandoScelto = Number(b.dataset.n); segnaComando(false); } });
 // «?»: l'elenco di tutte le scorciatoie, nel pannello
-const SCORCIATOIE = [[['C'], 'Nuova task (in ogni sezione: la cosa più usata)'], [['/'], 'Cerca'], [['Ctrl', 'K'], 'Menu dei comandi'], [['J', 'K'], 'Giù e su tra le task (anche con le frecce)'], [['Invio'], 'Apri la task'], [['X'], 'Scegli la task (Maiusc+X: tutto il tratto)'], [['E'], 'Completata'], [['R'], 'Riprogramma'], [['A'], 'Responsabile'], [['H'], 'Nascondi o mostra la barra in basso'], [['Esc'], 'Chiudi, o togli la scelta'], [['?'], 'Questo elenco']];
+const SCORCIATOIE = [[['C'], 'Nuova task (in ogni sezione: la cosa più usata)'], [['/'], 'Cerca'], [['Ctrl', 'K'], 'Menu dei comandi'], [['J', 'K'], 'Giù e su tra le task (anche con le frecce)'], [['Invio'], 'Apri la task'], [['X'], 'Scegli la task (Maiusc+X: tutto il tratto)'], [['E'], 'Completata'], [['R'], 'Riprogramma'], [['A'], 'Responsabile'], [['H'], 'Nascondi o espandi la barra in basso'], [['Esc'], 'Chiudi, o togli la scelta'], [['?'], 'Questo elenco']];
 function apriScorciatoie() {
   apriFoglio('scorciatoie', `<h2 class="f-titolo">Scorciatoie</h2><p class="sc-nota">Solo sul computer; non valgono mentre scrivi in un campo.</p>
     <div class="riquadro sc-elenco">${SCORCIATOIE.map(([kk, nome]) => `<div class="r"><span>${esc(nome)}</span><b>${kk.map(kbd).join('')}</b></div>`).join('')}</div>`);

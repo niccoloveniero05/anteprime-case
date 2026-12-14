@@ -1442,7 +1442,22 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .barra-azioni { position: fixed; z-index: 34; bottom: 28px; left: calc(50% + (var(--lat) + var(--bordo-app)) / 2); transform: translateX(-50%); display: flex; align-items: center; gap: 2px; height: 48px; padding: 0 6px; border-radius: 24px; white-space: nowrap; background: var(--lente-leggera), rgba(30, 30, 28, .94); box-shadow: var(--lente-leggera-bordo), 0 10px 30px rgba(0, 0, 0, .5); -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); transition: transform .3s var(--curva), opacity .2s; }
   body.con-scelte .barra-azioni { opacity: 0; pointer-events: none; }
   .ba-riga { flex: none; width: 1px; height: 20px; margin: 0 6px; background: rgba(255, 255, 255, .12); }
-  body[data-sez="clienti"] .ba-riga-altro { display: none; }
+  /* i comandi della sezione (disegnaComandiSezione): tasti come quelli della vista; in Clienti non ce ne sono */
+  .ba-sezione { display: flex; align-items: center; gap: 2px; }
+  .ba-sezione:empty, .ba-sezione:empty + .ba-riga-sez { display: none; }
+  .ba-tasto { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px 0 10px; border-radius: 18px; font-size: 14.5px; font-weight: 500; color: var(--g1); }
+  .ba-tasto .icona { flex: none; width: 18px; height: 18px; color: var(--g2); }
+  .ba-tasto .pv-testo { text-align: left; }
+  .ba-tasto .ba-n { font-size: 13px; color: var(--g3); font-variant-numeric: tabular-nums; }
+  .ba-tasto .ba-n:empty { display: none; }
+  .ba-tasto[aria-pressed="true"], .ba-tasto:active:not(:disabled) { background: var(--scelto); }
+  .ba-tasto[aria-pressed="true"] .icona { color: var(--crema); }
+  .ba-tasto:disabled { opacity: .4; cursor: default; }
+  #testa-azioni { display: none; } /* i tre puntini: sul computer i loro comandi sono tasti della barra */
+  /* stretta (adattaBarra): i tasti restano icona e numero, senza scritte (il raggruppamento e il periodo si vedono già
+     nell'elenco e nella vista); la vista e Nuova tengono la scritta */
+  .barra-azioni.stretta .ba-tasto .ba-testo, .barra-azioni.stretta .bf-testo, .barra-azioni.stretta .ba-nascondi span { display: none; }
+  .barra-azioni.stretta .ba-tasto, .barra-azioni.stretta .btn-filtri, .barra-azioni.stretta .ba-nascondi { padding: 0 9px; }
   /* vista e filtri: due tasti della barra, senza la pillola del telefono */
   .barra-azioni .viste { margin: 0; max-width: none; }
   .barra-azioni .pillola-vista { height: 36px; gap: 2px; border-radius: 18px; overflow: visible; background: none; box-shadow: none; }
@@ -1460,17 +1475,17 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .barra-azioni .pillola-azioni button { width: 36px; height: 36px; border-radius: 18px; }
   .ba-nascondi { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 8px; border-radius: 18px; font-size: 14.5px; font-weight: 500; color: var(--g2); }
   .ba-nascondi:active, .barra-azioni .pv-nome:active, .barra-azioni .pillola-azioni button:active { background: var(--scelto); }
-  /* giù (Luca 14/12: «metterei un simbolo del genere quando è giù»): ne restano fuori 16 px, i tasti spariscono e resta la
-     maniglia, due righe come quella del telefono; tutta la barra è un tasto che la riporta su */
-  .barra-azioni > * { transition: opacity .2s; }
-  .ba-maniglia { position: absolute; left: 50%; top: 4px; width: 40px; height: 8px; transform: translateX(-50%); opacity: 0; pointer-events: none; }
-  .ba-maniglia::before, .ba-maniglia::after { content: ''; position: absolute; left: 50%; height: 2px; border-radius: 1px; background: var(--g3); transform: translateX(-50%); }
-  .ba-maniglia::before { top: 0; width: 40px; }
-  .ba-maniglia::after { top: 5px; width: 24px; }
-  body.barra-giu .ba-maniglia { opacity: 1; }
-  body.barra-giu .barra-azioni > :not(.ba-maniglia) { opacity: 0; }
-  body.barra-giu .barra-azioni { transform: translate(-50%, 60px); cursor: pointer; }
-  body.barra-giu .barra-azioni > * { pointer-events: none; }
+  /* stretta in pillola (Luca 14/12: «si accorcia fino a diventare una pillola andando verso sinistra nel menu, e diventa un
+     vero tasto con scritto H Espandi»): la barra si stringe e scivola nel menu a sinistra, 12 px sopra Statistiche; i tasti
+     spariscono e resta «H Espandi». Tutta la pillola è il tasto che la riapre (la larghezza la fa scorrere giraBarra) */
+  .barra-azioni { transition: transform .38s var(--curva), left .38s var(--curva), bottom .38s var(--curva), height .38s var(--curva), border-radius .38s var(--curva), opacity .2s; }
+  .barra-azioni > * { flex-shrink: 0; transition: opacity .2s .16s; }
+  .barra-azioni > .ba-espandi { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 4px; border-radius: inherit; font-size: 14.5px; font-weight: 500; color: var(--g1); opacity: 0; pointer-events: none; transition: opacity .1s; }
+  .ba-espandi kbd { color: var(--g2); }
+  body.barra-giu #barra-azioni { left: 12px; bottom: var(--ba-giu-y, 144px); width: 118px; height: 40px; border-radius: 20px; transform: none; overflow: hidden; cursor: pointer; opacity: 1; pointer-events: auto; }
+  body.barra-giu #barra-azioni > * { opacity: 0; pointer-events: none; transition: opacity .1s; }
+  body.barra-giu #barra-azioni > .ba-espandi { opacity: 1; pointer-events: auto; transition: opacity .2s .2s; }
+  body.fermo #barra-azioni, body.fermo #barra-azioni > * { transition: none !important; }
   /* l'avviso sopra la barra; in fondo all'elenco lo spazio per non finirle sotto */
   .avviso { bottom: 90px; }
   body.barra-giu:not(.con-scelte) .avviso { bottom: 28px; }
@@ -1486,15 +1501,6 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 }
 @media (min-width: 1024px) and (hover: hover) {
   .barra-azioni .pv-nome:hover, .barra-azioni .btn-filtri:hover, .barra-azioni .pillola-azioni button:hover, .ba-nascondi:hover { background: rgba(255, 255, 255, .07); }
-  body.barra-giu .barra-azioni:hover { transform: translate(-50%, 52px); }
-}
-
-/* computer (Figma, schermata 11): sulla barra giù, passandoci sopra, il suggerimento «Mostra la barra H» sopra la maniglia */
-.ba-suggerimento { display: none; }
-@media (min-width: 1024px) {
-  .ba-suggerimento { position: absolute; left: 50%; bottom: calc(100% + 10px); display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 6px 0 10px; border-radius: 8px; transform: translateX(-50%); font-size: 13px; font-weight: 500; color: var(--g1); background: var(--sopra); box-shadow: inset 0 0 0 1px var(--linea-forte), 0 8px 24px rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; }
-  body.barra-giu .barra-azioni > .ba-suggerimento { opacity: 0; }
-}
-@media (min-width: 1024px) and (hover: hover) {
-  body.barra-giu .barra-azioni:hover > .ba-suggerimento { opacity: 1; }
+  .ba-tasto:not(:disabled):not([aria-pressed="true"]):hover { background: rgba(255, 255, 255, .07); }
+  body.barra-giu #barra-azioni:hover > .ba-espandi { background: rgba(255, 255, 255, .07); }
 }

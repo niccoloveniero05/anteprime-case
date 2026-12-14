@@ -73,6 +73,7 @@
     '*{box-sizing:border-box;margin:0;padding:0}' +
     '.tasto{position:fixed;left:10px;bottom:calc(140px + env(safe-area-inset-bottom));pointer-events:auto;font:500 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#39FF14;background:rgba(10,10,6,.86);border:1px solid rgba(57,255,20,.55);border-radius:999px;padding:9px 12px;-webkit-tap-highlight-color:transparent;cursor:pointer}' +
     '.tasto.on{background:#39FF14;color:#0A0A06}' +
+    '@media (min-width:1024px){.tasto{bottom:200px}}' + /* computer (14/12): sopra la pillola «H Espandi» della barra stretta */
     '.box{position:fixed;left:0;top:0;border:1.5px solid #39FF14;box-shadow:0 0 0 9999px rgba(0,0,0,.18);border-radius:3px;display:none;pointer-events:none}' +
     '.pan{position:fixed;left:8px;right:8px;bottom:calc(180px + env(safe-area-inset-bottom));max-height:46vh;overflow:auto;pointer-events:auto;display:none;font:400 12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#D9FFD0;background:rgba(10,10,6,.94);border:1px solid rgba(57,255,20,.45);border-radius:12px;padding:12px 14px;-webkit-overflow-scrolling:touch}' +
     '.pan b{color:#39FF14;font-weight:600}.pan .r{display:flex;gap:10px;padding:3px 0;border-top:1px solid rgba(57,255,20,.12)}.pan .r:first-child{border-top:0}' +
