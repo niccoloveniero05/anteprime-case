@@ -54,6 +54,7 @@
   --velo-chiaro: rgba(255, 255, 255, .07);
   --premuto: rgba(255, 255, 255, .045);
   --scelto: rgba(255, 255, 255, .1);
+  --passa: rgba(255, 255, 255, .06);  /* computer: passando col mouse, uguale ovunque (controllo finale 14/12; prima .06 e .07 scritti a mano) */
   --ombra: 0 10px 30px rgba(0, 0, 0, .45);
   --avviso-fondo: #E8E9E4;
   --avviso-testo: #16150f;
@@ -471,6 +472,7 @@ button.fc-riga:active { background: var(--scelto); }
 .ac-esci, .ac-esci > .icona { color: var(--rosso-testo); }
 .ac-versione { margin: 22px 0 6px; text-align: center; font-size: 12.5px; color: var(--g4); }
 .ac-passi .r { align-items: flex-start; padding-top: 12px; padding-bottom: 12px; }
+.ac-passi { margin-top: 14px; } /* Installa app: il riquadro staccato dalla frase sopra, come tra il titolo di una scheda e il suo primo riquadro (controllo finale 14/12) */
 .ac-passi .r > b { max-width: 70%; line-height: 20px; }
 .ac-password .ac-pw { display: block; width: 100%; height: 52px; padding: 0 14px; }
 .ac-password .ac-pw + .ac-pw { border-top: 1px solid var(--linea); }
@@ -641,7 +643,7 @@ button.rm-voce:active { background: var(--premuto); }
 .rm-fatti .rm-testo b { color: var(--g3); }
 .rm-oggi { display: flex; align-items: center; gap: 10px; margin: 14px 4px 0; font-size: 13.5px; font-weight: 600; color: var(--crema); }
 .rm-oggi::after { content: ''; flex: 1; height: 1px; background: var(--linea-forte); }
-.rm-vuoto { margin: 0 4px; font-size: 14px; color: var(--g4); }
+.rm-vuoto { margin: 0 4px; font-size: 14.5px; color: var(--g3); } /* come gli altri messaggi di lista vuota (controllo finale 14/12; prima 14 px --g4) */
 
 /* ── 2 · barra in basso: capsula delle sezioni + tasto fisso a destra ─────── */
 .barra {
@@ -777,6 +779,7 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 /* le note con più aria (Luca 13/12: «lascerei più spazio alle note, tanto possiamo alzarla ancora la scheda») */
 .ft-note { margin-top: 24px; }
 .ft-note .f-nome { margin-bottom: 12px; }
+.foglio.f-cliente .ft-note > .f-nome { margin-top: 0; } /* servizio: sopra «Note» bastano i 24 px del blocco; sul computer, in colonna, i 18 del titolo si sommavano (42) (controllo finale 14/12) */
 .ft-nota { display: flex; align-items: flex-start; gap: 10px; }
 .ft-nota + .ft-nota { margin-top: 18px; }
 .ft-nota .lettera { margin: 2px 0 0; }
@@ -857,6 +860,7 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .ff-sx { flex: none; display: grid; place-items: center; color: var(--g3); }
 .ff-indietro { width: 34px; height: 34px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center; color: var(--g1); }
 .ff-indietro:active { background: var(--scelto); }
+.fm-testa .ff-indietro, .sp-testa .ff-indietro { width: 44px; height: 44px; margin: -5px -5px -5px -13px; } /* nelle testate il tocco è da 44 px, come gli altri tasti; icona, titolo e testata restano dove sono (controllo finale 14/12) */
 .ff-chiudi { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--velo-chiaro); border: 1px solid var(--vetro-bordo); color: var(--g1); transition: background .15s, transform .15s; }
 .ff-chiudi:active { background: var(--scelto); transform: scale(.94); }
 .ff-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -870,6 +874,7 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .ff-nome small { font-size: 14px; color: var(--g3); }
 .ff-av { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; border: 1px solid var(--linea-forte); color: var(--g2); }
 .ff-av.ff-tipo { border: 0; } /* il simbolo del tipo di lavoro senza riquadro, come nella riga «Tipo di lavoro» */
+.ff-opz .av-cli { flex: none; width: 22px; height: 22px; border-radius: 7px; font-size: 12px; } /* i clienti nei filtri con la loro casella colorata, come in Nuova task (controllo finale 14/12) */
 .ff-n { flex: none; font-size: 13.5px; color: var(--g4); font-variant-numeric: tabular-nums; }
 .ff-spunta { flex: none; width: 20px; display: grid; place-items: center; color: var(--crema); opacity: 0; transition: opacity .15s; }
 .ff-opz.si .ff-spunta { opacity: 1; }
@@ -877,6 +882,7 @@ body.aggiungi-aperto .aggiungi-menu button:nth-last-child(3) { transition-delay:
 .ff-opz.si .ff-nome { color: var(--inchiostro); font-weight: 600; }
 .ff-nota { margin: -2px 2px 8px; font-size: 13.5px; color: var(--g3); }
 .ff-vuoto { margin: 18px 2px; font-size: 14.5px; color: var(--g3); }
+.f-nome + .ff-vuoto { margin-top: 0; } /* sotto il suo titolo a 8 px, come un riquadro; da solo resta a 18 (controllo finale 14/12) */
 /* filtri attivi (come Linear): «Cliente  è  [valigetta Hotel Belvedere]  ×» in un riquadro, una riga per filtro */
 .ff-messo { display: flex; align-items: center; min-height: 52px; }
 .ff-messo + .ff-messo { border-top: 1px solid var(--linea); }
@@ -907,7 +913,7 @@ button.ff-messo-apri:active { background: var(--scelto); }
 .nv-importo input { flex: none; min-width: 1ch; max-width: 100%; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 40px; font-weight: 700; letter-spacing: -.02em; color: var(--inchiostro); font-variant-numeric: tabular-nums; }
 .nv-importo input::placeholder { color: var(--g4); }
 .nv-importo span { font-size: 28px; font-weight: 600; color: var(--g3); }
-.nv-tutto[data-modo="spesa"] .nv-titolo, .nv-tutto[data-modo="entrata"] .nv-titolo { margin-top: 0; font-size: 17px; font-weight: 500; }
+.foglio.f-nuova .nv-tutto[data-modo="spesa"] .nv-titolo, .foglio.f-nuova .nv-tutto[data-modo="entrata"] .nv-titolo { margin-top: 0; font-size: 17px; font-weight: 500; } /* più forte di «.foglio.f-nuova .nv-titolo» qui sotto, che prima vinceva (22 px) (controllo finale 14/12) */
 .nv-dettagli::placeholder { color: var(--g4); }
 /* «Nuova task» come Linear (Luca 12/12, disegno su Figma colonna 7): la scheda prende tutta l'altezza; × e freccia in alto,
    le pillole dei campi in basso sopra la tastiera; ogni pillola apre una scheda al centro con ricerca, elenco e ✓ */
@@ -951,9 +957,8 @@ button.nv-voce:active { background: var(--scelto); }
 .nv-v-segno .av-cli { width: 22px; height: 22px; border-radius: 7px; font-size: 12px; }
 .nv-v-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nv-v-sotto { flex: none; font-size: 13px; color: var(--g3); }
-.nv-v-ok { flex: none; display: grid; color: var(--accento); }
-.nv-v-ok .icona { stroke-width: 2.3; }
-.nv-vuoto { margin: 0; padding: 14px 8px; font-size: 14px; color: var(--g4); }
+.nv-v-ok { flex: none; display: grid; color: var(--crema); } /* la spunta come nei filtri e nelle modifiche: crema, tratto normale (controllo finale 14/12; prima --accento e tratto 2,3) */
+.nv-vuoto { margin: 0; padding: 14px 8px; font-size: 14.5px; color: var(--g3); } /* come gli altri messaggi di lista vuota (controllo finale 14/12; prima 14 px --g4) */
 /* il calendario della scadenza: un giorno preciso; oggi con l'anello crema, il giorno scelto pieno */
 .nv-cal { margin: 6px 0 4px; padding-top: 8px; border-top: 1px solid var(--linea); }
 .nv-cal-testa { display: flex; align-items: center; gap: 2px; padding: 0 2px 4px 8px; }
@@ -1031,8 +1036,7 @@ button.nv-voce:active { background: var(--scelto); }
 .cerca-risultati .aiuto { padding: 24px var(--lato); color: var(--g3); font-size: 14.5px; }
 .riga-cli { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 var(--lato); text-align: left; }
 .riga-cli:active { background: var(--premuto); }
-.riga-cli .av { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--carta2); border: 1px solid var(--linea-forte); color: var(--g2); }
-.riga-cli .av .icona { width: 17px; height: 17px; }
+.riga-cli .av-cli { flex: none; } /* in Cerca il cliente è la sua casella colorata, come nel resto del gestionale (controllo finale 14/12) */
 .riga-cli b { display: block; font-size: 15.5px; font-weight: 500; color: var(--g1); }
 .riga-cli small { display: block; font-size: 13px; color: var(--g3); }
 mark { background: none; color: var(--inchiostro); font-weight: 700; }
@@ -1087,7 +1091,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .laterale .pallino-nuovo, .laterale .pallino-ritardo { position: static; margin-left: auto; box-shadow: none; }
   .laterale button.lat-studio { height: 40px; margin-bottom: 12px; padding-left: 8px; font-size: 15px; font-weight: 600; color: var(--inchiostro); }
   .lat-studio .av-cli { width: 22px; height: 22px; border-radius: 7px; }
-  .laterale .lettera { width: 26px; height: 26px; margin: 0 -3px 0 -3px; font-size: 12px; }
+  .laterale .lettera { width: 26px; height: 26px; margin: 0 -3px; font-size: 13.5px; } /* il testo come le altre lettere da 26 (regola del 12/12), la misura resta (controllo finale 14/12; prima 12 px) */
   .laterale button.lat-account { height: 40px; margin-top: 6px; color: var(--g1); }
 
   /* testata: titolo, la pillola della ricerca e dei tre puntini, «Nuova task» */
@@ -1135,7 +1139,8 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 
   /* Cerca: una finestra al centro */
   .cerca { inset: 12vh auto auto 50%; transform: translateX(-50%); width: 640px; max-height: 70vh; border-radius: 16px; border: 1px solid var(--vetro-bordo); background: var(--sopra); box-shadow: 0 24px 60px rgba(0, 0, 0, .6); padding-bottom: 8px; }
-  .cerca-testa { padding: 12px 14px; background: var(--sopra); border-bottom: 1px solid var(--linea-forte); }
+  .cerca-testa { padding: 12px 14px 12px 2px; background: var(--sopra); border-bottom: 1px solid var(--linea-forte); } /* 2 px a sinistra: la lente in fila con le righe (controllo finale 14/12) */
+  .cerca-testa, .cerca-risultati { max-width: none; } /* larghe quanto la finestra, come nel menu dei comandi: niente più 60 px vuoti per lato (controllo finale 14/12) */
   .cerca-campo { height: 42px; background: transparent; border-color: transparent; }
 
   /* l'avviso in basso, al centro del riquadro */
@@ -1149,7 +1154,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 /* col mouse: le righe e i tasti si illuminano passandoci sopra */
 @media (min-width: 1024px) and (hover: hover) {
   .lista .riga:hover, .lista .riga-cliente:hover, .lista .riga-nov:hover, .lista [role="button"]:hover { background: var(--premuto); }
-  .laterale button:not(.attiva):hover, .menu button:hover, .pillola-azioni button:hover, .nuova-pc button:hover, .pannello-chiudi:hover { background: rgba(255, 255, 255, .06); }
+  .laterale button:not(.attiva):hover, .menu button:hover, .pillola-azioni button:hover, .nuova-pc button:hover { background: var(--passa); } /* «Esc» del pannello ora coi tasti di vetro, più sotto (controllo finale 14/12) */
   .gruppo-testa:hover { color: var(--g1); }
 }
 /* computer: il pannello è alto quanto lo schermo; i tasti delle schede (Completata, modifica, Annulla/Salva) stanno in fondo,
@@ -1160,6 +1165,12 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .foglio.f-cliente .fc-corpo { flex: 1 0 auto; display: flex; flex-direction: column; }
   .foglio.f-cliente .fc-corpo > * { flex-shrink: 0; }
   .foglio .ft-piede, .foglio .fc-piede, .foglio.f-modifica .f-piede { margin-top: auto; }
+  /* in colonna i margini si sommano invece di fondersi come sul telefono: il primo blocco delle schede (cliente, servizio,
+     Veniello Studio, Roadmap) e le righe sotto la testata delle modifiche tornano alle distanze del telefono (controllo finale 14/12) */
+  .foglio.f-cliente .fc-corpo > :first-child { margin-top: 0; }
+  .foglio.f-modifica .fm-testa + :is(.sv-avviso, .sv-link) { margin-top: 0; }
+  .foglio.f-modifica .fm-testa + .f-nome { margin-top: 6px; }
+  .foglio.f-modifica .f-nome + .nv-importo { margin-top: 2px; }
 }
 
 /* ── computer · passo 3: Da fare come tabella e più task scelte (Figma, pagina «Computer», schermate 1 e 2) ──────────────
@@ -1180,8 +1191,10 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .th.attiva { color: var(--g2); }
   .th-titolo { flex: 1; min-width: 0; }
 
-  body[data-sez="dafare"] .gruppo-testa { min-height: 40px; padding: 10px 10px 4px; }
-  body[data-sez="dafare"] .gruppo-testa .freccia { order: -1; margin: 0 2px 0 0; width: 16px; height: 16px; }
+  /* le regole della tabella valgono solo dentro l'elenco (.lista): in Cerca, aperta da Da fare, le task restano la riga del
+     telefono e i titoletti a 16 px (controllo finale 14/12; prima il titolo si stringeva a zero e la riga usciva a destra) */
+  body[data-sez="dafare"] .lista .gruppo-testa { min-height: 40px; padding: 10px 10px 4px; }
+  body[data-sez="dafare"] .lista .gruppo-testa .freccia { order: -1; margin: 0 2px 0 0; width: 16px; height: 16px; }
 
   body[data-sez="dafare"] .lista .riga { align-items: center; gap: 0; min-height: 44px; padding: 0 12px 0 4px; border-radius: 8px; }
   body[data-sez="dafare"] .lista .riga .cerchio-btn { width: 30px; height: 44px; margin: 0; border-radius: 8px; }
@@ -1190,24 +1203,24 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   body[data-sez="dafare"] .lista .riga .titolo { font-size: 14.5px; line-height: 20px; }
   body[data-sez="dafare"] .lista .riga .sotto, body[data-sez="dafare"] .lista .riga .quando, body[data-sez="dafare"] .lista .riga .chi, body[data-sez="dafare"] .lista .riga .cli-inline { display: none !important; }
 
-  body[data-sez="dafare"] .tc { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; padding-right: 12px; font-size: 13.5px; color: var(--g2); white-space: nowrap; }
+  body[data-sez="dafare"] .lista .tc { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; padding-right: 12px; font-size: 13.5px; color: var(--g2); white-space: nowrap; } /* solo nell'elenco (controllo finale 14/12) */
   .tc > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .tc-cliente, .th-cliente { width: 210px; }
   .tc-tipo, .th-tipo { width: 140px; }
   .tc-chi, .th-chi { width: 130px; }
   .tc-scad, .th-scadenza { width: 116px; }
-  body[data-sez="dafare"] .tc-scad { font-size: 13px; font-variant-numeric: tabular-nums; }
+  body[data-sez="dafare"] .lista .tc-scad { font-size: 13px; font-variant-numeric: tabular-nums; } /* con .lista resta più forte della regola delle celle (controllo finale 14/12) */
   .tc-scad.ritardo { color: var(--rosso-testo) !important; }
   .tc-cliente .av-cli { flex: none; width: 20px; height: 20px; border-radius: 6px; }
   .tc-tipo .icona { width: 16px; height: 16px; color: var(--g3); }
   .tc-tipo .muto { color: var(--g4); }
-  .tc-chi .lettera { width: 22px; height: 22px; margin: 0; font-size: 11px; }
-  .riga.chiusa .tc, .riga.archiviata .tc { color: var(--g3); }
+  .tc-chi .lettera { width: 22px; height: 22px; margin: 0; font-size: 12.5px; } /* il testo come le lettere da 22 del menu che si apre cliccandola (regola del 12/12) (controllo finale 14/12; prima 11 px) */
+  .lista .riga.chiusa .tc, .lista .riga.archiviata .tc { color: var(--g3); } /* con .lista resta più forte della regola delle celle (controllo finale 14/12) */
   body.senza-chi .tc-chi, body.senza-chi .th-chi { display: none !important; }
 
   /* la casella per scegliere: compare passando col mouse, resta quando c'è almeno una task scelta. Ha un nome suo
      («tc-casella»): con «casella» prendeva margini e sfondo delle caselle dei Conti e usciva grande (Luca 13/12: «buggato») */
-  body[data-sez="dafare"] .tc-scegli, body[data-sez="dafare"] .tc-scegli-posto { display: grid; place-items: center; flex: none; width: 26px; height: 44px; }
+  body[data-sez="dafare"] .lista .tc-scegli, body[data-sez="dafare"] .lista .tc-scegli-posto { display: grid; place-items: center; flex: none; width: 26px; height: 44px; } /* solo nell'elenco: in Cerca niente casella (controllo finale 14/12) */
   .tc-scegli .tc-casella { width: 16px; height: 16px; border-radius: 4.5px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.25px var(--linea-chiara); opacity: 0; transition: opacity .12s; }
   .tc-scegli .tc-casella .icona { width: 12px; height: 12px; stroke-width: 2.4; color: var(--inchiostro); opacity: 0; }
   .lista .riga:hover .tc-scegli .tc-casella, body.con-scelte .tc-scegli .tc-casella, .tc-scegli:focus-visible .tc-casella { opacity: 1; }
@@ -1233,11 +1246,18 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 @media (min-width: 1280px) {
   body.pannello-aperto .tc-tipo, body.pannello-aperto .th-tipo, body.pannello-aperto .tc-chi, body.pannello-aperto .th-chi { display: none !important; }
   body.pannello-aperto .tc-cliente, body.pannello-aperto .th-cliente { width: 180px; }
-  body.pannello-aperto .barra-scelte { left: calc(50% + (var(--lat) + var(--bordo-app) - var(--pannello)) / 2); }
+  body.pannello-aperto .barra-scelte { left: calc((var(--lat) + 100vw - var(--pannello)) / 2); } /* al centro della parte libera, tra la riga del riquadro e il pannello: lo stesso centro dell'avviso e della barra in basso (controllo finale 14/12) */
+}
+/* da 1280 a 1599 px, col pannello aperto, la barra delle task scelte resta di sole icone (il nome è nel suggerimento): così
+   sta nella parte libera e non va sotto il menu a sinistra né sotto il pannello; da 1600 px c'è posto per le scritte
+   (controllo finale 14/12) */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  body.pannello-aperto .barra-scelte button:not(.bs-chiudi) > span { display: none; }
+  body.pannello-aperto .barra-scelte button:not(.bs-chiudi) { padding: 0 9px; }
 }
 @media (min-width: 1024px) and (hover: hover) {
   .th:hover { color: var(--g1); }
-  .barra-scelte button:hover { background: rgba(255, 255, 255, .07); }
+  .barra-scelte button:hover { background: var(--passa); } /* (controllo finale 14/12; prima .07) */
 }
 
 /* ── computer · passo 4: modifica nella riga · passo 5: scorciatoie e menu dei comandi (Figma, pagina «Computer», 3 e 4) ── */
@@ -1245,10 +1265,11 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 @media (min-width: 1024px) {
   /* le celle che si cambiano lì: si illuminano passandoci sopra; quella aperta ha la lente (come su Figma) */
   body[data-sez="dafare"] .tc { margin-left: -6px; padding-left: 6px; border-radius: 7px; }
+  body[data-sez="dafare"] .th:not(.th-titolo) { margin-left: -6px; padding-left: 6px; } /* le intestazioni come le celle: ogni nome torna sopra la sua colonna (controllo finale 14/12; prima scivolavano di 6-24 px) */
   body[data-sez="dafare"] .lista .riga:not(.chiusa):not(.archiviata) :is(.tc-scad, .tc-chi, .tc-tipo, .tc-cliente) { cursor: pointer; }
   body[data-sez="dafare"] .tc.in-modifica { background: var(--lente); box-shadow: var(--lente-bordo); color: var(--g1); }
   body[data-sez="dafare"] .lista .riga.fuoco { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
-  .menu button .fine.icona { margin-left: auto; color: var(--g2); }
+  .menu button .fine.icona { margin-left: auto; color: var(--crema); width: 18px; height: 18px; } /* la spunta crema come nei filtri e nelle modifiche (controllo finale 14/12; prima --g2) */
   /* la finestrella della data sotto la cella */
   .foglio.f-vicino {
     display: block; left: var(--fx) !important; right: auto; top: var(--fy, auto) !important; bottom: var(--fyb, auto) !important;
@@ -1270,7 +1291,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .comandi.su { transform: translate(-50%, 0); opacity: 1; }
   .cm-cerca { flex: none; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 18px; border-bottom: 1px solid var(--linea-forte); color: var(--g3); }
   .cm-cerca input { flex: 1; min-width: 0; padding: 0; background: none; border: 0; outline: 0; font: inherit; font-size: 15.5px; color: var(--g1); }
-  .cm-cerca input::placeholder { color: var(--g3); }
+  .cm-cerca input::placeholder { color: var(--g4); } /* come il testo d'esempio degli altri campi e di Cerca (controllo finale 14/12; prima --g3) */
   .cm-tasti { flex: none; display: flex; gap: 4px; }
   .cm-elenco { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 8px 10px; }
   .cm-gruppo { margin: 10px 12px 6px; font-size: 13px; font-weight: 600; color: var(--g3); }
@@ -1278,13 +1299,13 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .cm-voce .icona { width: 18px; height: 18px; color: var(--g2); }
   .cm-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cm-voce.scelto { background: var(--lente); box-shadow: var(--lente-bordo); }
-  .cm-vuoto { margin: 0; padding: 18px 12px; font-size: 14px; color: var(--g3); }
+  .cm-vuoto { margin: 0; padding: 18px 12px; font-size: 14.5px; color: var(--g3); } /* come gli altri messaggi di lista vuota (controllo finale 14/12; prima 14 px) */
   .cm-piede { flex: none; display: flex; align-items: center; gap: 16px; height: 40px; padding: 0 16px 0 18px; border-top: 1px solid var(--linea-forte); background: rgba(255, 255, 255, .02); font-size: 13px; color: var(--g3); }
   .cm-piede span { display: flex; align-items: center; gap: 6px; }
   .cm-aiuto { margin-left: auto; }
 }
 @media (min-width: 1024px) and (hover: hover) {
-  body[data-sez="dafare"] .lista .riga:not(.chiusa):not(.archiviata) :is(.tc-scad, .tc-chi, .tc-tipo, .tc-cliente):hover { background: rgba(255, 255, 255, .06); }
+  body[data-sez="dafare"] .lista .riga:not(.chiusa):not(.archiviata) :is(.tc-scad, .tc-chi, .tc-tipo, .tc-cliente):hover { background: var(--passa); } /* (controllo finale 14/12) */
   body[data-sez="dafare"] .lista .riga:not(.chiusa):not(.archiviata) .tc-cliente:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }
 }
 
@@ -1319,6 +1340,10 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .testo-esc { display: inline; }
   .ff-chiudi, .nv-chiudi, .nv-scheda-testa button, .barra-scelte .bs-chiudi { width: auto; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--g2); background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); }
   .cerca-annulla { min-height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; color: var(--g2); background: var(--lente-leggera); box-shadow: var(--lente-leggera-bordo); }
+  /* Nuova: il riquadro di «Esc» e la freccia Salva in fila col contenuto; i -6 px servono solo sul telefono, per il cerchio
+     invisibile intorno alla × (controllo finale 14/12) */
+  .nv-testa { margin: 0 0 2px; }
+  .nv-salva { margin-right: 0; }
 }
 /* computer: aprendo il tasto modifica la scheda non diventa grigia (Luca 13/12); sul telefono il velo resta */
 @media (min-width: 1024px) { .foglio.piu-aperto::after { opacity: 0; } }
@@ -1396,12 +1421,14 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 }
 @media (min-width: 1024px) and (hover: hover) {
   .ft-pillola:hover { filter: brightness(1.25); }
-  .ft-dett-pc:hover { background: rgba(255, 255, 255, .04); }
-  .pannello-archivia:hover { background: rgba(255, 255, 255, .06); }
+  .ft-dett-pc:hover { background: var(--premuto); } /* (controllo finale 14/12; prima .04 scritto a mano) */
+  /* i tasti di vetro (gli «Esc», Archivia del pannello): resta la lente e si schiariscono, come le pillole; prima un grigio
+     piatto quasi uguale al vetro, o niente (controllo finale 14/12) */
+  .pannello-chiudi:hover, .pannello-archivia:hover, .barra-scelte .bs-chiudi:hover, .ff-chiudi:hover, .nv-chiudi:hover, .nv-scheda-testa button:hover, .cerca-annulla:hover { background: var(--lente-leggera); filter: brightness(1.25); }
 }
 /* computer: con il pannello aperto l'avviso «Annulla» sta al centro della parte libera, non sopra «Completata» del pannello */
 @media (min-width: 1024px) {
-  body.pannello-aperto .avviso { left: calc((var(--lat) - var(--bordo-app) + 100vw - var(--pannello)) / 2); width: min(100vw - var(--lat) - var(--bordo-app) * 3 - var(--pannello) - 32px, 488px); }
+  body.pannello-aperto .avviso { left: calc((var(--lat) + 100vw - var(--pannello)) / 2); width: min(100vw - var(--lat) - var(--bordo-app) * 3 - var(--pannello) - 32px, 488px); } /* lo stesso centro delle barre in basso, non 8 px più a sinistra (controllo finale 14/12) */
 }
 
 /* computer (Luca 14/12: «fai la stessa cosa che hai fatto per il basso anche per destra»): il riquadro centrale è aperto anche a
@@ -1428,6 +1455,16 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
    i tasti in fondo seguono il fondo del pannello. Cliente, servizio e Veniello Studio restano alti tutto lo schermo */
 @media (min-width: 1024px) {
   .foglio:not(.f-filtri):not(.f-vicino):not(.f-cliente) { bottom: auto !important; min-height: min(50dvh, calc(100dvh - 2 * var(--bordo-app))); max-height: calc(100dvh - 2 * var(--bordo-app)) !important; }
+  /* Nuova: mentre è aperta la scheda di un campo (Scadenza, Cliente…) il pannello si allunga e la scheda ci sta intera,
+     col calendario e «Aggiungi un'ora»; chiusa, il pannello torna corto (controllo finale 14/12) */
+  #foglio.f-nuova:has(.nv-scheda:not([hidden])) { min-height: min(660px, calc(100dvh - 2 * var(--bordo-app))); }
+  /* il foglio del PDF (dall'Account, nel pannello) come le altre schede: «Scarica il PDF» in fondo al pannello, non a metà
+     (controllo finale 14/12) */
+  .foglio.f-scarica { display: flex; flex-direction: column; }
+  .foglio.f-scarica > * { flex-shrink: 0; }
+  .foglio.f-scarica .sp-corpo { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .foglio.f-scarica .sp-nota { margin: 0 2px 24px; }
+  .foglio.f-scarica .sp-scarica { margin-top: auto; }
   .pannello-testa .sw-vista { margin-right: auto; }
   .pannello-testa .sw-vista button { height: 28px; }
   body[data-sez="clienti"] #testa-azioni { display: none; } /* i tre puntini: in Clienti il menu sarebbe vuoto */
@@ -1468,6 +1505,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .barra-azioni .btn-filtri .icona { width: 18px; height: 18px; color: var(--g2); }
   .barra-azioni .btn-filtri.attivi .icona { color: var(--crema); }
   .barra-azioni .bf-testo { display: inline; }
+  body:has(#foglio.f-filtri.su) .barra-azioni .btn-filtri { background: var(--scelto); } /* coi filtri aperti il tasto resta acceso, come Completate e Archiviate; un secondo clic li chiude (controllo finale 14/12) */
   /* Nuova resta il tasto in evidenza; i tre puntini un tasto tondo */
   .barra-azioni .nuova-pc { height: 36px; border-radius: 18px; }
   .barra-azioni .nuova-pc button { height: 36px; }
@@ -1486,6 +1524,18 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   body.barra-giu #barra-azioni > * { opacity: 0; pointer-events: none; transition: opacity .1s; }
   body.barra-giu #barra-azioni > .ba-espandi { opacity: 1; pointer-events: auto; transition: opacity .2s .2s; }
   body.fermo #barra-azioni, body.fermo #barra-azioni > * { transition: none !important; }
+  body.fermo .app { transition: none !important; } /* anche l'elenco: aprendo una finestrella col pannello aperto la tabella va subito al suo posto, così la data si apre sotto la sua cella (controllo finale 14/12) */
+  /* nascosti davvero, non solo trasparenti: i tasti della barra stretta in pillola, «Espandi» con la barra aperta e la barra
+     sotto quella delle task scelte escono dal giro del Tab, e Invio non usa più un tasto che non si vede (controllo finale 14/12) */
+  body.barra-giu #barra-azioni > :not(.ba-espandi) { visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
+  body:not(.barra-giu) #barra-azioni > .ba-espandi { visibility: hidden; }
+  body.con-scelte:not(.barra-giu) #barra-azioni { visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+  body.barra-giu #barra-azioni > .ba-espandi:focus-visible { outline-offset: -3px; } /* l'anello dentro la pillola, che taglia quello che esce (controllo finale 14/12) */
+  /* l'anello della tastiera nella barra: tondo come i tasti, intorno al solo tasto con il fuoco (non a vista e Filtri insieme),
+     dentro «Nuova», che taglia quello che esce (controllo finale 14/12) */
+  .ba-tasto:focus-visible, .ba-nascondi:focus-visible { border-radius: 18px; }
+  .barra-azioni .pillola-vista:has(.pv-nome:focus-visible) { outline: none; }
+  .barra-azioni .pv-nome:focus-visible, .barra-azioni .nuova-pc button:focus-visible { outline: 2px solid rgba(255, 255, 255, .3); outline-offset: -3px; border-radius: 18px; }
   /* l'avviso sopra la barra; in fondo all'elenco lo spazio per non finirle sotto */
   .avviso { bottom: 90px; }
   body.barra-giu:not(.con-scelte) .avviso { bottom: 28px; }
@@ -1495,16 +1545,39 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   body.pannello-aperto .barra-azioni { opacity: 0; pointer-events: none; } /* qui il pannello copre l'elenco e la barra gli finirebbe sotto */
+  body.pannello-aperto:not(.barra-giu) #barra-azioni { visibility: hidden; transition: opacity .2s, visibility 0s .2s; } /* nascosta davvero: fuori dal giro del Tab (controllo finale 14/12) */
+  /* per lo stesso motivo si nasconde anche la barra delle task scelte (torna chiuso il pannello), e l'avviso scende dove
+     sarebbe la barra (controllo finale 14/12) */
+  body.pannello-aperto .barra-scelte { opacity: 0; pointer-events: none; visibility: hidden; }
+  body.pannello-aperto .avviso { bottom: 28px; }
 }
 @media (min-width: 1280px) {
-  body.pannello-aperto .barra-azioni { left: calc(50% + (var(--lat) + var(--bordo-app) - var(--pannello)) / 2); }
+  body.pannello-aperto .barra-azioni { left: calc((var(--lat) + 100vw - var(--pannello)) / 2); } /* al centro della parte libera, lo stesso centro dell'avviso (controllo finale 14/12) */
 }
 @media (min-width: 1024px) and (hover: hover) {
-  .barra-azioni .pv-nome:hover, .barra-azioni .btn-filtri:hover, .barra-azioni .pillola-azioni button:hover, .ba-nascondi:hover { background: rgba(255, 255, 255, .07); }
-  .ba-tasto:not(:disabled):not([aria-pressed="true"]):hover { background: rgba(255, 255, 255, .07); }
-  body.barra-giu #barra-azioni:hover > .ba-espandi { background: rgba(255, 255, 255, .07); }
+  .barra-azioni .pv-nome:hover, .barra-azioni .btn-filtri:hover, .barra-azioni .pillola-azioni button:hover, .ba-nascondi:hover { background: var(--passa); } /* (controllo finale 14/12; prima .07) */
+  .ba-tasto:not(:disabled):not([aria-pressed="true"]):hover { background: var(--passa); }
+  body.barra-giu #barra-azioni:hover > .ba-espandi { background: var(--passa); }
 }
 
 /* Account (Luca 14/12: «le scritte sono troppo attaccate ai menu di sopra, Accesso e Strumenti»): 18 px sopra i titoli dei
    gruppi, come nelle altre schede; vale per telefono e computer */
 .foglio.f-account .riquadro + .f-nome { margin-top: 18px; }
+
+/* computer (controllo del 14/12): la fila delle caselle di «Nuova» va a capo invece di scorrere di lato: col mouse scorrere
+   di lato è scomodo e l'ultima casella restava tagliata dal bordo del pannello (Nuovo servizio, 17 px fuori) */
+@media (min-width: 1024px) {
+  .nv-campi { flex-wrap: wrap; overflow-x: visible; }
+}
+
+/* computer (controllo finale 14/12): col mouse si illumina anche quello che si clicca nel pannello e nelle finestrelle
+   (righe dell'Account, del cliente, del servizio e del foglio del PDF, voci dei filtri, ‹), i collegamenti in fondo alle
+   schede e la parte non scelta degli switch; le caselle Entrate e Spese dei Conti e «Scarica il PDF» si schiariscono come
+   le pillole (gli «Esc» di vetro sono già più sopra, con la scheda della task) */
+@media (min-width: 1024px) and (hover: hover) {
+  .foglio button.fc-riga:not(:disabled):hover, .foglio .ff-riga:hover, .foglio .ff-opz:hover, .foglio button.sv-pag:hover, .foglio .sv-pag:has(> .sv-pag-corpo:hover), .fc-collegamenti button:hover, .ff-indietro:hover { background: var(--passa); }
+  .casella-tasto:hover, .sp-scarica:hover { filter: brightness(1.25); }
+  .sw-vista button[aria-selected="false"]:hover, .sw-filtro button[aria-checked="false"]:hover { color: var(--g1); }
+}
+/* computer: i riquadri tagliano quello che esce, quindi l'anello della tastiera delle loro righe sta dentro (controllo finale 14/12) */
+@media (min-width: 1024px) { .riquadro button:focus-visible { outline-offset: -2px; } }

@@ -286,14 +286,14 @@ function disegnaComandiSezione() {
       : '';
   }
   const g = box.querySelector('[data-ba="gruppo"]');
-  if (g) { giraPillola(g, S.gruppo); g.title = `Raggruppate ${nomeDi(GRUPPI_BARRA, S.gruppo).toLowerCase()}: clic per ${altraDi(GRUPPI_BARRA, S.gruppo)[1].toLowerCase()}`; }
+  if (g) { giraPillola(g, S.gruppo); g.title = `Raggruppate ${nomeDi(GRUPPI_BARRA, S.gruppo).toLowerCase()}: clic per raggrupparle ${altraDi(GRUPPI_BARRA, S.gruppo)[1].toLowerCase()}`; } // senza «per per» (controllo finale 14/12)
   if (k === 'dafare') { // quante sono le completate e le archiviate, accanto al nome
     const n = contaSottoViste();
     ['fatte', 'archiviate'].forEach((x) => { const b = box.querySelector(`[data-ba="${x}"]`); b.querySelector('.ba-n').textContent = n[x] || ''; b.title = `${x === 'fatte' ? 'Completate' : 'Archiviate'}: ${n[x] || 'nessuna'}`; });
   }
   const l = box.querySelector('[data-ba="lette"]'); if (l) l.disabled = !daVedere();
   const p = box.querySelector('[data-ba="periodo"]');
-  if (p) { giraPillola(p, S.contiPeriodo); p.title = `Periodo: ${nomeDi(PERIODI, S.contiPeriodo).toLowerCase()}: clic per ${altraDi(PERIODI, S.contiPeriodo)[1].toLowerCase()}`; }
+  if (p) { giraPillola(p, S.contiPeriodo); p.title = `Periodo: ${nomeDi(PERIODI, S.contiPeriodo).toLowerCase()} · clic per ${altraDi(PERIODI, S.contiPeriodo)[1].toLowerCase()}`; } // senza i due punti ripetuti (controllo finale 14/12)
   segnaElenco();
 }
 function segnaElenco() { document.querySelectorAll('#ba-sezione [aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ba === elencoAperto))); }
@@ -323,7 +323,7 @@ function disegnaPillola() {
     box.innerHTML = `<div class="pillola-vista"><button type="button" class="pv-nome" id="btn-vista">${testiPillola(coppie, ora)}</button><button type="button" class="btn-filtri" id="btn-filtri" title="Filtri">${ic('i-filtri', 19)}<span class="bf-testo">Filtri</span><span class="n-filtri"></span></button></div>`;
   } else giraPillola(box, ora);
   const altra = altraDi(coppie, ora)[1], b = $('#btn-vista');
-  b.setAttribute('aria-label', `${nomeDi(coppie, ora)}: tocca per vedere ${altra}`); b.title = `Tocca per vedere: ${altra}`;
+  b.setAttribute('aria-label', `${nomeDi(coppie, ora)}: tocca per vedere ${altra}`); b.title = `${sulComputer() ? 'Clic' : 'Tocca'} per vedere: ${altra}`; // sul computer «Clic» (controllo finale 14/12)
   const n = sez === 'dafare' ? filtriAttivi() : filtriAttiviSez(sez), f = $('#btn-filtri');
   f.classList.toggle('attivi', n > 0); f.querySelector('.n-filtri').textContent = n || ''; // come Linear: quanti filtri sono attivi
   f.setAttribute('aria-label', n ? `Filtri: ${n} attiv${n === 1 ? 'o' : 'i'}` : 'Filtri');
@@ -1609,6 +1609,8 @@ function posaPillola() { // 12 px sopra Statistiche: il fondo del menu è sempre
   document.body.style.setProperty('--ba-giu-y', `${Math.round(innerHeight - f.getBoundingClientRect().top + 12)}px`);
 }
 function giraBarra(giu = !S.barraGiu) {
+  const daEspandi = document.activeElement === $('#btn-espandi'); // prima di chiudere il pannello, che toglie il fuoco (verifica 14/12)
+  if (!giu && matchMedia('(max-width: 1279px)').matches && document.body.classList.contains('pannello-aperto')) chiudiFoglio(); // sotto i 1280 px col pannello aperto la barra è nascosta: riaprendola si chiude il pannello, se no resterebbe invisibile (controllo finale 14/12)
   const b = $('#barra-azioni');
   if (giu && strati.includes('menu')) chiudiMenu();
   if (giu && strati.includes('foglio') && $('#foglio').classList.contains('f-filtri')) chiudiFoglio(); // i filtri aperti sopra la barra
@@ -1627,10 +1629,12 @@ function giraBarra(giu = !S.barraGiu) {
   }
   $('#btn-espandi').tabIndex = giu ? 0 : -1; $('#btn-nascondi').tabIndex = giu ? -1 : 0;
   if (giu && document.activeElement?.closest?.('#barra-azioni')) $('#btn-espandi').focus({ preventScroll: true });
+  if (!giu && daEspandi) $('#btn-nascondi').focus({ preventScroll: true }); // riaperta con Invio su «Espandi», il fuoco passa a «Nascondi» invece di restare su un tasto che sparisce (controllo finale 14/12)
 }
 const NUOVA_PC = { task: 'Nuova task', appuntamento: 'Nuovo appuntamento', cliente: 'Nuovo cliente', servizio: 'Nuovo servizio', spesa: 'Nuova spesa', entrata: 'Nuova entrata' };
-// Luca 13/12: «scrivi direttamente Esc dentro il pulsante al posto della x» (prima la x con «Esc» accanto)
-const testaPannello = () => `<div class="pannello-testa"><button type="button" class="pannello-chiudi" data-azione="chiudi-pannello" aria-label="Chiudi (Esc)" title="Chiudi (Esc)">Esc</button></div>`;
+// Luca 13/12: «scrivi direttamente Esc dentro il pulsante al posto della x» (prima la x con «Esc» accanto). Fa quello che fa
+// il tasto Esc (faiEsc): da una modifica, dal servizio o dal PDF torna indietro, se no chiude (controllo finale 14/12)
+const testaPannello = () => `<div class="pannello-testa"><button type="button" class="pannello-chiudi" data-azione="chiudi-pannello" aria-label="Indietro o chiudi (Esc)" title="Indietro o chiudi (Esc)">Esc</button></div>`;
 // un menu sotto il suo tasto, allineato a destra (sul telefono resta dove lo mette lo stile)
 function posaMenuPc(m, tasto) {
   m.style.bottom = ''; m.style.transformOrigin = ''; // l'elenco delle persone della barra delle scelte si apre sopra
@@ -1657,6 +1661,9 @@ function render() {
   aggiornaBarra();
   disegnaComandiSezione(); adattaBarra(); // computer: i tasti della sezione nella barra in basso; se non ci sta, senza scritte
   ridisegnaRoadmapAperta();
+  // computer: Completate o Archiviate aperte nel pannello seguono l'elenco (vista, filtri, task completate o archiviate,
+  // «Annulla»), restando dov'erano nello scorrere; prima il pannello restava com'era all'apertura (controllo finale 14/12)
+  const fe = $('#foglio'); if (elencoAperto && !fe.hidden && fe.classList.contains('f-elenco')) { const y = fe.scrollTop; apriElencoPannello(elencoAperto); fe.scrollTop = y; }
   aggiornaScelte();
   segnaFuoco();
 }
@@ -1691,6 +1698,7 @@ addEventListener('popstate', () => {
   // con il menu del tasto modifica aperto, Indietro chiude solo il menu; dentro una modifica, torna alla scheda del cliente
   if (cima === 'foglio' && piuAperto()) { history.pushState({ strato: 'foglio' }, ''); chiudiPiu(); return; }
   if (cima === 'foglio' && schedaNuovaAperta()) { history.pushState({ strato: 'foglio' }, ''); chiudiSchedaNuova?.(); return; }
+  if (cima === 'foglio' && sulComputer() && SP?.scegli && $('#foglio').classList.contains('f-scarica')) { history.pushState({ strato: 'foglio' }, ''); SP.scegli = null; disegnaScarica($('#foglio')); return; } // computer: da «Anno», «Da», «A» Indietro torna al foglio del PDF, come Esc (verifica 14/12)
   if (cima === 'foglio' && tornaAlCliente) { history.pushState({ strato: 'foglio' }, ''); tornaAllaScheda(); return; }
   if (cima === 'foglio') chiudiFoglio(true);
   else if (cima === 'menu') chiudiMenu(true);
@@ -1698,20 +1706,28 @@ addEventListener('popstate', () => {
   else if (cima === 'aggiungi') chiudiAggiungi(true);
   else if (cima === 'comandi') chiudiComandi(true);
 });
+// Esc in un posto solo, per il tasto Esc e per il tasto «Esc» del pannello (la regola di Luca del 13/12: il tasto che dice
+// «Esc» fa quello che fa Esc). Dentro un filtro torna ai filtri; chiude il menu del tasto modifica o la scheda di un campo;
+// da «Anno», «Da» o «A» torna al foglio del PDF; da una modifica torna alla scheda; se no chiude (controllo finale 14/12)
+function faiEsc(e) {
+  const cima = strati[strati.length - 1], f = $('#foglio');
+  if (cima === 'foglio' && dentroUnFiltro()) { e?.preventDefault(); tornaAiFiltri(); return; }
+  if (cima === 'foglio' && piuAperto()) { chiudiPiu(); return; }
+  if (cima === 'foglio' && schedaNuovaAperta()) { chiudiSchedaNuova?.(); return; }
+  if (cima === 'foglio' && sulComputer() && SP?.scegli && f.classList.contains('f-scarica')) { SP.scegli = null; disegnaScarica(f); return; } // computer: da «Anno», «Da», «A» si torna al foglio del PDF (sul telefono Esc resta com'era)
+  if (cima === 'foglio' && tornaAlCliente) { tornaAllaScheda(); return; }
+  if (cima === 'foglio') chiudiFoglio(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else if (cima === 'aggiungi') chiudiAggiungi(); else if (cima === 'comandi') chiudiComandi();
+}
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!strati.length && SCELTE.size) { togliScelte(); return; } // computer: prima si toglie la scelta delle righe
-  const cima = strati[strati.length - 1];
-  if (cima === 'foglio' && dentroUnFiltro()) { e.preventDefault(); tornaAiFiltri(); return; }
-  if (cima === 'foglio' && piuAperto()) { chiudiPiu(); return; }
-  if (cima === 'foglio' && schedaNuovaAperta()) { chiudiSchedaNuova?.(); return; }
-  if (cima === 'foglio' && tornaAlCliente) { tornaAllaScheda(); return; }
-  if (cima === 'foglio') chiudiFoglio(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else if (cima === 'aggiungi') chiudiAggiungi(); else if (cima === 'comandi') chiudiComandi();
+  faiEsc(e);
 });
 
 /* ── foglio dal basso ───────────────────────────────────────────────────────── */
 let alChiudere = null;
 function apriFoglio(tipo, html, poi) {
+  if (tipo !== 'filtri') { FF = null; FS = null; } // un foglio nuovo al posto dei filtri: Esc e Indietro non devono più tornare ai filtri (controllo finale 14/12)
   const f = $('#foglio'), v = $('#velo');
   const giaAperto = strati.includes('foglio');
   tornaAlCliente = null; // un foglio nuovo: se è una modifica della scheda del cliente, apriModifica lo rimette
@@ -1727,17 +1743,22 @@ function apriFoglio(tipo, html, poi) {
   }
   f.scrollTop = 0;
   document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica');
-  if (suPc && ancora) { // sotto la cella, allineata a destra; se sotto non c'è posto, sopra
-    const r = ancora.getBoundingClientRect(), sotto = innerHeight - r.bottom > 460;
-    f.style.setProperty('--fx', `${Math.round(Math.max(16, Math.min(r.right - 358, innerWidth - 374)))}px`);
-    f.style.setProperty('--fy', sotto ? `${Math.round(r.bottom + 6)}px` : 'auto'); f.style.setProperty('--fyb', sotto ? 'auto' : `${Math.round(innerHeight - r.top + 6)}px`);
-    ancora.classList.add('in-modifica');
-  } else if (suPc && finestrella) { const r = $('#btn-filtri')?.getBoundingClientRect(); if (r) { f.style.setProperty('--fx', `${Math.round(Math.max(16, Math.min(r.left, innerWidth - 396)))}px`); f.style.setProperty('--fy', 'auto'); f.style.setProperty('--fyb', `${Math.round(innerHeight - r.top + 8)}px`); } } // i filtri sopra il loro tasto, nella barra in basso (Luca 14/12)
   f.hidden = false;
   if (suPc) { v.hidden = true; v.classList.remove('su'); } // sul computer niente velo: l'elenco resta visibile e cliccabile accanto
   else { v.hidden = false; v.classList.remove('trasparente'); document.body.classList.add('bloccato'); }
   document.body.classList.toggle('pannello-aperto', pannello);
   if (tipo !== 'elenco') elencoAperto = null; adattaBarra(); segnaElenco(); // col pannello la barra forse non ci sta più
+  // la finestrella si posa dopo aver tolto il pannello: con «fermo» barra e tabella vanno subito al loro posto invece di
+  // scorrere, e la misura le vede dove restano (i filtri sopra il loro tasto, la data sotto la sua cella) (controllo finale 14/12)
+  if (finestrella) document.body.classList.add('fermo');
+  if (suPc && ancora) { // sotto la cella, allineata a destra; sotto se c'è posto (600 px) o più posto che sopra, se no sopra
+    const r = ancora.getBoundingClientRect(), giu = innerHeight - r.bottom - 18, su = r.top - 18, sotto = giu >= 600 || giu >= su;
+    f.style.setProperty('--fx', `${Math.round(Math.max(16, Math.min(r.right - 358, innerWidth - 374)))}px`);
+    f.style.setProperty('--fy', sotto ? `${Math.round(r.bottom + 6)}px` : 'auto'); f.style.setProperty('--fyb', sotto ? 'auto' : `${Math.round(innerHeight - r.top + 6)}px`);
+    f.style.setProperty('max-height', `${Math.round(Math.min(620, sotto ? giu : su))}px`, 'important'); // alta al massimo lo spazio di quel lato, poi scorre dentro: niente più fuori dallo schermo; f.style.maxHeight = '' qui sopra lo toglie alla prossima apertura (controllo finale 14/12)
+    ancora.classList.add('in-modifica');
+  } else if (suPc && finestrella) { const r = $('#btn-filtri')?.getBoundingClientRect(); if (r) { f.style.setProperty('--fx', `${Math.round(Math.max(16, Math.min(r.left, innerWidth - 396)))}px`); f.style.setProperty('--fy', 'auto'); f.style.setProperty('--fyb', `${Math.round(innerHeight - r.top + 8)}px`); } } // i filtri sopra il loro tasto, nella barra in basso (Luca 14/12)
+  if (finestrella) requestAnimationFrame(() => document.body.classList.remove('fermo'));
   if (tipo !== 'task' && tipo !== 'modifica') taskAperta = null; // un'altra scheda: nessuna riga evidenziata
   segnaAperta();
   if (!giaAperto) {
@@ -1787,8 +1808,9 @@ function chiudiFoglio(daIndietro) {
   const fn = alChiudere; alChiudere = null; fn && fn();
 }
 $('#velo').addEventListener('click', () => { const cima = strati[strati.length - 1]; if (cima === 'aggiungi') chiudiAggiungi(); else if (cima === 'menu') chiudiMenu(); else if (cima === 'cerca') chiudiCerca(); else if (cima === 'comandi') chiudiComandi(); else chiudiFoglio(); });
-// computer: la × in alto nel pannello; un clic sul vuoto dell'elenco lo chiude (le righe e i tasti fanno la loro cosa)
-$('#foglio').addEventListener('click', (e) => { if (e.target.closest('[data-azione="chiudi-pannello"]')) chiudiFoglio(); });
+// computer: il tasto «Esc» in alto nel pannello fa quello che fa il tasto Esc (faiEsc: torna indietro o chiude; prima chiudeva
+// sempre) (controllo finale 14/12); un clic sul vuoto dell'elenco lo chiude (le righe e i tasti fanno la loro cosa)
+$('#foglio').addEventListener('click', (e) => { if (e.target.closest('[data-azione="chiudi-pannello"]')) faiEsc(); });
 document.addEventListener('click', (e) => {
   if (!sulComputer() || strati[strati.length - 1] !== 'foglio' || !e.target.closest('.app')) return;
   if (e.target.closest('button, a, input, textarea, select, label, [role="button"], [tabindex], .riga')) return;
@@ -2139,7 +2161,7 @@ function segnaTesto(nome, q) { // evidenzia il pezzo cercato (senza accenti gli 
   return i < 0 ? esc(nome) : `${esc(nome.slice(0, i))}<mark>${esc(nome.slice(i, i + q.length))}</mark>${esc(nome.slice(i + q.length))}`;
 }
 function sceltaHTML(k, s, q) {
-  const av = k === 'persone' ? `<span class="lettera" data-p="${s.v}">${s.v}</span>` : k === 'clienti' ? `<span class="ff-av">${ic('i-valigetta', 15)}</span>` : `<span class="ff-av ff-tipo">${ic(iconaTipo(s.v), 20)}</span>`;
+  const av = k === 'persone' ? `<span class="lettera" data-p="${s.v}">${s.v}</span>` : k === 'clienti' ? casellaCliente(s.v) : `<span class="ff-av ff-tipo">${ic(iconaTipo(s.v), 20)}</span>`; // ogni cliente con la sua casella colorata, come nel resto del gestionale (controllo finale 14/12; prima la valigetta)
   return `<button type="button" class="ff-opz${s.si ? ' si' : ''}" data-cat="${k}" data-v="${esc(s.v)}" aria-pressed="${s.si}">${av}<span class="ff-nome">${segnaTesto(s.nome, q)}${k === 'persone' && s.v === IO ? '<small> · tu</small>' : ''}</span><span class="ff-n" title="Task aperte">${s.n}</span><span class="ff-spunta">${ic('i-spunta', 18)}</span></button>`;
 }
 function sezioneScelte(k, q, dentro) {
@@ -2261,7 +2283,7 @@ const COSA_NOVITA = ['Task', 'Note', 'Pagamenti', 'File', 'Consegne'];
 const ICONE_COSA = { Task: 'i-dafare', Note: 'i-matita', Pagamenti: 'i-conti', File: 'i-nuvola', Consegne: 'i-traguardo' };
 const clientiOrdinati = () => Object.keys(CLIENTI).map(Number).filter((c) => c !== 0).sort((x, y) => CLIENTI[x].localeCompare(CLIENTI[y], 'it'));
 const avIcona = (icona, classe = '') => `<span class="ff-av${classe}">${ic(icona, 15)}</span>`;
-const listaClienti = { k: 'clienti', nome: 'Clienti', breve: 'Cliente', icona: 'i-valigetta', cerca: 'Cerca un cliente', numeri: true, scelte: () => clientiOrdinati().map((v) => ({ v, nome: CLIENTI[v] })), av: () => avIcona('i-valigetta') };
+const listaClienti = { k: 'clienti', nome: 'Clienti', breve: 'Cliente', icona: 'i-valigetta', cerca: 'Cerca un cliente', numeri: true, scelte: () => clientiOrdinati().map((v) => ({ v, nome: CLIENTI[v] })), av: (x) => casellaCliente(x.v) }; // la casella colorata del cliente, come in Da fare (controllo finale 14/12; prima la valigetta)
 const metodoDi = (x, kind) => (kind === 'pag' ? null : x.tipo === 'spesa' ? x.metodo : x.come);
 const FILTRI_SEZ = {
   clienti: {
@@ -3194,7 +3216,7 @@ function risultati(testo) {
   const clienti = Object.keys(CLIENTI).map(Number).filter((c) => CLIENTI[c].toLowerCase().includes(q)); // anche Veniello Studio, che ha la sua scheda (13/12 sera)
   if (!task.length && !clienti.length) { r.innerHTML = '<p class="aiuto">Nessun risultato.</p>'; return; }
   r.innerHTML =
-    (clienti.length ? `<div class="gruppo"><div class="gruppo-testa"><span>Clienti</span><span class="n">· ${clienti.length}</span></div>${clienti.map((c) => `<button type="button" class="riga-cli" data-cliente="${c}"><span class="av">${ic('i-valigetta', 17)}</span><span><b>${segna(CLIENTI[c])}</b><small>${TASK.filter((t) => t.cliente === c && !t.fatta).length} task aperte</small></span></button>`).join('')}</div>` : '') +
+    (clienti.length ? `<div class="gruppo"><div class="gruppo-testa"><span>Clienti</span><span class="n">· ${clienti.length}</span></div>${clienti.map((c) => `<button type="button" class="riga-cli" data-cliente="${c}">${casellaCliente(c)}<span><b>${segna(CLIENTI[c])}</b><small>${TASK.filter((t) => t.cliente === c && !t.fatta).length} task aperte</small></span></button>`).join('')}</div>` : '') + // il cliente con la sua casella colorata, non il cerchio con la valigetta (controllo finale 14/12)
     (task.length ? `<div class="gruppo"><div class="gruppo-testa"><span>Task</span><span class="n">· ${task.length}</span></div>${task.map((t) => rigaHTML(t).replace(`<span class="titolo">${esc(t.titolo)}</span>`, `<span class="titolo">${segna(t.titolo)}</span>`)).join('')}</div>` : '');
 }
 function chiudiCerca(daIndietro) {
@@ -3254,6 +3276,7 @@ $('#lista').addEventListener('click', (e) => {
    Responsabile, Riprogramma e Archivia; ogni azione ha «Annulla»; Esc o la × tolgono la scelta ── */
 function scegliRiga(t, tratto) {
   if (t.archiviata || sottoVista) return; // le archiviate (e le viste Completate e Archiviate del computer) non si scelgono: si apre la scheda e si ripristinano
+  if (matchMedia('(max-width: 1279px)').matches && document.body.classList.contains('pannello-aperto')) chiudiFoglio(); // sotto i 1280 px il pannello coprirebbe metà della barra delle scelte: si chiude (controllo finale 14/12)
   if (tratto && ancoraScelta != null) { // Maiusc+clic: tutte le righe tra quella di prima e questa, nell'ordine dell'elenco
     const ids = [...document.querySelectorAll('#lista .riga[data-id]:not(.archiviata)')].map((r) => Number(r.dataset.id));
     const i = ids.indexOf(ancoraScelta), j = ids.indexOf(t.id);
@@ -3321,9 +3344,10 @@ function apriMenuCella(cella, k, t) {
     m.innerHTML = '<p class="m-titoletto">Tipo di lavoro</p>' + TIPI_LAVORO.map((x) => `<button type="button" role="menuitem" data-tipo-task="${t.id}" data-tipo="${esc(x)}">${ic(iconaTipo(x), 20)}<span>${esc(x)}</span>${t.tipo === x ? spunta : ''}</button>`).join('');
   }
   const r = cella.getBoundingClientRect();
-  m.style.transformOrigin = 'top left'; m.style.bottom = ''; m.style.top = `${Math.round(r.bottom + 4)}px`; m.style.right = `${Math.round(Math.max(12, innerWidth - r.left - 268))}px`;
+  const pill = cella.classList.contains('ft-pillola'); // la pillola Responsabile della task: il menu allineato al suo bordo destro, come quello della Scadenza; tutti a 6 px (controllo finale 14/12)
+  m.style.transformOrigin = pill ? 'top right' : 'top left'; m.style.bottom = ''; m.style.top = `${Math.round(r.bottom + 6)}px`; m.style.right = `${Math.round(Math.max(12, pill ? innerWidth - r.right : innerWidth - r.left - 268))}px`;
   m.hidden = false; v.hidden = false; v.classList.add('trasparente');
-  if (r.bottom + 4 + m.offsetHeight > innerHeight - 12) { m.style.top = 'auto'; m.style.bottom = `${Math.round(innerHeight - r.top + 4)}px`; m.style.transformOrigin = 'bottom left'; }
+  if (r.bottom + 6 + m.offsetHeight > innerHeight - 12) { m.style.top = 'auto'; m.style.bottom = `${Math.round(innerHeight - r.top + 6)}px`; m.style.transformOrigin = pill ? 'bottom right' : 'bottom left'; }
   void m.offsetHeight; m.classList.add('su'); v.classList.add('su');
   document.querySelector('.tc.in-modifica')?.classList.remove('in-modifica'); cella.classList.add('in-modifica');
   apriStrato('menu');
@@ -3345,7 +3369,7 @@ $('#viste').addEventListener('click', (e) => {
   // Sul bordo sottile della pillola: a destra del centro del cerchio i filtri, prima la vista.
   const c = $('#btn-filtri').getBoundingClientRect();
   const filtri = e.target.closest('#btn-filtri') || (e.target === p && e.clientX >= c.left + c.width / 2);
-  if (filtri) { S.sez === 'dafare' ? apriFiltri() : apriFiltriSez(); return; }
+  if (filtri) { if (sulComputer() && strati.includes('foglio') && $('#foglio').classList.contains('f-filtri')) { chiudiFoglio(); return; } S.sez === 'dafare' ? apriFiltri() : apriFiltriSez(); return; } // computer: coi filtri aperti un secondo clic li chiude, come Completate e Archiviate, invece di riaprirli da capo (controllo finale 14/12)
   S.vista[S.sez] = altraDi(vistePer(S.sez), S.vista[S.sez])[0]; // i filtri restano: valgono in tutte e due le viste
   navigator.vibrate?.(6);
   disegnaPillola(); // la scritta gira subito, l'elenco segue

@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Anteprima · Gestionale da telefono, da zero</title>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stile.css?v=1215t">
+<link rel="stylesheet" href="stile.css?v=1215u">
 </head>
 <body>
 <!-- Gestionale Veniello, anteprima «Telefono da zero» (Luca 12/12/2026, chat «VenS - gestionale - L»).
@@ -139,7 +139,7 @@
      comandi che stavano nei tre puntini qui sono tasti. H o «Nascondi» la stringono in una pillola «H Espandi» che scivola nel
      menu a sinistra; H o un clic sulla pillola la riaprono. Vista, filtri e Nuova li porta qui posaComandi() dalla testata, e
      sotto i 1024 px li rimette dov'erano -->
-<div class="barra-azioni" id="barra-azioni" role="toolbar" aria-label="Vista, filtri e comandi"><span class="ba-riga" aria-hidden="true"></span><span class="ba-sezione" id="ba-sezione" role="group" aria-label="Comandi della sezione"></span><span class="ba-riga ba-riga-sez" aria-hidden="true"></span><span class="ba-riga" aria-hidden="true"></span><button type="button" class="ba-nascondi" id="btn-nascondi" title="Nascondi la barra (H)"><kbd>H</kbd><span>Nascondi</span></button><button type="button" class="ba-espandi" id="btn-espandi" title="Mostra la barra (H)" tabindex="-1"><kbd>H</kbd><span>Espandi</span></button></div>
+<div class="barra-azioni" id="barra-azioni" role="toolbar" aria-label="Vista, filtri e comandi"><span class="ba-riga" aria-hidden="true"></span><span class="ba-sezione" id="ba-sezione" role="group" aria-label="Comandi della sezione"></span><span class="ba-riga ba-riga-sez" aria-hidden="true"></span><span class="ba-riga" aria-hidden="true"></span><button type="button" class="ba-nascondi" id="btn-nascondi" title="Nascondi la barra (H)"><kbd>H</kbd><span>Nascondi</span></button><button type="button" class="ba-espandi" id="btn-espandi" title="Espandi la barra (H)" tabindex="-1"><kbd>H</kbd><span>Espandi</span></button></div>
 
 <!-- computer, Da fare: la barra delle task scelte (passo 3; Figma, pagina «Computer», schermata 2). Sul telefono non si vede -->
 <div class="barra-scelte" id="barra-scelte" role="toolbar" aria-label="Task scelte" hidden>
@@ -147,7 +147,7 @@
   <button type="button" data-scelte="completa" title="Completata (E)"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-completate"/></svg><span>Completata</span></button>
   <button type="button" data-scelte="chi" aria-haspopup="menu" title="Responsabile (A)"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-persona"/></svg><span>Responsabile</span></button>
   <button type="button" data-scelte="riprogramma" title="Riprogramma (R)"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-riprogramma"/></svg><span>Riprogramma</span></button>
-  <button type="button" data-scelte="archivia"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-archivia"/></svg><span>Archivia</span></button>
+  <button type="button" data-scelte="archivia" title="Archivia"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-archivia"/></svg><span>Archivia</span></button>
   <span class="bs-riga" aria-hidden="true"></span>
   <button type="button" class="bs-chiudi" data-scelte="togli" aria-label="Togli la scelta (Esc)" title="Togli la scelta (Esc)"><svg class="icona" width="18" height="18" aria-hidden="true"><use href="#i-chiudi"/></svg><span class="testo-esc">Esc</span></button>
 </div>
@@ -159,14 +159,14 @@
 <!-- computer: il menu dei comandi (Ctrl+K), come su Figma (pagina «Computer», schermata 4) -->
 <section class="comandi" id="comandi" role="dialog" aria-modal="true" aria-label="Menu dei comandi" hidden></section>
 
-<script src="pdf.js?v=1215t"></script>
-<script src="app.js?v=1215t"></script>
+<script src="pdf.js?v=1215u"></script>
+<script src="app.js?v=1215u"></script>
 
 <!-- STRUMENTI DI PROVA: numeri verdi, righello e Ispeziona. Si tolgono nella versione vera (o con ?etichette=0).
      Il righello è sospeso (Luca 12/12: «la riga verde per ora non serve»): per riaccenderlo togliere «hidden». -->
 <div id="righello" hidden aria-hidden="true" style="position:fixed;left:0;right:0;top:50%;height:0;border-top:1px solid rgba(57,255,20,.8);z-index:2147483646;pointer-events:none"><span style="position:absolute;left:6px;top:3px;font:500 11px/1 ui-monospace,monospace;color:#39FF14;text-shadow:0 1px 2px rgba(0,0,0,.9);white-space:nowrap"></span></div>
 <script>(function(){var r=document.getElementById('righello');if(/[?&]etichette=0/.test(location.search)){r.remove();return}var t=r.firstChild,f=0;function m(){f=0;t.textContent=Math.round(scrollY+innerHeight/2)+' px'}addEventListener('scroll',function(){if(!f){f=1;requestAnimationFrame(m)}},{passive:true});addEventListener('resize',m);m()})();</script>
-<script src="prova-etichette.js?v=1215t"></script>
-<script src="prova-ispettore.js?v=1215t"></script>
+<script src="prova-etichette.js?v=1215u"></script>
+<script src="prova-ispettore.js?v=1215u"></script>
 </body>
 </html>
