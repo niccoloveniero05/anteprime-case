@@ -1554,7 +1554,7 @@ SCHERMO_PC.addEventListener('change', posaComandi);
 function giraBarra(giu = !S.barraGiu) {
   S.barraGiu = giu; salva();
   document.body.classList.toggle('barra-giu', giu);
-  $('#barra-azioni').title = giu ? 'Mostra la barra (H)' : '';
+  $('#barra-azioni').setAttribute('aria-label', giu ? 'Mostra la barra (H)' : 'Vista, filtri e comandi');
   if (giu && strati.includes('menu')) chiudiMenu();
 }
 const NUOVA_PC = { task: 'Nuova task', appuntamento: 'Nuovo appuntamento', cliente: 'Nuovo cliente', servizio: 'Nuovo servizio', spesa: 'Nuova spesa', entrata: 'Nuova entrata' };
@@ -3227,7 +3227,7 @@ function azioneScelte(k, tasto) {
 function apriMenuChiScelte(tasto) {
   const m = $('#menu-altro'), v = $('#velo'), n = SCELTE.size;
   const persone = [IO, ...Object.keys(PERSONE).filter((p) => p !== IO)];
-  m.innerHTML = `<p class="m-titoletto">${n === 1 ? 'Dai la task a…' : `Dai le ${n} task a…`}</p>` + persone.map((p) => `<button type="button" role="menuitem" data-chi="${p}"><span class="lettera${p === 'C' ? ' c' : ''}" data-p="${p}">${p}</span><span>${esc(PERSONE[p])}${p === IO ? ' · tu' : p === 'C' ? ' · tocca a lui' : ''}</span></button>`).join('');
+  m.innerHTML = `<p class="m-titoletto">${n === 1 ? 'Dai la task a…' : `Dai le ${n} task a…`}</p>` + persone.map((p) => `${p === 'C' ? '<hr class="m-sempre">' : ''}<button type="button" role="menuitem" data-chi="${p}"><span class="lettera${p === 'C' ? ' c' : ''}" data-p="${p}">${p}</span><span>${esc(PERSONE[p])}${p === IO ? ' · tu' : p === 'C' ? ' · tocca a lui' : ''}</span></button>`).join('');
   const r = tasto.getBoundingClientRect();
   m.style.top = 'auto'; m.style.bottom = `${Math.round(innerHeight - r.top + 8)}px`; m.style.right = `${Math.round(innerWidth - r.right - 40)}px`; m.style.transformOrigin = 'bottom center';
   m.hidden = false; v.hidden = false; v.classList.add('trasparente');
@@ -3341,7 +3341,7 @@ $('#btn-altro').addEventListener('click', () => (strati.includes('menu') ? chiud
 $('#btn-nuova-pc').addEventListener('click', () => faiAggiungi(vociAggiungi()[0][0]));
 $('#btn-nascondi').addEventListener('click', () => giraBarra(true));
 $('#barra-azioni').addEventListener('click', (e) => { if (S.barraGiu) { e.stopPropagation(); giraBarra(false); } }, true); // giù, tutta la barra è un tasto solo
-posaComandi(); document.body.classList.toggle('barra-giu', !!S.barraGiu); if (S.barraGiu) $('#barra-azioni').title = 'Mostra la barra (H)';
+posaComandi(); document.body.classList.toggle('barra-giu', !!S.barraGiu); if (S.barraGiu) $('#barra-azioni').setAttribute('aria-label', 'Mostra la barra (H)');
 $('#btn-nuova-pc-altre').addEventListener('click', () => (strati.includes('menu') ? chiudiMenu() : apriMenuNuova()));
 // il menu laterale del computer: le sezioni come la barra del telefono; cambiando sezione il pannello si chiude
 $('#laterale').addEventListener('click', (e) => {
