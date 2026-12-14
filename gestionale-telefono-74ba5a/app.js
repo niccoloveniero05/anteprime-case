@@ -272,7 +272,7 @@ function scegliSwitch(sw, scelta) {
    sezione. Da fare: come raggruppare (Per data ⇄ Per cliente, la scritta gira come quella della vista), Completate e
    Archiviate col numero (Luca: «mettici anche Completate e Archiviate, solo nella sezione Da fare»; si aprono nel pannello,
    un altro clic lo chiude). Novità: Segna tutte lette. Conti: il periodo (Mese ⇄ Anno). Clienti: niente in più. Il PDF dei
-   conti, che serve di rado, sta nel menu a sinistra. Sul telefono restano i tre puntini */
+   conti, che serve di rado, sta nell'Account, in Strumenti. Sul telefono restano i tre puntini */
 const GRUPPI_BARRA = [['scadenza', 'Per data'], ['cliente', 'Per cliente']];
 let elencoAperto = null; // Completate o Archiviate nel pannello: il suo tasto nella barra resta acceso
 function disegnaComandiSezione() {
@@ -3082,6 +3082,7 @@ function accountHTML() {
     <div class="f-nome">Strumenti</div>
     <div class="riquadro ac-strumenti">
       ${riga('copia', 'i-scarica', 'Scarica una copia di tutti i clienti')}
+      ${sulComputer() ? riga('pdf', 'i-scarica', 'Scarica il PDF dei conti', ic('i-avanti', 18)) : ''}
       ${riga('installa', 'i-telefono', 'Installa app', ic('i-avanti', 18))}
     </div>
     <div class="f-nome">Accesso</div>
@@ -3104,6 +3105,7 @@ function apriAccount() {
       const a = b.dataset.azione;
       if (a === 'prova') avviso('Nella prova le notifiche non partono');
       else if (a === 'copia') { scaricaFile(`clienti-veniello-${OGGI.getFullYear()}-${due(OGGI.getMonth() + 1)}-${due(OGGI.getDate())}.csv`, copiaClienti(), 'text/csv;charset=utf-8'); navigator.vibrate?.(8); avviso('Copia scaricata'); }
+      else if (a === 'pdf') { apriScaricaPDF(); tornaAlCliente = apriAccount; } // computer (Luca 14/12: «mettilo qui insieme all'altro PDF»); Esc torna all'Account
       else if (a === 'installa') installaApp();
       else if (a === 'password') cambiaPassword();
       else if (a === 'esci') disconnetti();
@@ -3433,7 +3435,6 @@ $('#laterale').addEventListener('click', (e) => {
   }
   if (b.dataset.azione === 'studio') apriCliente(0);
   else if (b.dataset.azione === 'statistiche') apriStatistiche();
-  else if (b.dataset.azione === 'pdf') apriScaricaPDF(); // il PDF dei conti (Luca 14/12: «nel menu a sinistra direttamente»)
   else if (b.dataset.azione === 'account') apriAccount();
   else if (b.dataset.azione === 'scorciatoie') apriScorciatoie();
 });
