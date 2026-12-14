@@ -1504,12 +1504,3 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
   .ba-tasto:not(:disabled):not([aria-pressed="true"]):hover { background: rgba(255, 255, 255, .07); }
   body.barra-giu #barra-azioni:hover > .ba-espandi { background: rgba(255, 255, 255, .07); }
 }
-
-/* computer (Luca 14/12): Completate e Archiviate nel menu a sinistra, sotto le sezioni, con quante sono; acceso quello che è
-   aperto nel pannello. Il PDF dei conti in fondo, sotto Statistiche */
-@media (min-width: 1024px) {
-  .lat-elenchi { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; }
-  .lat-n { margin-left: auto; font-size: 13px; color: var(--g3); font-variant-numeric: tabular-nums; }
-  .laterale button[aria-pressed="true"] { color: var(--g1); background: var(--scelto); }
-  .laterale button[aria-pressed="true"] .icona { color: var(--g1); }
-}
