@@ -35,7 +35,7 @@
   }
   window.Vetro = function (t, fonte, op) {
     var g = t.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!g || !fonte) return null;
-    var o = { righe: 48, righeTel: 15, piega: 1.35, inizio: .47, velo: .0022, scuro: null, tinta: 0, verso: 0, luce: .13, bordo: 'sfumata', menu: .6, aperto: 1, palla: 1, da: null, strada: 1, sale: 1 },
+    var o = { righe: 48, righeTel: 15, piega: 1.35, inizio: .47, entra: .05, velo: .0022, scuro: null, tinta: 0, verso: 0, luce: .13, bordo: 'sfumata', menu: .6, aperto: 1, palla: 1, da: null, strada: 1, sale: 1 },
       fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, visto = true, mai = true, acceso = true, r = 0, P = g.createProgram(), u = {}, seme = Math.random() * 60;
     function trama(n) { g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, g.createTexture()); [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, n === 2 ? g.NEAREST : g.LINEAR], [g.TEXTURE_MAG_FILTER, n === 2 ? g.NEAREST : g.LINEAR]].forEach(function (x) { g.texParameteri(g.TEXTURE_2D, x[0], x[1]); }); }
     function regola(x) { for (var k in x) o[k] = x[k]; g.activeTexture(g.TEXTURE1); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 256, 1, 0, g.RGBA, g.UNSIGNED_BYTE, scala(o.scuro, o.tinta, o.verso)); g.activeTexture(g.TEXTURE0); mai = true; avvia(); }
@@ -74,7 +74,7 @@
     function passo(ms) {
       r = 0; if (!acceso || !(visto || mai)) return; var d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(t.clientWidth * d), h = Math.round(t.clientHeight * d), tel = innerWidth <= 900; if (!w) return;
       if (t.width !== w || t.height !== h) { t.width = w; t.height = h; } g.viewport(0, 0, w, h); fonte.disegna(ms, t, o.palla, o.da, o.strada); g.uniform2fv(u.E, fonte.estremi()); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, fonte.tela);
-      g.uniform2f(u.m, w, h); var velo = intera(), netta = !velo && /^(netta|velo|piena)$/.test(o.bordo) && o.scuro; var chiuso = Math.min(1, Math.max(0, (o.aperto - 1) / .98)); g.uniform1f(u.Y, velo ? 1 : 0); g.uniform1f(u.Q, velo && o.bordo === 'velo' ? 1 - chiuso : 0); g.uniform1f(u.T, seme + (fermo ? 0 : ms / 1000)); g.uniform1f(u.Z, calcola(seme + (fermo ? 0 : ms / 1000), tel)); g.uniform1f(u.N, netta ? 1 : 0); g.uniform1f(u.W, netta ? .0005 : velo ? .15 : .05); g.uniform1f(u.R, tel ? o.righeTel : o.righe); g.uniform1f(u.K, o.piega); g.uniform1f(u.L, tel ? -1 : netta ? 1.01 - .51 * o.aperto : velo ? .40 * (1 - Math.max(0, o.aperto - 1)) : o.inizio); g.uniform1f(u.B, o.velo); g.uniform1f(u.C, o.scuro ? o.luce : 0);
+      g.uniform2f(u.m, w, h); var velo = intera(), netta = !velo && /^(netta|velo|piena)$/.test(o.bordo) && o.scuro; var chiuso = Math.min(1, Math.max(0, (o.aperto - 1) / .98)); g.uniform1f(u.Y, velo ? 1 : 0); g.uniform1f(u.Q, velo && o.bordo === 'velo' ? 1 - chiuso : 0); g.uniform1f(u.T, seme + (fermo ? 0 : ms / 1000)); g.uniform1f(u.Z, calcola(seme + (fermo ? 0 : ms / 1000), tel)); g.uniform1f(u.N, netta ? 1 : 0); g.uniform1f(u.W, netta ? .0005 : velo ? .15 : o.entra); g.uniform1f(u.R, tel ? o.righeTel : o.righe); g.uniform1f(u.K, o.piega); g.uniform1f(u.L, tel ? -1 : netta ? 1.01 - .51 * o.aperto : velo ? .40 * (1 - Math.max(0, o.aperto - 1)) : o.inizio); g.uniform1f(u.B, o.velo); g.uniform1f(u.C, o.scuro ? o.luce : 0);
       g.drawArrays(g.TRIANGLES, 0, 3); mai = false;   // la prima volta disegna anche da nascosto: così non scatta quando compare
       if (!fermo) avvia();
     }

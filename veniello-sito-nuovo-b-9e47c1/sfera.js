@@ -12,7 +12,7 @@
     ' float la=.42*v+forze.x*sin(3.*a.x+fasi.x+1.7*v)+forze.y*sin(2.*a.x+fasi.y+1.2*v)+forze.z*sin(5.*a.x+fasi.z-1.4*v);',   // tre onde insieme: lo sfasamento lungo v stringe e allarga le file
     ' vec3 p=vec3(cos(la)*sin(l),sin(la),cos(la)*cos(l));',
     ' float k=.60+giri.x;p.yz=mat2(cos(k),-sin(k),sin(k),cos(k))*p.yz;',   // il nastro è inclinato: davanti sta in alto, dietro in basso
-    ' p.xy=mat2(cos(giri.z),-sin(giri.z),sin(giri.z),cos(giri.z))*p.xy;z=p.z;tinta=ink;if(sfuma>.5){float w=.64*p.x-.77*p.y-.10-.10*sin(fasi.x*.23),t=(1.-smoothstep(0.,1.,abs(w)/(w<0.?.98:.92)))*5.;tinta=pal[0];for(int i=1;i<6;i++)tinta=mix(tinta,pal[i],clamp(t-float(i-1),0.,1.));}float s=1./(1.-.10*z);vec2 q=c+p.xy*r*s;',
+    ' p.xy=mat2(cos(giri.z),-sin(giri.z),sin(giri.z),cos(giri.z))*p.xy;z=p.z;tinta=ink;if(sfuma>.5){float w=.64*p.x-.77*p.y-.10-.10*sin(fasi.x*.23),t=(1.-clamp((sqrt(w*w+.03)-.173)/(w<0.?.92:.86),0.,1.))*5.;tinta=pal[0];for(int i=1;i<6;i++)tinta=mix(tinta,pal[i],clamp(t-float(i-1),0.,1.));}float s=1./(1.-.10*z);vec2 q=c+p.xy*r*s;',
     ' d=2.*r*m.y*mix(.0145,.0305,smoothstep(-.95,.95,z))*(o>.5&&solo>.5?o:1.)*grossa;',
     ' bool si=davanti>.5?z>=0.:z<0.;gl_Position=si?vec4(q.x*2.*m.y/m.x,q.y*2.-.03,0.,1.):vec4(3.,3.,0.,1.);gl_PointSize=d*(1.+morb)+2.;}'].join('\n');
   var F = ['precision mediump float;varying float z,o,d,e;varying vec3 tinta;uniform float dietro;',
