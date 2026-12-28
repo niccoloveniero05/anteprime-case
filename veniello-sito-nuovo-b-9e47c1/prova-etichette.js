@@ -7,9 +7,9 @@
   /* [selettore, etichetta, descrizione, opzioni] — opzioni come nel motore di VSLinear (resta = parte grande che tiene
      la lettera sotto la testata; gruppo = parti che si danno il cambio) */
   var TABELLA = [
-    ['.film', '1', 'Apertura'],
-    ['.sale .logo', '1a', 'Il logo'],
-    ['.film canvas', '1b', 'La polvere', { dentro: 1 }],
+    ['.scena', '1', 'Apertura'],
+    ['.scena .logo', '1a', 'Il logo'],
+    ['.ombra', '1b', "L'ombra che sale", { dentro: 1 }],
     ['.foglio', '2', 'Il foglio che sale'],
     ['.foglio .sezioni', '2a', 'Le sezioni'],
     ['.carta img', '2b', 'Immagine a tutto schermo, di prova', { dentro: 1 }],
