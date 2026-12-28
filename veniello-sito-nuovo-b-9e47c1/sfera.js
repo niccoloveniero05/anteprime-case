@@ -1,6 +1,6 @@
 /* Nastro di palline attorno a una sfera: un'onda lo percorre e le stringe o le allarga.
-   Disegnato dal vivo, niente video. Uso: Sfera(canvas, {arancio, morbida, scura, fondo}) -> {regola(opzioni), gira(si), disegna(ms, misura), tela}.
-   arancio: tutte del colore del logo (se no nere, con una sola arancione). morbida: 0 = bordo netto, 1 = molto sfocate. */
+   Disegnato dal vivo, niente video. Uso: Sfera(canvas, {arancio, morbida, grossa, scura, notte, fondo}) -> {regola(opzioni), gira(si), disegna(ms, misura), tela}.
+   arancio: tutte del colore del logo (se no nere, con una sola arancione). morbida: 0 = bordo netto, 1 = molto sfocate. notte: colore del fondo scuro, [r,g,b] da 0 a 255. */
 (function () {
   'use strict';
   var COLONNE = 48, FILE = 15, GIRO = 3.2,          // puntini attorno, puntini in altezza, secondi per un'onda (in media: accelera e rallenta)
@@ -41,7 +41,7 @@
     function disegna(ms, misura) {
       var c = misura || tela, d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (!w) return;
       if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; } g.viewport(0, 0, w, h);
-      var f = op.scura ? NE : AV, n = op.arancio ? AR : op.scura ? AV : NE, tel = innerWidth <= 760, s = w / h; if (op.fondo) g.clearColor(f[0], f[1], f[2], 1); else g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+      var f = op.scura ? (op.notte ? op.notte.map(function (x) { return x / 255; }) : NE) : AV, n = op.arancio ? AR : op.scura ? AV : NE, tel = innerWidth <= 760, s = w / h; if (op.fondo) g.clearColor(f[0], f[1], f[2], 1); else g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
       g.uniform2f(u.m, w, h); muovi(ms); g.uniform3fv(u.fasi, fasi); g.uniform3fv(u.forze, forze); g.uniform3fv(u.giri, giri); g.uniform1f(u.r, tel ? Math.min(.41, .40 * s) : GRANDE / 2); g.uniform1f(u.cx, tel ? 0 : (CENTRO - .5) * s); g.uniform3fv(u.ink, n); g.uniform3fv(u.fondo, f); g.uniform1f(u.morb, op.morbida || 0); g.uniform1f(u.solo, op.arancio ? 0 : 1); g.uniform1f(u.grossa, op.grossa || 1);
       for (var k = 0; k < 2; k++) { g.uniform1f(u.davanti, k); g.drawArrays(g.POINTS, 0, dati.length / 3); }
     }
