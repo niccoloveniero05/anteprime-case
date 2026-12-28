@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#100F09">
+<title>Veniello Studio</title>
+<meta name="description" content="Studio di Montecatini Terme. Video, siti e contenuti per i social.">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/Geist-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/InstrumentSerif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/pallino.jpg?v=1798452363" as="image">
+<script>document.documentElement.className='attesa'</script>
+<style>
+@font-face{font-family:Geist;src:url(fonts/Geist-var.woff2) format('woff2');font-weight:100 900;font-display:block}
+@font-face{font-family:'V del logo';src:url(fonts/InstrumentSerif-italic.woff2) format('woff2');font-style:italic;font-weight:400;font-display:block}
+:root{--fondo:#100F09;--avorio:#F5F4EF;--pallino:#FF5A1F;--lato:clamp(20px,2.5vw,60px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--fondo);-webkit-text-size-adjust:100%}
+body{color:var(--avorio);font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+
+/* il logo: ogni lettera è un pezzo a sé, la finestra taglia sopra e sotto */
+.logo{font-weight:700;font-size:var(--corpo,14vw);line-height:1;letter-spacing:-.05em;white-space:nowrap;display:flex;align-items:center;width:max-content;height:1.12em;overflow-x:visible;overflow-y:clip}
+.logo>*{display:block;flex:none}
+.logo .v{position:relative;font-family:'V del logo',Georgia,serif;font-style:italic;font-weight:400;font-size:1.18em;letter-spacing:0;margin:0 .01em 0 -.056em;-webkit-text-stroke:.05em currentColor;paint-order:stroke fill}
+.logo .punto{width:.21em;height:.21em;margin:0 .035em 0 .045em;border-radius:50%;background:var(--pallino)}
+
+.chi{font-size:clamp(17px,1.45vw,28px);line-height:1.7;letter-spacing:.005em}
+.riga{display:block;overflow:hidden}
+.riga>span,.riga>a{display:inline-block}
+.sezioni{list-style:none;padding:0;display:flex;justify-content:space-between;gap:24px;font-size:clamp(16px,1.4vw,27px);line-height:1.5;letter-spacing:.005em;font-weight:500}
+.sezioni a{padding:8px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 7px)/0 1px no-repeat;transition:background-size .35s cubic-bezier(.22,.61,.36,1)}
+.sezioni a:hover,.sezioni a:focus-visible{background-size:100% 1px}
+.sezioni a:focus-visible{outline:2px solid var(--pallino);outline-offset:-2px}
+video{display:block;width:100%;height:100%;object-fit:cover}
+
+/* A · le lettere scorrono, il logo sale, da sotto arriva il pannello. Scorrendo, il pannello copre il logo e riempie lo schermo */
+.apertura{position:relative}
+.cima{position:sticky;top:0;z-index:0;padding:clamp(14px,2.2vh,28px) var(--lato) clamp(16px,2.6vh,32px)}
+.pannello{position:relative;z-index:1;height:100vh;height:100svh;min-height:560px;transform-origin:50% 0;color:var(--avorio)}
+.quadro{position:absolute;inset:0;overflow:hidden;background:#C6481A;clip-path:inset(0 calc(var(--lato)*(1 - var(--p,0))))}
+.quadro::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(58,14,0,.42),rgba(58,14,0,0) 26%,rgba(58,14,0,0) 52%,rgba(58,14,0,.5))}
+.dentro{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:0 calc(var(--lato)*2)}
+.dentro nav{position:sticky;top:0;padding:clamp(14px,2.4vh,28px) 0}
+.dentro .chi{position:sticky;bottom:0;padding:0 0 clamp(24px,4.4vh,52px)}
+.attesa .apertura{visibility:hidden}
+@media (max-width:760px){.chi{font-size:clamp(13.5px,3.75vw,17px)}.sezioni{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}}
+</style>
+</head>
+<body>
+<main>
+<section class="apertura" id="inizio">
+  <div class="cima"><h1 class="logo" aria-label="Veniello Studio" role="heading"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1></div>
+  <div class="pannello">
+    <div class="quadro" aria-hidden="true"><video src="media/pallino.mp4?v=1798452363" poster="media/pallino.jpg?v=1798452363" muted loop playsinline autoplay preload="auto" tabindex="-1"></video></div>
+    <div class="dentro"><nav aria-label="Sezioni"><ul class="sezioni"><li class="riga"><a href="#lavori">Lavori</a></li><li class="riga"><a href="#come-lavoriamo">Come lavoriamo</a></li><li class="riga"><a href="#servizi">Servizi</a></li><li class="riga"><a href="#chi-siamo">Chi siamo</a></li><li class="riga"><a href="#contatti">Contatti</a></li></ul></nav><p class="chi"><span class="riga"><span>Siamo uno studio di Montecatini Terme.</span></span><span class="riga"><span>Facciamo video, siti e contenuti per i social,</span></span><span class="riga"><span>per chi ha qualcosa da far vedere.</span></span></p></div>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+  'use strict';
+  var D=document,H=D.documentElement,q=function(s){return D.querySelector(s)},tutti=function(s){return [].slice.call(D.querySelectorAll(s))},
+      logo=q('.logo'),film=q('video'),fermo=matchMedia('(prefers-reduced-motion:reduce)').matches,mosse=[],corpo=100;
+  // il logo va da un margine all'altro
+  function adatta(){
+    var W=H.clientWidth,l=parseFloat(getComputedStyle(H).getPropertyValue('--lato'))||0,p=D.createElement('i');
+    p.style.cssText='position:absolute;width:var(--lato)';D.body.appendChild(p);l=p.offsetWidth;p.remove();
+    H.style.setProperty('--corpo','100px');corpo=100*(W-2*l)/logo.offsetWidth;H.style.setProperty('--corpo',corpo.toFixed(2)+'px');
+  }
+  function muovi(el,da,a,ms,dopo,curva){var m=el.animate([da,a],{duration:ms,delay:dopo,easing:curva,fill:'both'});mosse.push(m);return m}
+  // le lettere passano una volta e si fermano al secondo giro, da sinistra a destra
+  function rulla(parti,dopo){
+    parti.forEach(function(e,i){
+      var g=corpo*1.2; if(e.className==='v'){var c=D.createElement('i');c.textContent='V';c.style.cssText='position:absolute;left:0;top:'+(-g)+'px';e.appendChild(c)}
+      else if(e.className==='punto')e.style.boxShadow='0 '+(-g)+'px 0 var(--pallino)';else e.style.textShadow='0 '+(-g)+'px 0 currentColor';
+      muovi(e,{transform:'translateY('+g*2.05+'px)'},{transform:'none'},1250,dopo+i*42,'cubic-bezier(.2,.75,.15,1)').finished.then(function(){e.style.textShadow=e.style.boxShadow='';if(c)c.remove()}).catch(function(){});
+    });
+  }
+  function righe(sel,dopo,passo){tutti(sel).forEach(function(e,i){muovi(e,{transform:'translateY(115%)'},{transform:'none'},900,dopo+i*passo,'cubic-bezier(.2,.75,.15,1)')})}
+  // chi scorre subito non aspetta: l'entrata accelera
+  function fretta(){mosse.forEach(function(m){if(m.playState!=='finished')m.playbackRate=3})}
+
+  var cima=q('.cima'),pann=q('.pannello'),giro=0;
+  function corsa(){giro=0;var h=cima.offsetHeight;pann.style.setProperty('--p',Math.min(1,Math.max(0,scrollY/h)).toFixed(4))}
+  addEventListener('scroll',function(){if(!giro)giro=requestAnimationFrame(corsa);if(scrollY>4)fretta()},{passive:true});
+  addEventListener('resize',function(){adatta();corsa()});
+  function parti(){
+    adatta();corsa();
+    if(!fermo&&scrollY<4){
+      var H0=innerHeight,c=cima.offsetHeight,centro=(H0-logo.offsetHeight)/2-logo.offsetTop,sale=1700,E='cubic-bezier(.72,0,.12,1)';
+      muovi(logo,{transform:'translateY('+centro+'px)'},{transform:'none'},1350,sale,E);
+      muovi(pann,{transform:'translateY('+(H0-c+40)+'px) scale(.7)'},{transform:'none'},1350,sale+60,E);
+      rulla([].slice.call(logo.children),40);
+      righe('.sezioni a',sale+1000,60);righe('.chi .riga>span',sale+1080,90);
+    } else if(fermo)film.pause();
+    H.className='';
+  }
+  (D.fonts&&D.fonts.load?Promise.all([D.fonts.load('700 100px Geist'),D.fonts.load('italic 400 100px "V del logo"')]):Promise.resolve()).then(parti,parti);
+})();
+</script>
+<!-- STRUMENTI DI PROVA: si tolgono queste tre righe e i file prova-*.js -->
+<script src="prova-etichette.js?v=1798452363"></script>
+<script src="prova-righello.js?v=1798452363"></script>
+<script src="prova-ispettore.js?v=1798452363"></script>
+</body>
+</html>
