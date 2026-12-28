@@ -10,7 +10,6 @@
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/Geist-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/InstrumentSerif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="media/scuro.jpg?v=1798456177" as="image">
 <script>document.documentElement.className='attesa'</script>
 <style>
 @font-face{font-family:Geist;src:url(fonts/Geist-var.woff2) format('woff2');font-weight:100 900;font-display:block}
@@ -36,18 +35,19 @@ a{color:inherit;text-decoration:none}
 .sezioni a:focus-visible{outline:2px solid var(--pallino);outline-offset:-2px}
 video{display:block;width:100%;height:100%;object-fit:cover}
 
-/* entrata: segno su fondo chiaro, passata scura, video nero, le lettere scorrono al loro posto */
+/* entrata: segno su fondo chiaro, passata scura, polvere, le lettere scorrono al loro posto */
 .apertura{position:relative;--aria:clamp(18px,3.2vh,40px)}
-.film{position:sticky;top:0;z-index:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;overflow:hidden;background:var(--fondo)}
+.film{position:sticky;top:0;z-index:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;overflow:hidden;background:var(--fondo) url(media/polvere.jpg?v=1798457150) 50% 50%/cover}
+.film canvas{display:block;width:100%;height:100%}
 /* il logo sta in fondo allo schermo; scorrendo il foglio lo spinge su, si ferma in cima e il foglio lo copre */
 .sale{position:sticky;top:var(--aria);z-index:1;margin:calc(100vh - 1.12*var(--corpo,16vw) - var(--aria)) var(--lato) 0;margin:calc(100svh - 1.12*var(--corpo,16vw) - var(--aria)) var(--lato) 0;pointer-events:none}
 
 /* il foglio: arriva da sotto più stretto, si allarga, alla fine riempie lo schermo */
-.foglio{position:relative;z-index:2;margin-top:var(--aria);height:100vh;height:100svh;min-height:560px;color:var(--fondo);transform-origin:50% 0;transform:scale(var(--s,.72));will-change:transform}
-.carta{position:absolute;inset:0;background:var(--avorio);clip-path:inset(0 calc(var(--lato)*(1 - var(--p,0))))}
+.foglio{position:relative;z-index:2;margin-top:var(--aria);height:100vh;height:100svh;min-height:560px;color:var(--avorio);transform-origin:50% 0;transform:scale(var(--s,.72));will-change:transform}
+.carta{position:absolute;inset:0;overflow:hidden;background:#2A2722;clip-path:inset(0 calc(var(--lato)*(1 - var(--p,0))))}
+.carta img{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 60%;transform:scale(var(--z,1.14));will-change:transform}
+.carta::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(16,15,9,.62),rgba(16,15,9,0) 30%),linear-gradient(0deg,rgba(16,15,9,.78),rgba(16,15,9,.3) 32%,rgba(16,15,9,0) 58%),rgba(16,15,9,.24)}
 .foglio nav{position:relative;padding:clamp(14px,2.6vh,30px) calc(var(--lato)*2) 0}
-.quadrato{position:absolute;left:50%;top:51%;width:min(52vh,27vw);width:min(52svh,27vw);aspect-ratio:1;transform:translate(-50%,-50%);background:#DCDAD1;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,.95vw,18px);color:#5E5B50}
-.quadrato img{width:100%;height:100%;object-fit:cover;display:block}
 /* le tre righe restano in basso allo schermo mentre il foglio sale, mai sopra le sezioni */
 .basso{position:absolute;left:calc(var(--lato)*2);top:45%;bottom:0;display:flex;align-items:flex-end}
 .basso .chi{position:sticky;bottom:0;padding-bottom:clamp(24px,4.4vh,52px)}
@@ -57,30 +57,30 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 .segno,.passata{display:none}
 .entra .segno{display:flex}.entra .passata{display:block}
 .attesa .apertura{visibility:hidden}.attesa{background:#F5F4EF}
-@media (max-width:760px){.chi{font-size:clamp(13.5px,3.75vw,17px)}.sezioni{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.quadrato{width:min(64vw,40svh);top:50%}.basso .chi{position:static}.film video{object-position:69% 50%}}
+@media (max-width:760px){.chi{font-size:clamp(13.5px,3.75vw,17px)}.sezioni{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.basso .chi{position:static}}
 @media (prefers-reduced-motion:reduce){.foglio{transform:none}}
 </style>
 </head>
 <body>
 <main>
 <section class="apertura" id="inizio">
-  <div class="film" aria-hidden="true"><video src="media/scuro.mp4?v=1798456177" poster="media/scuro.jpg?v=1798456177" muted loop playsinline autoplay preload="auto" tabindex="-1"></video></div>
+  <div class="film" aria-hidden="true"><canvas></canvas></div>
   <div class="sale"><h1 class="logo" aria-label="Veniello Studio" role="heading"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1></div>
   <div class="foglio">
-    <div class="carta" aria-hidden="true"></div>
+    <!-- immagine di prova, da decidere: un fotogramma del nostro spot sugli effetti (20/12) -->
+    <div class="carta"><img src="media/lavoro-prova.jpg?v=1798457150" alt="Un'auto grigia in un parcheggio tra le palme, al tramonto: fotogramma di un nostro spot" width="2400" height="1378"></div>
     <nav aria-label="Sezioni"><ul class="sezioni"><li class="riga"><a href="#lavori">Lavori</a></li><li class="riga"><a href="#come-lavoriamo">Come lavoriamo</a></li><li class="riga"><a href="#servizi">Servizi</a></li><li class="riga"><a href="#chi-siamo">Chi siamo</a></li><li class="riga"><a href="#contatti">Contatti</a></li></ul></nav>
-    <!-- immagine da scegliere: qui dentro va <img src="media/…" alt="…"> al posto della scritta -->
-    <div class="quadrato">Immagine da scegliere</div>
     <div class="basso"><p class="chi"><span class="riga"><span>Siamo uno studio di Montecatini Terme.</span></span><span class="riga"><span>Facciamo video, siti e contenuti per i social,</span></span><span class="riga"><span>per chi ha qualcosa da far vedere.</span></span></p></div>
   </div>
 </section>
 </main>
 <div class="segno" aria-hidden="true"><div class="logo piccolo"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></div></div><div class="passata" aria-hidden="true"></div>
+<script src="polvere.js?v=1798457150"></script>
 <script>
 (function(){
   'use strict';
   var D=document,H=D.documentElement,q=function(s){return D.querySelector(s)},tutti=function(s){return [].slice.call(D.querySelectorAll(s))},
-      logo=q('.logo'),film=q('video'),fermo=matchMedia('(prefers-reduced-motion:reduce)').matches,mosse=[],corpo=100;
+      logo=q('.logo'),fermo=matchMedia('(prefers-reduced-motion:reduce)').matches,mosse=[],corpo=100;
   // il logo va da un margine all'altro
   function adatta(){
     var W=H.clientWidth,l=parseFloat(getComputedStyle(H).getPropertyValue('--lato'))||0,p=D.createElement('i');
@@ -106,11 +106,44 @@ video{display:block;width:100%;height:100%;object-fit:cover}
   function corsa(){
     giro=0;var a=Math.min(1,Math.max(0,scrollY/Y1)),b=Math.min(1,Math.max(0,(scrollY-Y1)/(Y2-Y1)));
     foglio.style.setProperty('--s',fermo?'1':(.72+.28*(1-Math.pow(1-a,1.7))).toFixed(5));foglio.style.setProperty('--p',b.toFixed(4));
-    if(b>=1){if(!film.paused)film.pause()}else if(film.paused&&!fermo)film.play().catch(function(){});
+    foglio.style.setProperty('--z',fermo?'1':(1.14-.14*Math.min(1,scrollY/Y2)).toFixed(4));
+    if(polvere&&acceso){if(b>=1)polvere.ferma();else polvere.riparti()}
   }
-  addEventListener('scroll',function(){if(!giro)giro=requestAnimationFrame(corsa);if(scrollY>4)fretta()},{passive:true});
+  // la polvere: la freccia è un getto d'aria, il foglio che sale spinge aria verso l'alto
+  var polvere=null,acceso=false,px=0,py=0,pt=0,mosso=0,yPrima=0;
+  function accendi(){
+    try{var a=innerWidth*innerHeight;polvere=typeof Polvere==='function'?Polvere(q('.film canvas'),{granelli:Math.round(Math.min(160000,Math.max(32000,a*.06)))}):null}catch(e){polvere=null;if(window.console)console.warn('polvere',e.message)}
+    if(!polvere)q('.film canvas').remove();
+  }
+  addEventListener('pointermove',function(e){
+    var t=performance.now(),d=(t-pt)/1000;
+    if(polvere&&acceso&&pt&&d<.12&&d>0)polvere.soffio(px,py,e.clientX,e.clientY,1,d);
+    px=e.clientX;py=e.clientY;pt=t;mosso=t;
+  },{passive:true});
+  // un soffio che passa da solo: all'entrata, e ogni tanto se la freccia è ferma (o sul telefono)
+  function folata(forza,ms){
+    var t0=performance.now(),W=innerWidth,V=innerHeight,verso=Math.random()<.5&&forza<1?-1:1,alto=.30+.25*Math.random(),u0=0;
+    (function g(t){
+      var u=Math.min(1,Math.max(0,(t-t0)/ms));
+      function f(k){var x=-.08+1.16*k;return[(verso>0?x:1-x)*W,(alto+.24*Math.sin(k*4.4+.4)-.10*k)*V]}
+      if(u>u0&&acceso){var a=f(u0),b=f(u);polvere.soffio(a[0],a[1],b[0],b[1],forza,(u-u0)*ms/1000);u0=u}
+      if(u<1&&acceso)requestAnimationFrame(g);
+    })(t0);
+  }
+  function parteLaPolvere(dopo){
+    if(!polvere)return;
+    if(fermo){polvere.disegna();return}
+    setTimeout(function(){acceso=true;polvere.riparti();corsa()},dopo);
+    setTimeout(function(){if(performance.now()-mosso>600)folata(1,1300)},dopo+750);
+    setInterval(function(){if(acceso&&polvere.corre()&&!D.hidden&&performance.now()-mosso>6000){folata(.55,2200);mosso=performance.now()-1500}},1500);
+  }
+  addEventListener('scroll',function(){
+    if(polvere&&acceso)polvere.spinta(Math.max(-.25,Math.min(.25,(scrollY-yPrima)/innerHeight*3)));yPrima=scrollY;
+    if(!giro)giro=requestAnimationFrame(corsa);if(scrollY>4)fretta();
+  },{passive:true});
   addEventListener('resize',misura);
   function parti(){
+    accendi();
     if(!fermo&&scrollY<4){
       H.className='entra';misura();
       var pic=[].slice.call(q('.piccolo').children),seg=q('.segno'),pas=q('.passata'),vh=innerHeight,g=q('.piccolo').offsetHeight*1.05;
@@ -119,15 +152,15 @@ video{display:block;width:100%;height:100%;object-fit:cover}
       muovi(pas,{transform:'translateY('+vh+'px)'},{transform:'translateY('+(-1.3*vh)+'px)'},1050,980,'cubic-bezier(.6,0,.3,1)').finished.then(function(){
         seg.remove();muovi(pas,{opacity:1},{opacity:0},1300,0,'cubic-bezier(.3,0,.3,1)').finished.then(function(){pas.remove();H.className=''}).catch(function(){});
       }).catch(function(){});
-      rulla([].slice.call(logo.children),2050);
-    } else {H.className='';misura();if(fermo)film.pause()}
+      rulla([].slice.call(logo.children),2050);parteLaPolvere(1500);
+    } else {H.className='';misura();parteLaPolvere(0)}
   }
   (D.fonts&&D.fonts.load?Promise.all([D.fonts.load('700 100px Geist'),D.fonts.load('italic 400 100px "V del logo"')]):Promise.resolve()).then(parti,parti);
 })();
 </script>
 <!-- STRUMENTI DI PROVA: si tolgono queste tre righe e i file prova-*.js -->
-<script src="prova-etichette.js?v=1798456177"></script>
-<script src="prova-righello.js?v=1798456177"></script>
-<script src="prova-ispettore.js?v=1798456177"></script>
+<script src="prova-etichette.js?v=1798457150"></script>
+<script src="prova-righello.js?v=1798457150"></script>
+<script src="prova-ispettore.js?v=1798457150"></script>
 </body>
 </html>

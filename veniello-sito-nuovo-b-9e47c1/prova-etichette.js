@@ -9,10 +9,10 @@
   var TABELLA = [
     ['.film', '1', 'Apertura'],
     ['.sale .logo', '1a', 'Il logo'],
-    ['.film video', '1b', 'Il video nero', { dentro: 1 }],
+    ['.film canvas', '1b', 'La polvere', { dentro: 1 }],
     ['.foglio', '2', 'Il foglio che sale'],
     ['.foglio .sezioni', '2a', 'Le sezioni'],
-    ['.quadrato', '2b', 'Il quadrato: immagine da scegliere'],
+    ['.carta img', '2b', 'Immagine a tutto schermo, di prova', { dentro: 1 }],
     ['.chi', '2c', 'Chi siamo, tre righe']
   ];
 
