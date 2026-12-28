@@ -74,8 +74,8 @@ a{color:inherit;text-decoration:none}
 <section class="apertura" id="inizio">
   <div class="scena"><h1 class="logo piccolo" aria-label="Veniello Studio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1><div class="ombra" aria-hidden="true"></div></div>
   <div class="foglio">
-    <!-- nastro di puntini con un'onda che lo percorre (sfera.js?v=1798464946); pagina scura: classe «scura» sul foglio -->
-    <div class="carta"><canvas class="sfera" aria-hidden="true"></canvas></div>
+    <!-- nastro di palline arancioni con un'onda che lo percorre (sfera.js?v=1798465781), dietro a un vetro a righe (vetro.js?v=1798465781) -->
+    <div class="carta"><canvas class="vetro" aria-hidden="true"></canvas></div>
     <div class="testa">
       <a class="logo marchio" href="#inizio" aria-label="Veniello Studio, torna all'inizio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></a>
       <nav aria-label="Sezioni"><ul class="sezioni"><li><a href="#lavori">Lavori</a></li><li><a href="#come-lavoriamo">Come lavoriamo</a></li><li><a href="#servizi">Servizi</a></li><li><a href="#chi-siamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li></ul></nav>
@@ -85,7 +85,8 @@ a{color:inherit;text-decoration:none}
   </div>
 </section>
 </main>
-<script src="sfera.js?v=1798464946"></script>
+<script src="sfera.js?v=1798465781"></script>
+<script src="vetro.js?v=1798465781"></script>
 <script>
 (function(){
   'use strict';
@@ -107,7 +108,7 @@ a{color:inherit;text-decoration:none}
     if(scrollY>4)mosse.forEach(function(m){if(m.playState!=='finished')m.playbackRate=3});
   },{passive:true});
   addEventListener('resize',misura);
-  if(window.Sfera)window.sfera=Sfera(q('.sfera'),{scura:foglio.classList.contains('scura')});
+  if(window.Sfera&&window.Vetro)window.vetro=Vetro(q('.vetro'),Sfera(D.createElement('canvas'),{arancio:true,fondo:true,morbida:.62,grossa:1.25}),{velo:.005});
   // il video parte da solo; con «Riduci movimento» resta fermo sul primo fotogramma
   if(film){if(fermo){film.removeAttribute('autoplay');film.pause()}else{var via=function(){var x=film.play();if(x)x.catch(function(){})};via();D.addEventListener('visibilitychange',function(){if(!D.hidden)via()})}}
   function parti(){
@@ -122,9 +123,9 @@ a{color:inherit;text-decoration:none}
 })();
 </script>
 <!-- STRUMENTI DI PROVA: si tolgono queste righe e i file prova-*.js -->
-<script src="prova-etichette.js?v=1798464946"></script>
-<script src="prova-righello.js?v=1798464946"></script>
-<script src="prova-ispettore.js?v=1798464946"></script>
-<script src="prova-sfondi.js?v=1798464946"></script>
+<script src="prova-etichette.js?v=1798465781"></script>
+<script src="prova-righello.js?v=1798465781"></script>
+<script src="prova-ispettore.js?v=1798465781"></script>
+<script src="prova-sfondi.js?v=1798465781"></script>
 </body>
 </html>
