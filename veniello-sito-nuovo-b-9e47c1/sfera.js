@@ -1,6 +1,6 @@
 /* Nastro di palline attorno a una sfera: un'onda lo percorre e le stringe o le allarga.
-   Disegnato dal vivo, niente video. Uso: Sfera(canvas, {arancio, morbida, grossa, scura, notte, fondo}) -> {regola(opzioni), gira(si), disegna(ms, misura), tela}.
-   arancio: tutte del colore del logo (se no nere, con una sola arancione). morbida: 0 = bordo netto, 1 = molto sfocate. notte: colore del fondo scuro, [r,g,b] da 0 a 255. */
+   Disegnato dal vivo, niente video. Lo sfondo resta trasparente. Uso: Sfera(canvas, {arancio, morbida, grossa}) -> {regola(opzioni), gira(si), disegna(ms, misura), tela}.
+   arancio: tutte del colore del logo (se no nere, con una sola arancione). morbida: 0 = bordo netto, 1 = molto sfocate. */
 (function () {
   'use strict';
   var COLONNE = 48, FILE = 15, GIRO = 3.2,          // puntini attorno, puntini in altezza, secondi per un'onda (in media: accelera e rallenta)
@@ -14,9 +14,9 @@
     ' p.xy=mat2(cos(giri.z),-sin(giri.z),sin(giri.z),cos(giri.z))*p.xy;z=p.z;float s=1./(1.-.10*z);vec2 q=vec2(cx,0.)+p.xy*r*s;',
     ' d=2.*r*m.y*mix(.0145,.0305,smoothstep(-.95,.95,z))*(o>.5&&solo>.5?o:1.)*grossa;',
     ' bool si=davanti>.5?z>=0.:z<0.;gl_Position=si?vec4(q.x*2.*m.y/m.x,q.y*2.-.03,0.,1.):vec4(3.,3.,0.,1.);gl_PointSize=d*(1.+morb)+2.;}'].join('\n');
-  var F = ['precision mediump float;varying float z,o,d,e;uniform vec3 ink,fondo;',
+  var F = ['precision mediump float;varying float z,o,d,e;uniform vec3 ink;',
     'void main(){float g=length(gl_PointCoord-.5)*(d*(1.+e)+2.),a=smoothstep(d*.5*(1.+e)+.6,d*.5*(1.-e)-.6,g);',
-    ' vec3 c=o>.5?vec3(1.,.353,.122):mix(fondo,ink,mix(.26,1.,smoothstep(-.75,.35,z)));gl_FragColor=vec4(c*a,a);}'].join('\n');
+    ' if(o<.5)a*=mix(.26,1.,smoothstep(-.75,.35,z));gl_FragColor=vec4((o>.5?vec3(1.,.353,.122):ink)*a,a);}'].join('\n');
   window.Sfera = function (tela, op) {
     op = op || {}; var g = tela.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true }); if (!g) return null;
     var fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, acceso = true, visto = true, mai = true, r = 0, dati = [], P = g.createProgram();
@@ -25,8 +25,8 @@
     for (var i = 0; i < COLONNE; i++) for (var j = 0; j < FILE; j++) if (i !== PALLINO.colonna || j !== PALLINO.fila) dati.push(i / COLONNE * Math.PI * 2, j / (FILE - 1) * 2 - 1, 0);
     dati.push(PALLINO.colonna / COLONNE * Math.PI * 2, PALLINO.fila / (FILE - 1) * 2 - 1, PALLINO.volte);   // per ultimo: sta sopra gli altri
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array(dati), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 3, g.FLOAT, false, 0, 0);
-    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); var u = {}; ['m', 'fasi', 'forze', 'giri', 'r', 'cx', 'davanti', 'ink', 'fondo', 'morb', 'solo', 'grossa'].forEach(function (n) { u[n] = g.getUniformLocation(P, n); });
-    var AV = [.961, .957, .937], NE = [.063, .059, .035], AR = [1, .353, .122];
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); var u = {}; ['m', 'fasi', 'forze', 'giri', 'r', 'cx', 'davanti', 'ink', 'morb', 'solo', 'grossa'].forEach(function (n) { u[n] = g.getUniformLocation(P, n); });
+    var NE = [.063, .059, .035], AR = [1, .353, .122];
     // movimento a caso ma morbido: ogni visita parte da un punto diverso e non si ripete
     var seme = Math.random() * 1000, fasi = [seme % 6.28, seme * 1.7 % 6.28, seme * 2.3 % 6.28], forze = [.13, .08, .03], giri = [0, 0, 0], prima = 0, tempo = 0;
     function caso(i, s) { var x = Math.sin(i * 127.1 + s * 311.7 + seme) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }
@@ -41,8 +41,8 @@
     function disegna(ms, misura) {
       var c = misura || tela, d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (!w) return;
       if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; } g.viewport(0, 0, w, h);
-      var f = op.scura ? (op.notte ? op.notte.map(function (x) { return x / 255; }) : NE) : AV, n = op.arancio ? AR : op.scura ? AV : NE, tel = innerWidth <= 760, s = w / h; if (op.fondo) g.clearColor(f[0], f[1], f[2], 1); else g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-      g.uniform2f(u.m, w, h); muovi(ms); g.uniform3fv(u.fasi, fasi); g.uniform3fv(u.forze, forze); g.uniform3fv(u.giri, giri); g.uniform1f(u.r, tel ? Math.min(.41, .40 * s) : GRANDE / 2); g.uniform1f(u.cx, tel ? 0 : (CENTRO - .5) * s); g.uniform3fv(u.ink, n); g.uniform3fv(u.fondo, f); g.uniform1f(u.morb, op.morbida || 0); g.uniform1f(u.solo, op.arancio ? 0 : 1); g.uniform1f(u.grossa, op.grossa || 1);
+      var n = op.arancio ? AR : NE, tel = innerWidth <= 900, s = w / h; g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+      g.uniform2f(u.m, w, h); muovi(ms); g.uniform3fv(u.fasi, fasi); g.uniform3fv(u.forze, forze); g.uniform3fv(u.giri, giri); g.uniform1f(u.r, tel ? Math.min(.41, .40 * s) : GRANDE / 2); g.uniform1f(u.cx, tel ? 0 : (CENTRO - .5) * s); g.uniform3fv(u.ink, n); g.uniform1f(u.morb, op.morbida || 0); g.uniform1f(u.solo, op.arancio ? 0 : 1); g.uniform1f(u.grossa, op.grossa || 1);
       for (var k = 0; k < 2; k++) { g.uniform1f(u.davanti, k); g.drawArrays(g.POINTS, 0, dati.length / 3); }
     }
     function passo(ms) { r = 0; if (!acceso || !(visto || mai)) return; disegna(ms); mai = false; if (!fermo) avvia(); }   // la prima volta disegna anche da nascosta
