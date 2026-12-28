@@ -7,11 +7,13 @@
   /* [selettore, etichetta, descrizione, opzioni] — opzioni come nel motore di VSLinear (resta = parte grande che tiene
      la lettera sotto la testata; gruppo = parti che si danno il cambio) */
   var TABELLA = [
-    ['.apertura', '1', 'Apertura'],
+    ['.film', '1', 'Apertura'],
     ['.sale .logo', '1a', 'Il logo'],
-    ['.film', '1b', 'Il video scuro', { resta: 1, dentro: 1 }],
-    ['.chi', '1c', 'Chi siamo, tre righe'],
-    ['.sezioni', '1d', 'Le sezioni']
+    ['.film video', '1b', 'Il video nero', { dentro: 1 }],
+    ['.foglio', '2', 'Il foglio che sale'],
+    ['.foglio .sezioni', '2a', 'Le sezioni'],
+    ['.quadrato', '2b', 'Il quadrato: immagine da scegliere'],
+    ['.chi', '2c', 'Chi siamo, tre righe']
   ];
 
   var ATTESA_LENTA = 150;     /* ogni quanto si ricontrolla se un elemento è nascosto (ms) */

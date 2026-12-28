@@ -10,7 +10,7 @@
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/Geist-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/InstrumentSerif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="media/scuro.jpg?v=1798452363" as="image">
+<link rel="preload" href="media/scuro.jpg?v=1798456177" as="image">
 <script>document.documentElement.className='attesa'</script>
 <style>
 @font-face{font-family:Geist;src:url(fonts/Geist-var.woff2) format('woff2');font-weight:100 900;font-display:block}
@@ -36,31 +36,42 @@ a{color:inherit;text-decoration:none}
 .sezioni a:focus-visible{outline:2px solid var(--pallino);outline-offset:-2px}
 video{display:block;width:100%;height:100%;object-fit:cover}
 
-/* B · il segno su fondo chiaro, una passata scura, poi il video. Scorrendo, il logo sale e sotto compaiono testo e sezioni */
-.apertura{height:190vh}
-.palco{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
-.film{position:absolute;inset:0;background:var(--fondo)}
-.film::after{content:'';position:absolute;inset:0;background:var(--fondo);opacity:calc(var(--p,0)*.22)}
-.film video{transform-origin:0 0;will-change:transform}
-.sale{position:absolute;left:var(--lato);bottom:clamp(20px,3.6vh,44px);will-change:transform}
-.sotto{position:absolute;inset:auto calc(var(--lato)) clamp(24px,4.6vh,56px);display:flex;flex-direction:column;gap:clamp(48px,11vh,130px)}
-.sotto .riga>*{transform:translateY(115%);will-change:transform}
+/* entrata: segno su fondo chiaro, passata scura, video nero, le lettere scorrono al loro posto */
+.apertura{position:relative;--aria:clamp(18px,3.2vh,40px)}
+.film{position:sticky;top:0;z-index:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;overflow:hidden;background:var(--fondo)}
+/* il logo sta in fondo allo schermo; scorrendo il foglio lo spinge su, si ferma in cima e il foglio lo copre */
+.sale{position:sticky;top:var(--aria);z-index:1;margin:calc(100vh - 1.12*var(--corpo,16vw) - var(--aria)) var(--lato) 0;margin:calc(100svh - 1.12*var(--corpo,16vw) - var(--aria)) var(--lato) 0;pointer-events:none}
+
+/* il foglio: arriva da sotto più stretto, si allarga, alla fine riempie lo schermo */
+.foglio{position:relative;z-index:2;margin-top:var(--aria);height:100vh;height:100svh;min-height:560px;color:var(--fondo);transform-origin:50% 0;transform:scale(var(--s,.72));will-change:transform}
+.carta{position:absolute;inset:0;background:var(--avorio);clip-path:inset(0 calc(var(--lato)*(1 - var(--p,0))))}
+.foglio nav{position:relative;padding:clamp(14px,2.6vh,30px) calc(var(--lato)*2) 0}
+.quadrato{position:absolute;left:50%;top:51%;width:min(52vh,27vw);width:min(52svh,27vw);aspect-ratio:1;transform:translate(-50%,-50%);background:#DCDAD1;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,.95vw,18px);color:#5E5B50}
+.quadrato img{width:100%;height:100%;object-fit:cover;display:block}
+/* le tre righe restano in basso allo schermo mentre il foglio sale, mai sopra le sezioni */
+.basso{position:absolute;left:calc(var(--lato)*2);top:45%;bottom:0;display:flex;align-items:flex-end}
+.basso .chi{position:sticky;bottom:0;padding-bottom:clamp(24px,4.4vh,52px)}
 .segno{position:fixed;inset:0;z-index:5;background:var(--avorio);color:var(--fondo);display:flex;align-items:center;justify-content:center}
 .segno .logo{font-size:clamp(34px,3.4vw,64px)}
 .passata{position:fixed;left:0;right:0;top:0;height:230vh;z-index:6;background:radial-gradient(ellipse 105vw 125vh at 50% 0,rgba(16,15,9,0),rgba(16,15,9,.16) 25%,rgba(16,15,9,.6) 60%,#100F09);-webkit-mask-image:linear-gradient(transparent,#000 45vh);mask-image:linear-gradient(transparent,#000 45vh);transform:translateY(100vh);pointer-events:none}
 .segno,.passata{display:none}
 .entra .segno{display:flex}.entra .passata{display:block}
 .attesa .apertura{visibility:hidden}.attesa{background:#F5F4EF}
-@media (max-width:760px){.chi{font-size:clamp(13.5px,3.75vw,17px)}.sezioni{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}}
+@media (max-width:760px){.chi{font-size:clamp(13.5px,3.75vw,17px)}.sezioni{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.quadrato{width:min(64vw,40svh);top:50%}.basso .chi{position:static}.film video{object-position:69% 50%}}
+@media (prefers-reduced-motion:reduce){.foglio{transform:none}}
 </style>
 </head>
 <body>
 <main>
 <section class="apertura" id="inizio">
-  <div class="palco">
-    <div class="film" aria-hidden="true"><video src="media/scuro.mp4?v=1798452363" poster="media/scuro.jpg?v=1798452363" muted loop playsinline autoplay preload="auto" tabindex="-1"></video></div>
-    <div class="sale"><h1 class="logo" aria-label="Veniello Studio" role="heading"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1></div>
-    <div class="sotto"><p class="chi"><span class="riga"><span>Siamo uno studio di Montecatini Terme.</span></span><span class="riga"><span>Facciamo video, siti e contenuti per i social,</span></span><span class="riga"><span>per chi ha qualcosa da far vedere.</span></span></p><nav aria-label="Sezioni"><ul class="sezioni"><li class="riga"><a href="#lavori">Lavori</a></li><li class="riga"><a href="#come-lavoriamo">Come lavoriamo</a></li><li class="riga"><a href="#servizi">Servizi</a></li><li class="riga"><a href="#chi-siamo">Chi siamo</a></li><li class="riga"><a href="#contatti">Contatti</a></li></ul></nav></div>
+  <div class="film" aria-hidden="true"><video src="media/scuro.mp4?v=1798456177" poster="media/scuro.jpg?v=1798456177" muted loop playsinline autoplay preload="auto" tabindex="-1"></video></div>
+  <div class="sale"><h1 class="logo" aria-label="Veniello Studio" role="heading"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1></div>
+  <div class="foglio">
+    <div class="carta" aria-hidden="true"></div>
+    <nav aria-label="Sezioni"><ul class="sezioni"><li class="riga"><a href="#lavori">Lavori</a></li><li class="riga"><a href="#come-lavoriamo">Come lavoriamo</a></li><li class="riga"><a href="#servizi">Servizi</a></li><li class="riga"><a href="#chi-siamo">Chi siamo</a></li><li class="riga"><a href="#contatti">Contatti</a></li></ul></nav>
+    <!-- immagine da scegliere: qui dentro va <img src="media/…" alt="…"> al posto della scritta -->
+    <div class="quadrato">Immagine da scegliere</div>
+    <div class="basso"><p class="chi"><span class="riga"><span>Siamo uno studio di Montecatini Terme.</span></span><span class="riga"><span>Facciamo video, siti e contenuti per i social,</span></span><span class="riga"><span>per chi ha qualcosa da far vedere.</span></span></p></div>
   </div>
 </section>
 </main>
@@ -89,23 +100,16 @@ video{display:block;width:100%;height:100%;object-fit:cover}
   // chi scorre subito non aspetta: l'entrata accelera
   function fretta(){mosse.forEach(function(m){if(m.playState!=='finished')m.playbackRate=3})}
 
-  var ap=q('.apertura'),palco=q('.palco'),sale=q('.sale'),film0=q('.film'),righeS=tutti('.sotto .riga>*'),G=0,ora=0,meta=0,giro=0,prima=0;
-  function tra(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return 1-Math.pow(1-x,3)}
-  function misura(){adatta();G=sale.offsetTop-Math.max(16,palco.clientHeight*.035);disegna()}
-  function disegna(){
-    var s=Math.min(1,ora/.8);s=s*s*(3-2*s);
-    sale.style.transform='translate3d(0,'+(-G*s).toFixed(2)+'px,0)';film0.style.setProperty('--p',s.toFixed(4));
-    // la camera entra: il pallino va da in alto a destra al vuoto accanto al testo
-    var z=1+.95*s,W=palco.clientWidth,A=palco.clientHeight,x=Math.min(0,Math.max(W*(1-z),W*(.665+.075*s)-W*.665*z)),y=Math.min(0,Math.max(A*(1-z),A*(.30+.22*s)-A*.30*z));
-    film.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+z.toFixed(4)+')';
-    righeS.forEach(function(e,i){e.style.transform='translate3d(0,'+(115*(1-tra(.42+i*.04,.66+i*.04,ora))).toFixed(2)+'%,0)'});
+  var film0=q('.film'),sale=q('.sale'),foglio=q('.foglio'),Y1=1,Y2=2,giro=0;
+  // Y1: il foglio è arrivato sotto al logo; Y2: il foglio riempie lo schermo
+  function misura(){adatta();Y2=film0.offsetHeight;var a=parseFloat(getComputedStyle(sale).top)||0;Y1=Math.max(1,Y2-(2*a+sale.offsetHeight));corsa()}
+  function corsa(){
+    giro=0;var a=Math.min(1,Math.max(0,scrollY/Y1)),b=Math.min(1,Math.max(0,(scrollY-Y1)/(Y2-Y1)));
+    foglio.style.setProperty('--s',fermo?'1':(.72+.28*(1-Math.pow(1-a,1.7))).toFixed(5));foglio.style.setProperty('--p',b.toFixed(4));
+    if(b>=1){if(!film.paused)film.pause()}else if(film.paused&&!fermo)film.play().catch(function(){});
   }
-  function legge(){var c=ap.offsetHeight-palco.clientHeight;meta=c>0?Math.min(1,Math.max(0,scrollY/c)):0}
-  function passo(t){var dt=Math.min(50,t-prima||16);prima=t;ora+=(meta-ora)*(fermo?1:1-Math.exp(-dt/90));if(Math.abs(meta-ora)<.0004)ora=meta;disegna();giro=ora!==meta?requestAnimationFrame(passo):0}
-  function sveglia(){legge();if(!giro){prima=performance.now();giro=requestAnimationFrame(passo)}}
-  addEventListener('scroll',function(){sveglia();if(scrollY>4)fretta()},{passive:true});
-  addEventListener('resize',function(){misura();sveglia()});
-  q('.sezioni').addEventListener('focusin',function(e){if(e.target.matches(':focus-visible')&&meta<.95)ap.scrollIntoView({block:'end'})});
+  addEventListener('scroll',function(){if(!giro)giro=requestAnimationFrame(corsa);if(scrollY>4)fretta()},{passive:true});
+  addEventListener('resize',misura);
   function parti(){
     if(!fermo&&scrollY<4){
       H.className='entra';misura();
@@ -117,14 +121,13 @@ video{display:block;width:100%;height:100%;object-fit:cover}
       }).catch(function(){});
       rulla([].slice.call(logo.children),2050);
     } else {H.className='';misura();if(fermo)film.pause()}
-    sveglia();
   }
   (D.fonts&&D.fonts.load?Promise.all([D.fonts.load('700 100px Geist'),D.fonts.load('italic 400 100px "V del logo"')]):Promise.resolve()).then(parti,parti);
 })();
 </script>
 <!-- STRUMENTI DI PROVA: si tolgono queste tre righe e i file prova-*.js -->
-<script src="prova-etichette.js?v=1798452363"></script>
-<script src="prova-righello.js?v=1798452363"></script>
-<script src="prova-ispettore.js?v=1798452363"></script>
+<script src="prova-etichette.js?v=1798456177"></script>
+<script src="prova-righello.js?v=1798456177"></script>
+<script src="prova-ispettore.js?v=1798456177"></script>
 </body>
 </html>
