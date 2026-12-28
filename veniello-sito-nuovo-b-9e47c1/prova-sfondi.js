@@ -13,6 +13,6 @@
   function sez(n) { attuale = n; window.sezioni.modo(n); accendi(SEZIONI, n); }
   function accendi(gruppo, n) { [].forEach.call(barra.children, function (x) { if (!gruppo[x.dataset.k]) return; var si = x.dataset.k === n; x.style.background = si ? '#39FF14' : 'rgba(16,15,9,.85)'; x.style.color = si ? '#100F09' : '#39FF14'; x.setAttribute('aria-pressed', si); }); }
   function fila(titolo, gruppo, fai) { nome(titolo); Object.keys(gruppo).forEach(function (n) { var x = document.createElement('button'); x.type = 'button'; x.dataset.k = n; x.textContent = gruppo[n]; x.style.cssText = 'border:1px solid #39FF14;border-radius:99px;padding:9px 13px;font:inherit;cursor:pointer'; x.onclick = function () { fai(n, true); }; barra.appendChild(x); }); }
-  fila('scheda', SCHEDE, metti); fila('sezioni', SEZIONI, sez);
+  fila('sezioni', SEZIONI, sez);
   document.body.appendChild(barra); metti(cerca.get('apertura') === 'porta' ? 'due' : /^(nera|velo|due)$/.test(cerca.get('scheda')) ? cerca.get('scheda') : 'velo'); sez(SEZIONI[cerca.get('sezioni')] ? cerca.get('sezioni') : 'vetro');
 })();

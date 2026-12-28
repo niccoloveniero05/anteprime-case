@@ -23,7 +23,7 @@
     }
     // il testo della home sparisce dove passa il vetro, come se ci finisse sotto
     function copri(c) {
-      window.copri(c); var x = innerWidth * (.5 - .5 * c); foglio.classList.toggle('tutto', c > .86);
+      var velo = window.copri(c), x = innerWidth * (.5 - .5 * c); foglio.classList.toggle('tutto', c > (velo ? .24 : .86)); if (velo) return;   // con la scheda «velo» i testi li nasconde la nuvola che torna giù
       [frase, chi].forEach(function (e) { if (!c) { e.style.clipPath = ''; return; } var q = e.getBoundingClientRect(); e.style.clipPath = 'inset(-10% ' + Math.max(0, q.right - x).toFixed(1) + 'px -20% -2%)'; });
     }
     function mostra(n) { var p = pagine[n - 1]; p.classList.add('viva'); p.offsetWidth; p.classList.add('mostra'); }
