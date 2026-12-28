@@ -37,7 +37,7 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 
 /* entrata: segno su fondo chiaro, passata scura, polvere, le lettere scorrono al loro posto */
 .apertura{position:relative;--aria:clamp(18px,3.2vh,40px)}
-.film{position:sticky;top:0;z-index:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;overflow:hidden;background:var(--fondo) url(media/polvere.jpg?v=1798457993) 50% 50%/cover}
+.film{position:sticky;top:0;z-index:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;overflow:hidden;background:var(--fondo) url(media/polvere.jpg?v=1798458244) 50% 50%/cover}
 .film canvas{display:block;width:100%;height:100%}
 /* il logo sta in fondo allo schermo; scorrendo il foglio lo spinge su, si ferma in cima e il foglio lo copre */
 .sale{position:sticky;top:var(--aria);z-index:1;margin:calc(100vh - 1.12*var(--corpo,16vw) - var(--aria)) var(--lato) 0;margin:calc(100svh - 1.12*var(--corpo,16vw) - var(--aria)) var(--lato) 0;pointer-events:none}
@@ -68,14 +68,14 @@ video{display:block;width:100%;height:100%;object-fit:cover}
   <div class="sale"><h1 class="logo" aria-label="Veniello Studio" role="heading"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1></div>
   <div class="foglio">
     <!-- immagine di prova, da decidere: un fotogramma del nostro spot sugli effetti (20/12) -->
-    <div class="carta"><img src="media/lavoro-prova.jpg?v=1798457993" alt="Un'auto grigia in un parcheggio tra le palme, al tramonto: fotogramma di un nostro spot" width="2400" height="1378"></div>
+    <div class="carta"><img src="media/lavoro-prova.jpg?v=1798458244" alt="Un'auto grigia in un parcheggio tra le palme, al tramonto: fotogramma di un nostro spot" width="2400" height="1378"></div>
     <nav aria-label="Sezioni"><ul class="sezioni"><li class="riga"><a href="#lavori">Lavori</a></li><li class="riga"><a href="#come-lavoriamo">Come lavoriamo</a></li><li class="riga"><a href="#servizi">Servizi</a></li><li class="riga"><a href="#chi-siamo">Chi siamo</a></li><li class="riga"><a href="#contatti">Contatti</a></li></ul></nav>
     <div class="basso"><p class="chi"><span class="riga"><span>Siamo uno studio di Montecatini Terme.</span></span><span class="riga"><span>Facciamo video, siti e contenuti per i social,</span></span><span class="riga"><span>per chi ha qualcosa da far vedere.</span></span></p></div>
   </div>
 </section>
 </main>
 <div class="segno" aria-hidden="true"><div class="logo piccolo"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></div></div><div class="passata" aria-hidden="true"></div>
-<script src="polvere.js?v=1798457993"></script>
+<script src="polvere.js?v=1798458244"></script>
 <script>
 (function(){
   'use strict';
@@ -112,7 +112,7 @@ video{display:block;width:100%;height:100%;object-fit:cover}
   // la polvere: la freccia è un getto d'aria, il foglio che sale spinge aria verso l'alto
   var polvere=null,acceso=false,px=0,py=0,pt=0,mosso=0,yPrima=0;
   function accendi(){
-    try{var a=innerWidth*innerHeight;polvere=typeof Polvere==='function'?Polvere(q('.film canvas'),{granelli:Math.round(Math.min(160000,Math.max(32000,a*.06)))}):null}catch(e){polvere=null;if(window.console)console.warn('polvere',e.message)}
+    try{var a=innerWidth*innerHeight;polvere=typeof Polvere==='function'?Polvere(q('.film canvas'),{granelli:Math.round(Math.min(123000,Math.max(25000,a*.046)))}):null}catch(e){polvere=null;if(window.console)console.warn('polvere',e.message)}
     if(!polvere)q('.film canvas').remove();
   }
   addEventListener('pointermove',function(e){
@@ -159,8 +159,8 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 })();
 </script>
 <!-- STRUMENTI DI PROVA: si tolgono queste tre righe e i file prova-*.js -->
-<script src="prova-etichette.js?v=1798457993"></script>
-<script src="prova-righello.js?v=1798457993"></script>
-<script src="prova-ispettore.js?v=1798457993"></script>
+<script src="prova-etichette.js?v=1798458244"></script>
+<script src="prova-righello.js?v=1798458244"></script>
+<script src="prova-ispettore.js?v=1798458244"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
    Uso: var p = Polvere(canvas, {…}); p.soffio(x0,y0,x1,y1,forza) in px dello schermo; p.spinta(v); p.ferma(); p.riparti(). Ritorna null se non si può. */
 function Polvere(tela, scelte) {
   'use strict';
-  var C = { granelli: 125000, dune: 1, ritorno: .42, forza: 1, passo: .95, largo: .095, dura: 1.1, luce: 1.6, grana: 1.3, chiari: .03, seme: 7 };
+  var C = { granelli: 125000, dune: 1, galassia: .9, ammassi: .02, ritorno: .42, forza: 1, passo: .95, largo: .095, dura: 1.1, luce: 1.6, grana: 1.3, chiari: .03, seme: 7 };
   for (var k in scelte || {}) C[k] = scelte[k];
   var g = tela.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!g || !g.getExtension('EXT_color_buffer_float') && !g.getExtension('EXT_color_buffer_half_float')) return null;
@@ -65,8 +65,23 @@ function Polvere(tela, scelte) {
   function quanta(x, y) { // x 0-1.8, y 0-1
     var a = nubi(x * 1.5 + 2, y * 1.9 + 4), b = nubi(x * 1.5 + 9 + a * 1.8, y * 2.4 + a * 1.4), d = Math.min(1, Math.max(0, (b - .40) / .26)); d = d * d * (3 - 2 * d);
     return .10 + .90 * Math.pow(d, 1.9); }
-  var N = C.granelli, statico = new Float32Array(N * 4), stato = new Float32Array(N * 5), A = 1.8;
-  for (i = 0; i < N; i++) { var x, y, n = 0; do { x = rnd() * 1.06 - .03; y = rnd() * 1.06 - .03; } while (C.dune && rnd() > quanta(x * 1.8, y) && ++n < 60); var pe = rnd(); statico.set([x, y, pe * pe, rnd()], i * 4); }
+  /* sparsi come le stelle della Via Lattea: fascia obliqua, cuore più fitto, vene scure che la tagliano, stelle isolate attorno */
+  function liscio(a, b, v) { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); }
+  function via(x, y) {
+    var dx = x - 1.14, dy = y - .70, u = dx * .963 + dy * .269, w = dy * .963 - dx * .269 + (nubi(u * 1.6 + 5, 3.3) - .5) * .18, cuore = Math.exp(-u * u / .11);
+    var f = Math.exp(-Math.abs(w) / (.075 + .065 * cuore)) * (.6 + .5 * cuore) * (.22 + 1.5 * liscio(.36, .64, nubi(x * 3.1 + 11, y * 3.4 + 6)));
+    var v = w + .015 + (nubi(u * 3.3 + 1, w * 4 + 8) - .5) * .2; return f * (1 - .88 * Math.exp(-v * v / .0011) * liscio(.34, .52, nubi(u * 2.4 + 20, 2.7)));
+  }
+  var N = C.granelli, statico = new Float32Array(N * 4), stato = new Float32Array(N * 5), A = 1.8, LX = 361, LY = 201, mappa = new Float32Array(LX * LY), gruppi = [];
+  for (var my = 0; my < LY; my++) for (var mx = 0; mx < LX; mx++) { var qx = mx / (LX - 1) * 1.06 - .03, qy = my / (LY - 1) * 1.06 - .03, qd = quanta(qx * 1.8, qy); mappa[my * LX + mx] = qd * (1 - C.galassia) + C.galassia * Math.min(1, .035 + via(qx * 1.8, qy)); }
+  function fitta(x, y) { var a = (x + .03) / 1.06 * (LX - 1), b = (y + .03) / 1.06 * (LY - 1), X = Math.min(LX - 2, a | 0), Y = Math.min(LY - 2, b | 0), k = Y * LX + X; a -= X; b -= Y; return (mappa[k] * (1 - a) + mappa[k + 1] * a) * (1 - b) + (mappa[k + LX] * (1 - a) + mappa[k + LX + 1] * a) * b; }
+  function posto() { var x, y, n = 0; do { x = rnd() * 1.06 - .03; y = rnd() * 1.06 - .03; } while (C.dune && rnd() > fitta(x, y) && ++n < 60); return [x, y]; }
+  for (i = 0; i < 16; i++) { var gp = posto(); gruppi.push([gp[0], gp[1], .018 + .035 * rnd()]); }
+  for (i = 0; i < N; i++) {
+    var c = posto(), pe = rnd();
+    if (rnd() < C.ammassi) { var gr = gruppi[(rnd() * 16) | 0], ra = gr[2] * Math.sqrt(-2 * Math.log(1 - rnd() * .995)), an = rnd() * 6.2832; c = [gr[0] + ra * Math.cos(an) / 1.8, gr[1] + ra * Math.sin(an)]; }
+    statico.set([c[0], c[1], pe * pe, rnd()], i * 4);
+  }
   function metti() { for (var i = 0; i < N; i++) { stato[i * 5] = statico[i * 4] * A; stato[i * 5 + 1] = statico[i * 4 + 1]; stato[i * 5 + 2] = stato[i * 5 + 3] = stato[i * 5 + 4] = 0; } }
 
   var bufS = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, bufS); g.bufferData(g.ARRAY_BUFFER, statico, g.STATIC_DRAW);
