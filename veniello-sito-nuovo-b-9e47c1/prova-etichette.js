@@ -13,7 +13,9 @@
     ['.foglio', '2', 'Il foglio che sale'],
     ['.foglio .sezioni', '2a', 'Le sezioni'],
     ['.carta img', '2b', 'Immagine a tutto schermo, di prova', { dentro: 1 }],
-    ['.chi', '2c', 'Chi siamo, tre righe']
+    ['.basso .chi', '2c', 'Descrizione'],
+    ['.foglio .marchio', '2d', 'Logo piccolo'],
+    ['.frase', '2e', 'La frase']
   ];
 
   var ATTESA_LENTA = 150;     /* ogni quanto si ricontrolla se un elemento è nascosto (ms) */
