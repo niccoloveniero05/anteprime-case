@@ -2,19 +2,19 @@
    La fila va di lato con le frecce, trascinandola, col trackpad o coi tasti: la rotella scende e basta, così nessuno è costretto a guardarle tutte.
    I lavori dello stesso cliente (data-g uguale, vicini) stanno in un mazzetto che si apre passandoci sopra, come sul sito di prima.
    Dentro la scheda l'immagine scorre più lenta della scheda (parallasse del reel). Clic: si allarga a tutto schermo e le altre scendono in miniatura in basso a destra. Si chiude con clic, Esc o rotella; frecce per cambiare lavoro.
-   Tre versioni: 'a' = sfumature con la grana e il testo sopra, 'b' = dentro la scheda scorre il video, muto, 'c' = due righe di schede orizzontali, una per cliente, con solo il logo (data-logo; chi non ce l'ha usa il nome). Chi ha più lavori: passandoci sopra si aprono accanto le schede piccole, circa la metà, una per lavoro, a due a due in colonna.
+   Tre versioni: 'a' = sfumature con la grana e il testo sopra, 'b' = dentro la scheda scorre il video, muto, 'c' = due righe di schede orizzontali, sopra i partner (data-p), che stanno fermi, e sotto i progetti, che scorrono; una scheda per cliente, con solo il logo (data-logo; chi non ce l'ha usa il nome). Chi ha più lavori: passandoci sopra si aprono accanto le schede piccole, circa la metà, una per lavoro, a due a due in colonna.
    Uso: Lavori('a', 'media/') -> {versione(nome), vai(), chiudi(), dentro(), cima(), palco}. File: media/lavoro-<nome>.mp4|jpg, media/tinta-<nome>.jpg (a), media/fondo-<nome>.jpg (b, solo reel), media/logo-<logo>.png e tinta-<logo>-logo.jpg (c). data-tipo="sito" = scorrimento di un sito, 16:10; li fanno gli script in strumenti/. */
 (function () {
   'use strict';
   window.Lavori = function (versione, media) {
     var D = document, sezione = D.querySelector('.lavori'), palco = sezione.querySelector('.palco'), fila = palco.querySelector('.fila'), racconto = palco.querySelector('.racconto'), cifre = palco.querySelector('.cifre'), frecce = [].slice.call(palco.querySelectorAll('.frecce button')),
-      mezza = 1, fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, W, H, cw, ch, iw, ih, vuoto, lato, alto, tw, th, tv, X = 0, meta = 0, su = 0, aperto = -1, sotto = -1, chiude = false, giro = 0, ultimo = 0, blocco = 0, quando = 0, home = null,
+      mezza = 1, corse = [0, 0], capi = [].slice.call(palco.querySelectorAll('.capo')), sopra = 0, velato = 0, fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, W, H, cw, ch, iw, ih, vuoto, lato, alto, tw, th, tv, X = 0, meta = 0, su = 0, aperto = -1, sotto = -1, chiude = false, giro = 0, ultimo = 0, blocco = 0, quando = 0, home = null,
       mouse = null, mosso = false, mira = -1, scelto = -1, dal = 0, vicina = null, vicinaDal = 0, vX = 0, calma = false, fuoco = -1, presa = null, trascinato = false, DURA = 950, RITARDO = 30, LARGO = 1.32, SPUNTA = 26, CALMA = 4.2, FRENA = 5;   // CALMA: quanto in fretta si aprono e si chiudono i mazzetti (4,2 = quasi tutto in 0,9 s; più basso, più lento)
         // FRENA: quanto in fretta la fila si ferma, misurato sul reel (5 = si dimezza ogni 0,14 s)
     function crea(tag, classe, dove) { var e = D.createElement(tag); e.className = classe; if (dove) dove.appendChild(e); return e; }
     var gruppi = [], carte = [].slice.call(fila.children).map(function (li, i) {
       var a = li.querySelector('a'), n = li.dataset.n, h = a.querySelector('h3'), c = { li: li, a: a, i: i, n: n, nome: h.innerHTML, tipo: a.querySelector('.tipo').textContent, dice: a.querySelector('.dice').textContent, link: a.href, p: { v: 0 }, e: { v: 0 }, f: { v: 0 }, r: { v: 1 } };
-      var g = gruppi[gruppi.length - 1]; if (!g || !li.dataset.g || g.nome !== li.dataset.g) { g = { nome: li.dataset.g || n, carte: [], v: 0, a: 0 }; gruppi.push(g); } c.g = g; c.k = g.carte.length; g.carte.push(c);
+      var g = gruppi[gruppi.length - 1]; if (!g || !li.dataset.g || g.nome !== li.dataset.g) { g = { nome: li.dataset.g || n, carte: [], v: 0, a: 0, r: li.dataset.p ? 0 : 1 }; gruppi.push(g); } c.g = g; c.k = g.carte.length; g.carte.push(c);
       var nome = h.textContent.replace(/\s+/g, ' ').trim(); a.setAttribute('aria-label', nome + ', ' + c.tipo + '. ' + c.dice); a.textContent = ''; a.draggable = false;
       c.fondo = crea('span', 'fondo', a); c.tinta = crea('span', 'tinta', a); crea('span', 'grana', a); c.velo = crea('span', 'velo', a);
       c.film = crea('video', 'film', a); c.film.muted = true; c.film.loop = true; c.film.playsInline = true; c.film.preload = 'none'; c.film.setAttribute('muted', ''); c.film.tabIndex = -1; if (fermo) c.film.controls = true;
@@ -51,9 +51,9 @@
 
     function misura() {
       W = palco.offsetWidth; H = palco.offsetHeight; lato = Math.round(parseFloat(getComputedStyle(palco.querySelector('.titolo')).left)) || 48;
-      var lungo = versione === 'c'; ch = Math.round(lungo ? Math.min(H * .345, W * .28 / 1.6) : Math.min(H * (versione === 'a' ? .57 : .52), W * .27 / .8)); cw = Math.round(ch * (lungo ? 1.6 : .8)); vuoto = Math.round(lungo ? cw * .045 : cw * .085); alto = Math.round(H * (lungo ? .232 : .262)); mezza = lungo ? (ch - vuoto) / 2 / ch : 1; iw = Math.ceil(Math.max(W, H * 16 / 9) / 2); ih = Math.ceil(iw * 9 / 16);   // le sfumature sono grandi la metà e si ingrandiscono: sono morbide, non si vede, e pesano un quarto
+      var lungo = versione === 'c'; ch = Math.round(lungo ? Math.min(H * .308, W * .256 / 1.6) : Math.min(H * (versione === 'a' ? .57 : .52), W * .27 / .8)); cw = Math.round(ch * (lungo ? 1.6 : .8)); vuoto = Math.round(lungo ? cw * .045 : cw * .085); alto = Math.round(H * (lungo ? .28 : .262)); sopra = Math.round(H * .046); mezza = lungo ? (ch - vuoto) / 2 / ch : 1; iw = Math.ceil(Math.max(W, H * 16 / 9) / 2); ih = Math.ceil(iw * 9 / 16);   // le sfumature sono grandi la metà e si ingrandiscono: sono morbide, non si vede, e pesano un quarto
      
-      tw = Math.round(limite(Math.min(W * .029, W * .32 / N / 1.16), 30, 70)); th = tw * ch / cw; tv = Math.round(tw * .16); sezione.style.height = Math.round(H * 1.12) + 'px';
+      tw = Math.round(limite(Math.min(W * .029, W * .32 / N / 1.16), 30, 70)); th = tw * ch / cw; tv = Math.round(tw * .16); sezione.style.height = Math.round(H * 2.12) + 'px';   // l'ultima schermata serve alla sezione dopo, che ci sale sopra
       var m = { mz: mezza.toFixed(4), cw: cw + 'px', ch: ch + 'px', sc: (lungo ? ch / 430 : cw / 389).toFixed(4), fw: Math.round(H * 9 / 16) + 'px', W: W + 'px', H: H + 'px', iw: iw + 'px', ih: ih + 'px', sp: SPUNTA + 'px', fs: Math.round(Math.min(H * .7, W * .57 / 1.6) * 1.6) + lato + 'px' }; for (var k in m) palco.style.setProperty('--' + k, m[k]);
       // il video da aperto: i reel in verticale a tutta altezza al centro, i siti in orizzontale a destra
       carte.forEach(function (c) { c.fh = c.sito ? Math.round(Math.min(H * .7, W * .57 / 1.6)) : H; c.fw = Math.round(c.sito ? c.fh * 1.6 : H * 9 / 16); c.fx = c.sito ? W - lato - c.fw / 2 : W / 2; c.fy = c.sito ? H * .475 : H / 2; c.film.style.width = c.fw + 'px'; c.film.style.height = c.fh + 'px'; });
@@ -63,24 +63,26 @@
     function disponi(fine) {
       if (versione === 'c') {   // due righe che si allungano ognuna per conto suo; le schede piccole escono da dietro a quella grande
         var riga = [lato, lato], pw = cw * mezza + vuoto, ph = ch * mezza + vuoto; gruppi.forEach(function (g, i) {
-          var r = i % 2, v = fine ? g.a : g.v, n = g.carte.length, largo = cw + (n > 1 ? Math.ceil(n / 2) * pw * v : 0); g[fine ? 'X' : 'x'] = riga[r]; g[fine ? 'L' : 'l'] = largo; g.y = alto + r * (ch + vuoto);
+          var r = g.r, v = fine ? g.a : g.v, n = g.carte.length, largo = cw + (n > 1 ? Math.ceil(n / 2) * pw * v : 0); g[fine ? 'X' : 'x'] = riga[r]; g[fine ? 'L' : 'l'] = largo; g.y = alto + r * (ch + vuoto + sopra);
           if (!fine) g.carte.forEach(function (c) { var col = Math.floor(c.k / 2); c.q = n > 1 ? mezza : 1; c.y = g.y + (n > 1 ? c.k % 2 * ph : 0); c.x = riga[r] + (n > 1 ? tra(cw - pw + vuoto, cw + vuoto + col * pw, v) : 0); }); riga[r] += largo + vuoto; });
-        return Math.max(riga[0], riga[1]) - vuoto + lato;
+        if (!fine) corse = riga.map(function (x) { return Math.max(0, x - vuoto + lato - W); }); return riga[1] - vuoto + lato;
       }
       var x = lato; gruppi.forEach(function (g) { var v = fine ? g.a : g.v, passo = SPUNTA + (cw + vuoto - SPUNTA) * v; g[fine ? 'X' : 'x'] = x; g[fine ? 'L' : 'l'] = cw + (g.carte.length - 1) * passo; g.y = alto; if (!fine) g.carte.forEach(function (c) { c.x = x + c.k * passo; c.y = alto; c.q = 1; }); x += g[fine ? 'L' : 'l'] + vuoto; });
       return x - vuoto + lato;
     }
+    // di quanto è spostata la riga di un cliente: quella dei partner si ferma quando è tutta visibile, l'altra continua
+    function lata(g) { return versione === 'c' ? Math.min(X, corse[g.r]) : X; }
     function corsa() { return Math.max(0, disponi(true) - W); }
-    function mostra(g) { var c = corsa(); meta = limite(meta, Math.max(0, g.X + g.L + lato - W), Math.max(0, g.X - lato)); meta = limite(meta, 0, c); }
-    function sposta(d) { calma = false; var c = corsa(), t = gruppi.map(function (g) { return Math.min(c, g.X - lato); }).sort(function (a, b) { return a - b; }); if (d > 0) meta = t.filter(function (v) { return v > meta + 4; })[0]; else meta = t.filter(function (v) { return v < meta - 4; }).pop(); meta = meta === undefined ? (d > 0 ? c : 0) : meta; sveglia(); }
+    function mostra(g) { var c = corsa(); if (versione === 'c' && !g.r) return; meta = limite(meta, Math.max(0, g.X + g.L + lato - W), Math.max(0, g.X - lato)); meta = limite(meta, 0, c); }
+    function sposta(d) { calma = false; var c = corsa(), t = gruppi.filter(function (g) { return versione !== 'c' || g.r; }).map(function (g) { return Math.min(c, g.X - lato); }).sort(function (a, b) { return a - b; }); if (d > 0) meta = t.filter(function (v) { return v > meta + 4; })[0]; else meta = t.filter(function (v) { return v < meta - 4; }).pop(); meta = meta === undefined ? (d > 0 ? c : 0) : meta; sveglia(); }
     // Il mazzetto sotto al mouse (o col fuoco da tastiera) si apre, gli altri si chiudono. Si guarda solo quando il mouse si muove davvero (se è la fila a passargli sotto
     // non succede niente) e si aspetta un attimo, così attraversando la fila di fretta non si apre e si chiude tutto. Quello che sta sotto al mouse resta fermo dov'è, si spostano gli altri
     function mazzetti(t) {
       if (aperto >= 0 || presa && trascinato) return false;
-      if (mosso || !mouse || su <= .98) { var y = mouse && su > .98, m = -1; mosso = false; if (y) gruppi.forEach(function (g, i) { if (mouse.y > g.y - 6 && mouse.y < g.y + ch + 6 && mouse.x > g.x - X - 2 && mouse.x < g.x - X + g.l + 2) m = i; }); if (m !== mira) { mira = m; dal = t; } }
+      if (mosso || !mouse || su <= .98 || velato >= .02) { var y = mouse && su > .98 && velato < .02, m = -1; mosso = false; if (y) gruppi.forEach(function (g, i) { if (mouse.y > g.y - 6 && mouse.y < g.y + ch + 6 && mouse.x > g.x - lata(g) - 2 && mouse.x < g.x - lata(g) + g.l + 2) m = i; }); if (m !== mira) { mira = m; dal = t; } }
       if (mira !== scelto) { if (!fermo && t - dal < (mira >= 0 && gruppi[mira].carte.length > 1 ? 90 : 200)) return true; scelto = mira; }
       disponi(true); var cambia = gruppi.filter(function (g, i) { return (g.carte.length > 1 && (i === fuoco || i === scelto) ? 1 : 0) !== g.a; }); if (!cambia.length) return false;
-      var perno = gruppi[scelto >= 0 ? scelto : fuoco] || cambia[0], era = perno.X; cambia.forEach(function (g) { g.a = 1 - g.a; if (fermo) subito(g, g.a); }); var c = corsa(); meta += perno.X - era;
+      var perno = gruppi[scelto >= 0 ? scelto : fuoco] || cambia[0], era = perno.X; cambia.forEach(function (g) { g.a = 1 - g.a; if (fermo) subito(g, g.a); }); var c = corsa(); if (versione === 'c' && !perno.r) return true; meta += perno.X - era;
       if (perno.a) mostra(perno); if (scelto >= 0) meta = limite(meta, perno.X - mouse.x + 2, perno.X + perno.L - mouse.x - 2); meta = limite(meta, 0, c); calma = true; return true;
     }
     function cima() { return sezione.offsetTop; }
@@ -90,16 +92,16 @@
       // quando si apre o si chiude un mazzetto la fila si muove con la stessa molla del mazzetto, così è un movimento solo; con le frecce e trascinando segue la frenata del reel
       meta = Math.round(meta); if (fermo) X = meta; else if (calma && !presa) { molla(o = { v: X, s: vX }, meta, dt); X = o.v; vX = o.s; } else { o = X; X += (meta - X) * (1 - Math.exp(-dt * (presa ? 22 : FRENA))); vX = (X - o) / dt; }
       if (Math.abs(meta - X) < .3 && (!calma || Math.abs(vX) < 4)) { X = meta; vX = 0; }
-      palco.style.setProperty('--s', fermo ? '1' : (.8 + .2 * (1 - Math.pow(1 - Math.min(1, su / .92), 1.7))).toFixed(5)); sezione.style.visibility = su > 0 ? '' : 'hidden';
+      palco.style.setProperty('--s', fermo ? '1' : (.8 + .2 * (1 - Math.pow(1 - Math.min(1, su / .92), 1.7))).toFixed(5)); sezione.style.visibility = su > 0 && velato < 1 ? '' : 'hidden';
       var h = su < 1, c = corsa(); if (h !== home) { home = h; if (window.vetro) window.vetro.gira(h); }   // la palla della home si ferma quando non si vede
       if (aperto >= 0) cifre.style.transform = 'translateY(' + -aperto * 1.5 + 'em)'; frecce[0].disabled = meta < 2; frecce[1].disabled = meta > c - 2;
-      if (window.sezioni) window.sezioni.zona(dentro()); return X !== meta;
+      return X !== meta;
     }
     function slot(i) { return { x: W - lato - (N - i) * tw - (N - 1 - i) * tv, y: H - lato * .92 - th }; }
     function disegna() {
       var a = versione !== 'b', entra = fermo ? 0 : Math.pow(1 - su, 1.5) * W * .3; disponi(false);
       carte.forEach(function (c) {
-        var p = c.p.v, e = c.e.v, s = slot(c.i), x = tra(c.x - X + entra, s.x, p), y = tra(c.y, s.y, p) + (1 - c.r.v) * (th + lato), k = tra(c.q, tw / cw, p), w = cw * k, h = ch * k, si = x < W + 4 && x + w > -4 && y < H + 4;
+        var p = c.p.v, e = c.e.v, s = slot(c.i), x = tra(c.x - lata(c.g) + entra, s.x, p), y = tra(c.y, s.y, p) + (1 - c.r.v) * (th + lato), k = tra(c.q, tw / cw, p), w = cw * k, h = ch * k, si = x < W + 4 && x + w > -4 && y < H + 4;
         c.li.style.zIndex = c.i === aperto ? 3 : c.i === sotto ? 2 : 10 - c.k; c.li.style.visibility = si || e > 0 ? '' : 'hidden'; c.vista = si && (!c.k || c.g.v > (c.vista ? .25 : .985) || p > .5); c.nota.style.opacity = (limite(1 - p * 5 - e * 8, 0, 1) * (c.k ? c.g.v : 1)).toFixed(3);
         c.falda.style.opacity = c.k < c.g.carte.length - 1 ? ((1 - c.g.v) * limite(1 - p * 3 - e * 8, 0, 1)).toFixed(3) : 0;
         var pieno = e > 0; if (pieno !== c.pieno) { c.pieno = pieno; c.li.classList.toggle('pieno', pieno); if (!pieno) c.a.style.clipPath = ''; }
@@ -119,9 +121,10 @@
     }
     // la scheda grande col logo dei clienti con più lavori: sta davanti alle sue piccole e sparisce quando se ne apre una
     function copertine() {
+      var chiaro = 1; carte.forEach(function (c) { chiaro = Math.min(chiaro, 1 - Math.max(c.p.v, c.e.v) * 5); }); capi.forEach(function (e, r) { e.style.opacity = limite(chiaro, 0, 1).toFixed(3); e.style.transform = 'translateY(' + (alto + r * (ch + vuoto + sopra) - sopra) + 'px)'; });
       if (versione !== 'c') return; var entra = fermo ? 0 : Math.pow(1 - su, 1.5) * W * .3, sc = ch / ih * 1.35;
       gruppi.forEach(function (g) {
-        if (!g.li) return; var x = g.x - X + entra, m = 0, si = x < W + 4 && x + cw > -4; g.carte.forEach(function (c) { m = Math.max(m, c.p.v, c.e.v); }); m = limite(1 - m * 4, 0, 1);
+        if (!g.li) return; var x = g.x - lata(g) + entra, m = 0, si = x < W + 4 && x + cw > -4; g.carte.forEach(function (c) { m = Math.max(m, c.p.v, c.e.v); }); m = limite(1 - m * 4, 0, 1);
         g.li.style.visibility = si && m > 0 ? '' : 'hidden'; g.li.style.opacity = m.toFixed(3); g.li.style.zIndex = 11; g.li.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + g.y.toFixed(2) + 'px,0)';
         var spinta = -limite((x + cw / 2 - W / 2) / ((W + cw) / 2), -1, 1) * (iw * sc - cw) / 2; g.tinta.style.transform = 'translate3d(' + (cw / 2 + spinta - iw * sc / 2).toFixed(2) + 'px,' + (ch / 2 - ih * sc / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')';
         g.carte.forEach(function (c) { if (g.v < .004 && c.p.v < .01 && c.e.v <= 0) c.li.style.visibility = 'hidden'; });
@@ -130,7 +133,7 @@
     // vanno solo i video che si vedono; con un lavoro aperto, solo il suo
     function video() {
       carte.forEach(function (c) {
-        var va = su > .02 && !D.hidden && (aperto >= 0 ? c.i === aperto : versione === 'b' ? c.vista : c.e.v > 0 || c.caldo), mostra = versione === 'b' && c.li.style.visibility === '' && su > 0 || va;
+        var va = su > .02 && velato < 1 && !D.hidden && (aperto >= 0 ? c.i === aperto : versione === 'b' ? c.vista : c.e.v > 0 || c.caldo), mostra = versione === 'b' && c.li.style.visibility === '' && su > 0 || va;
         if (mostra && !c.film.poster) c.film.poster = media + 'lavoro-' + c.n + '.jpg'; if (va && !c.film.src) c.film.src = media + 'lavoro-' + c.n + '.mp4';
         if (fermo) return; if (va && c.film.paused) { var x = c.film.play(); if (x) x.catch(function () { }); } else if (!va && !c.film.paused) c.film.pause();
       });
@@ -180,11 +183,11 @@
     }
     addEventListener('wheel', function (e) {
       if (aperto >= 0) { e.preventDefault(); if (!chiude && Math.abs(e.deltaY) > 3 && performance.now() - quando > 700) chiudi(); return; }
-      if (su === 1 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && palco.contains(e.target)) { e.preventDefault(); calma = false; meta = limite(meta + e.deltaX, 0, corsa()); sveglia(); }   // trackpad di lato
+      if (su === 1 && velato < .02 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && palco.contains(e.target)) { e.preventDefault(); calma = false; meta = limite(meta + e.deltaX, 0, corsa()); sveglia(); }   // trackpad di lato
     }, { passive: false });
     addEventListener('scroll', function () { if (aperto >= 0 && Math.abs(scrollY - blocco) > 2) scrollTo(0, blocco); sveglia(); }, { passive: true });
     addEventListener('keydown', function (e) {
-      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (aperto < 0) { if (d && su === 1 && !D.querySelector('.pag.viva')) { sposta(d); e.preventDefault(); } return; }
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (aperto < 0) { if (d && su === 1 && velato < .02) { sposta(d); e.preventDefault(); } return; }
       if (chiude) return; if (e.key === 'Escape') chiudi(); else if (d) apri((aperto + d + N) % N); else return; e.preventDefault();
     });
     // trascinare la fila col mouse
@@ -205,6 +208,7 @@
       aperto = sotto = -1; chiude = false; palco.classList.remove('aperto'); racconto.classList.remove('mostra'); if (D.readyState === 'complete') tinte(); misura(); scorri(1 / 60); disegna(); copertine(); sveglia();
     }
     addEventListener('load', tinte); metti(versione);
-    return { versione: metti, vai: vai, chiudi: chiudi, dentro: dentro, cima: cima, palco: palco };
+    return { versione: metti, vela: function (v) { if (v !== velato) { velato = v; sveglia(); } },   // quanto la sezione dopo copre questa, da 0 a 1
+       vai: vai, chiudi: chiudi, dentro: dentro, cima: cima, palco: palco };
   };
 })();
