@@ -47,7 +47,7 @@ a{color:inherit;text-decoration:none}
 .foglio{position:relative;z-index:2;margin-top:100vh;margin-top:100svh;height:100vh;height:100svh;min-height:560px;color:var(--fondo);transform-origin:50% 0;transform:scale(var(--s,.8));will-change:transform}
 .carta{position:absolute;inset:0;overflow:hidden;background:var(--avorio);clip-path:inset(0 calc(var(--lato)*(1 - var(--p,0))))}
 .carta img,.carta video{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 60%;transform:scale(var(--z,1.14));will-change:transform}
-.carta .vetro{display:block;width:100%;height:100%;transform:scale(var(--z,1.14));will-change:transform}
+.carta canvas{display:block;width:100%;height:100%;transform:scale(var(--z,1.14));will-change:transform}
 /* i margini seguono il foglio che si allarga: alla fine tutto sta a un lato solo dal bordo */
 .testa{position:absolute;left:0;right:0;top:clamp(18px,3.6vh,42px);padding:0 var(--lato);display:flex;justify-content:space-between;align-items:center}
 .testa>*,.basso,.frase{--dentro:calc(var(--lato)*(1 - var(--p,0)))}
@@ -58,13 +58,14 @@ a{color:inherit;text-decoration:none}
 .basso{position:absolute;left:var(--lato);top:66%;bottom:0;display:flex;align-items:flex-end;transform:translateX(var(--dentro))}
 .basso .chi{position:sticky;bottom:0;padding-bottom:clamp(20px,3.8vh,44px)}
 .attesa .apertura{visibility:hidden}.attesa{background:#F5F4EF}
+.foglio.scura{color:var(--avorio)}.foglio.scura .carta{background:var(--fondo)}
 /* foto sfocata: la frase può essere grande, dietro non c'è niente da leggere */
 .foglio[data-pagina=grande] .frase{left:var(--lato);top:51%;font-size:clamp(44px,6.3vw,150px);line-height:1;letter-spacing:-.045em}
 /* paesaggio: la frase sta nel cielo, in alto */
 .foglio[data-pagina=cielo] .frase{left:var(--lato);top:31%;font-size:clamp(40px,4.9vw,116px);line-height:1.03;letter-spacing:-.04em}
 @media (max-width:760px){.sezioni{flex-direction:column;gap:0;text-align:right;font-size:15px;line-height:1.25}.sezioni a{padding:5px 0}.sezioni a::after{left:auto;right:-10px;bottom:11px}.testa{align-items:flex-start}.foglio .marchio{margin-top:0}
 .foglio .frase,.foglio[data-pagina] .frase{left:var(--lato);top:28%;font-size:clamp(30px,8.6vw,44px);line-height:1.08;letter-spacing:-.035em}.basso{top:36.5%;bottom:auto}.basso .chi{position:static;font-size:14.5px;padding:0}
-.carta img,.carta video,.carta .vetro{position:absolute;left:0;bottom:0;height:55%;object-position:95% 100%}.carta img{-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}}
+.carta img,.carta video,.carta canvas{position:absolute;left:0;bottom:0;height:55%;object-position:95% 100%}.carta img{-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}}
 @media (prefers-reduced-motion:reduce){.foglio{transform:none}}
 </style>
 </head>
@@ -73,8 +74,8 @@ a{color:inherit;text-decoration:none}
 <section class="apertura" id="inizio">
   <div class="scena"><h1 class="logo piccolo" aria-label="Veniello Studio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1><div class="ombra" aria-hidden="true"></div></div>
   <div class="foglio">
-    <!-- vetro a righe con forme astratte che si muovono piano dietro (vetro.js?v=1798464579); data-scena: eclisse, onde, foto, video -->
-    <div class="carta"><canvas class="vetro" data-scena="eclisse" data-foto="media/forme.jpg?v=1798464579" data-video="media/telo.mp4?v=1798464579" aria-hidden="true"></canvas></div>
+    <!-- nastro di puntini con un'onda che lo percorre (sfera.js?v=1798464946); pagina scura: classe «scura» sul foglio -->
+    <div class="carta"><canvas class="sfera" aria-hidden="true"></canvas></div>
     <div class="testa">
       <a class="logo marchio" href="#inizio" aria-label="Veniello Studio, torna all'inizio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></a>
       <nav aria-label="Sezioni"><ul class="sezioni"><li><a href="#lavori">Lavori</a></li><li><a href="#come-lavoriamo">Come lavoriamo</a></li><li><a href="#servizi">Servizi</a></li><li><a href="#chi-siamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li></ul></nav>
@@ -84,7 +85,7 @@ a{color:inherit;text-decoration:none}
   </div>
 </section>
 </main>
-<script src="vetro.js?v=1798464579"></script>
+<script src="sfera.js?v=1798464946"></script>
 <script>
 (function(){
   'use strict';
@@ -106,7 +107,7 @@ a{color:inherit;text-decoration:none}
     if(scrollY>4)mosse.forEach(function(m){if(m.playState!=='finished')m.playbackRate=3});
   },{passive:true});
   addEventListener('resize',misura);
-  if(window.Vetro)window.vetro=Vetro(q('.vetro'));
+  if(window.Sfera)window.sfera=Sfera(q('.sfera'),{scura:foglio.classList.contains('scura')});
   // il video parte da solo; con «Riduci movimento» resta fermo sul primo fotogramma
   if(film){if(fermo){film.removeAttribute('autoplay');film.pause()}else{var via=function(){var x=film.play();if(x)x.catch(function(){})};via();D.addEventListener('visibilitychange',function(){if(!D.hidden)via()})}}
   function parti(){
@@ -120,10 +121,10 @@ a{color:inherit;text-decoration:none}
   (D.fonts&&D.fonts.load?Promise.all([D.fonts.load('700 100px Geist'),D.fonts.load('italic 400 100px "V del logo"')]):Promise.resolve()).then(parti,parti);
 })();
 </script>
-<!-- STRUMENTI DI PROVA: si tolgono queste quattro righe e i file prova-*.js -->
-<script src="prova-etichette.js?v=1798464579"></script>
-<script src="prova-righello.js?v=1798464579"></script>
-<script src="prova-ispettore.js?v=1798464579"></script>
-<script src="prova-sfondi.js?v=1798464579"></script>
+<!-- STRUMENTI DI PROVA: si tolgono queste righe e i file prova-*.js -->
+<script src="prova-etichette.js?v=1798464946"></script>
+<script src="prova-righello.js?v=1798464946"></script>
+<script src="prova-ispettore.js?v=1798464946"></script>
+<script src="prova-sfondi.js?v=1798464946"></script>
 </body>
 </html>
