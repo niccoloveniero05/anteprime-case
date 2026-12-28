@@ -2,8 +2,8 @@
    La fila va di lato con le frecce, trascinandola, col trackpad o coi tasti: la rotella scende e basta, così nessuno è costretto a guardarle tutte.
    I lavori dello stesso cliente (data-g uguale, vicini) stanno in un mazzetto che si apre passandoci sopra, come sul sito di prima.
    Dentro la scheda l'immagine scorre più lenta della scheda (parallasse del reel). Clic: si allarga a tutto schermo e le altre scendono in miniatura in basso a destra. Si chiude con clic, Esc o rotella; frecce per cambiare lavoro.
-   Due versioni: 'a' = sfumature con la grana e il testo sopra, 'b' = dentro la scheda scorre il video, muto.
-   Uso: Lavori('a', 'media/') -> {versione(nome), vai(), chiudi(), dentro(), cima(), palco}. File: media/lavoro-<nome>.mp4|jpg, media/tinta-<nome>.jpg (a), media/fondo-<nome>.jpg (b); li fanno gli script in strumenti/. */
+   Tre versioni: 'a' = sfumature con la grana e il testo sopra, 'b' = dentro la scheda scorre il video, muto, 'c' = schede orizzontali col logo e i colori del cliente (data-logo; chi non ce l'ha usa il nome e la sfumatura di 'a').
+   Uso: Lavori('a', 'media/') -> {versione(nome), vai(), chiudi(), dentro(), cima(), palco}. File: media/lavoro-<nome>.mp4|jpg, media/tinta-<nome>.jpg (a), media/fondo-<nome>.jpg (b, solo reel), media/logo-<logo>.png e tinta-<logo>-logo.jpg (c). data-tipo="sito" = scorrimento di un sito, 16:10; li fanno gli script in strumenti/. */
 (function () {
   'use strict';
   window.Lavori = function (versione, media) {
@@ -17,8 +17,9 @@
       var nome = h.textContent.replace(/\s+/g, ' ').trim(); a.setAttribute('aria-label', nome + ', ' + c.tipo + '. ' + c.dice); a.textContent = ''; a.draggable = false;
       c.fondo = crea('span', 'fondo', a); c.tinta = crea('span', 'tinta', a); crea('span', 'grana', a); c.velo = crea('span', 'velo', a);
       c.film = crea('video', 'film', a); c.film.muted = true; c.film.loop = true; c.film.playsInline = true; c.film.preload = 'none'; c.film.setAttribute('muted', ''); c.film.tabIndex = -1; if (fermo) c.film.controls = true;
-      c.cartello = crea('span', 'cartello', a); c.cartello.innerHTML = '<span class="dice"></span><svg class="va" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg><span class="piede"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r=".6"/></svg><i></i><span><b></b><span></span></span></span>';
-      c.cartello.querySelector('.dice').textContent = c.dice; c.cartello.querySelector('b').textContent = nome; c.cartello.querySelector('.piede>span>span').textContent = c.tipo;
+      c.cartello = crea('span', 'cartello', a); c.cartello.innerHTML = '<span class="dice"></span><svg class="va" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg><span class="piede"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r=".6"/></svg><i></i><span class="ta"><b></b><span></span></span><span class="tc"><b></b><span></span></span></span>';
+      var t = c.cartello.querySelectorAll('.piede b, .piede span span'); c.cartello.querySelector('.dice').textContent = c.dice; t[0].textContent = nome; t[1].textContent = c.tipo; t[2].textContent = c.tipo; t[3].textContent = c.dice; c.logo = li.dataset.logo || ''; c.sito = li.dataset.tipo === 'sito';
+      var ins = crea('span', 'insegna', c.cartello); if (c.logo) { var m = crea('img', '', ins); m.alt = ''; m.decoding = 'async'; m.src = media + 'logo-' + c.logo + '.png'; m.className = 'l-' + c.logo; } else if (c.g.nome === 'veniello') crea('span', 'logo', ins).innerHTML = D.querySelector('.marchio').innerHTML; else { ins.textContent = nome; ins.className += ' nome'; }
       c.nota = crea('p', 'nota', li); c.nota.innerHTML = '<b></b><span></span>'; c.nota.firstChild.textContent = nome; c.nota.lastChild.textContent = c.tipo; c.nota.setAttribute('aria-hidden', 'true'); c.falda = crea('span', 'falda', li);
       a.addEventListener('click', function (e) { if (trascinato) { e.preventDefault(); return; } if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (e.detail) a.blur(); if (aperto === i) chiudi(); else apri(i); });
       a.addEventListener('pointerenter', function () { c.caldo = true; prepara(c); sveglia(); }); a.addEventListener('pointerleave', function () { c.caldo = false; sveglia(); });
@@ -42,10 +43,12 @@
 
     function misura() {
       W = palco.offsetWidth; H = palco.offsetHeight; lato = Math.round(parseFloat(getComputedStyle(palco.querySelector('.titolo')).left)) || 48;
-      ch = Math.round(Math.min(H * (versione === 'a' ? .57 : .52), W * .27 / .8)); cw = Math.round(ch * .8); vuoto = Math.round(cw * .085); alto = Math.round(H * .262); iw = Math.ceil(Math.max(W, H * 16 / 9) / 2); ih = Math.ceil(iw * 9 / 16);   // le sfumature sono grandi la metà e si ingrandiscono: sono morbide, non si vede, e pesano un quarto
+      var lungo = versione === 'c'; ch = Math.round(lungo ? Math.min(H * .5, W * .39 / 1.6) : Math.min(H * (versione === 'a' ? .57 : .52), W * .27 / .8)); cw = Math.round(ch * (lungo ? 1.6 : .8)); vuoto = Math.round(lungo ? cw * .05 : cw * .085); alto = Math.round(H * (lungo ? .285 : .262)); iw = Math.ceil(Math.max(W, H * 16 / 9) / 2); ih = Math.ceil(iw * 9 / 16);   // le sfumature sono grandi la metà e si ingrandiscono: sono morbide, non si vede, e pesano un quarto
      
-      tw = Math.round(limite(W * .029, 34, 70)); th = tw / .8; tv = Math.round(tw * .16); sezione.style.height = Math.round(H * 1.12) + 'px';
-      var m = { cw: cw + 'px', ch: ch + 'px', sc: (cw / 389).toFixed(4), fw: Math.round(H * 9 / 16) + 'px', W: W + 'px', H: H + 'px', iw: iw + 'px', ih: ih + 'px', sp: SPUNTA + 'px' }; for (var k in m) palco.style.setProperty('--' + k, m[k]);
+      tw = Math.round(limite(Math.min(W * .029, W * .32 / N / 1.16), 30, 70)); th = tw * ch / cw; tv = Math.round(tw * .16); sezione.style.height = Math.round(H * 1.12) + 'px';
+      var m = { cw: cw + 'px', ch: ch + 'px', sc: (lungo ? ch / 430 : cw / 389).toFixed(4), fw: Math.round(H * 9 / 16) + 'px', W: W + 'px', H: H + 'px', iw: iw + 'px', ih: ih + 'px', sp: SPUNTA + 'px', fs: Math.round(Math.min(H * .7, W * .57 / 1.6) * 1.6) + lato + 'px' }; for (var k in m) palco.style.setProperty('--' + k, m[k]);
+      // il video da aperto: i reel in verticale a tutta altezza al centro, i siti in orizzontale a destra
+      carte.forEach(function (c) { c.fh = c.sito ? Math.round(Math.min(H * .7, W * .57 / 1.6)) : H; c.fw = Math.round(c.sito ? c.fh * 1.6 : H * 9 / 16); c.fx = c.sito ? W - lato - c.fw / 2 : W / 2; c.fy = c.sito ? H * .475 : H / 2; c.film.style.width = c.fw + 'px'; c.film.style.height = c.fh + 'px'; });
       meta = limite(meta, 0, corsa()); X = meta;
     }
     // dove comincia ogni mazzetto e quanto è largo; «fine» = come sarà quando avrà finito di aprirsi o chiudersi
@@ -74,24 +77,24 @@
     }
     function slot(i) { return { x: W - lato - (N - i) * tw - (N - 1 - i) * tv, y: H - lato * .92 - th }; }
     function disegna() {
-      var a = versione === 'a', entra = fermo ? 0 : Math.pow(1 - su, 1.5) * W * .3, film = H * 9 / 16; disponi(false);
+      var a = versione !== 'b', entra = fermo ? 0 : Math.pow(1 - su, 1.5) * W * .3; disponi(false);
       carte.forEach(function (c) {
         var p = c.p.v, e = c.e.v, s = slot(c.i), x = tra(c.x - X + entra, s.x, p), y = tra(alto, s.y, p) + (1 - c.r.v) * (th + lato), k = tra(1, tw / cw, p), w = cw * k, h = ch * k, si = x < W + 4 && x + w > -4 && y < H + 4;
         c.li.style.zIndex = c.i === aperto ? 3 : c.i === sotto ? 2 : 10 - c.k; c.li.style.visibility = si || e > 0 ? '' : 'hidden'; c.vista = si && (!c.k || c.g.v > .25 || p > .5); c.nota.style.opacity = (limite(1 - p * 5 - e * 8, 0, 1) * (c.k ? c.g.v : 1)).toFixed(3);
         c.falda.style.opacity = c.k < c.g.carte.length - 1 ? ((1 - c.g.v) * limite(1 - p * 3 - e * 8, 0, 1)).toFixed(3) : 0;
         var pieno = e > 0; if (pieno !== c.pieno) { c.pieno = pieno; c.li.classList.toggle('pieno', pieno); if (!pieno) c.a.style.clipPath = ''; }
         // parallasse del reel: l'immagine è più larga della scheda e, da un lato all'altro dello schermo, la scheda la percorre tutta
-        var piccola = a ? ch / ih : cw * LARGO / film, sacca = (a ? iw * piccola : cw * LARGO) - cw, spinta = -limite((x + w / 2 - W / 2) / ((W + w) / 2), -1, 1) * sacca / 2 * (1 - p), cx = cw / 2 + spinta, cy = ch / 2, sc = piccola;
+        var piccola = a ? ch / ih * (versione === 'c' ? 1.35 : 1) : c.sito ? ch / c.fh : cw * LARGO / c.fw, sacca = (a ? iw : c.fw) * piccola - cw, spinta = -limite((x + w / 2 - W / 2) / ((W + w) / 2), -1, 1) * sacca / 2 * (1 - p), cx = cw / 2 + spinta, cy = ch / 2, sc = piccola;
         if (pieno) {   // la scheda diventa tutto lo schermo: si apre il ritaglio e l'immagine cresce insieme
           c.li.style.transform = 'none'; c.a.style.clipPath = 'inset(' + tra(y, 0, e).toFixed(2) + 'px ' + tra(W - x - w, 0, e).toFixed(2) + 'px ' + tra(H - y - h, 0, e).toFixed(2) + 'px ' + tra(x, 0, e).toFixed(2) + 'px)';
-          cx = tra(x + w / 2 + spinta * k, W / 2, e); cy = tra(y + h / 2, H / 2, e); sc = tra(piccola * k, a ? 2 : 1, e);
+          cx = tra(x + w / 2 + spinta * k, a ? W / 2 : c.fx, e); cy = tra(y + h / 2, a ? H / 2 : c.fy, e); sc = tra(piccola * k, a ? 2 : 1, e);
         } else c.li.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) scale(' + k.toFixed(5) + ')';
         if (a) {
           c.tinta.style.transform = 'translate3d(' + (cx - iw * sc / 2).toFixed(2) + 'px,' + (cy - ih * sc / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')'; c.velo.style.opacity = e.toFixed(3);
           c.cartello.style.transform = pieno ? 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')' : ''; c.cartello.style.opacity = (limite(1 - e * 3.2, 0, 1) * limite(1 - p * 2, 0, 1)).toFixed(3);
-          c.film.style.visibility = pieno || c.caldo ? 'visible' : 'hidden'; cx = W / 2; cy = H * 1.5 - H * c.f.v; sc = 1;   // il video sale dal basso
+          c.film.style.visibility = pieno || c.caldo ? 'visible' : 'hidden'; cx = c.fx; cy = c.fy + H * (1 - c.f.v); sc = 1;   // il video sale dal basso
         }
-        c.film.style.transform = 'translate3d(' + (cx - film * sc / 2).toFixed(2) + 'px,' + (cy - H * sc / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')';
+        c.film.style.transform = 'translate3d(' + (cx - c.fw * sc / 2).toFixed(2) + 'px,' + (cy - c.fh * sc / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')';
       });
     }
     // vanno solo i video che si vedono; con un lavoro aperto, solo il suo
@@ -110,29 +113,29 @@
 
     function racconta(i) {
       var c = carte[i]; racconto.querySelector('h3').innerHTML = c.nome.split(/<br\s*\/?>/).map(function (x) { return '<span class="riga"><span>' + x.trim() + '</span></span>'; }).join('');
-      racconto.querySelector('.tipo').textContent = c.tipo; racconto.querySelector('.dice').textContent = c.dice; racconto.querySelector('a').href = c.link; racconto.offsetWidth; racconto.classList.add('mostra');
+      racconto.querySelector('.tipo').textContent = c.tipo; racconto.querySelector('.dice').textContent = c.dice; var l = racconto.querySelector('a'); l.href = c.link; l.textContent = c.sito ? 'Apri il sito' : 'Guarda il reel su Instagram'; racconto.classList.toggle('sito', c.sito); racconto.offsetWidth; racconto.classList.add('mostra');
     }
     // appena il mouse è sulla scheda si prepara quello che servirà aprendola (in A il video parte già, nascosto): se no il primo istante scatta
     function prepara(c) {
-      if (versione === 'b' && !c.pronto) { c.pronto = true; var u = media + 'fondo-' + c.n + '.jpg', m = new Image(); m.src = u; var metti = function () { c.fondo.style.backgroundImage = 'url("' + u + '")'; }; m.decode().then(metti, metti); }
-      if (versione === 'a' && !c.film.src) { c.film.poster = media + 'lavoro-' + c.n + '.jpg'; c.film.preload = 'auto'; c.film.src = media + 'lavoro-' + c.n + '.mp4'; }
+      if (versione === 'b' && !c.pronto) { c.pronto = true; var u = media + (c.sito ? 'tinta-' : 'fondo-') + c.n + '.jpg', m = new Image(); m.src = u; var metti = function () { c.fondo.style.backgroundImage = 'url("' + u + '")'; }; m.decode().then(metti, metti); }
+      if (versione !== 'b' && !c.film.src) { c.film.poster = media + 'lavoro-' + c.n + '.jpg'; c.film.preload = 'auto'; c.film.src = media + 'lavoro-' + c.n + '.mp4'; }
     }
     // il primo video della pagina costa caro (si accende il decodificatore): lo si fa partire di nascosto appena si arriva qui, non al primo clic
-    var scaldato = false; function scalda() { if (scaldato || versione !== 'a' || su < 1 || fermo) return; scaldato = true; var c = carte[0]; prepara(c); c.caldo = true; setTimeout(function () { c.caldo = false; sveglia(); }, 900); }
+    var scaldato = false; function scalda() { if (scaldato || versione === 'b' || su < 1 || fermo) return; scaldato = true; var c = carte[0]; prepara(c); c.caldo = true; setTimeout(function () { c.caldo = false; sveglia(); }, 900); }
     var attesa = 0;
     function apri(i) {
       if (aperto === i || chiude || su < 1) return; var prima = aperto, c = carte[i]; quando = performance.now(); clearTimeout(attesa);
       if (sotto >= 0) riponi(sotto); prepara(c); c.e.fine = null;
       if (prima < 0) { blocco = scrollY; meta = X; carte.forEach(function (o) { if (o !== c) { subito(o.r, 1); subito(o.e, 0); verso(o.p, 1, RITARDO * Math.min(8, Math.abs(o.i - i) - 1)); } }); }
       else { sotto = prima; c.e.fine = function () { riponi(prima); }; gruppi.forEach(function (g) { subito(g, g === c.g && g.carte.length > 1 ? 1 : 0); }); mostra(c.g); }   // la fila, che adesso non si vede, si porta già dove sta questo lavoro
-      aperto = i; c.e.v = Math.max(c.e.v, .0001); verso(c.e, 1); if (versione === 'a') { c.f.v = 0; verso(c.f, 1, 180, 1100); }
+      aperto = i; c.e.v = Math.max(c.e.v, .0001); verso(c.e, 1); if (versione !== 'b') { c.f.v = 0; verso(c.f, 1, 180, 1100); }
       palco.classList.add('aperto'); racconto.classList.remove('mostra'); attesa = setTimeout(function () { racconta(i); }, prima < 0 ? 260 : 330); sveglia();
     }
     // il lavoro di prima, ormai coperto, torna tra le miniature salendo dal basso
     function riponi(j) { var c = carte[j]; subito(c.e, 0); subito(c.f, 0); subito(c.p, 1); c.r.v = 0; if (sotto === j) sotto = -1; verso(c.r, 1, 0, 600); }
     function chiudi() {
       if (aperto < 0 || chiude) return Promise.resolve(); var i = aperto, c = carte[i]; if (sotto >= 0) { var j = sotto; riponi(j); subito(carte[j].r, 1); } clearTimeout(attesa); racconto.classList.remove('mostra'); palco.classList.remove('aperto');
-      subito(c.p, 0); if (versione === 'a') verso(c.f, 0, 0, 420); X = meta;
+      subito(c.p, 0); if (versione !== 'b') verso(c.f, 0, 0, 420); X = meta;
       carte.forEach(function (o) { if (o !== c) { subito(o.r, 1); verso(o.p, 0, RITARDO * Math.min(8, Math.abs(o.i - i) - 1)); } });
       return new Promise(function (ok) { chiude = true; c.e.fine = function () { aperto = -1; chiude = false; ok(); sveglia(); }; verso(c.e, 0); });
     }
@@ -162,7 +165,7 @@
     frecce.forEach(function (b, i) { b.addEventListener('click', function () { sposta(i ? 1 : -1); }); });
     palco.querySelector('.chiudi').addEventListener('click', chiudi);
     addEventListener('resize', function () { misura(); sveglia(); }); D.addEventListener('visibilitychange', sveglia);
-    function tinte() { if (versione === 'a') carte.forEach(function (c) { if (!c.tinta.style.backgroundImage) c.tinta.style.backgroundImage = 'url("' + media + 'tinta-' + c.n + '.jpg")'; }); }
+    function tinte() { if (versione !== 'b') carte.forEach(function (c) { var n = versione === 'c' && c.logo ? c.logo + '-logo' : c.n; if (c.t !== n) { c.t = n; c.tinta.style.backgroundImage = 'url("' + media + 'tinta-' + n + '.jpg")'; } }); }
     function metti(v) {
       versione = palco.dataset.lavori = v; carte.forEach(function (c) { subito(c.e, 0); subito(c.p, 0); subito(c.f, 0); subito(c.r, 1); c.pieno = null; c.film.style.visibility = c.cartello.style.opacity = c.cartello.style.transform = ''; });
       aperto = sotto = -1; chiude = false; palco.classList.remove('aperto'); racconto.classList.remove('mostra'); if (D.readyState === 'complete') tinte(); misura(); scorri(performance.now()); disegna(); sveglia();
