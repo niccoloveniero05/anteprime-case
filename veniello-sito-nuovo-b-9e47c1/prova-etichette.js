@@ -12,7 +12,7 @@
     ['.ombra', '1b', "L'ombra che sale", { dentro: 1 }],
     ['.foglio', '2', 'Il foglio che sale'],
     ['.foglio .sezioni', '2a', 'Le sezioni'],
-    ['.carta img', '2b', 'Immagine a tutto schermo, di prova', { dentro: 1 }],
+    ['.carta', '2b', 'Video o foto a tutto schermo', { dentro: 1 }],
     ['.basso .chi', '2c', 'Descrizione'],
     ['.foglio .marchio', '2d', 'Logo piccolo'],
     ['.frase', '2e', 'La frase']
