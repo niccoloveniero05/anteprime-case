@@ -92,7 +92,7 @@ a{color:inherit;text-decoration:none}
 .pag h2 .riga{padding:0 .06em .08em 0}.pag h2 .riga>span{transform:translateY(112%);transition:transform .32s cubic-bezier(.5,0,.75,0)}.pag.mostra h2 .riga>span{transform:none;transition:transform .85s cubic-bezier(.2,.75,.15,1)}
 .pag .sotto{position:absolute;left:var(--lato);right:var(--lato);bottom:clamp(20px,3.8vh,44px);opacity:0;transition:opacity .25s}.pag.mostra .sotto{opacity:1;transition:opacity .6s .35s}
 .torna{display:inline-block;margin-top:14px;padding:6px 0;font-size:clamp(15px,1vw,22px);font-weight:500;border-bottom:2px solid var(--pallino)}.pag:last-child.piena:not(.scuro) .torna{border-color:currentColor}.torna:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-/* due toni: a sinistra avorio con le scritte scure, a destra scuro con il menu chiaro (il passaggio lo disegna vetro.js?v=1798472065) */
+/* due toni: a sinistra avorio con le scritte scure, a destra scuro con il menu chiaro (il passaggio lo disegna vetro.js?v=1798472332) */
 /* PC, testi dal Figma di L (28/12) con misure regolari: titolo e descrizione sono un blocco solo, stesso margine a sinistra, stacco uguale al margine della pagina.
    Descrizione: corpo 20 su 1920, interlinea 1,8 (36 px), lettere +4%, parole un filo più staccate perché restino unite, grigio #555 (6,8:1 sull'avorio). Titolo e menu antracite */
 @media (min-width:901px){.foglio{--titolo:clamp(30px,3.5vw,78px);--inchiostro:#1F1F1F;--tenue:#555}
@@ -100,6 +100,8 @@ a{color:inherit;text-decoration:none}
 .foglio .frase{top:46%;font-size:var(--titolo)}
 .foglio .basso{top:calc(46% + var(--titolo)*.54 + var(--lato));bottom:auto}
 .foglio .basso .chi{position:static;padding:0;font-size:clamp(15px,1.042vw,23px);line-height:1.8;letter-spacing:.04em;word-spacing:.05em}}
+/* PC: sotto alla voce del menu una lineetta grigia che si allunga dal centro verso i lati (L, 28/12) */
+@media (min-width:901px){.sezioni a::after{left:0;right:0;width:auto;height:1px;margin:0;bottom:9px;border-radius:0;background:currentColor;opacity:.65;transform:scaleX(0);transform-origin:50% 50%;transition:transform .45s cubic-bezier(.22,.61,.36,1)}}
 /* foto sfocata: la frase può essere grande, dietro non c'è niente da leggere */
 .foglio[data-pagina=grande] .frase{left:var(--lato);top:51%;font-size:clamp(44px,6.3vw,150px);line-height:1;letter-spacing:-.045em}
 /* paesaggio: la frase sta nel cielo, in alto */
@@ -116,7 +118,7 @@ a{color:inherit;text-decoration:none}
 <section class="apertura" id="inizio" data-entra="foglio">
   <div class="scena"><h1 class="logo piccolo" aria-label="Veniello Studio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1><div class="ombra" aria-hidden="true"></div></div>
   <div class="foglio" data-scheda="chiara">
-    <!-- nastro di palline arancioni con un'onda che lo percorre (sfera.js?v=1798472065), dietro a un vetro a righe (vetro.js?v=1798472065) -->
+    <!-- nastro di palline arancioni con un'onda che lo percorre (sfera.js?v=1798472332), dietro a un vetro a righe (vetro.js?v=1798472332) -->
     <div class="carta"><canvas class="vetro" aria-hidden="true"></canvas></div>
     <div class="testa">
       <a class="logo marchio" href="#inizio" aria-label="Veniello Studio, torna all'inizio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></a>
@@ -126,7 +128,7 @@ a{color:inherit;text-decoration:none}
     <div class="basso"><p class="chi">Uno studio creativo che segue la tua comunicazione<br class="largo"> dall’idea alla pubblicazione: campagne, presenza digitale<br class="largo"> e produzione contenuti.</p></div>
   </div>
 </section>
-<!-- sezioni: per ora solo titolo e una riga di prova, servono a scegliere come si aprono (sezioni.js?v=1798472065) -->
+<!-- sezioni: per ora solo titolo e una riga di prova, servono a scegliere come si aprono (sezioni.js?v=1798472332) -->
 <div class="fondale" aria-hidden="true"></div>
 <div class="pagine">
   <section class="pag" id="lavori" aria-labelledby="t-lavori"><h2 id="t-lavori" tabindex="-1"><span class="riga"><span>Lavori</span></span></h2><div class="sotto"><p class="chi">Tre lavori raccontati per intero, dall’idea alla pubblicazione.</p><a class="torna" href="#inizio">Torna alla home</a></div></section>
@@ -136,9 +138,9 @@ a{color:inherit;text-decoration:none}
   <section class="pag" id="contatti" aria-labelledby="t-contatti"><h2 id="t-contatti" tabindex="-1"><span class="riga"><span>Contatti</span></span></h2><div class="sotto"><p class="chi">Raccontaci cosa vuoi far vedere.</p><a class="torna" href="#inizio">Torna alla home</a></div></section>
 </div>
 </main>
-<script src="sfera.js?v=1798472065"></script>
-<script src="vetro.js?v=1798472065"></script>
-<script src="sezioni.js?v=1798472065"></script>
+<script src="sfera.js?v=1798472332"></script>
+<script src="vetro.js?v=1798472332"></script>
+<script src="sezioni.js?v=1798472332"></script>
 <script>
 (function(){
   'use strict';
@@ -227,9 +229,9 @@ a{color:inherit;text-decoration:none}
 })();
 </script>
 <!-- STRUMENTI DI PROVA: si tolgono queste righe e i file prova-*.js -->
-<script src="prova-etichette.js?v=1798472065"></script>
-<script src="prova-righello.js?v=1798472065"></script>
-<script src="prova-ispettore.js?v=1798472065"></script>
-<script src="prova-sfondi.js?v=1798472065"></script>
+<script src="prova-etichette.js?v=1798472332"></script>
+<script src="prova-righello.js?v=1798472332"></script>
+<script src="prova-ispettore.js?v=1798472332"></script>
+<script src="prova-sfondi.js?v=1798472332"></script>
 </body>
 </html>
