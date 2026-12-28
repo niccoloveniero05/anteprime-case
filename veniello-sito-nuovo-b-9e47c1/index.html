@@ -76,6 +76,39 @@ a{color:inherit;text-decoration:none}
 .apertura[data-entra=ombra] .foglio.coperto :is(.marchio,.frase,.chi,.sezioni){visibility:hidden}
 /* apertura «foglio», quella scelta (L, 28/12): l'ombra sale e porta con sé la pagina chiara, che arriva da sotto più stretta e si allarga */
 .apertura[data-entra=foglio] .ombra{--notte:16,15,9}
+/* arrivata a tutto schermo la home si ferma, e i lavori le salgono sopra */
+.apertura:is([data-entra=foglio],[data-entra=bianca]){height:315vh;height:315svh}.apertura:is([data-entra=foglio],[data-entra=bianca]) .foglio{position:sticky;top:0}
+/* lavori (lavori.js?v=1798473836): foglio scuro che sale come quello della home; dentro, una fila di schede che scorre di lato */
+.lavori{position:relative;z-index:3;margin-top:-100vh;margin-top:-100svh;height:300vh}
+.palco{--p:1;--titolo:clamp(30px,3.5vw,78px);--piccolo:clamp(15px,1vw,22px);position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;overflow:clip;background:rgb(var(--notte));color:var(--avorio);transform-origin:50% 0;transform:scale(var(--s,.8));will-change:transform}
+.palco>.testa,.piedi{z-index:6}.palco :is(.marchio,.sezioni,.piedi){transition:color .3s .06s}
+.titolo,.racconto h3{font-size:var(--titolo);font-weight:500;line-height:1.08;letter-spacing:-.035em}
+.titolo{position:absolute;left:var(--lato);top:13.2%}
+.palco .riga{padding:0 .06em .14em 0;margin-bottom:-.14em}.palco .riga>span{transform:translateY(118%);transition:transform .32s cubic-bezier(.5,0,.75,0)}
+.palco:not(.aperto) :is(.titolo,.conto) .riga>span,.racconto.mostra .riga>span,.palco.aperto .chiudi .riga>span{transform:none;transition:transform .85s cubic-bezier(.2,.75,.15,1)}
+.fila{list-style:none;padding:0}
+.lavoro{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);transform-origin:0 0;will-change:transform}.lavoro.pieno{width:var(--W);height:var(--H)}
+.lavoro a{position:absolute;inset:0;overflow:hidden;background:#2B2B29}.lavoro a:focus-visible{outline:2px solid var(--pallino);outline-offset:4px}
+.film{position:absolute;left:0;top:0;width:var(--fw);height:var(--H);object-fit:cover;transform-origin:0 0;will-change:transform;pointer-events:none}
+.fondo{position:absolute;inset:0;background:center/cover;visibility:hidden}.pieno .fondo{visibility:visible}
+.nota{position:absolute;left:0;right:0;top:100%;padding-top:16px;display:flex;flex-direction:column;gap:5px;font-size:var(--piccolo);line-height:1.35;white-space:nowrap}.nota b{font-weight:500}.nota span{color:rgba(245,244,239,.62)}
+/* versione A: le schede colorate del sito di adesso */
+[data-lavori=a] .lavoro a{background:linear-gradient(165deg,var(--c1),var(--c2));border-radius:14px}[data-lavori=a] .pieno a{border-radius:0}[data-lavori=a] .nota,[data-lavori=b] .cartello{display:none}
+.cartello{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);padding:calc(24px*var(--sc)) calc(22px*var(--sc));display:flex;flex-direction:column;justify-content:space-between;transform-origin:0 0;color:#14130D;background:linear-gradient(165deg,var(--c1),var(--c2))}
+.cartello .dice{padding-right:calc(34px*var(--sc));font-size:calc(27px*var(--sc));font-weight:450;line-height:1.32;letter-spacing:-.015em;text-wrap:pretty}
+.cartello svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:calc(25px*var(--sc));height:calc(25px*var(--sc));flex:none}
+.cartello .va{position:absolute;top:calc(24px*var(--sc));right:calc(18px*var(--sc));opacity:.55;transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1)}.lavoro a:hover .va{opacity:1;transform:translate(2px,-2px)}
+.piede{display:flex;align-items:center;gap:calc(13px*var(--sc));font-size:calc(16px*var(--sc));line-height:1.3}.piede i{width:1px;align-self:stretch;background:rgba(20,19,13,.2)}.piede b,.piede span span{display:block}.piede b{font-weight:500}.piede span span{color:rgba(20,19,13,.66)}
+/* un lavoro aperto: stesse posizioni della home, titolo e sotto la descrizione */
+.racconto{position:absolute;inset:0;z-index:5;pointer-events:none;visibility:hidden}.aperto .racconto{visibility:visible}
+.racconto h3{position:absolute;left:var(--lato);bottom:calc(54% - var(--titolo)*.54);white-space:nowrap}
+.racconto .corpo{position:absolute;left:var(--lato);top:calc(46% + var(--titolo)*.54 + var(--lato)*.8);width:calc((100% - var(--fw))/2 - var(--lato) - 40px);font-size:clamp(15px,1.042vw,23px);line-height:1.8;opacity:0;transition:opacity .22s}.racconto.mostra .corpo{opacity:1;transition:opacity .6s .28s}
+.corpo .tipo{font-weight:500}.corpo .dice{letter-spacing:.03em;max-width:25em;opacity:.8;text-wrap:balance}
+.corpo a{display:inline-block;margin-top:22px;font-size:var(--piccolo);font-weight:500;line-height:1.5;padding-bottom:5px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat}.racconto.mostra a{pointer-events:auto}
+.piedi{position:absolute;left:var(--lato);bottom:clamp(20px,3.8vh,44px);display:flex;align-items:center;gap:30px;font-size:var(--piccolo);line-height:1.5;font-weight:500}
+.conto{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}.conto b{font-weight:500;min-width:.62em}.conto i{width:22px;height:1px;background:currentColor;opacity:.6}
+.chiudi{all:unset;cursor:pointer;visibility:hidden}.aperto .chiudi{visibility:visible}.chiudi:focus-visible,.corpo a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+[data-lavori=a].aperto :is(.marchio,.sezioni,.piedi),[data-lavori=a] .racconto{color:var(--fondo)}
 /* com'è la scheda: «chiara» = tutta avorio; «nera» = tutta scura; «velo» = tutta chiara, lo scuro è solo il fumo che passa; «due» = metà avorio e metà scura, taglio netto. I testi salgono un poco insieme al velo */
 .foglio[data-scheda=nera]:not(.coperto){color:var(--avorio)}
 .apertura[data-entra=ombra] :is(.frase,.basso){translate:0 var(--su,0)}
@@ -86,13 +119,13 @@ a{color:inherit;text-decoration:none}
 .pagine{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
 .pag{--p:1;position:absolute;inset:0;visibility:hidden;color:var(--avorio)}.pag.viva{visibility:visible}.pag.mostra a{pointer-events:auto}
 .pag .testa{display:none}.pag.piena .testa{display:flex}
-.pag.piena{background:rgb(var(--notte))}.pag.piena:nth-child(even):not(.scuro){background:var(--avorio);color:var(--fondo)}.pag.piena:last-child:not(.scuro){background:var(--pallino);color:var(--fondo)}
+.pag.piena{background:rgb(var(--notte))}.pag.piena:nth-child(odd):not(.scuro){background:var(--avorio);color:var(--fondo)}.pag.piena:last-child:not(.scuro){background:var(--pallino);color:var(--fondo)}
 .pag.piena:last-child:not(.scuro) .punto{background:var(--fondo)}.pag.piena:last-child:not(.scuro) .sezioni a::after{background:var(--fondo)}
 .pag h2{position:absolute;left:var(--lato);top:49%;transform:translateY(-50%);font-size:clamp(42px,6.2vw,140px);font-weight:500;line-height:1.1;letter-spacing:-.045em;white-space:nowrap;outline:none}
 .pag h2 .riga{padding:0 .06em .08em 0}.pag h2 .riga>span{transform:translateY(112%);transition:transform .32s cubic-bezier(.5,0,.75,0)}.pag.mostra h2 .riga>span{transform:none;transition:transform .85s cubic-bezier(.2,.75,.15,1)}
 .pag .sotto{position:absolute;left:var(--lato);right:var(--lato);bottom:clamp(20px,3.8vh,44px);opacity:0;transition:opacity .25s}.pag.mostra .sotto{opacity:1;transition:opacity .6s .35s}
 .torna{display:inline-block;margin-top:14px;padding:6px 0;font-size:clamp(15px,1vw,22px);font-weight:500;border-bottom:2px solid var(--pallino)}.pag:last-child.piena:not(.scuro) .torna{border-color:currentColor}.torna:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-/* due toni: a sinistra avorio con le scritte scure, a destra scuro con il menu chiaro (il passaggio lo disegna vetro.js?v=1798472332) */
+/* due toni: a sinistra avorio con le scritte scure, a destra scuro con il menu chiaro (il passaggio lo disegna vetro.js?v=1798473836) */
 /* PC, testi dal Figma di L (28/12) con misure regolari: titolo e descrizione sono un blocco solo, stesso margine a sinistra, stacco uguale al margine della pagina.
    Descrizione: corpo 20 su 1920, interlinea 1,8 (36 px), lettere +4%, parole un filo più staccate perché restino unite, grigio #555 (6,8:1 sull'avorio). Titolo e menu antracite */
 @media (min-width:901px){.foglio{--titolo:clamp(30px,3.5vw,78px);--inchiostro:#1F1F1F;--tenue:#555}
@@ -118,7 +151,7 @@ a{color:inherit;text-decoration:none}
 <section class="apertura" id="inizio" data-entra="foglio">
   <div class="scena"><h1 class="logo piccolo" aria-label="Veniello Studio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1><div class="ombra" aria-hidden="true"></div></div>
   <div class="foglio" data-scheda="chiara">
-    <!-- nastro di palline arancioni con un'onda che lo percorre (sfera.js?v=1798472332), dietro a un vetro a righe (vetro.js?v=1798472332) -->
+    <!-- nastro di palline arancioni con un'onda che lo percorre (sfera.js?v=1798473836), dietro a un vetro a righe (vetro.js?v=1798473836) -->
     <div class="carta"><canvas class="vetro" aria-hidden="true"></canvas></div>
     <div class="testa">
       <a class="logo marchio" href="#inizio" aria-label="Veniello Studio, torna all'inizio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></a>
@@ -128,19 +161,38 @@ a{color:inherit;text-decoration:none}
     <div class="basso"><p class="chi">Uno studio creativo che segue la tua comunicazione<br class="largo"> dall’idea alla pubblicazione: campagne, presenza digitale<br class="largo"> e produzione contenuti.</p></div>
   </div>
 </section>
-<!-- sezioni: per ora solo titolo e una riga di prova, servono a scegliere come si aprono (sezioni.js?v=1798472332) -->
+<!-- lavori: i video sono nostri e muti, niente riquadri di Instagram e quindi niente cookie -->
+<section class="lavori" id="lavori" aria-labelledby="t-lavori">
+  <div class="palco" data-lavori="b">
+    <h2 class="titolo" id="t-lavori"><span class="riga"><span>Lavori</span></span></h2>
+    <ul class="fila">
+      <li class="lavoro" data-n="fabrik" style="--c1:#FFE3D1;--c2:#F9C6AA"><a href="https://www.instagram.com/reel/DgiZ9daxkbG/"><h3>The Fabrik<br> Paris</h3><p class="tipo">Spot di Natale IA</p><p class="dice">Spot per un negozio di abbigliamento: reveal dei nuovi capi invernali.</p></a></li>
+      <li class="lavoro" data-n="oni" style="--c1:#E2EBF4;--c2:#C6D7E8"><a href="https://www.instagram.com/reel/DhTHWgKh0Nw/"><h3>Oni</h3><p class="tipo">Effetti IA</p><p class="dice">Reel per un rapper: il suo video diventa un Natale infernale.</p></a></li>
+      <li class="lavoro" data-n="toledoshop" style="--c1:#ECE4F6;--c2:#D6C9EA"><a href="https://www.instagram.com/reel/Dfw5EmtBIBc/"><h3>Toledoshop</h3><p class="tipo">Spot Black Friday</p><p class="dice">Spot per uno showroom di moda.</p></a></li>
+      <li class="lavoro" data-n="sanada" style="--c1:#F6ECD6;--c2:#E8D4AC"><a href="https://www.instagram.com/reel/DgP501-IEf4/"><h3>Sanada Toto</h3><p class="tipo">Video IA</p><p class="dice">Reel per un artista: videoclip per la sua nuova uscita.</p></a></li>
+      <li class="lavoro" data-n="bellafante" style="--c1:#E4EEDB;--c2:#C9DBBE"><a href="https://www.instagram.com/reel/Dgf4y5Rj93s/"><h3>Bellafante<br> Immobiliare</h3><p class="tipo">Video IA</p><p class="dice">Reel per un’agenzia immobiliare: presentazione di una nuova casa in vendita.</p></a></li>
+      <li class="lavoro" data-n="jet" style="--c1:#FFB98F;--c2:#FF7A45"><a href="https://www.instagram.com/reel/Det69Y7uDkl/"><h3>Veniello<br> Studio</h3><p class="tipo">Video IA</p><p class="dice">Reel per il nostro profilo: jet, villa e Parigi da una sola ripresa.</p></a></li>
+      <li class="lavoro" data-n="volo" style="--c1:#F6ECD6;--c2:#E8D4AC"><a href="https://www.instagram.com/reel/DguoxYbD5lS/"><h3>Bellafante<br> Immobiliare</h3><p class="tipo">Video IA</p><p class="dice">Reel per un’agenzia immobiliare: volo dentro casa, da foto e planimetria.</p></a></li>
+      <li class="lavoro" data-n="parigi" style="--c1:#FFE3D1;--c2:#F9C6AA"><a href="https://www.instagram.com/reel/De_tAD6OQTN/"><h3>Veniello<br> Studio</h3><p class="tipo">Video IA</p><p class="dice">Reel per il nostro profilo: Parigi, jet e yacht girati in una stanza.</p></a></li>
+      <li class="lavoro" data-n="miami" style="--c1:#E2EBF4;--c2:#C6D7E8"><a href="https://www.instagram.com/reel/DgXTTUBs_r6/"><h3>Veniello<br> Studio</h3><p class="tipo">Video IA</p><p class="dice">Reel per il nostro profilo: Miami, Los Angeles e Tokyo da un parcheggio.</p></a></li>
+    </ul>
+    <div class="racconto" aria-live="polite"><h3></h3><div class="corpo"><p class="tipo"></p><p class="dice"></p><a href="https://www.instagram.com/veniello.studio/" target="_blank" rel="noopener">Guarda il reel su Instagram</a></div></div>
+    <div class="piedi"><p class="conto" aria-hidden="true"><b>1</b><i></i><span>9</span></p><button class="chiudi" type="button"><span class="riga"><span>Chiudi</span></span></button></div>
+  </div>
+</section>
+<!-- sezioni: per ora solo titolo e una riga di prova, servono a scegliere come si aprono (sezioni.js?v=1798473836) -->
 <div class="fondale" aria-hidden="true"></div>
 <div class="pagine">
-  <section class="pag" id="lavori" aria-labelledby="t-lavori"><h2 id="t-lavori" tabindex="-1"><span class="riga"><span>Lavori</span></span></h2><div class="sotto"><p class="chi">Tre lavori raccontati per intero, dall’idea alla pubblicazione.</p><a class="torna" href="#inizio">Torna alla home</a></div></section>
   <section class="pag" id="come-lavoriamo" aria-labelledby="t-come-lavoriamo"><h2 id="t-come-lavoriamo" tabindex="-1"><span class="riga"><span>Come lavoriamo</span></span></h2><div class="sotto"><p class="chi">Un passo alla volta: idea, riprese, montaggio, pubblicazione.</p><a class="torna" href="#inizio">Torna alla home</a></div></section>
   <section class="pag" id="servizi" aria-labelledby="t-servizi"><h2 id="t-servizi" tabindex="-1"><span class="riga"><span>Servizi</span></span></h2><div class="sotto"><p class="chi">Campagne, siti, video e social.</p><a class="torna" href="#inizio">Torna alla home</a></div></section>
   <section class="pag" id="chi-siamo" aria-labelledby="t-chi-siamo"><h2 id="t-chi-siamo" tabindex="-1"><span class="riga"><span>Chi siamo</span></span></h2><div class="sotto"><p class="chi">Uno studio creativo di Montecatini Terme.</p><a class="torna" href="#inizio">Torna alla home</a></div></section>
   <section class="pag" id="contatti" aria-labelledby="t-contatti"><h2 id="t-contatti" tabindex="-1"><span class="riga"><span>Contatti</span></span></h2><div class="sotto"><p class="chi">Raccontaci cosa vuoi far vedere.</p><a class="torna" href="#inizio">Torna alla home</a></div></section>
 </div>
 </main>
-<script src="sfera.js?v=1798472332"></script>
-<script src="vetro.js?v=1798472332"></script>
-<script src="sezioni.js?v=1798472332"></script>
+<script src="sfera.js?v=1798473836"></script>
+<script src="vetro.js?v=1798473836"></script>
+<script src="lavori.js?v=1798473836"></script>
+<script src="sezioni.js?v=1798473836"></script>
 <script>
 (function(){
   'use strict';
@@ -224,14 +276,14 @@ a{color:inherit;text-decoration:none}
     // poi l'ombra si affaccia dal basso e aspetta chi scorre
     var t0=performance.now()+850;(function passo(t){var u=Math.min(1,Math.max(0,(t-t0)/1600));accenno=1-Math.pow(1-u,3);if(!giro)corsa();if(u<1)requestAnimationFrame(passo)})(performance.now());
   }
-  if(window.Sezioni)window.sezioni=Sezioni('pagine');
+  if(window.Lavori&&window.Sezioni){window.lavori=Lavori('b','media/');window.sezioni=Sezioni(lavori);sezioni.zona(lavori.dentro())}
   (D.fonts&&D.fonts.load?Promise.all([D.fonts.load('700 100px Geist'),D.fonts.load('italic 400 100px "V del logo"')]):Promise.resolve()).then(parti,parti);
 })();
 </script>
 <!-- STRUMENTI DI PROVA: si tolgono queste righe e i file prova-*.js -->
-<script src="prova-etichette.js?v=1798472332"></script>
-<script src="prova-righello.js?v=1798472332"></script>
-<script src="prova-ispettore.js?v=1798472332"></script>
-<script src="prova-sfondi.js?v=1798472332"></script>
+<script src="prova-etichette.js?v=1798473836"></script>
+<script src="prova-righello.js?v=1798473836"></script>
+<script src="prova-ispettore.js?v=1798473836"></script>
+<script src="prova-lavori.js?v=1798473836"></script>
 </body>
 </html>
