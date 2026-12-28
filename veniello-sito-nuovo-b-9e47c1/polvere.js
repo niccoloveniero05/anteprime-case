@@ -3,7 +3,7 @@
    Uso: var p = Polvere(canvas, {…}); p.soffio(x0,y0,x1,y1,forza) in px dello schermo; p.spinta(v); p.ferma(); p.riparti(). Ritorna null se non si può. */
 function Polvere(tela, scelte) {
   'use strict';
-  var C = { granelli: 125000, dune: 1, ritorno: .42, forza: 1, passo: .52, largo: .10, dura: .9, luce: 1.6, grana: 1.3, chiari: .03, seme: 7 };
+  var C = { granelli: 125000, dune: 1, ritorno: .42, forza: 1, passo: .95, largo: .095, dura: 1.1, luce: 1.6, grana: 1.3, chiari: .03, seme: 7 };
   for (var k in scelte || {}) C[k] = scelte[k];
   var g = tela.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!g || !g.getExtension('EXT_color_buffer_float') && !g.getExtension('EXT_color_buffer_half_float')) return null;
@@ -37,10 +37,10 @@ function Polvere(tela, scelte) {
     'vec2 aria=texture(V,p/vec2(A,1.)).xy;vec2 b=S.zw-S.xy;float q=clamp(dot(p-S.xy,b)/max(dot(b,b),1e-7),0.,1.);vec2 d=p-S.xy-b*q;float l=length(d);' +
     'aria+=d/max(l,1e-4)*J*exp(-l*l/(JR*JR))*(.6+.8*fract(casa.w*7.7));aria.y+=scorri*(.5+casa.w);' +
     'float forte=length(aria),stacca=smoothstep(.012+.03*peso,.05+.10*peso,forte);' +
-    'vec2 meta=aria*stacca*(1.25-.75*peso);v+=(meta-v)*(1.-exp(-dt*mix(5.,1.8,peso)*mix(.55,1.,stacca)));' +
+    'vec2 meta=aria*stacca*(1.25-.75*peso);v+=(meta-v)*(1.-exp(-dt*mix(6.5,2.3,peso)*mix(.55,1.,stacca)));' +
     'float quieto=1.-smoothstep(.0,.09,length(v));vec2 r=h-p;float lon=length(r);' +
     'float fuori=step(p.x,-.02)+step(A+.02,p.x)+step(p.y,-.02)+step(1.02,p.y);v+=r*dt*2.2*smoothstep(.10,.55,lon);p+=v*dt+(r+brezza(p+casa.w)*.10*min(lon,.5))*(1.-exp(-dt*(ritorno*mix(.25,1.,quieto)*(.45+casa.w)+fuori*1.6)))+brezza(p*1.7+casa.w*3.)*.00035*dt*(1.-peso)*6.;' +
-    'float al=min(1.,length(v)*5.);oSu=su+(al-su)*(1.-exp(-dt*(al>su?7.:.8)));oPv=vec4(p,v);gl_Position=vec4(0.);gl_PointSize=1.;}',
+    'float al=min(1.,length(v)*4.);oSu=su+(al-su)*(1.-exp(-dt*(al>su?7.:.8)));oPv=vec4(p,v);gl_Position=vec4(0.);gl_PointSize=1.;}',
     TESTA + 'out vec4 o;void main(){o=vec4(0.);}', ['oPv', 'oSu']);
 
   var LUCE = 'float lume(vec2 p,float A){vec2 q=vec2(p.x/A,p.y);return mix(.42,1.,smoothstep(1.25,.05,distance(q,vec2(.16,1.02))*.92))*mix(.45,1.,smoothstep(.0,.42,q.y));}';
