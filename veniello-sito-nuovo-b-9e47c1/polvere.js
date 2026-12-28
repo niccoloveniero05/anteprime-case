@@ -3,7 +3,7 @@
    Uso: var p = Polvere(canvas, {…}); p.soffio(x0,y0,x1,y1,forza) in px dello schermo; p.spinta(v); p.ferma(); p.riparti(). Ritorna null se non si può. */
 function Polvere(tela, scelte) {
   'use strict';
-  var C = { granelli: 125000, dune: 1, ritorno: .42, forza: 1, luce: 1.6, grana: 1.3, chiari: .03, seme: 7 };
+  var C = { granelli: 125000, dune: 1, ritorno: .42, forza: 1, passo: .52, largo: .10, dura: .9, luce: 1.6, grana: 1.3, chiari: .03, seme: 7 };
   for (var k in scelte || {}) C[k] = scelte[k];
   var g = tela.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!g || !g.getExtension('EXT_color_buffer_float') && !g.getExtension('EXT_color_buffer_half_float')) return null;
@@ -21,7 +21,7 @@ function Polvere(tela, scelte) {
   function usa(P, v) { g.useProgram(P.p); for (var a in v) { var x = v[a], l = P.l[a]; if (l == null) continue; if (x.t) { g.activeTexture(g.TEXTURE0 + x.n); g.bindTexture(g.TEXTURE_2D, x.t); g.uniform1i(l, x.n); } else if (x.length === 2) g.uniform2f(l, x[0], x[1]); else if (x.length === 4) g.uniform4f(l, x[0], x[1], x[2], x[3]); else g.uniform1f(l, x); } }
 
   /* ── l'aria: griglia larga, vortici tenuti vivi, niente compressione ── */
-  var P_soffio = prog(QUADRO, TESTA + 'in vec2 u;out vec4 o;uniform sampler2D V;uniform float A,R;uniform vec4 S;uniform vec2 F;void main(){vec2 p=u*vec2(A,1.),a=S.xy,b=S.zw-a;float h=clamp(dot(p-a,b)/max(dot(b,b),1e-7),0.,1.);float d=length(p-a-b*h);o=vec4(texture(V,u).xy+F*exp(-d*d/(R*R)),0.,1.);}');
+  var P_soffio = prog(QUADRO, TESTA + 'in vec2 u;out vec4 o;uniform sampler2D V;uniform float A,R;uniform vec4 S;uniform vec2 F;uniform float Q;void main(){vec2 p=u*vec2(A,1.),a=S.xy,b=S.zw-a;float h=clamp(dot(p-a,b)/max(dot(b,b),1e-7),0.,1.);float d=length(p-a-b*h);o=vec4(mix(texture(V,u).xy,F,Q*exp(-d*d/(R*R))),0.,1.);}');
   var P_porta = prog(QUADRO, TESTA + 'in vec2 u;out vec4 o;uniform sampler2D V;uniform float A,dt,smorza;void main(){vec2 c=u-dt*texture(V,u).xy/vec2(A,1.);o=vec4(texture(V,c).xy*smorza,0.,1.);}');
   var P_giro = prog(QUADRO, TESTA + 'in vec2 u;out vec4 o;uniform sampler2D V;uniform vec2 T;void main(){o=vec4(.5*(texture(V,u+vec2(T.x,0.)).y-texture(V,u-vec2(T.x,0.)).y-texture(V,u+vec2(0.,T.y)).x+texture(V,u-vec2(0.,T.y)).x),0.,0.,1.);}');
   var P_vortici = prog(QUADRO, TESTA + 'in vec2 u;out vec4 o;uniform sampler2D V,G;uniform vec2 T;uniform float dt,K;void main(){float l=abs(texture(G,u-vec2(T.x,0.)).x),r=abs(texture(G,u+vec2(T.x,0.)).x),b=abs(texture(G,u-vec2(0.,T.y)).x),t=abs(texture(G,u+vec2(0.,T.y)).x),c=texture(G,u).x;vec2 f=vec2(t-b,l-r);f/=length(f)+1e-4;o=vec4(clamp(texture(V,u).xy+f*K*c*dt,-6.,6.),0.,1.);}');
@@ -36,11 +36,11 @@ function Polvere(tela, scelte) {
     'void main(){vec2 p=pv.xy,v=pv.zw,h=vec2(casa.x*A,casa.y);float peso=casa.z;' +
     'vec2 aria=texture(V,p/vec2(A,1.)).xy;vec2 b=S.zw-S.xy;float q=clamp(dot(p-S.xy,b)/max(dot(b,b),1e-7),0.,1.);vec2 d=p-S.xy-b*q;float l=length(d);' +
     'aria+=d/max(l,1e-4)*J*exp(-l*l/(JR*JR))*(.6+.8*fract(casa.w*7.7));aria.y+=scorri*(.5+casa.w);' +
-    'float forte=length(aria),stacca=smoothstep(.02+.05*peso,.10+.16*peso,forte);' +
-    'vec2 meta=aria*stacca*(1.25-.75*peso);v+=(meta-v)*(1.-exp(-dt*mix(9.,3.,peso)*mix(.55,1.,stacca)));' +
+    'float forte=length(aria),stacca=smoothstep(.012+.03*peso,.05+.10*peso,forte);' +
+    'vec2 meta=aria*stacca*(1.25-.75*peso);v+=(meta-v)*(1.-exp(-dt*mix(5.,1.8,peso)*mix(.55,1.,stacca)));' +
     'float quieto=1.-smoothstep(.0,.09,length(v));vec2 r=h-p;float lon=length(r);' +
     'float fuori=step(p.x,-.02)+step(A+.02,p.x)+step(p.y,-.02)+step(1.02,p.y);v+=r*dt*2.2*smoothstep(.10,.55,lon);p+=v*dt+(r+brezza(p+casa.w)*.10*min(lon,.5))*(1.-exp(-dt*(ritorno*mix(.25,1.,quieto)*(.45+casa.w)+fuori*1.6)))+brezza(p*1.7+casa.w*3.)*.00035*dt*(1.-peso)*6.;' +
-    'float al=min(1.,length(v)*1.5);oSu=su+(al-su)*(1.-exp(-dt*(al>su?14.:1.1)));oPv=vec4(p,v);gl_Position=vec4(0.);gl_PointSize=1.;}',
+    'float al=min(1.,length(v)*5.);oSu=su+(al-su)*(1.-exp(-dt*(al>su?7.:.8)));oPv=vec4(p,v);gl_Position=vec4(0.);gl_PointSize=1.;}',
     TESTA + 'out vec4 o;void main(){o=vec4(0.);}', ['oPv', 'oSu']);
 
   var LUCE = 'float lume(vec2 p,float A){vec2 q=vec2(p.x/A,p.y);return mix(.42,1.,smoothstep(1.25,.05,distance(q,vec2(.16,1.02))*.92))*mix(.45,1.,smoothstep(.0,.42,q.y));}';
@@ -96,16 +96,16 @@ function Polvere(tela, scelte) {
     ora += dt; g.disable(g.BLEND); g.bindVertexArray(vuoto); g.viewport(0, 0, GW, GH);
     var forte = 0, ult = null;
     attesa.splice(0).forEach(function (q) { // q: x0 y0 x1 y1 (unità: altezza schermo) forza, durata
-      var vx = (q[2] - q[0]) / q[5], vy = (q[3] - q[1]) / q[5], l = Math.hypot(vx, vy), m = l > 2.4 ? 2.4 / l : 1; vx *= m; vy *= m; l *= m;
-      su(aria.z, P_soffio, { V: { t: aria.a.t, n: 0 }, A: A, R: .075, S: [q[0], q[1], q[2], q[3]], F: [vx * .21 * q[4] * C.forza, vy * .21 * q[4] * C.forza] }); aria.gira(); forte = Math.max(forte, l * q[4]); ult = q; });
-    if (ult) { getto.s = [ult[0], ult[1], ult[2], ult[3]]; getto.j = Math.max(getto.j, Math.min(.85, .14 + forte * .36) * C.forza); }
+      var vx = (q[2] - q[0]) / q[5], vy = (q[3] - q[1]) / q[5], l = Math.hypot(vx, vy), m = l > 1e-4 ? C.passo * (1 - Math.exp(-l * .6 / C.passo)) / l : 0; vx *= m; vy *= m; l *= m;
+      su(aria.z, P_soffio, { V: { t: aria.a.t, n: 0 }, A: A, R: C.largo, S: [q[0], q[1], q[2], q[3]], F: [vx * q[4], vy * q[4]], Q: 1 - Math.exp(-Math.min(q[5], .05) * 40 * C.forza) }); aria.gira(); forte = Math.max(forte, l * q[4]); ult = q; });
+    if (ult) { getto.s = [ult[0], ult[1], ult[2], ult[3]]; getto.j = Math.max(getto.j, (.08 + forte * .50) * C.forza); }
     var t = T, u = function (x, n) { return { t: x.t, n: n }; };
     su(giroT, P_giro, { V: u(aria.a, 0), T: t }); su(aria.z, P_vortici, { V: u(aria.a, 0), G: u(giroT, 1), T: t, dt: dt, K: 9 }); aria.gira();
     su(divT, P_div, { V: u(aria.a, 0), T: t }); for (var i = 0; i < 18; i++) { su(press.z, P_press, { P: u(press.a, 0), D: u(divT, 1), T: t }); press.gira(); }
     su(aria.z, P_togli, { V: u(aria.a, 0), P: u(press.a, 1), T: t }); aria.gira();
-    su(aria.z, P_porta, { V: u(aria.a, 0), A: A, dt: dt, smorza: Math.exp(-dt * 1.9) }); aria.gira();
+    su(aria.z, P_porta, { V: u(aria.a, 0), A: A, dt: dt, smorza: Math.exp(-dt * C.dura) }); aria.gira();
     // granelli
-    g.bindFramebuffer(g.FRAMEBUFFER, null); g.enable(g.RASTERIZER_DISCARD); usa(P_muovi, { V: u(aria.a, 0), A: A, dt: dt, ora: ora, ritorno: C.ritorno, scorri: scorri, S: getto.s, J: getto.j, JR: .085 });
+    g.bindFramebuffer(g.FRAMEBUFFER, null); g.enable(g.RASTERIZER_DISCARD); usa(P_muovi, { V: u(aria.a, 0), A: A, dt: dt, ora: ora, ritorno: C.ritorno, scorri: scorri, S: getto.s, J: getto.j, JR: C.largo });
     var a = giri[io], b = giri[1 - io]; g.bindVertexArray(a.vao); g.bindTransformFeedback(g.TRANSFORM_FEEDBACK, b.tf); g.beginTransformFeedback(g.POINTS); g.drawArrays(g.POINTS, 0, N); g.endTransformFeedback(); g.bindTransformFeedback(g.TRANSFORM_FEEDBACK, null); g.disable(g.RASTERIZER_DISCARD); io = 1 - io;
     getto.j *= Math.exp(-dt * 7); scorri *= Math.exp(-dt * 5);
   }

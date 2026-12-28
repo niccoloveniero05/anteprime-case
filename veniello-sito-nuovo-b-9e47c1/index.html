@@ -37,7 +37,7 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 
 /* entrata: segno su fondo chiaro, passata scura, polvere, le lettere scorrono al loro posto */
 .apertura{position:relative;--aria:clamp(18px,3.2vh,40px)}
-.film{position:sticky;top:0;z-index:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;overflow:hidden;background:var(--fondo) url(media/polvere.jpg?v=1798457150) 50% 50%/cover}
+.film{position:sticky;top:0;z-index:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;overflow:hidden;background:var(--fondo) url(media/polvere.jpg?v=1798457614) 50% 50%/cover}
 .film canvas{display:block;width:100%;height:100%}
 /* il logo sta in fondo allo schermo; scorrendo il foglio lo spinge su, si ferma in cima e il foglio lo copre */
 .sale{position:sticky;top:var(--aria);z-index:1;margin:calc(100vh - 1.12*var(--corpo,16vw) - var(--aria)) var(--lato) 0;margin:calc(100svh - 1.12*var(--corpo,16vw) - var(--aria)) var(--lato) 0;pointer-events:none}
@@ -46,7 +46,7 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 .foglio{position:relative;z-index:2;margin-top:var(--aria);height:100vh;height:100svh;min-height:560px;color:var(--avorio);transform-origin:50% 0;transform:scale(var(--s,.72));will-change:transform}
 .carta{position:absolute;inset:0;overflow:hidden;background:#2A2722;clip-path:inset(0 calc(var(--lato)*(1 - var(--p,0))))}
 .carta img{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 60%;transform:scale(var(--z,1.14));will-change:transform}
-.carta::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(16,15,9,.62),rgba(16,15,9,0) 30%),linear-gradient(0deg,rgba(16,15,9,.78),rgba(16,15,9,.3) 32%,rgba(16,15,9,0) 58%),rgba(16,15,9,.24)}
+.carta::after{content:'';position:absolute;inset:0;will-change:transform;background:linear-gradient(rgba(16,15,9,.62),rgba(16,15,9,0) 30%),linear-gradient(0deg,rgba(16,15,9,.78),rgba(16,15,9,.3) 32%,rgba(16,15,9,0) 58%),rgba(16,15,9,.24)}
 .foglio nav{position:relative;padding:clamp(14px,2.6vh,30px) calc(var(--lato)*2) 0}
 /* le tre righe restano in basso allo schermo mentre il foglio sale, mai sopra le sezioni */
 .basso{position:absolute;left:calc(var(--lato)*2);top:45%;bottom:0;display:flex;align-items:flex-end}
@@ -68,14 +68,14 @@ video{display:block;width:100%;height:100%;object-fit:cover}
   <div class="sale"><h1 class="logo" aria-label="Veniello Studio" role="heading"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1></div>
   <div class="foglio">
     <!-- immagine di prova, da decidere: un fotogramma del nostro spot sugli effetti (20/12) -->
-    <div class="carta"><img src="media/lavoro-prova.jpg?v=1798457150" alt="Un'auto grigia in un parcheggio tra le palme, al tramonto: fotogramma di un nostro spot" width="2400" height="1378"></div>
+    <div class="carta"><img src="media/lavoro-prova.jpg?v=1798457614" alt="Un'auto grigia in un parcheggio tra le palme, al tramonto: fotogramma di un nostro spot" width="2400" height="1378"></div>
     <nav aria-label="Sezioni"><ul class="sezioni"><li class="riga"><a href="#lavori">Lavori</a></li><li class="riga"><a href="#come-lavoriamo">Come lavoriamo</a></li><li class="riga"><a href="#servizi">Servizi</a></li><li class="riga"><a href="#chi-siamo">Chi siamo</a></li><li class="riga"><a href="#contatti">Contatti</a></li></ul></nav>
     <div class="basso"><p class="chi"><span class="riga"><span>Siamo uno studio di Montecatini Terme.</span></span><span class="riga"><span>Facciamo video, siti e contenuti per i social,</span></span><span class="riga"><span>per chi ha qualcosa da far vedere.</span></span></p></div>
   </div>
 </section>
 </main>
 <div class="segno" aria-hidden="true"><div class="logo piccolo"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></div></div><div class="passata" aria-hidden="true"></div>
-<script src="polvere.js?v=1798457150"></script>
+<script src="polvere.js?v=1798457614"></script>
 <script>
 (function(){
   'use strict';
@@ -159,8 +159,8 @@ video{display:block;width:100%;height:100%;object-fit:cover}
 })();
 </script>
 <!-- STRUMENTI DI PROVA: si tolgono queste tre righe e i file prova-*.js -->
-<script src="prova-etichette.js?v=1798457150"></script>
-<script src="prova-righello.js?v=1798457150"></script>
-<script src="prova-ispettore.js?v=1798457150"></script>
+<script src="prova-etichette.js?v=1798457614"></script>
+<script src="prova-righello.js?v=1798457614"></script>
+<script src="prova-ispettore.js?v=1798457614"></script>
 </body>
 </html>
