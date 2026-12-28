@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#100F09">
+<title>Veniello Studio</title>
+<meta name="description" content="Studio di Montecatini Terme. Video, siti e contenuti per i social.">
+<link rel="preload" href="fonts/Geist-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/InstrumentSerif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/pallino.jpg?v=1798446921" as="image">
+<style>
+@font-face{font-family:Geist;src:url(fonts/Geist-var.woff2) format('woff2');font-weight:100 900;font-display:block}
+@font-face{font-family:'V del logo';src:url(fonts/InstrumentSerif-italic.woff2) format('woff2');font-style:italic;font-weight:400;font-display:block}
+:root{--fondo:#100F09;--avorio:#F5F4EF;--pallino:#FF5A1F;--lato:clamp(24px,5.2vw,120px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--fondo);-webkit-text-size-adjust:100%}
+body{color:var(--avorio);font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+
+/* la corsa: lo schermo resta fermo mentre il pallino si chiude */
+.apertura{height:210vh}
+.palco{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+
+/* 1 · sotto al video: testo e sezioni, già al loro posto. È il pallino che li scopre */
+.sotto{position:absolute;inset:0;z-index:0;padding:0 var(--lato) clamp(36px,6.2vh,72px);display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(64px,13vh,160px)}
+.chi{max-width:34em;font-size:clamp(18px,1.45vw,28px);line-height:1.75;letter-spacing:.005em;font-weight:400}
+.chi span{display:block}
+.sezioni{display:flex;justify-content:space-between;gap:24px;list-style:none;padding:0;font-size:clamp(17px,1.45vw,28px);line-height:1.5;letter-spacing:.005em}
+.sezioni a{display:inline-block;padding:10px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/0 1px no-repeat;transition:background-size .35s cubic-bezier(.22,.61,.36,1)}
+.sezioni a:hover,.sezioni a:focus-visible{background-size:100% 1px}
+.sezioni a:focus-visible{outline:2px solid var(--pallino);outline-offset:6px}
+
+/* 2 · il video: tondo, più grande dello schermo; scorrendo diventa il punto del logo */
+.video{position:absolute;left:0;top:0;z-index:1;border-radius:50%;overflow:hidden;background:#D94E19;transform-origin:0 0;will-change:transform;pointer-events:none}
+.video video{display:block;width:100%;height:100%;object-fit:cover}
+.video i{position:absolute;inset:0;background:var(--pallino);opacity:0}
+
+/* 3 · il logo, sopra a tutto */
+.logo{position:absolute;z-index:2;left:var(--lato);top:clamp(120px,25vh,290px);white-space:nowrap;display:inline-flex;align-items:center;font-weight:700;font-size:var(--corpo,12vw);line-height:1;letter-spacing:-.05em;pointer-events:none}
+.logo .v{font-family:'V del logo',Georgia,serif;font-style:italic;font-weight:400;font-size:1.18em;letter-spacing:0;margin:0 .01em 0 -.056em;-webkit-text-stroke:.05em currentColor;paint-order:stroke fill}
+.logo .punto{display:block;width:.21em;height:.21em;margin:0 .035em 0 .045em;border-radius:50%}
+
+@media (max-width:760px){
+  .sotto{gap:44px}
+  .sezioni{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+  .logo{top:22vh}
+}
+@media (prefers-reduced-motion:reduce){.sezioni a{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="apertura" id="inizio">
+  <div class="palco">
+    <h1 class="logo" aria-label="Veniello Studio"><span class="v" aria-hidden="true">V</span><span aria-hidden="true">eniello</span><i class="punto" aria-hidden="true"></i><span aria-hidden="true">studio</span></h1>
+    <div class="video" aria-hidden="true"><video src="media/pallino.mp4?v=1798446921" poster="media/pallino.jpg?v=1798446921" muted loop playsinline autoplay preload="auto" tabindex="-1"></video><i></i></div>
+    <div class="sotto">
+      <p class="chi"><span>Siamo uno studio di Montecatini Terme.</span><span>Facciamo video, siti e contenuti per i social,</span><span>per chi ha qualcosa da far vedere.</span></p>
+      <nav aria-label="Sezioni"><ul class="sezioni">
+        <li><a href="#lavori">Lavori</a></li><li><a href="#come-lavoriamo">Come lavoriamo</a></li><li><a href="#servizi">Servizi</a></li><li><a href="#chi-siamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li>
+      </ul></nav>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+  'use strict';
+  var ap=document.querySelector('.apertura'),palco=document.querySelector('.palco'),logo=document.querySelector('.logo'),punto=document.querySelector('.punto'),
+      disco=document.querySelector('.video'),velo=disco.querySelector('i'),film=disco.querySelector('video'),fermo=matchMedia('(prefers-reduced-motion:reduce)');
+  var G={},ora=0,meta=0,giro=0,prima=0;
+
+  // il logo occupa tutta la larghezza tra i margini; il disco copre lo schermo partendo dal punto del logo
+  function misura(){
+    var W=palco.clientWidth,H=palco.clientHeight,lato=parseFloat(getComputedStyle(logo).left);
+    logo.style.setProperty('--corpo','100px'); var l=logo.getBoundingClientRect().width;
+    logo.style.setProperty('--corpo',(100*(W-2*lato)/l).toFixed(2)+'px');
+    var p=punto.getBoundingClientRect(),b=palco.getBoundingClientRect();
+    G.x=p.left-b.left+p.width/2; G.y=p.top-b.top+p.height/2; G.r=p.width/2;
+    G.R=Math.hypot(Math.max(G.x,W-G.x),Math.max(G.y,H-G.y))*1.015;
+    disco.style.width=disco.style.height=2*G.R+'px';
+    disegna(ora);
+  }
+  function tra(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
+  function disegna(p){
+    // parte subito, poi frena: a metà corsa è già un disco dentro lo schermo
+    var q=Math.min(1,p/.88),e=1-Math.pow(1-q,2.1),r=G.R+(G.r-G.R)*e,s=r/G.R;
+    disco.style.transform='translate3d('+(G.x-r).toFixed(3)+'px,'+(G.y-r).toFixed(3)+'px,0) scale('+s.toFixed(6)+')';
+    velo.style.opacity=tra(9,3,r/G.r).toFixed(3);
+  }
+  function legge(){var c=ap.offsetHeight-palco.clientHeight;meta=c>0?Math.min(1,Math.max(0,-ap.getBoundingClientRect().top/c)):0}
+  function passo(t){
+    var dt=Math.min(50,t-prima||16);prima=t;
+    ora+=(meta-ora)*(fermo.matches?1:1-Math.exp(-dt/90)); if(Math.abs(meta-ora)<.0004)ora=meta;
+    disegna(ora);
+    // chiuso il pallino, il video si ferma: non si vede più
+    if(ora>.93){if(!film.paused)film.pause()}else if(film.paused&&!fermo.matches)film.play().catch(function(){});
+    giro=ora!==meta?requestAnimationFrame(passo):0;
+  }
+  function sveglia(){legge();if(!giro){prima=performance.now();giro=requestAnimationFrame(passo)}}
+  addEventListener('scroll',sveglia,{passive:true});
+  addEventListener('resize',function(){misura();sveglia()});
+  if(fermo.matches)film.pause();
+  (document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){misura();sveglia()});
+  misura();
+  // chi arriva al menu con la tastiera deve vederlo
+  document.querySelector('.sezioni').addEventListener('focusin',function(e){if(e.target.matches(':focus-visible')&&meta<.95)ap.scrollIntoView({block:'end'})});
+})();
+</script>
+<!-- STRUMENTI DI PROVA: si tolgono queste tre righe e i file prova-*.js -->
+<script src="prova-etichette.js?v=1798446921"></script>
+<script src="prova-righello.js?v=1798446921"></script>
+<script src="prova-ispettore.js?v=1798446921"></script>
+</body>
+</html>
