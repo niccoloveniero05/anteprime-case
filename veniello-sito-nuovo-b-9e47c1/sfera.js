@@ -1,17 +1,17 @@
 /* Nastro di palline attorno a una sfera: un'onda lo percorre e le stringe o le allarga.
-   Disegnato dal vivo, niente video. Lo sfondo resta trasparente. Uso: Sfera(canvas, {arancio, morbida, grossa}) -> {regola(opzioni), gira(si), disegna(ms, misura), punti(), tela}.
+   Disegnato dal vivo, niente video. Lo sfondo resta trasparente. Uso: Sfera(canvas, {arancio, morbida, grossa}) -> {regola(opzioni), gira(si), disegna(ms, misura, scala, da, strada), punti(), estremi(), tela}.
    arancio: tutte del colore del logo (se no nere, con una sola arancione). morbida: 0 = bordo netto, 1 = molto sfocate. */
 (function () {
   'use strict';
   var COLONNE = 48, FILE = 15, GIRO = 3.2,          // puntini attorno, puntini in altezza, secondi per un'onda (in media: accelera e rallenta)
       GRANDE = .76, CENTRO = .745,                   // diametro (in altezze di schermo) e posizione orizzontale su PC
       PALLINO = { colonna: 3, fila: 7, volte: 1.9 }; // quale puntino è arancione e quanto è più grande
-  var V = ['attribute vec3 a;uniform vec2 m;uniform float r,cx,davanti,morb,solo,grossa;uniform vec3 fasi,forze,giri;varying float z,o,d,e;',
+  var V = ['attribute vec3 a;uniform vec2 m,c;uniform float r,davanti,morb,solo,grossa;uniform vec3 fasi,forze,giri;varying float z,o,d,e;',
     'void main(){float l=a.x+giri.y,v=a.y;o=a.z;e=morb;',
     ' float la=.42*v+forze.x*sin(3.*a.x+fasi.x+1.7*v)+forze.y*sin(2.*a.x+fasi.y+1.2*v)+forze.z*sin(5.*a.x+fasi.z-1.4*v);',   // tre onde insieme: lo sfasamento lungo v stringe e allarga le file
     ' vec3 p=vec3(cos(la)*sin(l),sin(la),cos(la)*cos(l));',
     ' float k=.60+giri.x;p.yz=mat2(cos(k),-sin(k),sin(k),cos(k))*p.yz;',   // il nastro è inclinato: davanti sta in alto, dietro in basso
-    ' p.xy=mat2(cos(giri.z),-sin(giri.z),sin(giri.z),cos(giri.z))*p.xy;z=p.z;float s=1./(1.-.10*z);vec2 q=vec2(cx,0.)+p.xy*r*s;',
+    ' p.xy=mat2(cos(giri.z),-sin(giri.z),sin(giri.z),cos(giri.z))*p.xy;z=p.z;float s=1./(1.-.10*z);vec2 q=c+p.xy*r*s;',
     ' d=2.*r*m.y*mix(.0145,.0305,smoothstep(-.95,.95,z))*(o>.5&&solo>.5?o:1.)*grossa;',
     ' bool si=davanti>.5?z>=0.:z<0.;gl_Position=si?vec4(q.x*2.*m.y/m.x,q.y*2.-.03,0.,1.):vec4(3.,3.,0.,1.);gl_PointSize=d*(1.+morb)+2.;}'].join('\n');
   var F = ['precision mediump float;varying float z,o,d,e;uniform vec3 ink;',
@@ -25,7 +25,7 @@
     for (var i = 0; i < COLONNE; i++) for (var j = 0; j < FILE; j++) if (i !== PALLINO.colonna || j !== PALLINO.fila) dati.push(i / COLONNE * Math.PI * 2, j / (FILE - 1) * 2 - 1, 0);
     dati.push(PALLINO.colonna / COLONNE * Math.PI * 2, PALLINO.fila / (FILE - 1) * 2 - 1, PALLINO.volte);   // per ultimo: sta sopra gli altri
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array(dati), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 3, g.FLOAT, false, 0, 0);
-    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); var u = {}; ['m', 'fasi', 'forze', 'giri', 'r', 'cx', 'davanti', 'ink', 'morb', 'solo', 'grossa'].forEach(function (n) { u[n] = g.getUniformLocation(P, n); });
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); var u = {}; ['m', 'fasi', 'forze', 'giri', 'r', 'c', 'davanti', 'ink', 'morb', 'solo', 'grossa'].forEach(function (n) { u[n] = g.getUniformLocation(P, n); });
     var NE = [.063, .059, .035], AR = [1, .353, .122];
     // movimento a caso ma morbido: ogni visita parte da un punto diverso e non si ripete
     var seme = Math.random() * 1000, fasi = [seme % 6.28, seme * 1.7 % 6.28, seme * 2.3 % 6.28], forze = [.13, .08, .03], giri = [0, 0, 0], prima = 0, tempo = 0;
@@ -38,11 +38,15 @@
       var troppo = (forze[0] * 1.7 + forze[1] * 1.2 + forze[2] * 1.4) / .37; if (troppo > 1) for (var i = 0; i < 3; i++) forze[i] /= troppo;   // oltre, le file si accavallano
       giri[0] = .13 * va(5.3, 7); giri[1] = .45 * va(7.9, 8); giri[2] = .16 * va(6.1, 9);   // inclinazione, giro su se stessa, dondolio
     }
-    function disegna(ms, misura) {
+    // scala, da, strada: servono all'apertura, dove la palla esce dal pallino del logo ([x, y] da 0 a 1) e va al suo posto (strada da 0 a 1)
+    var scala = 1, cx = 0, cy = 0;
+    function disegna(ms, misura, quanto, da, strada) {
+      scala = quanto === undefined ? 1 : quanto;
       var c = misura || tela, d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (!w) return;
       if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; } g.viewport(0, 0, w, h);
-      var n = op.arancio ? AR : NE, tel = innerWidth <= 900, s = w / h; g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-      g.uniform2f(u.m, w, h); muovi(ms); g.uniform3fv(u.fasi, fasi); g.uniform3fv(u.forze, forze); g.uniform3fv(u.giri, giri); g.uniform1f(u.r, tel ? Math.min(.41, .40 * s) : GRANDE / 2); g.uniform1f(u.cx, tel ? 0 : (CENTRO - .5) * s); g.uniform3fv(u.ink, n); g.uniform1f(u.morb, op.morbida || 0); g.uniform1f(u.solo, op.arancio ? 0 : 1); g.uniform1f(u.grossa, op.grossa || 1);
+      var n = op.arancio ? AR : NE, tel = innerWidth <= 900, s = w / h; cx = tel ? 0 : (CENTRO - .5) * s; cy = 0; if (da && strada < 1) { cx = (da[0] - .5) * s * (1 - strada) + cx * strada; cy = (da[1] - .485) * (1 - strada) - .15 * Math.sin(Math.PI * Math.min(1, strada * 1.15)); } g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+      g.uniform2f(u.m, w, h); muovi(ms); g.uniform3fv(u.fasi, fasi); g.uniform3fv(u.forze, forze); g.uniform3fv(u.giri, giri); g.uniform1f(u.r, scala * (tel ? Math.min(.41, .40 * s) : GRANDE / 2)); g.uniform2f(u.c, cx, cy); g.uniform3fv(u.ink, n); g.uniform1f(u.morb, op.morbida || 0); g.uniform1f(u.solo, op.arancio ? 0 : 1); g.uniform1f(u.grossa, op.grossa || 1);
+      if (scala <= .01) g.uniform2f(u.c, 9, 0);   // ancora invisibile: si disegna lo stesso, fuori dallo schermo, così non scatta quando compare
       for (var k = 0; k < 2; k++) { g.uniform1f(u.davanti, k); g.drawArrays(g.POINTS, 0, dati.length / 3); }
     }
     // dove stanno adesso le palline sullo schermo (x da sinistra, y dal basso, da 0 a 1): stesso calcolo della parte grafica, una fila sì e una no. Serve alla sfumatura che segue la palla
@@ -56,9 +60,10 @@
       }
       return posti;
     }
+    function estremi() { var s = tela.width / tela.height, tel = innerWidth <= 900, r = 1.035 * scala * (tel ? Math.min(.41, .40 * s) : GRANDE / 2); return [.5 + (cx - r) / s, .5 + (cx + r) / s]; }   // dove comincia e dove finisce la palla, da 0 a 1
     function passo(ms) { r = 0; if (!acceso || !(visto || mai)) return; disegna(ms); mai = false; if (!fermo) avvia(); }   // la prima volta disegna anche da nascosta
     function avvia() { if (!r) r = requestAnimationFrame(passo); }
     if (tela.parentNode) { new IntersectionObserver(function (e) { visto = e[e.length - 1].isIntersecting; if (visto) avvia(); }).observe(tela.parentNode); addEventListener('resize', function () { mai = true; avvia(); }); avvia(); }
-    return { tela: tela, disegna: disegna, punti: punti, regola: function (x) { for (var k in x) op[k] = x[k]; mai = true; avvia(); }, gira: function (x) { acceso = x; if (x) avvia(); } };
+    return { tela: tela, disegna: disegna, punti: punti, estremi: estremi, regola: function (x) { for (var k in x) op[k] = x[k]; mai = true; avvia(); }, gira: function (x) { acceso = x; if (x) avvia(); } };
   };
 })();

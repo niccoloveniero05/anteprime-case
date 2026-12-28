@@ -58,7 +58,17 @@ a{color:inherit;text-decoration:none}
 .basso{position:absolute;left:var(--lato);top:66%;bottom:0;display:flex;align-items:flex-end;transform:translateX(var(--dentro))}
 .basso .chi{position:sticky;bottom:0;padding-bottom:clamp(20px,3.8vh,44px)}
 .attesa .apertura{visibility:hidden}.attesa{background:#F5F4EF}
-/* due toni: a sinistra avorio con le scritte scure, a destra scuro con il menu chiaro (il passaggio lo disegna vetro.js?v=1798467903) */
+/* apertura «porta»: tutto fermo, si muovono solo i pezzi. Il logo grande vola al posto di quello piccolo, la palla cresce, il vetro entra da destra */
+.apertura[data-entra=porta]{height:220vh;height:220svh}
+.apertura[data-entra=porta] .scena{z-index:3;background:none;pointer-events:none}
+.apertura[data-entra=porta] .foglio{position:sticky;top:0;margin-top:0;transform:none}
+.apertura[data-entra=porta] .scena .logo{will-change:transform}
+.apertura[data-entra=porta] :is(.frase,.chi){will-change:clip-path}
+.apertura[data-entra=porta] .marchio{visibility:var(--arrivato,hidden)}
+.apertura[data-entra=porta] .frase{clip-path:inset(-10% calc(100% - 104%*var(--t,0)) -20% -2%)}
+.apertura[data-entra=porta] .chi{clip-path:inset(-10% calc(100% - 104%*var(--d,0)) -20% -2%)}
+.apertura[data-entra=porta] .sezioni{clip-path:inset(-20% -20px -20% calc(101% - 101%*var(--m,0)))}
+/* due toni: a sinistra avorio con le scritte scure, a destra scuro con il menu chiaro (il passaggio lo disegna vetro.js?v=1798469081) */
 @media (min-width:901px){.foglio.doppia .sezioni{color:var(--avorio)}}
 /* foto sfocata: la frase può essere grande, dietro non c'è niente da leggere */
 .foglio[data-pagina=grande] .frase{left:var(--lato);top:51%;font-size:clamp(44px,6.3vw,150px);line-height:1;letter-spacing:-.045em}
@@ -72,10 +82,10 @@ a{color:inherit;text-decoration:none}
 </head>
 <body>
 <main>
-<section class="apertura" id="inizio">
+<section class="apertura" id="inizio" data-entra="porta">
   <div class="scena"><h1 class="logo piccolo" aria-label="Veniello Studio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></h1><div class="ombra" aria-hidden="true"></div></div>
   <div class="foglio doppia">
-    <!-- nastro di palline arancioni con un'onda che lo percorre (sfera.js?v=1798467903), dietro a un vetro a righe (vetro.js?v=1798467903) -->
+    <!-- nastro di palline arancioni con un'onda che lo percorre (sfera.js?v=1798469081), dietro a un vetro a righe (vetro.js?v=1798469081) -->
     <div class="carta"><canvas class="vetro" aria-hidden="true"></canvas></div>
     <div class="testa">
       <a class="logo marchio" href="#inizio" aria-label="Veniello Studio, torna all'inizio"><span class="v">V</span><span>e</span><span>n</span><span>i</span><span>e</span><span>l</span><span>l</span><span>o</span><i class="punto"></i><span>s</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></a>
@@ -86,8 +96,8 @@ a{color:inherit;text-decoration:none}
   </div>
 </section>
 </main>
-<script src="sfera.js?v=1798467903"></script>
-<script src="vetro.js?v=1798467903"></script>
+<script src="sfera.js?v=1798469081"></script>
+<script src="vetro.js?v=1798469081"></script>
 <script>
 (function(){
   'use strict';
@@ -96,13 +106,35 @@ a{color:inherit;text-decoration:none}
   // posizioni dell'ombra in altezze di schermo: nascosta sotto, accenno da ferma, passata del tutto
   var SOTTO=1.02,FERMA=.62,PASSATA=-1.35;
   // il vetro deve sapere dove comincia il menu: lì in alto lo scuro è già pieno
-  function misura(){alta=q('.scena').offsetHeight;if(window.vetro)vetro.regola({menu:q('.testa nav').offsetLeft/foglio.offsetWidth});corsa()}
-  function corsa(){
-    giro=0;var k=Math.max(0,scrollY/alta),a=Math.min(1,k/.78),b=Math.min(1,Math.max(0,(k-.72)/.28)),o=Math.min(1,k/.8);
+  function misura(){alta=q('.scena').offsetHeight;volo=null;grande.style.transform='';if(window.vetro)vetro.regola({menu:q('.testa nav').offsetLeft/foglio.offsetWidth});corsa()}
+  var apertura=q('.apertura'),grande=q('.piccolo'),marchio=q('.marchio'),volo=null,kk=0,ultimo=0;
+  if(fermo)apertura.dataset.entra='bianca';
+  function tra(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
+  function porta(k,t){
+    // segue la rotella con un filo di ritardo: i pezzi scivolano invece di andare a scatti
+    var dt=Math.min(.05,(t-ultimo)/1000||.016);ultimo=t;kk+=(k-kk)*(1-Math.exp(-dt*9));if(Math.abs(k-kk)<.0004)kk=k;else if(!giro)giro=requestAnimationFrame(corsa);
+    if(!volo){var a=grande.getBoundingClientRect(),b=marchio.getBoundingClientRect(),d=grande.querySelector('.punto').getBoundingClientRect(),e=q('.vetro').getBoundingClientRect();
+      volo={x:b.left-a.left,y:b.top-a.top,s:b.width/a.width,px:d.left+d.width/2-a.left,py:d.top+d.height/2-a.top,ax:a.left-e.left,ay:a.top-e.top,w:e.width,h:e.height}}
+    var v=tra(.02,.52,kk),stile=foglio.style;grande.style.transformOrigin='0 0';grande.style.transform='translate('+(volo.x*v).toFixed(2)+'px,'+(volo.y*v).toFixed(2)+'px) scale('+(1+(volo.s-1)*v).toFixed(5)+')';
+    grande.style.visibility=v===1?'hidden':'';stile.setProperty('--arrivato',v===1?'visible':'hidden');ombra.style.setProperty('--o',(alta*(SOTTO+(FERMA-SOTTO)*accenno+.45*tra(0,.24,kk))).toFixed(1)+'px');   // scivola giù: sfumarla faceva scattare il primo colpo di rotella
+    
+    // la palla esce dal pallino del logo, che intanto si sposta
+    var s=1+(volo.s-1)*v,da=[(volo.ax+volo.x*v+volo.px*s)/volo.w,1-(volo.ay+volo.y*v+volo.py*s)/volo.h];var stretta=innerWidth<=900;
+    if(window.vetro)vetro.apri(tra(.44,.95,kk),stretta?tra(.12,.60,kk):kk<.03?0:.02+.98*tra(.17,.62,kk),stretta?null:da,tra(.03,.60,kk));
+    stile.setProperty('--t',tra(.46,.80,kk).toFixed(4));stile.setProperty('--d',tra(.58,.92,kk).toFixed(4));stile.setProperty('--m',tra(.80,.97,kk).toFixed(3));
+  }
+  // cambia apertura (per ora la usano i pulsanti di prova)
+  window.entra=function(m){apertura.dataset.entra=m;grande.style.cssText=ombra.style.cssText='';kk=Math.min(1,scrollY/alta);if(window.vetro)vetro.apri(1,1);misura()};
+  function corsa(t){
+    giro=0;var k=Math.max(0,scrollY/alta),modo=fermo?'bianca':apertura.dataset.entra;
+    if(modo==='porta'){foglio.style.setProperty('--p','1');foglio.style.setProperty('--z','1');porta(Math.min(1,k/1.12),t||performance.now());return}
+    // «bianca»: l'ombra scende e il logo se ne va, resta solo il pannello scuro che sale sul bianco
+    if(modo==='bianca'){grande.style.transform='translateY('+(-alta*.22*k).toFixed(1)+'px)';grande.style.opacity=(1-tra(.10,.42,k)).toFixed(3)}
+    var a=Math.min(1,k/.78),b=Math.min(1,Math.max(0,(k-.72)/.28)),o=Math.min(1,k/.8);
     foglio.style.setProperty('--s',fermo?'1':(.8+.2*(1-Math.pow(1-a,1.7))).toFixed(5));
     foglio.style.setProperty('--p',b.toFixed(4));
     foglio.style.setProperty('--z',fermo?'1':(1.14-.14*Math.min(1,k)).toFixed(4));
-    var da=SOTTO+(FERMA-SOTTO)*accenno;ombra.style.setProperty('--o',(alta*(da+(PASSATA-da)*o)).toFixed(1)+'px');
+    var da=SOTTO+(FERMA-SOTTO)*accenno;ombra.style.setProperty('--o',(alta*(modo==='bianca'?da+.45*tra(0,.2,k):da+(PASSATA-da)*o)).toFixed(1)+'px');
   }
   addEventListener('scroll',function(){
     if(!giro)giro=requestAnimationFrame(corsa);
@@ -125,9 +157,9 @@ a{color:inherit;text-decoration:none}
 })();
 </script>
 <!-- STRUMENTI DI PROVA: si tolgono queste righe e i file prova-*.js -->
-<script src="prova-etichette.js?v=1798467903"></script>
-<script src="prova-righello.js?v=1798467903"></script>
-<script src="prova-ispettore.js?v=1798467903"></script>
-<script src="prova-sfondi.js?v=1798467903"></script>
+<script src="prova-etichette.js?v=1798469081"></script>
+<script src="prova-righello.js?v=1798469081"></script>
+<script src="prova-ispettore.js?v=1798469081"></script>
+<script src="prova-sfondi.js?v=1798469081"></script>
 </body>
 </html>
