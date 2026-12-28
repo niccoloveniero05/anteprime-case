@@ -1,5 +1,5 @@
 /* Il resto della pagina, sotto ai lavori: ogni sezione è un foglio che sale sopra a quello prima, come fa «Lavori» sulla home. Il menu ci scorre.
-   Come lavoriamo: il banco (.banco) mostra lo stesso pezzo di uno spot nostro nei quattro passi, seguendo lo scorrimento. media/metodo.mp4 è un video solo, girato a sinistra e finito a destra, così restano sempre insieme.
+   Come lavoriamo: il banco (.banco) mostra lo stesso pezzo di uno spot nostro nei quattro passi. Va da solo (GIRO) quando si vede; col mouse o con un clic si sceglie il passo. Lo scorrimento NON lo muove: porta sempre alla sezione dopo (L, 28/12). media/metodo.mp4 è un video solo, girato a sinistra e finito a destra, così restano sempre insieme.
    Contatti: sta fermo sotto a tutto, «Chi siamo» si alza e lo scopre; dietro c'è la polvere dell'intro dei reel (polvere.js).
    Uso: Sezioni(lavori) -> {vai(id)}. */
 (function () {
@@ -7,7 +7,10 @@
   window.Sezioni = function (lavori) {
     var D = document, fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, foglio = D.querySelector('.foglio'), tavole = [].slice.call(D.querySelectorAll('.tavola')), sali = tavole.filter(function (t) { return !t.classList.contains('fondo-pagina'); }),
       come = D.querySelector('.come'), banco = D.querySelector('.banco'), tela = banco.querySelector('canvas'), pennello = tela.getContext('2d'), passi = [].slice.call(D.querySelectorAll('.passi li')), chi = D.querySelector('.chi-siamo'), fondo = D.querySelector('.fondo-pagina'),
-      nomi = ['lavori', 'come-lavoriamo', 'servizi', 'chi-siamo', 'contatti'], H = innerHeight, giro = 0, ultimo = 0, corre = 0, q = 0, passo = -1, attiva = -1, polvere = null, provata = false, film = D.createElement('video');
+      nomi = ['lavori', 'come-lavoriamo', 'servizi', 'chi-siamo', 'contatti'], H = innerHeight, giro = 0, ultimo = 0, corre = .08, passo = -1, orologio = 0, sopra = -1, fisso = -1, METE = [.08, .4, .585, .95], GIRO = [3.2, 3, 3.8, 4.4],   // METE: dove si ferma il banco a ogni passo; GIRO: secondi per passo
+      attiva = -1, polvere = null, provata = false, film = D.createElement('video');
+    // nei servizi c'è l'immagine fissa; il video nasce dentro solo quando la pagina è ferma (tanti <video> che compaiono insieme fanno scattare lo scorrimento)
+    [].forEach.call(D.querySelectorAll('.servizi video'), function (v) { var q = D.createElement('span'); q.className = 'quadro'; q.style.backgroundImage = 'url("' + v.getAttribute('poster') + '")'; v.parentNode.replaceChild(q, v); v.removeAttribute('poster'); q.film = v; });
     film.muted = film.loop = film.playsInline = true; film.preload = 'none'; film.poster = 'media/metodo.jpg'; var fermoImmagine = new Image();
     tavole.concat(lavori.palco).forEach(function (p) { p.insertBefore(foglio.querySelector('.testa').cloneNode(true), p.firstChild); });
     var menu = [].slice.call(D.querySelectorAll('.testa')).map(function (t) { return [].slice.call(t.querySelectorAll('.sezioni a')); });
@@ -27,20 +30,27 @@
         if (via > 0) { pennello.save(); pennello.beginPath(); pennello.rect(0, 0, x, h); pennello.clip(); pennello.drawImage(f, 720, 0, 720, 1280, 0, y, w, h); pennello.restore(); if (via < 1) { pennello.fillStyle = '#F5F4EF'; pennello.fillRect(x - 1.5, 0, 3, h); } }
       }
       banco.style.setProperty('--testo', (1 - su).toFixed(3)); banco.style.setProperty('--girato', (su * limite((1 - via) * 5 - .6, 0, 1)).toFixed(3)); banco.style.setProperty('--finito', limite(via * 5 - 1.2, 0, 1).toFixed(3)); banco.style.setProperty('--uscito', dolce(.76, .84, k).toFixed(3));
-      var n = Math.min(3, Math.floor(k * 4)); if (n !== passo) { passo = n; passi.forEach(function (li, i) { li.classList.toggle('ora', i === n); }); banco.classList.toggle('uscito', n === 3); }
     }
+    function accendiPasso(n) { if (n === passo) return; passo = n; passi.forEach(function (li, i) { li.classList.toggle('ora', i === n); if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); banco.classList.toggle('uscito', n === 3); }
+    // quale passo tocca: quello sotto al mouse, quello cliccato, o il giro da solo
+    function tocca(dt, inVista) {
+      if (!inVista) { fisso = -1; if (!sali[0].vede) orologio = 0; } var n = sopra >= 0 ? sopra : fisso;
+      if (n >= 0) { orologio = 0; for (var j = 0; j < n; j++) orologio += GIRO[j]; } else if (fermo) n = 2; else { if (inVista) orologio += dt; var o = orologio % GIRO.reduce(function (a, b) { return a + b; }), n = 0; while (o >= GIRO[n]) o -= GIRO[n++]; }
+      accendiPasso(n); var d = METE[n] - corre, v = d < 0 ? 1.5 : sopra >= 0 || fisso >= 0 ? .7 : .36; corre = fermo ? METE[n] : corre + limite(d, -v * dt, v * dt);
+    }
+    passi.forEach(function (li, i) { li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { sopra = i; sveglia(); } }); li.addEventListener('pointerleave', function () { if (sopra === i) sopra = -1; sveglia(); }); li.querySelector('button').addEventListener('click', function () { fisso = i; sveglia(); }); });
     function quadro(t) {
       giro = 0; var dt = ultimo ? Math.min(.05, (t - ultimo) / 1000) : .016, ancora = false; ultimo = t;
       // quanto è salito ogni foglio; quello del tutto coperto si spegne
       var su = sali.map(function (e) { return e === chi ? 1 - limite(chi.getBoundingClientRect().top / H, 0, 1) : 1 - limite((e.parentNode === come ? come : e).getBoundingClientRect().top / H, 0, 1); });
-      sali.forEach(function (e, i) { e.style.setProperty('--s', fermo ? '1' : (.86 + .14 * (1 - Math.pow(1 - su[i], 1.7))).toFixed(5)); var vede = su[i] > 0 && !(su[i + 1] >= 1); e.style.visibility = vede ? '' : 'hidden'; e.vede = vede; });
+      sali.forEach(function (e, i) { e.style.setProperty('--s', fermo ? '1' : (.86 + .14 * (1 - Math.pow(1 - su[i], 1.7))).toFixed(5)); var vede = su[i] > 0 && !(su[i + 1] >= 1); e.style.visibility = vede || disegnati && su[i] <= 0 ? '' : 'hidden'; e.vede = vede; });
       lavori.vela(su[0]);
-      var base = scrollY + come.getBoundingClientRect().top, lungo = come.offsetHeight - 2 * H, meta = limite((scrollY - base) / lungo, 0, 1); corre += (meta - corre) * (fermo ? 1 : 1 - Math.exp(-dt * 9)); if (Math.abs(meta - corre) < .0005) corre = meta; else ancora = true;
-      var viva = sali[0].vede; if (viva) { if (film.preload === 'none') { film.preload = 'auto'; film.src = 'media/metodo.mp4'; fermoImmagine.src = 'media/metodo.jpg'; fermoImmagine.onload = sveglia; } if (!fermo && film.paused && !D.hidden) { var p = film.play(); if (p) p.catch(function () { }); } dipingi(corre); if (!fermo) ancora = true; } else if (!film.paused) film.pause();
+      tocca(dt, su[0] > .6 && su[1] < .6);
+      var viva = sali[0].vede; if (viva) { if (quieto && film.preload === 'none') { film.preload = 'auto'; film.src = 'media/metodo.mp4'; } if (!fermoImmagine.src) { fermoImmagine.src = 'media/metodo.jpg'; fermoImmagine.onload = sveglia; } if (quieto && !fermo && film.paused && !D.hidden) { var p = film.play(); if (p) p.catch(function () { }); } dipingi(corre); if (!fermo) ancora = true; } else if (!film.paused) film.pause();
       // i video dei servizi vanno solo quando si vedono
-      sali.slice(1).forEach(function (e) { [].forEach.call(e.querySelectorAll('video'), function (v) { if (e.vede && !D.hidden) { if (!v.src) v.src = v.dataset.src; if (!fermo && v.paused) { var p = v.play(); if (p) p.catch(function () { }); } } else if (!v.paused) v.pause(); }); });
+      sali.slice(1).forEach(function (e) { [].forEach.call(e.querySelectorAll('.quadro'), function (q) { var v = q.film; if (e.vede && !D.hidden && !fermo) { if (quieto && !v.src) { v.src = v.dataset.src; v.muted = true; q.appendChild(v); } if (quieto && v.paused) { var p = v.play(); if (p) p.catch(function () { }); } } else if (!v.paused) v.pause(); }); });
       // contatti: compare man mano che «Chi siamo» si alza
-      var scopre = 1 - limite(chi.getBoundingClientRect().bottom / H, 0, 1); fondo.style.visibility = scopre > 0 ? '' : 'hidden'; if (scopre > 0) accendi(); if (polvere && !fermo) { if (scopre > 0 && !D.hidden) polvere.riparti(); else polvere.ferma(); }
+      var scopre = 1 - limite(chi.getBoundingClientRect().bottom / H, 0, 1); fondo.style.visibility = scopre > 0 || disegnati ? '' : 'hidden'; if (scopre > 0) accendi(); if (polvere && !fermo) { if (scopre > 0 && !D.hidden) polvere.riparti(); else polvere.ferma(); }
       fondo.style.setProperty('--giu', fermo ? '0px' : ((1 - scopre) * H * .16).toFixed(1) + 'px');
       segna(scopre > .5 ? 4 : su[4] > .5 ? 3 : su[1] > .5 ? 2 : su[0] > .5 ? 1 : lavori.dentro() ? 0 : -1);
       if (ancora && !giro) giro = requestAnimationFrame(quadro); if (!giro) ultimo = 0;
@@ -49,9 +59,15 @@
 
     // la polvere: la freccia è un getto d'aria; appena si scopre passa una folata da sola
     var px = 0, py = 0, pt = 0;
+    // costruirla blocca la pagina per un attimo: si fa prima, mentre chi guarda è fermo su una sezione (quiete)
+    function prepara() { if (provata) return; provata = true; try { polvere = Polvere(fondo.querySelector('canvas'), { granelli: Math.round(limite(innerWidth * innerHeight * .046, 25000, 123000)) }); } catch (e) { polvere = null; }
+      if (!polvere) fondo.querySelector('canvas').remove(); else { polvere.passo(.016); polvere.disegna(); if (!fermo) polvere.ferma(); } }
+    var soffiata = false, attesa = 0;
+    // QUIETE: avviare un video o costruire la polvere ferma la pagina per un attimo. Si fa solo quando lo scorrimento è fermo; intanto si vede l'immagine fissa
+    var quieto = true, disegnati = false; function quiete() { quieto = false; clearTimeout(attesa); attesa = setTimeout(function () { quieto = true; if (scrollY > dove('lavori') - H * .2 && !fermoImmagine.src) { fermoImmagine.src = 'media/metodo.jpg'; fermoImmagine.decode().then(sveglia, sveglia); } if (scrollY > H * .5 || performance.now() > 4000) { prepara(); disegnati = true; } sveglia(); }, 160); }
+    addEventListener('scroll', quiete, { passive: true });
     function accendi() {
-      if (provata) return; provata = true; try { polvere = Polvere(fondo.querySelector('canvas'), { granelli: Math.round(limite(innerWidth * innerHeight * .046, 25000, 123000)) }); } catch (e) { polvere = null; }
-      if (!polvere) { fondo.querySelector('canvas').remove(); return; } if (fermo) return;
+      prepara(); if (soffiata || !polvere || fermo) return; soffiata = true;
       setTimeout(function () { var t0 = performance.now(), u0 = 0; (function g(t) { var u = limite((t - t0) / 1500, 0, 1), f = function (k) { return [(-.08 + 1.16 * k) * innerWidth, (.42 + .2 * Math.sin(k * 4.4 + .4)) * innerHeight]; }; if (u > u0) { var a = f(u0), b = f(u); polvere.soffio(a[0], a[1], b[0], b[1], .8, (u - u0) * 1.5); u0 = u; } if (u < 1) requestAnimationFrame(g); })(t0); }, 500);
     }
     addEventListener('pointermove', function (e) { var t = performance.now(), d = (t - pt) / 1000; if (polvere && polvere.corre() && pt && d < .12 && d > 0) polvere.soffio(px, py, e.clientX, e.clientY, 1, d); px = e.clientX; py = e.clientY; pt = t; }, { passive: true });
@@ -65,7 +81,7 @@
     }
     addEventListener('wheel', function () { corsaMenu++; }, { passive: true });   // chi scorre mentre il menu lo porta altrove riprende il comando
     D.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.sezioni a,.marchio'); if (!a) return; e.preventDefault(); var n = -1; menu.forEach(function (m) { if (m.indexOf(a) >= 0) n = m.indexOf(a); }); vai(n < 0 ? 'inizio' : nomi[n]); });
-    addEventListener('scroll', sveglia, { passive: true }); addEventListener('resize', misura); D.addEventListener('visibilitychange', sveglia); addEventListener('load', misura); if (D.fonts) D.fonts.ready.then(misura); misura();
+    addEventListener('scroll', sveglia, { passive: true }); addEventListener('resize', misura); D.addEventListener('visibilitychange', sveglia); addEventListener('load', misura); setTimeout(quiete, 4200); if (D.fonts) D.fonts.ready.then(misura); misura();
     return { vai: vai };
   };
 })();

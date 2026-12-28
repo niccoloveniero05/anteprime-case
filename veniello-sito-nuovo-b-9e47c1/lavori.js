@@ -32,6 +32,12 @@
       crea('span', 'cartello', a).appendChild(c.cartello.querySelector('.insegna').cloneNode(true)); a.addEventListener('click', function () { if (!trascinato) apri(c.i); }); g.carte.forEach(function (o) { o.li.classList.add('mezza'); });
     });
     palco.querySelector('.conto>span').textContent = N;
+    // C: le miniature sotto al testo. Passandoci sopra il contatore e il nome dicono dove si va, col clic ci si va
+    var striscia = palco.querySelector('.striscia'), dove = palco.querySelector('.meta'), indicata = -1, mini = carte.map(function (c) {
+      var b = crea('button', '', striscia), m = crea('img', '', b), nome = c.a.getAttribute('aria-label').split(',')[0]; b.type = 'button'; b.setAttribute('aria-label', nome + ', ' + c.tipo); m.alt = ''; m.dataset.src = media + 'mini-' + c.n + '.jpg';
+      function su() { indicata = c.i; dove.innerHTML = '<b></b> <span></span>'; dove.firstChild.textContent = nome; dove.lastChild.textContent = c.tipo; dove.classList.add('si'); prepara(c); sveglia(); } function giu() { if (indicata === c.i) { indicata = -1; dove.classList.remove('si'); sveglia(); } }
+      b.addEventListener('pointerenter', su); b.addEventListener('pointerleave', giu); b.addEventListener('focus', function () { if (b.matches(':focus-visible')) su(); }); b.addEventListener('blur', giu); b.addEventListener('click', function () { apri(c.i); }); return b;
+    });
     cifre.innerHTML = carte.map(function (c, i) { return '<span>' + (i + 1) + '</span>'; }).join('');
     // la grana: un quadratino di rumore fatto una volta sola, sempre della stessa misura anche quando la scheda si allarga
     (function () {
@@ -53,10 +59,10 @@
       W = palco.offsetWidth; H = palco.offsetHeight; lato = Math.round(parseFloat(getComputedStyle(palco.querySelector('.titolo')).left)) || 48;
       var lungo = versione === 'c'; ch = Math.round(lungo ? Math.min(H * .308, W * .256 / 1.6) : Math.min(H * (versione === 'a' ? .57 : .52), W * .27 / .8)); cw = Math.round(ch * (lungo ? 1.6 : .8)); vuoto = Math.round(lungo ? cw * .045 : cw * .085); alto = Math.round(H * (lungo ? .28 : .262)); sopra = Math.round(H * .046); mezza = lungo ? (ch - vuoto) / 2 / ch : 1; iw = Math.ceil(Math.max(W, H * 16 / 9) / 2); ih = Math.ceil(iw * 9 / 16);   // le sfumature sono grandi la metà e si ingrandiscono: sono morbide, non si vede, e pesano un quarto
      
-      tw = Math.round(limite(Math.min(W * .029, W * .32 / N / 1.16), 30, 70)); th = tw * ch / cw; tv = Math.round(tw * .16); sezione.style.height = Math.round(H * 2.12) + 'px';   // l'ultima schermata serve alla sezione dopo, che ci sale sopra
-      var m = { mz: mezza.toFixed(4), cw: cw + 'px', ch: ch + 'px', sc: (lungo ? ch / 430 : cw / 389).toFixed(4), fw: Math.round(H * 9 / 16) + 'px', W: W + 'px', H: H + 'px', iw: iw + 'px', ih: ih + 'px', sp: SPUNTA + 'px', fs: Math.round(Math.min(H * .7, W * .57 / 1.6) * 1.6) + lato + 'px' }; for (var k in m) palco.style.setProperty('--' + k, m[k]);
+      tw = Math.round(limite(Math.min(W * .029, W * .32 / N / 1.16), 30, 70)); th = tw * ch / cw; tv = Math.round(tw * .16); var col = Math.round(H * 9 / 16) + lato * 2; if (lungo) { tv = 6; tw = (W - lato - col - (N - 1) * tv) / N; th = tw / 1.6; } sezione.style.height = Math.round(H * 2) + 'px';   // l'ultima schermata serve alla sezione dopo, che ci sale sopra
+      var m = { col: col + 'px', cols: Math.round(Math.min(H * .7, W * .55 / 1.6) * 1.6) + lato * 3 + 'px', tv: tv + 'px', th: th.toFixed(1) + 'px', mz: mezza.toFixed(4), cw: cw + 'px', ch: ch + 'px', sc: (lungo ? ch / 430 : cw / 389).toFixed(4), fw: Math.round(H * 9 / 16) + 'px', W: W + 'px', H: H + 'px', iw: iw + 'px', ih: ih + 'px', sp: SPUNTA + 'px', fs: Math.round(Math.min(H * .7, W * .57 / 1.6) * 1.6) + lato + 'px' }; for (var k in m) palco.style.setProperty('--' + k, m[k]);
       // il video da aperto: i reel in verticale a tutta altezza al centro, i siti in orizzontale a destra
-      carte.forEach(function (c) { c.fh = c.sito ? Math.round(Math.min(H * .7, W * .57 / 1.6)) : H; c.fw = Math.round(c.sito ? c.fh * 1.6 : H * 9 / 16); c.fx = c.sito ? W - lato - c.fw / 2 : W / 2; c.fy = c.sito ? H * .475 : H / 2; c.film.style.width = c.fw + 'px'; c.film.style.height = c.fh + 'px'; });
+      carte.forEach(function (c) { c.fh = c.sito ? Math.round(Math.min(H * .7, W * (lungo ? .55 : .57) / 1.6)) : H; c.fw = Math.round(c.sito ? c.fh * 1.6 : H * 9 / 16); c.fx = c.sito ? W - lato - c.fw / 2 : W / 2; c.fy = c.sito ? H * .475 : H / 2; if (lungo) { c.fx = c.sito ? lato + c.fw / 2 : c.fw / 2; if (c.sito) c.fy = H * .46; } c.film.style.width = c.fw + 'px'; c.film.style.height = c.fh + 'px'; });
       meta = limite(meta, 0, corsa()); X = meta;
     }
     // dove comincia ogni mazzetto e quanto è largo; «fine» = come sarà quando avrà finito di aprirsi o chiudersi
@@ -79,7 +85,7 @@
     // non succede niente) e si aspetta un attimo, così attraversando la fila di fretta non si apre e si chiude tutto. Quello che sta sotto al mouse resta fermo dov'è, si spostano gli altri
     function mazzetti(t) {
       if (aperto >= 0 || presa && trascinato) return false;
-      if (mosso || !mouse || su <= .98 || velato >= .02) { var y = mouse && su > .98 && velato < .02, m = -1; mosso = false; if (y) gruppi.forEach(function (g, i) { if (mouse.y > g.y - 6 && mouse.y < g.y + ch + 6 && mouse.x > g.x - lata(g) - 2 && mouse.x < g.x - lata(g) + g.l + 2) m = i; }); if (m !== mira) { mira = m; dal = t; } }
+      if (mosso || !mouse || su <= .98 || velato >= .02) { var y = mouse && su > .98 && velato < .3 && mouse.y < H * (1 - velato), m = -1; mosso = false; if (y) gruppi.forEach(function (g, i) { if (mouse.y > g.y - 6 && mouse.y < g.y + ch + 6 && mouse.x > g.x - lata(g) - 2 && mouse.x < g.x - lata(g) + g.l + 2) m = i; }); if (m !== mira) { mira = m; dal = t; } }
       if (mira !== scelto) { if (!fermo && t - dal < (mira >= 0 && gruppi[mira].carte.length > 1 ? 90 : 200)) return true; scelto = mira; }
       disponi(true); var cambia = gruppi.filter(function (g, i) { return (g.carte.length > 1 && (i === fuoco || i === scelto) ? 1 : 0) !== g.a; }); if (!cambia.length) return false;
       var perno = gruppi[scelto >= 0 ? scelto : fuoco] || cambia[0], era = perno.X; cambia.forEach(function (g) { g.a = 1 - g.a; if (fermo) subito(g, g.a); }); var c = corsa(); if (versione === 'c' && !perno.r) return true; meta += perno.X - era;
@@ -94,15 +100,16 @@
       if (Math.abs(meta - X) < .3 && (!calma || Math.abs(vX) < 4)) { X = meta; vX = 0; }
       palco.style.setProperty('--s', fermo ? '1' : (.8 + .2 * (1 - Math.pow(1 - Math.min(1, su / .92), 1.7))).toFixed(5)); sezione.style.visibility = su > 0 && velato < 1 ? '' : 'hidden';
       var h = su < 1, c = corsa(); if (h !== home) { home = h; if (window.vetro) window.vetro.gira(h); }   // la palla della home si ferma quando non si vede
-      if (aperto >= 0) cifre.style.transform = 'translateY(' + -aperto * 1.5 + 'em)'; frecce[0].disabled = meta < 2; frecce[1].disabled = meta > c - 2;
+      if (aperto >= 0) cifre.style.transform = 'translateY(' + -(indicata >= 0 ? indicata : aperto) * 1.5 + 'em)'; frecce[0].disabled = meta < 2; frecce[1].disabled = meta > c - 2;
       return X !== meta;
     }
-    function slot(i) { return { x: W - lato - (N - i) * tw - (N - 1 - i) * tv, y: H - lato * .92 - th }; }
+    function slot(i) { return { x: W - lato - (N - i) * tw - (N - 1 - i) * tv, y: H - limite(H * .038, 20, 44) - th }; }
+    function slotVecchio(i) { return { x: W - lato - (N - i) * tw - (N - 1 - i) * tv, y: H - lato * .92 - th }; }
     function disegna() {
       var a = versione !== 'b', entra = fermo ? 0 : Math.pow(1 - su, 1.5) * W * .3; disponi(false);
       carte.forEach(function (c) {
-        var p = c.p.v, e = c.e.v, s = slot(c.i), x = tra(c.x - lata(c.g) + entra, s.x, p), y = tra(c.y, s.y, p) + (1 - c.r.v) * (th + lato), k = tra(c.q, tw / cw, p), w = cw * k, h = ch * k, si = x < W + 4 && x + w > -4 && y < H + 4;
-        c.li.style.zIndex = c.i === aperto ? 3 : c.i === sotto ? 2 : 10 - c.k; c.li.style.visibility = si || e > 0 ? '' : 'hidden'; c.vista = si && (!c.k || c.g.v > (c.vista ? .25 : .985) || p > .5); c.nota.style.opacity = (limite(1 - p * 5 - e * 8, 0, 1) * (c.k ? c.g.v : 1)).toFixed(3);
+        var p = c.p.v, e = c.e.v, s = versione === 'c' ? slot(c.i) : slotVecchio(c.i), chiara = versione === 'c' ? limite((.96 - p) * 3, 0, 1) : 1, x = tra(c.x - lata(c.g) + entra, s.x, p), y = tra(c.y, s.y, p) + (1 - c.r.v) * (th + lato), k = tra(c.q, tw / cw, p), w = cw * k, h = ch * k, si = x < W + 4 && x + w > -4 && y < H + 4;
+        c.li.style.zIndex = c.i === aperto ? 3 : c.i === sotto ? 2 : 10 - c.k; c.li.style.visibility = si && chiara > 0 || e > 0 ? '' : 'hidden'; c.li.style.opacity = e > 0 ? c.sfuma ? c.f.v.toFixed(3) : '' : chiara < 1 ? chiara.toFixed(3) : ''; c.vista = si && (!c.k || c.g.v > (c.vista ? .25 : .985) || p > .5); c.nota.style.opacity = (limite(1 - p * 5 - e * 8, 0, 1) * (c.k ? c.g.v : 1)).toFixed(3);
         c.falda.style.opacity = c.k < c.g.carte.length - 1 ? ((1 - c.g.v) * limite(1 - p * 3 - e * 8, 0, 1)).toFixed(3) : 0;
         var pieno = e > 0; if (pieno !== c.pieno) { c.pieno = pieno; c.li.classList.toggle('pieno', pieno); if (!pieno) c.a.style.clipPath = ''; }
         // parallasse del reel: l'immagine è più larga della scheda e, da un lato all'altro dello schermo, la scheda la percorre tutta
@@ -114,7 +121,7 @@
         if (a) {
           c.tinta.style.transform = 'translate3d(' + (cx - iw * sc / 2).toFixed(2) + 'px,' + (cy - ih * sc / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')'; c.velo.style.opacity = e.toFixed(3);
           c.cartello.style.transform = pieno ? 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')' : ''; c.cartello.style.opacity = (limite(1 - e * 3.2, 0, 1) * limite(1 - p * 2, 0, 1)).toFixed(3);
-          c.film.style.visibility = pieno || c.caldo ? 'visible' : 'hidden'; cx = c.fx; cy = c.fy + H * (1 - c.f.v); sc = 1;   // il video sale dal basso
+          c.film.style.visibility = pieno || c.caldo ? 'visible' : 'hidden'; cx = c.fx; cy = c.fy + (c.sfuma ? 0 : H * (1 - c.f.v)); sc = 1; var neb = c.sfuma ? (1 - c.f.v) * 26 : c.i === sotto && versione === 'c' ? carte[aperto].f.v * 26 : 0; c.film.style.filter = neb > .3 ? 'blur(' + neb.toFixed(1) + 'px)' : '';   // il video sale dal basso
         }
         c.film.style.transform = 'translate3d(' + (cx - c.fw * sc / 2).toFixed(2) + 'px,' + (cy - c.fh * sc / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')';
       });
@@ -165,13 +172,15 @@
       if (sotto >= 0) riponi(sotto); prepara(c); c.e.fine = null;
       if (prima < 0) { blocco = scrollY; carte.forEach(function (o) { if (o !== c) { subito(o.r, 1); subito(o.e, 0); verso(o.p, 1, RITARDO * Math.min(8, Math.abs(o.i - i) - 1)); } }); }
       else { sotto = prima; c.e.fine = function () { riponi(prima); }; gruppi.forEach(function (g) { subito(g, g === c.g && g.carte.length > 1 ? 1 : 0); }); mostra(c.g); X = meta; vX = 0; }   // la fila, che adesso non si vede, si porta già dove sta questo lavoro
-      aperto = i; c.e.v = Math.max(c.e.v, .0001); verso(c.e, 1); if (versione !== 'b') { c.f.v = 0; verso(c.f, 1, 180, 1100); }
+      aperto = i; c.sfuma = versione === 'c' && prima >= 0; mini.forEach(function (b, j) { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); var m = b.firstChild; if (!m.src) m.src = m.dataset.src; });
+      if (c.sfuma) { var fine = c.e.fine; subito(c.e, 1); c.f.v = 0; verso(c.f, 1, 60, 1000); c.f.fine = function () { c.sfuma = false; fine(); }; }   // da un lavoro all'altro: quello vecchio si sfoca, quello nuovo arriva dalla sfocatura
+      else { c.e.v = Math.max(c.e.v, .0001); verso(c.e, 1); if (versione !== 'b') { c.f.v = 0; verso(c.f, 1, 180, 1100); } }
       palco.classList.add('aperto'); racconto.classList.remove('mostra'); attesa = setTimeout(function () { racconta(i); }, prima < 0 ? 260 : 330); sveglia();
     }
     // il lavoro di prima, ormai coperto, torna tra le miniature salendo dal basso
-    function riponi(j) { var c = carte[j]; subito(c.e, 0); subito(c.f, 0); subito(c.p, 1); c.r.v = 0; if (sotto === j) sotto = -1; verso(c.r, 1, 0, 600); }
+    function riponi(j) { var c = carte[j]; c.sfuma = false; c.f.fine = null; subito(c.e, 0); subito(c.f, 0); subito(c.p, 1); c.r.v = 0; if (sotto === j) sotto = -1; verso(c.r, 1, 0, 600); }
     function chiudi() {
-      if (aperto < 0 || chiude) return Promise.resolve(); var i = aperto, c = carte[i]; if (sotto >= 0) { var j = sotto; riponi(j); subito(carte[j].r, 1); } clearTimeout(attesa); racconto.classList.remove('mostra'); palco.classList.remove('aperto');
+      if (aperto < 0 || chiude) return Promise.resolve(); var i = aperto, c = carte[i]; c.sfuma = false; c.f.fine = null; indicata = -1; dove.classList.remove('si'); if (sotto >= 0) { var j = sotto; riponi(j); subito(carte[j].r, 1); } clearTimeout(attesa); racconto.classList.remove('mostra'); palco.classList.remove('aperto');
       subito(c.p, 0); if (versione !== 'b') verso(c.f, 0, 0, 420);
       carte.forEach(function (o) { if (o !== c) { subito(o.r, 1); verso(o.p, 0, RITARDO * Math.min(8, Math.abs(o.i - i) - 1)); } });
       return new Promise(function (ok) { chiude = true; c.e.fine = function () { aperto = -1; chiude = false; ok(); sveglia(); }; verso(c.e, 0); });
@@ -183,11 +192,11 @@
     }
     addEventListener('wheel', function (e) {
       if (aperto >= 0) { e.preventDefault(); if (!chiude && Math.abs(e.deltaY) > 3 && performance.now() - quando > 700) chiudi(); return; }
-      if (su === 1 && velato < .02 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && palco.contains(e.target)) { e.preventDefault(); calma = false; meta = limite(meta + e.deltaX, 0, corsa()); sveglia(); }   // trackpad di lato
+      if (su === 1 && velato < .3 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && palco.contains(e.target)) { e.preventDefault(); calma = false; meta = limite(meta + e.deltaX, 0, corsa()); sveglia(); }   // trackpad di lato
     }, { passive: false });
     addEventListener('scroll', function () { if (aperto >= 0 && Math.abs(scrollY - blocco) > 2) scrollTo(0, blocco); sveglia(); }, { passive: true });
     addEventListener('keydown', function (e) {
-      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (aperto < 0) { if (d && su === 1 && velato < .02) { sposta(d); e.preventDefault(); } return; }
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (aperto < 0) { if (d && su === 1 && velato < .3) { sposta(d); e.preventDefault(); } return; }
       if (chiude) return; if (e.key === 'Escape') chiudi(); else if (d) apri((aperto + d + N) % N); else return; e.preventDefault();
     });
     // trascinare la fila col mouse
