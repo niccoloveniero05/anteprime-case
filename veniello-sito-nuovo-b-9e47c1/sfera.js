@@ -1,5 +1,5 @@
 /* Nastro di palline attorno a una sfera: un'onda lo percorre e le stringe o le allarga.
-   Disegnato dal vivo, niente video. Lo sfondo resta trasparente. Uso: Sfera(canvas, {arancio, morbida, grossa}) -> {regola(opzioni), gira(si), disegna(ms, misura), tela}.
+   Disegnato dal vivo, niente video. Lo sfondo resta trasparente. Uso: Sfera(canvas, {arancio, morbida, grossa}) -> {regola(opzioni), gira(si), disegna(ms, misura), punti(), tela}.
    arancio: tutte del colore del logo (se no nere, con una sola arancione). morbida: 0 = bordo netto, 1 = molto sfocate. */
 (function () {
   'use strict';
@@ -45,9 +45,20 @@
       g.uniform2f(u.m, w, h); muovi(ms); g.uniform3fv(u.fasi, fasi); g.uniform3fv(u.forze, forze); g.uniform3fv(u.giri, giri); g.uniform1f(u.r, tel ? Math.min(.41, .40 * s) : GRANDE / 2); g.uniform1f(u.cx, tel ? 0 : (CENTRO - .5) * s); g.uniform3fv(u.ink, n); g.uniform1f(u.morb, op.morbida || 0); g.uniform1f(u.solo, op.arancio ? 0 : 1); g.uniform1f(u.grossa, op.grossa || 1);
       for (var k = 0; k < 2; k++) { g.uniform1f(u.davanti, k); g.drawArrays(g.POINTS, 0, dati.length / 3); }
     }
+    // dove stanno adesso le palline sullo schermo (x da sinistra, y dal basso, da 0 a 1): stesso calcolo della parte grafica, una fila sì e una no. Serve alla sfumatura che segue la palla
+    var posti = new Float32Array(COLONNE * Math.ceil(FILE / 2) * 2);
+    function punti() {
+      var w = tela.width, h = tela.height, tel = innerWidth <= 900, s = w / h, raggio = tel ? Math.min(.41, .40 * s) : GRANDE / 2, cx = tel ? 0 : (CENTRO - .5) * s, k = .60 + giri[0], ck = Math.cos(k), sk = Math.sin(k), cd = Math.cos(giri[2]), sd = Math.sin(giri[2]), n = 0;
+      for (var i = 0; i < COLONNE; i++) for (var j = 0; j < FILE; j += 2) {
+        var ax = i / COLONNE * Math.PI * 2, v = j / (FILE - 1) * 2 - 1, l = ax + giri[1], la = .42 * v + forze[0] * Math.sin(3 * ax + fasi[0] + 1.7 * v) + forze[1] * Math.sin(2 * ax + fasi[1] + 1.2 * v) + forze[2] * Math.sin(5 * ax + fasi[2] - 1.4 * v),
+            x = Math.cos(la) * Math.sin(l), y = Math.sin(la), z = Math.cos(la) * Math.cos(l), y1 = ck * y + sk * z, z1 = ck * z - sk * y, q = raggio / (1 - .10 * z1);
+        posti[n++] = .5 + (cx + (cd * x + sd * y1) * q) / s; posti[n++] = .485 + (cd * y1 - sd * x) * q;
+      }
+      return posti;
+    }
     function passo(ms) { r = 0; if (!acceso || !(visto || mai)) return; disegna(ms); mai = false; if (!fermo) avvia(); }   // la prima volta disegna anche da nascosta
     function avvia() { if (!r) r = requestAnimationFrame(passo); }
     if (tela.parentNode) { new IntersectionObserver(function (e) { visto = e[e.length - 1].isIntersecting; if (visto) avvia(); }).observe(tela.parentNode); addEventListener('resize', function () { mai = true; avvia(); }); avvia(); }
-    return { tela: tela, disegna: disegna, regola: function (x) { for (var k in x) op[k] = x[k]; mai = true; avvia(); }, gira: function (x) { acceso = x; if (x) avvia(); } };
+    return { tela: tela, disegna: disegna, punti: punti, regola: function (x) { for (var k in x) op[k] = x[k]; mai = true; avvia(); }, gira: function (x) { acceso = x; if (x) avvia(); } };
   };
 })();

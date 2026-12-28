@@ -1,23 +1,25 @@
 /* Vetro a righe davanti a un altro disegno (la sfera di palline): ogni riga ripiega e ammorbidisce quello che c'è dietro.
-   Il fondo lo disegna lui: avorio a sinistra e, se c'è «scuro», un colore scuro a destra con un bordo morbido e irregolare che si muove appena (su telefono: avorio in alto, scuro in basso).
-   Uso: Vetro(canvas, fonte, {righe, piega, inizio, velo, scuro, tinta, verso, luce}); fonte = oggetto con .tela (trasparente) e .disegna(ms, misura), per esempio Sfera().
+   Il fondo lo disegna lui: avorio a sinistra e, se c'è «scuro», un colore scuro a destra (su telefono: avorio in alto, scuro in basso). Come finisce lo scuro lo dice «bordo»:
+   'sfumata' = morbido e irregolare, si muove appena; 'netta' = taglio dritto dove comincia il vetro; 'segue' = sfumatura nella metà sinistra della palla, che si sposta con lei.
+   Uso: Vetro(canvas, fonte, {righe, piega, inizio, velo, scuro, tinta, verso, luce, bordo}); fonte = oggetto con .tela (trasparente), .disegna(ms, misura) e .punti(), per esempio Sfera().
    scuro: [r,g,b] da 0 a 255, oppure null = tutto avorio. tinta e verso: quanto colore e quale (gradi) nel mezzo del passaggio, perché non diventi grigio. */
 (function () {
   'use strict';
   var AVORIO = [245, 244, 239];
   var V = 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-  var F = ['precision highp float;varying vec2 u;uniform sampler2D f,s;uniform vec2 m,Z;uniform float R,K,L,B,C,T;',
+  var F = ['precision highp float;varying vec2 u;uniform sampler2D f,s,l;uniform vec2 m;uniform float R,K,L,W,B,C,Z,N;',
     'float caso(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}',
-    // quanto è scuro il fondo in un punto: 0 avorio, 1 scuro. Z = dove sta il centro del passaggio e quanto è largo
-    'float buio(vec2 q){float d;if(L<0.)d=Z.x-q.y+.045*sin(q.x*4.2+T*.21)+.03*sin(q.x*9.1-T*.16);',
-    ' else d=q.x-Z.x+.125*smoothstep(.72,1.,q.y)-.022*sin(q.y*4.1+.6+T*.17)-.012*sin(q.y*9.7-T*.13);return smoothstep(-Z.y,Z.y,d);}',
+    // il bordo dello scuro arriva da fuori come una fila di 64 posizioni (due cifre per una, se no va a scatti). buio: 0 avorio, 1 scuro; Z = metà larghezza del passaggio
+    'float posto(float i){vec2 v=texture2D(l,vec2((i+.5)/64.,.5)).rg;return (v.r*65280.+v.g*255.)/65535.*3.-1.;}',
+    'float bordo(float p){p=clamp(p,0.,1.)*63.;float i=min(floor(p),62.);return mix(posto(i),posto(i+1.),p-i);}',
+    'float buio(vec2 q){return smoothstep(-Z,Z,L<0.?bordo(q.x)-q.y:q.x-bordo(q.y));}',
     'vec3 fondo(float b){return texture2D(s,vec2(.002+.996*b,.5)).rgb;}',
     'vec4 palle(float x,float y){return texture2D(f,vec2(clamp(x,.001,.999),1.-y));}',
-    'void main(){float n=u.x*R,i=floor(n),x=fract(n)-.5,dove=smoothstep(L,L+.05,u.x),b=(i+.5)/R+x*(1.+5.6*x*x)*K/R;vec4 v=vec4(0.);',
+    'void main(){float n=u.x*R,i=floor(n),x=fract(n)-.5,dove=smoothstep(L,L+W,u.x),b=(i+.5)/R+x*(1.+5.6*x*x)*K/R;vec4 v=vec4(0.);',
     ' vec2 e=vec2(B*m.y/m.x,B);for(int j=-2;j<=2;j++)for(int k=-1;k<=1;k++)v+=palle(b+float(j)*e.x*.5,u.y+float(k)*e.y);v/=15.;',   // vetro appena smerigliato
-    ' if(L<0.)v*=1.-smoothstep(.80,1.,u.y);float h=buio(vec2(b,u.y));vec3 c=fondo(h)*(1.-v.a)+v.rgb;',
+    ' if(L<0.)v*=1.-smoothstep(.80,1.,u.y);float h=buio(vec2(N>.5?u.x:b,u.y));vec3 c=fondo(h)*(1.-v.a)+v.rgb;',
     ' float o=abs(x)*2.;c*=1.-.075*pow(o,4.)+.02*(1.-o)-.014*x;c+=C*h*(.55*pow(o,6.)*step(x,0.)+.30*(1.-o)-.10);',                 // sul chiaro il bordo di ogni riga fa un filo d'ombra, sullo scuro un filo di luce
-    ' if(L<0.)c=mix(c,fondo(0.),smoothstep(.84,1.,u.y));else{v=palle(u.x,u.y);c=mix(fondo(buio(u))*(1.-v.a)+v.rgb,c,dove);}',
+    ' if(L<0.){if(N<.5)c=mix(c,fondo(0.),smoothstep(.84,1.,u.y));}else{v=palle(u.x,u.y);c=mix(fondo(buio(u))*(1.-v.a)+v.rgb,c,dove);}',
     ' gl_FragColor=vec4(c+(caso(gl_FragCoord.xy)-.5)*.014,1.);}'].join('\n');
   // passaggio da un colore all'altro nello spazio OKLab, con un po' di tinta in più nel mezzo
   function lin(x) { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }
@@ -30,19 +32,40 @@
   }
   window.Vetro = function (t, fonte, op) {
     var g = t.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!g || !fonte) return null;
-    var o = { righe: 48, righeTel: 15, piega: 1.35, inizio: .47, velo: .0022, scuro: null, tinta: 0, verso: 0, luce: .13, passaggio: [.575, .105], passaggioTel: [.80, .17] },
+    var o = { righe: 48, righeTel: 15, piega: 1.35, inizio: .47, velo: .0022, scuro: null, tinta: 0, verso: 0, luce: .13, bordo: 'sfumata', menu: .6 },
       fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, visto = true, mai = true, acceso = true, r = 0, P = g.createProgram(), u = {}, seme = Math.random() * 60;
-    function trama(n) { g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, g.createTexture()); [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]].forEach(function (x) { g.texParameteri(g.TEXTURE_2D, x[0], x[1]); }); }
+    function trama(n) { g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, g.createTexture()); [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, n === 2 ? g.NEAREST : g.LINEAR], [g.TEXTURE_MAG_FILTER, n === 2 ? g.NEAREST : g.LINEAR]].forEach(function (x) { g.texParameteri(g.TEXTURE_2D, x[0], x[1]); }); }
     function regola(x) { for (var k in x) o[k] = x[k]; g.activeTexture(g.TEXTURE1); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 256, 1, 0, g.RGBA, g.UNSIGNED_BYTE, scala(o.scuro, o.tinta, o.verso)); g.activeTexture(g.TEXTURE0); mai = true; avvia(); }
     [[g.VERTEX_SHADER, V], [g.FRAGMENT_SHADER, F]].forEach(function (s) { var h = g.createShader(s[0]); g.shaderSource(h, s[1]); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(h)); g.attachShader(P, h); });
     g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) console.error(g.getProgramInfoLog(P)); g.useProgram(P);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    trama(1); trama(0); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    ['m', 'Z', 'R', 'K', 'L', 'B', 'C', 'T', 'f', 's'].forEach(function (n) { u[n] = g.getUniformLocation(P, n); }); g.uniform1i(u.f, 0); g.uniform1i(u.s, 1);
+    trama(2); trama(1); trama(0); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    ['m', 'Z', 'R', 'K', 'L', 'W', 'B', 'C', 'N', 'f', 's', 'l'].forEach(function (n) { u[n] = g.getUniformLocation(P, n); }); g.uniform1i(u.f, 0); g.uniform1i(u.s, 1); g.uniform1i(u.l, 2);
+    var LUNGA = 64, MOSSA = 2.2, linea = new Float32Array(LUNGA), media = null, mediaTel = null, cifre = new Uint8Array(LUNGA * 4);
+    function dolce(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+    // dove finisce lo scuro: su PC una x per ogni altezza, su telefono un'altezza per ogni x. Restituisce metà della larghezza del passaggio
+    function calcola(T, tel) {
+      var i, k, p, meta = tel ? .17 : .105, q, d;
+      if (o.bordo === 'netta') { linea.fill(tel ? 2 : .5); meta = .0004; }
+      else if (o.bordo === 'segue' && fonte.punti) {
+        q = fonte.punti(); meta = tel ? .15 : .10; if (!media || mediaTel !== tel) { media = null; mediaTel = tel; }
+        for (i = 0; i < LUNGA; i++) {   // contorno della palla: ogni pallina tira a sé il bordo, vince la più a sinistra (su telefono la più in alto)
+          p = i / (LUNGA - 1); var v = tel ? -9 : 9;
+          for (k = 0; k < q.length; k += 2) if (tel) { d = q[k] - p; d = q[k + 1] - 1.6 * d * d; if (d > v) v = d; } else { d = q[k + 1] - p; d = q[k] + 4 * d * d; if (d < v) v = d; }
+          linea[i] = tel ? Math.max(.55, v) - .10 : Math.min(.67, v) + .085;
+        }
+        if (!media) media = Float32Array.from(linea);
+        for (i = 0; i < LUNGA; i++) { media[i] += (linea[i] - media[i]) * .003; linea[i] = media[i] + (linea[i] - media[i]) * MOSSA; }   // il movimento della palla, ingrandito: se no quasi non si vede
+        for (k = 0; k < 6; k++) { var prima = linea[0]; for (i = 1; i < LUNGA - 1; i++) { d = linea[i]; linea[i] = (prima + 2 * d + linea[i + 1]) / 4; prima = d; } }
+        if (!tel) for (i = 0; i < LUNGA; i++) { d = dolce(.74, .95, i / (LUNGA - 1)); linea[i] += (Math.min(.56, o.menu - meta - .03) - linea[i]) * d; }   // in alto lo scuro si allarga: ci sta sopra il menu
+      } else for (i = 0; i < LUNGA; i++) { p = i / (LUNGA - 1); linea[i] = tel ? .80 + .045 * Math.sin(p * 4.2 + T * .21) + .03 * Math.sin(p * 9.1 - T * .16) : .575 - .125 * dolce(.72, 1, p) + .022 * Math.sin(p * 4.1 + .6 + T * .17) + .012 * Math.sin(p * 9.7 - T * .13); }
+      for (i = 0; i < LUNGA; i++) { k = Math.round(Math.min(1, Math.max(0, (linea[i] + 1) / 3)) * 65535); cifre[i * 4] = k >> 8; cifre[i * 4 + 1] = k & 255; cifre[i * 4 + 3] = 255; }
+      g.activeTexture(g.TEXTURE2); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, LUNGA, 1, 0, g.RGBA, g.UNSIGNED_BYTE, cifre); g.activeTexture(g.TEXTURE0); return meta;
+    }
     function passo(ms) {
       r = 0; if (!acceso || !(visto || mai)) return; var d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(t.clientWidth * d), h = Math.round(t.clientHeight * d), tel = innerWidth <= 900; if (!w) return;
       if (t.width !== w || t.height !== h) { t.width = w; t.height = h; } g.viewport(0, 0, w, h); fonte.disegna(ms, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, fonte.tela);
-      g.uniform2f(u.m, w, h); g.uniform2fv(u.Z, tel ? o.passaggioTel : o.passaggio); g.uniform1f(u.R, tel ? o.righeTel : o.righe); g.uniform1f(u.K, o.piega); g.uniform1f(u.L, tel ? -1 : o.inizio); g.uniform1f(u.B, o.velo); g.uniform1f(u.C, o.scuro ? o.luce : 0); g.uniform1f(u.T, seme + (fermo ? 0 : ms / 1000));
+      g.uniform2f(u.m, w, h); var netta = o.bordo === 'netta' && o.scuro; g.uniform1f(u.Z, calcola(seme + (fermo ? 0 : ms / 1000), tel)); g.uniform1f(u.N, netta ? 1 : 0); g.uniform1f(u.W, netta ? .0005 : .05); g.uniform1f(u.R, tel ? o.righeTel : o.righe); g.uniform1f(u.K, o.piega); g.uniform1f(u.L, tel ? -1 : netta ? .5 : o.inizio); g.uniform1f(u.B, o.velo); g.uniform1f(u.C, o.scuro ? o.luce : 0);
       g.drawArrays(g.TRIANGLES, 0, 3); mai = false;   // la prima volta disegna anche da nascosto: così non scatta quando compare
       if (!fermo) avvia();
     }
