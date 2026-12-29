@@ -37,7 +37,7 @@
     var striscia = palco.querySelector('.striscia'), dove = palco.querySelector('.meta'), indicata = -1, mini = carte.map(function (c) {
       var b = crea('button', '', striscia), m = crea('img', '', b), nome = c.a.getAttribute('aria-label').split(',')[0]; b.type = 'button'; b.setAttribute('aria-label', nome + ', ' + c.tipo); m.alt = ''; m.dataset.src = media + 'mini-' + c.n + '.jpg';
       function su() { indicata = c.i; dove.innerHTML = '<b></b> <span></span>'; dove.firstChild.textContent = nome; dove.lastChild.textContent = c.tipo; dove.classList.add('si'); prepara(c); sveglia(); } function giu() { if (indicata === c.i) { indicata = -1; dove.classList.remove('si'); sveglia(); } }
-      b.addEventListener('pointerenter', su); b.addEventListener('pointerleave', giu); b.addEventListener('focus', function () { if (b.matches(':focus-visible')) su(); }); b.addEventListener('blur', giu); b.addEventListener('click', function () { apri(c.i); }); return b;
+      b.addEventListener('pointerenter', su); b.addEventListener('pointerleave', giu); b.addEventListener('focus', function () { if (b.matches(':focus-visible')) su(); }); b.addEventListener('blur', giu); b.addEventListener('click', function (e) { if (e.detail) b.blur(); apri(c.i); }); return b;
     });
     cifre.innerHTML = carte.map(function (c, i) { return '<span>' + (i + 1) + '</span>'; }).join('');
     // la grana: un quadratino di rumore fatto una volta sola, sempre della stessa misura anche quando la scheda si allarga
