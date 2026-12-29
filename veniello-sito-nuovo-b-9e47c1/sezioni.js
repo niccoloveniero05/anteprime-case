@@ -39,10 +39,13 @@
       accendiPasso(n); var d = METE[n] - corre, v = d < 0 ? 1.5 : sopra >= 0 || fisso >= 0 ? .7 : .36; corre = fermo ? METE[n] : corre + limite(d, -v * dt, v * dt);
     }
     passi.forEach(function (li, i) { li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { sopra = i; sveglia(); } }); li.addEventListener('pointerleave', function () { if (sopra === i) sopra = -1; sveglia(); }); li.querySelector('button').addEventListener('click', function () { fisso = i; sveglia(); }); });
+    // dove ogni foglio è al suo posto: si conta sulla pagina, così vale anche quando i fogli stanno fermi (salti.js)
+    var chiusura = D.querySelector('.chiusura'), pannelli = [].slice.call(D.querySelectorAll('.pannello'));
+    function posto(e) { var n = pannelli.indexOf(e); return n >= 0 ? pannelli[0].parentNode.offsetTop + n * H : e === chi ? chiusura.offsetTop : come.offsetTop; }
     function quadro(t) {
       giro = 0; var dt = ultimo ? Math.min(.05, (t - ultimo) / 1000) : .016, ancora = false; ultimo = t;
       // quanto è salito ogni foglio; quello del tutto coperto si spegne
-      var su = sali.map(function (e) { return e === chi ? 1 - limite(chi.getBoundingClientRect().top / H, 0, 1) : 1 - limite((e.parentNode === come ? come : e).getBoundingClientRect().top / H, 0, 1); });
+      var su = sali.map(function (e) { return 1 - limite((posto(e) - scrollY) / H, 0, 1); }), scopre = limite((scrollY - chiusura.offsetTop) / H, 0, 1); su.push(scopre);
       sali.forEach(function (e, i) { e.style.setProperty('--s', fermo ? '1' : (.86 + .14 * (1 - Math.pow(1 - su[i], 1.7))).toFixed(5)); var vede = su[i] > 0 && !(su[i + 1] >= 1); e.style.visibility = vede || disegnati && su[i] <= 0 ? '' : 'hidden'; e.vede = vede; });
       lavori.vela(su[0]);
       tocca(dt, su[0] > .6 && su[1] < .6);
@@ -50,7 +53,7 @@
       // i video dei servizi vanno solo quando si vedono
       sali.slice(1).forEach(function (e) { [].forEach.call(e.querySelectorAll('.quadro'), function (q) { var v = q.film; if (e.vede && !D.hidden && !fermo) { if (quieto && !v.src) { v.src = v.dataset.src; v.muted = true; q.appendChild(v); } if (quieto && v.paused) { var p = v.play(); if (p) p.catch(function () { }); } } else if (!v.paused) v.pause(); }); });
       // contatti: compare man mano che «Chi siamo» si alza
-      var scopre = 1 - limite(chi.getBoundingClientRect().bottom / H, 0, 1); fondo.style.visibility = scopre > 0 || disegnati ? '' : 'hidden'; if (scopre > 0) accendi(); if (polvere && !fermo) { if (scopre > 0 && !D.hidden) polvere.riparti(); else polvere.ferma(); }
+      fondo.style.visibility = scopre > 0 || disegnati ? '' : 'hidden'; if (scopre > 0) accendi(); if (polvere && !fermo) { if (scopre > 0 && !D.hidden) polvere.riparti(); else polvere.ferma(); }
       fondo.style.setProperty('--giu', fermo ? '0px' : ((1 - scopre) * H * .16).toFixed(1) + 'px');
       segna(scopre > .5 ? 4 : su[4] > .5 ? 3 : su[1] > .5 ? 2 : su[0] > .5 ? 1 : lavori.dentro() ? 0 : -1);
       if (ancora && !giro) giro = requestAnimationFrame(quadro); if (!giro) ultimo = 0;
