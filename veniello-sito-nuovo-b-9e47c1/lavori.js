@@ -31,7 +31,7 @@
       if (g.carte.length < 2) return; var c = g.carte[0], li = crea('li', 'lavoro copertina', fila), a = crea('div', 'coperta', li); li.setAttribute('aria-hidden', 'true'); g.li = li; g.tinta = crea('span', 'tinta', a); crea('span', 'grana', a);
       crea('span', 'cartello', a).appendChild(c.cartello.querySelector('.insegna').cloneNode(true)); a.addEventListener('click', function () { if (!trascinato) apri(c.i); }); g.carte.forEach(function (o) { o.li.classList.add('mezza'); });
     });
-    palco.querySelector('.conto>span').textContent = N;
+    palco.querySelector('.conto>span').textContent = N; var passaggi = Passaggi(palco);
     // C: le miniature sotto al testo. Passandoci sopra il contatore e il nome dicono dove si va, col clic ci si va
     var striscia = palco.querySelector('.striscia'), dove = palco.querySelector('.meta'), indicata = -1, mini = carte.map(function (c) {
       var b = crea('button', '', striscia), m = crea('img', '', b), nome = c.a.getAttribute('aria-label').split(',')[0]; b.type = 'button'; b.setAttribute('aria-label', nome + ', ' + c.tipo); m.alt = ''; m.dataset.src = media + 'mini-' + c.n + '.jpg';
@@ -49,8 +49,8 @@
     function morbida(u) { return 1 - Math.pow(1 - u, 4.2); }
     function limite(x, a, b) { return Math.min(b, Math.max(a, x)); }
     // un valore che va verso un altro: parte subito veloce e frena a lungo, come nel reel. Si può cambiare strada a metà
-    function verso(o, a, ritardo, dura) { o.da = o.v; o.a = a; o.t0 = performance.now() + (fermo ? 0 : ritardo || 0); o.dura = fermo ? 1 : dura || DURA; sveglia(); }
-    function avanza(o, t) { if (o.t0 === undefined) return false; var u = limite((t - o.t0) / o.dura, 0, 1); o.v = tra(o.da, o.a, morbida(u)); if (u >= 1) { o.v = o.a; o.t0 = undefined; if (o.fine) { var f = o.fine; o.fine = null; f(); } return false; } return true; }
+    function verso(o, a, ritardo, dura) { o.da = o.v; o.a = a; o.t0 = performance.now() + (fermo ? 0 : ritardo || 0); o.dura = fermo ? 1 : dura || DURA; o.curva = null; sveglia(); }
+    function avanza(o, t) { if (o.t0 === undefined) return false; var u = limite((t - o.t0) / o.dura, 0, 1); o.v = tra(o.da, o.a, (o.curva || morbida)(u)); if (u >= 1) { o.v = o.a; o.t0 = undefined; if (o.fine) { var f = o.fine; o.fine = null; f(); } return false; } return true; }
     function subito(o, v) { o.v = o.a = v; o.s = 0; o.t0 = undefined; o.fine = null; }
     // una molla senza rimbalzo (v = dove sta, s = a che velocità va): parte piano, frena piano, e se cambia strada a metà non dà strappi
     function molla(o, a, dt) { var d = o.v - a, b = (o.s || 0) + CALMA * d, k = Math.exp(-CALMA * dt); o.v = a + (d + b * dt) * k; o.s = ((o.s || 0) - CALMA * b * dt) * k; }
@@ -109,7 +109,7 @@
       var a = versione !== 'b', entra = fermo ? 0 : Math.pow(1 - su, 1.5) * W * .3; disponi(false);
       carte.forEach(function (c) {
         var p = c.p.v, e = c.e.v, s = versione === 'c' ? slot(c.i) : slotVecchio(c.i), chiara = versione === 'c' ? limite((.96 - p) * 3, 0, 1) : 1, x = tra(c.x - lata(c.g) + entra, s.x, p), y = tra(c.y, s.y, p) + (1 - c.r.v) * (th + lato), k = tra(c.q, tw / cw, p), w = cw * k, h = ch * k, si = x < W + 4 && x + w > -4 && y < H + 4;
-        c.li.style.zIndex = c.i === aperto ? 3 : c.i === sotto ? 2 : 10 - c.k; c.li.style.visibility = si && chiara > 0 || e > 0 ? '' : 'hidden'; c.li.style.opacity = e > 0 ? c.sfuma ? c.f.v.toFixed(3) : '' : chiara < 1 ? chiara.toFixed(3) : ''; c.vista = si && (!c.k || c.g.v > (c.vista ? .25 : .985) || p > .5); c.nota.style.opacity = (limite(1 - p * 5 - e * 8, 0, 1) * (c.k ? c.g.v : 1)).toFixed(3);
+        c.li.style.zIndex = c.i === aperto ? 3 : c.i === sotto ? 2 : 10 - c.k; c.li.style.visibility = si && chiara > 0 || e > 0 ? '' : 'hidden'; c.li.style.opacity = e > 0 ? '' : chiara < 1 ? chiara.toFixed(3) : ''; c.vista = si && (!c.k || c.g.v > (c.vista ? .25 : .985) || p > .5); c.nota.style.opacity = (limite(1 - p * 5 - e * 8, 0, 1) * (c.k ? c.g.v : 1)).toFixed(3);
         c.falda.style.opacity = c.k < c.g.carte.length - 1 ? ((1 - c.g.v) * limite(1 - p * 3 - e * 8, 0, 1)).toFixed(3) : 0;
         var pieno = e > 0; if (pieno !== c.pieno) { c.pieno = pieno; c.li.classList.toggle('pieno', pieno); if (!pieno) c.a.style.clipPath = ''; }
         // parallasse del reel: l'immagine è più larga della scheda e, da un lato all'altro dello schermo, la scheda la percorre tutta
@@ -121,11 +121,15 @@
         if (a) {
           c.tinta.style.transform = 'translate3d(' + (cx - iw * sc / 2).toFixed(2) + 'px,' + (cy - ih * sc / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')'; c.velo.style.opacity = e.toFixed(3);
           c.cartello.style.transform = pieno ? 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')' : ''; c.cartello.style.opacity = (limite(1 - e * 3.2, 0, 1) * limite(1 - p * 2, 0, 1)).toFixed(3);
-          c.film.style.visibility = pieno || c.caldo ? 'visible' : 'hidden'; cx = c.fx; cy = c.fy + (c.sfuma ? 0 : H * (1 - c.f.v)); sc = 1; var neb = c.sfuma ? (1 - c.f.v) * 26 : c.i === sotto && versione === 'c' ? carte[aperto].f.v * 26 : 0; c.film.style.filter = neb > .3 ? 'blur(' + neb.toFixed(1) + 'px)' : '';   // il video sale dal basso
+          c.film.style.visibility = pieno || c.caldo ? 'visible' : 'hidden'; cx = c.fx; cy = c.fy + (c.sfuma ? 0 : H * (1 - c.f.v)); sc = 1;   // il video sale dal basso
         }
         c.film.style.transform = 'translate3d(' + (cx - c.fw * sc / 2).toFixed(2) + 'px,' + (cy - c.fh * sc / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')';
       });
+      if (aperto >= 0 && sotto >= 0 && carte[aperto].sfuma) passaggi.fa(carte[aperto].f.v, roba(carte[aperto]), roba(carte[sotto]), W, H);
     }
+    // un lavoro come lo vuole passaggi.js, e come si rimette a posto dopo
+    function roba(c) { var s = slot(c.i); return { li: c.li, film: c.film, fissa: c.fissa, x: c.fx - c.fw / 2, y: c.fy - c.fh / 2, w: c.fw, h: c.fh, s: { x: s.x, y: s.y, w: tw, h: th } }; }
+    function pulisci(c) { c.sfuma = false; c.f.fine = null; c.li.style.clipPath = c.li.style.opacity = c.film.style.filter = c.film.style.opacity = ''; passaggi.fine(); }
     // la scheda grande col logo dei clienti con più lavori: sta davanti alle sue piccole e sparisce quando se ne apre una
     function copertine() {
       var chiaro = 1; carte.forEach(function (c) { chiaro = Math.min(chiaro, 1 - Math.max(c.p.v, c.e.v) * 5); }); capi.forEach(function (e, r) { e.style.opacity = limite(chiaro, 0, 1).toFixed(3); e.style.transform = 'translateY(' + (alto + r * (ch + vuoto + sopra) - sopra) + 'px)'; });
@@ -162,32 +166,39 @@
     // appena il mouse è sulla scheda si prepara quello che servirà aprendola (in A il video parte già, nascosto): se no il primo istante scatta
     function prepara(c) {
       if (versione === 'b' && !c.pronto) { c.pronto = true; var u = media + (c.sito ? 'tinta-' : 'fondo-') + c.n + '.jpg', m = new Image(); m.src = u; var metti = function () { c.fondo.style.backgroundImage = 'url("' + u + '")'; }; m.decode().then(metti, metti); }
+      if (!c.fissa) { c.fissa = new Image(); c.fissa.src = media + 'lavoro-' + c.n + '.jpg'; }
       if (versione !== 'b' && !c.film.src) { c.film.poster = media + 'lavoro-' + c.n + '.jpg'; c.film.preload = 'auto'; c.film.src = media + 'lavoro-' + c.n + '.mp4'; }
     }
     // il primo video della pagina costa caro (si accende il decodificatore): lo si fa partire di nascosto appena si arriva qui, non al primo clic
     var scaldato = false; function scalda() { if (scaldato || versione === 'b' || su < 1 || fermo) return; scaldato = true; var c = carte[0]; prepara(c); c.caldo = true; setTimeout(function () { c.caldo = false; sveglia(); }, 900); }
-    var attesa = 0;
-    function apri(i) {
-      if (aperto === i || chiude || su < 1) return; var prima = aperto, c = carte[i]; quando = performance.now(); clearTimeout(attesa);
+    var attesa = 0, arriva = false;
+    function apri(i, giunta) {
+      if (aperto === i || chiude) return;
+      // clic mentre la sezione sta ancora arrivando: prima va a posto, poi si apre
+      if (su < 1) { if (!giunta && !arriva) { arriva = true; vai(420).then(function () { scrollTo(0, cima()); sveglia(); setTimeout(function () { arriva = false; apri(i, true); }, 50); }); } return; }
+      var prima = aperto, c = carte[i]; quando = performance.now(); clearTimeout(attesa);
       if (sotto >= 0) riponi(sotto); prepara(c); c.e.fine = null;
-      if (prima < 0) { blocco = scrollY; carte.forEach(function (o) { if (o !== c) { subito(o.r, 1); subito(o.e, 0); verso(o.p, 1, RITARDO * Math.min(8, Math.abs(o.i - i) - 1)); } }); }
-      else { sotto = prima; c.e.fine = function () { riponi(prima); }; gruppi.forEach(function (g) { subito(g, g === c.g && g.carte.length > 1 ? 1 : 0); }); mostra(c.g); X = meta; vX = 0; }   // la fila, che adesso non si vede, si porta già dove sta questo lavoro
+      if (prima < 0) { blocco = scrollY; allinea(); carte.forEach(function (o) { if (o !== c) { subito(o.r, 1); subito(o.e, 0); verso(o.p, 1, RITARDO * Math.min(8, Math.abs(o.i - i) - 1)); } }); }
+      else { var pr = carte[prima]; pulisci(pr); subito(pr.f, 1); sotto = prima; c.e.fine = function () { riponi(prima); }; gruppi.forEach(function (g) { subito(g, g === c.g && g.carte.length > 1 ? 1 : 0); }); mostra(c.g); X = meta; vX = 0; }   // la fila, che adesso non si vede, si porta già dove sta questo lavoro
+      if (c.sito && c.film.readyState) c.film.currentTime = 0;   // un sito riparte sempre dalla sua prima schermata
       aperto = i; c.sfuma = versione === 'c' && prima >= 0; mini.forEach(function (b, j) { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); var m = b.firstChild; if (!m.src) m.src = m.dataset.src; });
-      if (c.sfuma) { var fine = c.e.fine; subito(c.e, 1); c.f.v = 0; verso(c.f, 1, 60, 1000); c.f.fine = function () { c.sfuma = false; fine(); }; }   // da un lavoro all'altro: quello vecchio si sfoca, quello nuovo arriva dalla sfocatura
+      if (c.sfuma) { var fine = c.e.fine; subito(c.e, 1); c.f.v = 0; var modo = passaggi.ora(); verso(c.f, 1, 60, modo.dura); c.f.curva = modo.curva; c.f.fine = function () { pulisci(c); fine(); }; }   // da un lavoro all'altro: vedi passaggi.js
       else { c.e.v = Math.max(c.e.v, .0001); verso(c.e, 1); if (versione !== 'b') { c.f.v = 0; verso(c.f, 1, 180, 1100); } }
-      palco.classList.add('aperto'); racconto.classList.remove('mostra'); attesa = setTimeout(function () { racconta(i); }, prima < 0 ? 260 : 330); sveglia();
+      palco.classList.add('aperto'); racconto.classList.remove('mostra'); attesa = setTimeout(function () { racconta(i); }, prima < 0 ? 260 : versione === 'c' && carte[prima].sito && !c.sito && !fermo ? passaggi.ora().dura * .72 : 330); sveglia();
     }
+    // aperto un lavoro, la sezione torna a tutto schermo: se no sotto spunta quella dopo
+    function allinea() { var da = scrollY, a = cima(), t0 = performance.now(); if (Math.abs(a - da) < 2) return; (function g(t) { if (aperto < 0 && t > t0 + 60) return; var u = fermo ? 1 : limite((t - t0) / 600, 0, 1); blocco = Math.round(tra(da, a, morbida(u))); scrollTo(0, blocco); if (u < 1) requestAnimationFrame(g); })(t0); }
     // il lavoro di prima, ormai coperto, torna tra le miniature salendo dal basso
-    function riponi(j) { var c = carte[j]; c.sfuma = false; c.f.fine = null; subito(c.e, 0); subito(c.f, 0); subito(c.p, 1); c.r.v = 0; if (sotto === j) sotto = -1; verso(c.r, 1, 0, 600); }
+    function riponi(j) { var c = carte[j]; pulisci(c); subito(c.e, 0); subito(c.f, 0); subito(c.p, 1); c.r.v = 0; if (sotto === j) sotto = -1; verso(c.r, 1, 0, 600); }
     function chiudi() {
-      if (aperto < 0 || chiude) return Promise.resolve(); var i = aperto, c = carte[i]; c.sfuma = false; c.f.fine = null; indicata = -1; dove.classList.remove('si'); if (sotto >= 0) { var j = sotto; riponi(j); subito(carte[j].r, 1); } clearTimeout(attesa); racconto.classList.remove('mostra'); palco.classList.remove('aperto');
+      if (aperto < 0 || chiude) return Promise.resolve(); var i = aperto, c = carte[i]; pulisci(c); indicata = -1; dove.classList.remove('si'); if (sotto >= 0) { var j = sotto; riponi(j); subito(carte[j].r, 1); } clearTimeout(attesa); racconto.classList.remove('mostra'); palco.classList.remove('aperto');
       subito(c.p, 0); if (versione !== 'b') verso(c.f, 0, 0, 420);
       carte.forEach(function (o) { if (o !== c) { subito(o.r, 1); verso(o.p, 0, RITARDO * Math.min(8, Math.abs(o.i - i) - 1)); } });
       return new Promise(function (ok) { chiude = true; c.e.fine = function () { aperto = -1; chiude = false; ok(); sveglia(); }; verso(c.e, 0); });
     }
     // scorrimento morbido fatto da noi: quello del browser è troppo svelto su distanze lunghe
-    function vai() {
-      var da = scrollY, a = cima(), t0 = performance.now(), ms = fermo ? 1 : 1150; if (Math.abs(a - da) < 3) return Promise.resolve();
+    function vai(tempo) {
+      var da = scrollY, a = cima(), t0 = performance.now(), ms = fermo ? 1 : tempo || 1150; if (Math.abs(a - da) < 3) return Promise.resolve();
       return new Promise(function (ok) { (function g(t) { var u = limite((t - t0) / ms, 0, 1), k = u < .5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; scrollTo(0, tra(da, a, k)); if (u < 1) requestAnimationFrame(g); else ok(); })(t0); });
     }
     addEventListener('wheel', function (e) {
@@ -218,6 +229,7 @@
     }
     addEventListener('load', tinte); metti(versione);
     return { versione: metti, vela: function (v) { if (v !== velato) { velato = v; sveglia(); } },   // quanto la sezione dopo copre questa, da 0 a 1
+       passaggi: passaggi, avanti: function () { if (aperto >= 0 && !chiude) apri((aperto + 1) % N); },
        vai: vai, chiudi: chiudi, dentro: dentro, cima: cima, palco: palco };
   };
 })();
