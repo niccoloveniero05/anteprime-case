@@ -82,6 +82,8 @@
     addEventListener('wheel', function () { corsaMenu++; }, { passive: true });   // chi scorre mentre il menu lo porta altrove riprende il comando
     D.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.sezioni a,.marchio'); if (!a) return; e.preventDefault(); var n = -1; menu.forEach(function (m) { if (m.indexOf(a) >= 0) n = m.indexOf(a); }); vai(n < 0 ? 'inizio' : nomi[n]); });
     addEventListener('scroll', sveglia, { passive: true }); addEventListener('resize', misura); D.addEventListener('visibilitychange', sveglia); addEventListener('load', misura); setTimeout(quiete, 4200); if (D.fonts) D.fonts.ready.then(misura); misura();
+    // si arriva da lavori.html con index.html#servizi e simili
+    if (nomi.indexOf(location.hash.slice(1)) >= 0) addEventListener('load', function () { requestAnimationFrame(function () { scrollTo(0, Math.round(dove(location.hash.slice(1)))); }); });
     return { vai: vai };
   };
 })();
