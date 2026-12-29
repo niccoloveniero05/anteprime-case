@@ -46,14 +46,14 @@
       giro = 0; var dt = ultimo ? Math.min(.05, (t - ultimo) / 1000) : .016, ancora = false; ultimo = t;
       // quanto è salito ogni foglio; quello del tutto coperto si spegne
       var su = sali.map(function (e) { return 1 - limite((posto(e) - scrollY) / H, 0, 1); }), scopre = limite((scrollY - chiusura.offsetTop) / H, 0, 1); su.push(scopre);
-      sali.forEach(function (e, i) { e.style.setProperty('--s', fermo ? '1' : (.86 + .14 * (1 - Math.pow(1 - su[i], 1.7))).toFixed(5)); var vede = su[i] > 0 && !(su[i + 1] >= 1); e.style.visibility = vede || disegnati && su[i] <= 0 ? '' : 'hidden'; e.vede = vede; });
+      sali.forEach(function (e, i) { e.style.setProperty('--s', fermo ? '1' : (.86 + .14 * (1 - Math.pow(1 - su[i], 1.7))).toFixed(5)); var vede = su[i] > 0 && !(su[i + 1] >= 1); e.style.visibility = vede || i < disegnati && su[i] <= 0 ? '' : 'hidden'; e.vede = vede; });
       lavori.vela(su[0]);
       tocca(dt, su[0] > .6 && su[1] < .6);
       var viva = sali[0].vede; if (viva) { if (quieto && film.preload === 'none') { film.preload = 'auto'; film.src = 'media/metodo.mp4'; } if (!fermoImmagine.src) { fermoImmagine.src = 'media/metodo.jpg'; fermoImmagine.onload = sveglia; } if (quieto && !fermo && film.paused && !D.hidden) { var p = film.play(); if (p) p.catch(function () { }); } dipingi(corre); if (!fermo) ancora = true; } else if (!film.paused) film.pause();
       // i video dei servizi vanno solo quando si vedono
       sali.slice(1).forEach(function (e) { [].forEach.call(e.querySelectorAll('.quadro'), function (q) { var v = q.film; if (e.vede && !D.hidden && !fermo) { if (quieto && !v.src) { v.src = v.dataset.src; v.muted = true; q.appendChild(v); } if (quieto && v.paused) { var p = v.play(); if (p) p.catch(function () { }); } } else if (!v.paused) v.pause(); }); });
       // contatti: compare man mano che «Chi siamo» si alza
-      fondo.style.visibility = scopre > 0 || disegnati ? '' : 'hidden'; if (scopre > 0) accendi(); if (polvere && !fermo) { if (scopre > 0 && !D.hidden) polvere.riparti(); else polvere.ferma(); }
+      fondo.style.visibility = scopre > 0 || disegnati > sali.length ? '' : 'hidden'; if (scopre > 0) accendi(); if (polvere && !fermo) { if (scopre > 0 && !D.hidden) polvere.riparti(); else polvere.ferma(); }
       fondo.style.setProperty('--giu', fermo ? '0px' : ((1 - scopre) * H * .16).toFixed(1) + 'px');
       segna(scopre > .5 ? 4 : su[4] > .5 ? 3 : su[1] > .5 ? 2 : su[0] > .5 ? 1 : lavori.dentro() ? 0 : -1);
       if (ancora && !giro) giro = requestAnimationFrame(quadro); if (!giro) ultimo = 0;
@@ -67,7 +67,9 @@
       if (!polvere) fondo.querySelector('canvas').remove(); else { polvere.passo(.016); polvere.disegna(); if (!fermo) polvere.ferma(); } }
     var soffiata = false, attesa = 0;
     // QUIETE: avviare un video o costruire la polvere ferma la pagina per un attimo. Si fa solo quando lo scorrimento è fermo; intanto si vede l'immagine fissa
-    var quieto = true, disegnati = false; function quiete() { quieto = false; clearTimeout(attesa); attesa = setTimeout(function () { quieto = true; if (scrollY > dove('lavori') - H * .2 && !fermoImmagine.src) { fermoImmagine.src = 'media/metodo.jpg'; fermoImmagine.decode().then(sveglia, sveglia); } if (scrollY > H * .5 || performance.now() > 4000) { prepara(); disegnati = true; } sveglia(); }, 160); }
+    var quieto = true, disegnati = 0, calma = 0; function quiete() { quieto = false; clearTimeout(attesa); attesa = setTimeout(function () { quieto = true; if (scrollY > dove('lavori') - H * .2 && !fermoImmagine.src) { fermoImmagine.src = 'media/metodo.jpg'; fermoImmagine.decode().then(sveglia, sveglia); } sveglia(); }, 160); clearTimeout(calma); calma = setTimeout(avanti, 700); }
+    // il lavoro pesante si fa a pezzi e solo in una pausa vera: prima si disegna una sezione alla volta, fuori dallo schermo, e per ultima la polvere
+    function avanti() { if (performance.now() < 2600) { calma = setTimeout(avanti, 300); return; } if (disegnati <= sali.length) { disegnati++; sveglia(); calma = setTimeout(avanti, 260); } else prepara(); }
     addEventListener('scroll', quiete, { passive: true });
     function accendi() {
       prepara(); if (soffiata || !polvere || fermo) return; soffiata = true;
@@ -77,16 +79,16 @@
 
     function casa() { return D.querySelector('.apertura').offsetTop + D.querySelector('.scena').offsetHeight; }   // dove la home è a tutto schermo
     function dove(id) { if (id === 'inizio') return casa(); if (id === 'lavori') return lavori.cima(); if (id === 'contatti') return D.documentElement.scrollHeight - innerHeight; var e = D.getElementById(id); return e === chi ? D.querySelector('.chiusura').offsetTop : e.offsetTop; }
-    var corsaMenu = 0;
+    var corsaMenu = 0, inCorsa = 0;   // inCorsa: quale viaggio del menu è in moto; intanto salti.js non accompagna
     async function vai(id) {
-      var io = ++corsaMenu; await lavori.chiudi(); if (io !== corsaMenu) return; var da = scrollY, a = Math.round(dove(id)), ms = fermo ? 1 : limite(700 + Math.abs(a - da) * .12, 900, 1900), t0 = performance.now(); if (Math.abs(a - da) < 3) return;
-      (function g(t) { if (io !== corsaMenu) return; var u = limite((t - t0) / ms, 0, 1); scrollTo(0, da + (a - da) * dolce(0, 1, u)); if (u < 1) requestAnimationFrame(g); else { var h = D.querySelector('#' + id + ' h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } })(t0);
+      var io = ++corsaMenu; await lavori.chiudi(); if (io !== corsaMenu) return; var da = scrollY, a = Math.round(dove(id)), ms = fermo ? 1 : limite(700 + Math.abs(a - da) * .12, 900, 1900), t0 = performance.now(); if (Math.abs(a - da) < 3) return; inCorsa = io;
+      (function g(t) { if (io !== corsaMenu) return; var u = limite((t - t0) / ms, 0, 1); scrollTo(0, da + (a - da) * dolce(0, 1, u)); if (u < 1) requestAnimationFrame(g); else { inCorsa = 0; var h = D.querySelector('#' + id + ' h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } })(t0);
     }
     addEventListener('wheel', function () { corsaMenu++; }, { passive: true });   // chi scorre mentre il menu lo porta altrove riprende il comando
     D.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.sezioni a,.marchio'); if (!a) return; e.preventDefault(); var n = -1; menu.forEach(function (m) { if (m.indexOf(a) >= 0) n = m.indexOf(a); }); vai(n < 0 ? 'inizio' : nomi[n]); });
-    addEventListener('scroll', sveglia, { passive: true }); addEventListener('resize', misura); D.addEventListener('visibilitychange', sveglia); addEventListener('load', misura); setTimeout(quiete, 4200); if (D.fonts) D.fonts.ready.then(misura); misura();
+    addEventListener('scroll', sveglia, { passive: true }); addEventListener('resize', misura); D.addEventListener('visibilitychange', sveglia); addEventListener('load', misura); addEventListener('wheel', function () { if (calma) { clearTimeout(calma); calma = setTimeout(avanti, 700); } }, { passive: true }); quiete(); if (D.fonts) D.fonts.ready.then(misura); misura();
     // si arriva da lavori.html con index.html#servizi e simili
     if (nomi.indexOf(location.hash.slice(1)) >= 0) addEventListener('load', function () { requestAnimationFrame(function () { scrollTo(0, Math.round(dove(location.hash.slice(1)))); }); });
-    return { vai: vai };
+    return { vai: vai, inCorsa: function () { return inCorsa > 0 && inCorsa === corsaMenu; } };
   };
 })();

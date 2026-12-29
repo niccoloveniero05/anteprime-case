@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   window.Lavori = function (versione, media) {
-    var D = document, sezione = D.querySelector('.lavori'), palco = sezione.querySelector('.palco'), vetrina = palco.hasAttribute('data-vetrina'), quieto = true, sosta = 0, fila = palco.querySelector('.fila'), racconto = palco.querySelector('.racconto'), cifre = palco.querySelector('.cifre'), frecce = [].slice.call(palco.querySelectorAll('.frecce button')),
+    var D = document, sezione = D.querySelector('.lavori'), palco = sezione.querySelector('.palco'), vetrina = palco.hasAttribute('data-vetrina'), quieto = true, sosta = 0, pronta = false, fila = palco.querySelector('.fila'), racconto = palco.querySelector('.racconto'), cifre = palco.querySelector('.cifre'), frecce = [].slice.call(palco.querySelectorAll('.frecce button')),
       mezza = 1, corse = [0, 0], capi = [].slice.call(palco.querySelectorAll('.capo')), sopra = 0, velato = 0, fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, W, H, cw, ch, iw, ih, vuoto, lato, alto, tw, th, tv, X = 0, meta = 0, su = 0, aperto = -1, sotto = -1, chiude = false, giro = 0, ultimo = 0, blocco = 0, quando = 0, home = null,
       mouse = null, mosso = false, mira = -1, scelto = -1, dal = 0, vicina = null, vicinaDal = 0, vX = 0, calma = false, fuoco = -1, presa = null, trascinato = false, DURA = 950, RITARDO = 30, LARGO = 1.32, SPUNTA = 26, CALMA = 4.2, FRENA = 5;   // CALMA: quanto in fretta si aprono e si chiudono i mazzetti (4,2 = quasi tutto in 0,9 s; più basso, più lento)
         // FRENA: quanto in fretta la fila si ferma, misurato sul reel (5 = si dimezza ogni 0,14 s)
@@ -100,7 +100,7 @@
       // quando si apre o si chiude un mazzetto la fila si muove con la stessa molla del mazzetto, così è un movimento solo; con le frecce e trascinando segue la frenata del reel
       meta = Math.round(meta); if (fermo) X = meta; else if (calma && !presa) { molla(o = { v: X, s: vX }, meta, dt); X = o.v; vX = o.s; } else { o = X; X += (meta - X) * (1 - Math.exp(-dt * (presa ? 22 : FRENA))); vX = (X - o) / dt; }
       if (Math.abs(meta - X) < .3 && (!calma || Math.abs(vX) < 4)) { X = meta; vX = 0; }
-      palco.style.setProperty('--s', fermo ? '1' : (.8 + .2 * (1 - Math.pow(1 - Math.min(1, su / .92), 1.7))).toFixed(5)); sezione.style.visibility = su > 0 && velato < 1 ? '' : 'hidden';
+      palco.style.setProperty('--s', fermo ? '1' : (.8 + .2 * (1 - Math.pow(1 - Math.min(1, su / .92), 1.7))).toFixed(5)); sezione.style.visibility = (su > 0 || pronta) && velato < 1 ? '' : 'hidden';
       var h = su < 1, c = corsa(); if (h !== home) { home = h; if (window.vetro) window.vetro.gira(h); }   // la palla della home si ferma quando non si vede
       if (aperto >= 0) cifre.style.transform = 'translateY(' + -(indicata >= 0 ? indicata : aperto) * 1.5 + 'em)'; frecce[0].disabled = meta < 2; frecce[1].disabled = meta > c - 2;
       return X !== meta;
@@ -233,7 +233,11 @@
     // la home parte col primo lavoro già aperto; il testo sale quando la sezione è quasi arrivata
     function esponi() {
       carte.forEach(function (c) { subito(c.p, 1); c.a.tabIndex = -1; c.film.poster = media + 'lavoro-' + c.n + '.jpg'; }); subito(carte[0].e, 1); subito(carte[0].f, 1); aperto = 0; mini[0].setAttribute('aria-current', 'true'); palco.classList.add('aperto'); disegna(); copertine();
-      addEventListener('load', function () { mini.forEach(function (b) { b.firstChild.src = b.firstChild.dataset.src; }); });
+      addEventListener('load', function () {
+        mini.forEach(function (b) { b.firstChild.src = b.firstChild.dataset.src; });
+        // si disegna prima, fuori dallo schermo e mentre la home è ferma: se no il primo colpo di rotella scatta
+        var f = new Image(); f.src = carte[0].film.poster; Promise.all([f].concat(mini.map(function (b) { return b.firstChild; })).map(function (m) { return m.decode().catch(function () { }); })).then(function () { pronta = true; sveglia(); });
+      });
       new IntersectionObserver(function (v, io) { if (v[v.length - 1].intersectionRatio > .6) { io.disconnect(); racconta(aperto); } }, { threshold: [0, .3, .6, .7] }).observe(palco);
     }
     addEventListener('load', tinte); metti(versione); if (vetrina) esponi();
