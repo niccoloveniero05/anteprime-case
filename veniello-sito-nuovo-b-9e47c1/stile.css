@@ -188,7 +188,8 @@ a{color:inherit;text-decoration:none}
 /* home (L, 29/12): un lavoro sempre aperto, i migliori; tutti gli altri nelle schede di lavori.html */
 [data-vetrina] .lavoro a{pointer-events:none}[data-vetrina] .striscia{right:auto}[data-vetrina] .striscia button{flex:0 0 var(--tw)}
 .piedi .tutti{margin-left:auto}.tutti:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-/* lavori.html: solo le schede, una schermata */
+/* lavori.html: solo le schede, a griglia di tre; la pagina scorre in giù (L, 02/01) */
+html.pagina-lavori{overflow-y:scroll}[data-griglia] .frecce{display:none}[data-griglia] .copertina{pointer-events:none}[data-griglia] .coperta{pointer-events:auto}[data-griglia] .lavoro.mezza .cartello::before{opacity:.75}
 .pagina-lavori{background:rgb(var(--notte))}.pagina-lavori .lavori{margin-top:0;height:100vh;height:100svh}
 /* salti tra le sezioni (salti.js): le sezioni stanno ferme una sull'altra e lo scorrimento muove il salto */
 .telo{position:absolute;inset:0;z-index:30;opacity:0;pointer-events:none}
