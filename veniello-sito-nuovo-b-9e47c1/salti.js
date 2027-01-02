@@ -4,7 +4,7 @@ Gli altri salti provati e i pulsanti stanno in _versioni/41-dieci-salti-coi-puls
 (function () {
   'use strict';
   window.Salti = function () {
-    var D = document, radice = D.documentElement, fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, q = function (x) { return D.querySelector(x); }, W, H, giro = 0, scena = q('.scena'), foglio = q('.foglio'), servizi = q('.servizi'), chiusura = q('.chiusura'), pannelli = [].slice.call(D.querySelectorAll('.pannello'));
+    var D = document, radice = D.documentElement, fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, q = function (x) { return D.querySelector(x); }, W, H, Hs, giro = 0, scena = q('.scena'), foglio = q('.foglio'), servizi = q('.servizi'), chiusura = q('.chiusura'), pannelli = [].slice.call(D.querySelectorAll('.pannello'));
     // le sezioni che arrivano, con quella che lasciano e il punto della pagina in cui sono al loro posto
     var S = [[q('.palco'), 'Lavori'], [q('.come .tavola'), 'Come lavoriamo'], [pannelli[0], 'Contenuti'], [pannelli[1], 'Presenza digitale'], [pannelli[2], 'Campagne'], [q('.chi-siamo'), 'Chi siamo'], [q('.fondo-pagina'), 'Contatti']].map(function (x, i, t) {
       var telo = D.createElement('div'); telo.className = 'telo'; telo.setAttribute('aria-hidden', 'true'); x[0].appendChild(telo); return { el: x[0], nome: x[1], telo: telo, prima: i ? t[i - 1][0] : foglio }; });
@@ -36,9 +36,10 @@ Gli altri salti provati e i pulsanti stanno in _versioni/41-dieci-salti-coi-puls
     [2, 1, 3, 0, 0, 4, 5].forEach(function (m, i) { S[i].salto = lista[m]; });
 
 
-    function posto(i) { return i === 0 ? q('.lavori').offsetTop : i === 1 ? q('.come').offsetTop : i < 5 ? servizi.offsetTop + (i - 2) * H : chiusura.offsetTop + (i - 5) * H; }
+    // Hs = lo schermo più piccolo (con la barra del browser), su cui si conta lo scorrimento; H = quello intero, su cui si disegna
+    function posto(i) { return i === 0 ? q('.lavori').offsetTop : i === 1 ? q('.come').offsetTop : i < 5 ? servizi.offsetTop + (i - 2) * Hs : chiusura.offsetTop + (i - 5) * Hs; }
     // un poco di margine ai due capi: la sezione arrivata resta intera per qualche tacca
-    function quanto(i) { return tratto(.07, .95, 1 - (posto(i) - scrollY) / H); }
+    function quanto(i) { return tratto(.07, .95, 1 - (posto(i) - scrollY) / Hs); }
     function attivo() { return radice.hasAttribute('data-tra'); }
     function quadro() {
       giro = 0; if (!attivo()) return; S.forEach(function (s, i) { s.k = quanto(i); });
@@ -54,10 +55,13 @@ Gli altri salti provati e i pulsanti stanno in _versioni/41-dieci-salti-coi-puls
     // chi si ferma a metà di un salto viene accompagnato dove stava andando; appena tocca qualcosa riprende il comando
     var ultimoY = scrollY, verso = 1, sosta = 0, guida = 0;
     function porta(a, ms) { var io = ++guida, da = scrollY, t0 = performance.now(); if (Math.abs(a - da) < 2) return; (function f(t) { if (io !== guida) return; var u = lim((t - t0) / ms, 0, 1); scrollTo(0, da + (a - da) * (ms > 1000 ? u : dolce(u))); if (u < 1) requestAnimationFrame(f); })(t0); }
-    function accompagna() { if (!attivo() || window.sezioni && sezioni.inCorsa()) return; for (var i = 0; i < S.length; i++) { var k = quanto(i); if (k > 0 && k < 1) { var avanti = verso > 0 ? k > .1 : k > .9; porta(Math.round(posto(i) - (avanti ? 0 : H)), 350 + 550 * (avanti ? 1 - k : k)); return; } } }
+    function accompagna() { if (!attivo() || W <= 900 || window.sezioni && sezioni.inCorsa()) return; for (var i = 0; i < S.length; i++) { var k = quanto(i); if (k > 0 && k < 1) { var avanti = verso > 0 ? k > .1 : k > .9; porta(Math.round(posto(i) - (avanti ? 0 : Hs)), 350 + 550 * (avanti ? 1 - k : k)); return; } } }
     addEventListener('scroll', function () { var y = scrollY; if (y !== ultimoY) verso = y > ultimoY ? 1 : -1; ultimoY = y; clearTimeout(sosta); sosta = setTimeout(accompagna, 260); sveglia(); }, { passive: true });
     ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach(function (e) { addEventListener(e, function () { guida++; }, { passive: true }); });
-    function misura() { W = radice.clientWidth; H = innerHeight; S.forEach(function (s, i) { s.telo.style.background = i ? getComputedStyle(s.el).backgroundColor : '#000'; }); /* i lavori diventano neri un attimo dopo l'avvio */ sveglia(); }
+    function misura() { W = radice.clientWidth; Hs = scena.offsetHeight; H = Hs + window.barra(); S.forEach(function (s, i) { s.telo.style.background = i ? getComputedStyle(s.el).backgroundColor : '#000'; }); /* i lavori diventano neri un attimo dopo l'avvio */ metti(); sveglia(); }
+    // telefono: una passata del dito = una sezione. Ci pensa il browser (scroll-snap, vedi stile.css): qui si mettono solo i punti dove fermarsi, logo, home e le sette sezioni
+    var fermate = [0, 1].concat(S).map(function () { var e = D.createElement('i'); e.className = 'fermata'; e.setAttribute('aria-hidden', 'true'); D.body.appendChild(e); return e; });
+    function metti() { fermate.forEach(function (e, i) { e.style.top = (i < 2 ? i * Hs : Math.round(posto(i - 2))) + 'px'; }); }
     addEventListener('resize', misura); addEventListener('load', misura); misura();
 
     if (!fermo) { radice.setAttribute('data-tra', ''); misura(); }   // con «Riduci movimento» resta il foglio che sale di sezioni.js

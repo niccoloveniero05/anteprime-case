@@ -7,7 +7,7 @@
   window.Sezioni = function (lavori) {
     var D = document, fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, foglio = D.querySelector('.foglio'), tavole = [].slice.call(D.querySelectorAll('.tavola')), sali = tavole.filter(function (t) { return !t.classList.contains('fondo-pagina'); }),
       come = D.querySelector('.come'), banco = D.querySelector('.banco'), tela = banco.querySelector('canvas'), pennello = tela.getContext('2d'), passi = [].slice.call(D.querySelectorAll('.passi li')), chi = D.querySelector('.chi-siamo'), fondo = D.querySelector('.fondo-pagina'),
-      nomi = ['lavori', 'come-lavoriamo', 'servizi', 'chi-siamo', 'contatti'], H = innerHeight, giro = 0, ultimo = 0, corre = .08, passo = -1, orologio = 0, sopra = -1, fisso = -1, METE = [.08, .4, .585, .95], GIRO = [3.2, 3, 3.8, 4.4],   // METE: dove si ferma il banco a ogni passo; GIRO: secondi per passo
+      nomi = ['lavori', 'come-lavoriamo', 'servizi', 'chi-siamo', 'contatti'], H = D.querySelector('.scena').offsetHeight, giro = 0, ultimo = 0, corre = .08, passo = -1, orologio = 0, sopra = -1, fisso = -1, METE = [.08, .4, .585, .95], GIRO = [3.2, 3, 3.8, 4.4],   // METE: dove si ferma il banco a ogni passo; GIRO: secondi per passo
       attiva = -1, polvere = null, provata = false, film = D.createElement('video');
     // nei servizi c'è l'immagine fissa; il video nasce dentro solo quando la pagina è ferma (tanti <video> che compaiono insieme fanno scattare lo scorrimento)
     [].forEach.call(D.querySelectorAll('.servizi video'), function (v) { var q = D.createElement('span'); q.className = 'quadro'; q.style.backgroundImage = 'url("' + v.getAttribute('poster') + '")'; v.parentNode.replaceChild(q, v); v.removeAttribute('poster'); q.film = v; });
@@ -18,7 +18,7 @@
     function dolce(a, b, x) { x = limite((x - a) / (b - a), 0, 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2; }
     function segna(n) { if (n === attiva) return; attiva = n; menu.forEach(function (m) { m.forEach(function (a, i) { if (i === n) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }); }
 
-    function misura() { H = innerHeight; var r = Math.min(devicePixelRatio || 1, 2), b = banco.getBoundingClientRect(), s = tavole[0].getBoundingClientRect().width / tavole[0].offsetWidth || 1; tela.width = Math.min(720, Math.round(banco.offsetWidth * r)); tela.height = Math.round(tela.width * banco.offsetHeight / banco.offsetWidth); logoGrande(); sveglia(); }
+    function misura() { H = D.querySelector('.scena').offsetHeight; var r = Math.min(devicePixelRatio || 1, 2), b = banco.getBoundingClientRect(), s = tavole[0].getBoundingClientRect().width / tavole[0].offsetWidth || 1; tela.width = Math.min(720, Math.round(banco.offsetWidth * r)); tela.height = Math.round(tela.width * banco.offsetHeight / banco.offsetWidth); logoGrande(); sveglia(); }
     // il nome in fondo va da un margine all'altro
     function logoGrande() { var l = fondo.querySelector('.enorme .logo'), spazio = fondo.querySelector('.enorme').clientWidth; l.style.fontSize = '100px'; l.style.fontSize = (100 * spazio / l.offsetWidth).toFixed(2) + 'px'; }
 
@@ -38,7 +38,7 @@
       if (n >= 0) { orologio = 0; for (var j = 0; j < n; j++) orologio += GIRO[j]; } else if (fermo) n = 2; else { if (inVista) orologio += dt; var o = orologio % GIRO.reduce(function (a, b) { return a + b; }), n = 0; while (o >= GIRO[n]) o -= GIRO[n++]; }
       accendiPasso(n); var d = METE[n] - corre, v = d < 0 ? 1.5 : sopra >= 0 || fisso >= 0 ? .7 : .36; corre = fermo ? METE[n] : corre + limite(d, -v * dt, v * dt);
     }
-    passi.forEach(function (li, i) { li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { sopra = i; sveglia(); } }); li.addEventListener('pointerleave', function () { if (sopra === i) sopra = -1; sveglia(); }); li.querySelector('button').addEventListener('click', function () { fisso = i; sveglia(); }); });
+    passi.forEach(function (li, i) { li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { sopra = i; sveglia(); } }); li.addEventListener('pointerleave', function () { if (sopra === i) sopra = -1; sveglia(); }); li.addEventListener('click', function () { fisso = i; sveglia(); }); });
     // dove ogni foglio è al suo posto: si conta sulla pagina, così vale anche quando i fogli stanno fermi (salti.js)
     var chiusura = D.querySelector('.chiusura'), pannelli = [].slice.call(D.querySelectorAll('.pannello'));
     function posto(e) { var n = pannelli.indexOf(e); return n >= 0 ? pannelli[0].parentNode.offsetTop + n * H : e === chi ? chiusura.offsetTop : come.offsetTop; }
@@ -78,13 +78,13 @@
     addEventListener('pointermove', function (e) { var t = performance.now(), d = (t - pt) / 1000; if (polvere && polvere.corre() && pt && d < .12 && d > 0) polvere.soffio(px, py, e.clientX, e.clientY, 1, d); px = e.clientX; py = e.clientY; pt = t; }, { passive: true });
 
     function casa() { return D.querySelector('.apertura').offsetTop + D.querySelector('.scena').offsetHeight; }   // dove la home è a tutto schermo
-    function dove(id) { if (id === 'inizio') return casa(); if (id === 'lavori') return lavori.cima(); if (id === 'contatti') return D.documentElement.scrollHeight - innerHeight; var e = D.getElementById(id); return e === chi ? D.querySelector('.chiusura').offsetTop : e.offsetTop; }
+    function dove(id) { if (id === 'inizio') return casa(); if (id === 'lavori') return lavori.cima(); if (id === 'contatti') return D.querySelector('.chiusura').offsetTop + H; var e = D.getElementById(id); return e === chi ? D.querySelector('.chiusura').offsetTop : e.offsetTop; }
     var corsaMenu = 0, inCorsa = 0;   // inCorsa: quale viaggio del menu è in moto; intanto salti.js non accompagna
     async function vai(id) {
-      var io = ++corsaMenu; await lavori.chiudi(); if (io !== corsaMenu) return; var da = scrollY, a = Math.round(dove(id)), ms = fermo ? 1 : limite(700 + Math.abs(a - da) * .12, 900, 1900), t0 = performance.now(); if (Math.abs(a - da) < 3) return; inCorsa = io;
-      (function g(t) { if (io !== corsaMenu) return; var u = limite((t - t0) / ms, 0, 1); scrollTo(0, da + (a - da) * dolce(0, 1, u)); if (u < 1) requestAnimationFrame(g); else { inCorsa = 0; var h = D.querySelector('#' + id + ' h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } })(t0);
+      var io = ++corsaMenu; await lavori.chiudi(); if (io !== corsaMenu) return; var da = scrollY, a = Math.round(dove(id)), ms = fermo ? 1 : limite(700 + Math.abs(a - da) * .12, 900, 1900), t0 = performance.now(); if (Math.abs(a - da) < 3) return; inCorsa = io; D.documentElement.setAttribute('data-viaggio', '');
+      (function g(t) { if (io !== corsaMenu) return; var u = limite((t - t0) / ms, 0, 1); scrollTo(0, da + (a - da) * dolce(0, 1, u)); if (u < 1) requestAnimationFrame(g); else { inCorsa = 0; D.documentElement.removeAttribute('data-viaggio'); var h = D.querySelector('#' + id + ' h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } })(t0);
     }
-    addEventListener('wheel', function () { corsaMenu++; }, { passive: true });   // chi scorre mentre il menu lo porta altrove riprende il comando
+    ['wheel', 'touchstart'].forEach(function (x) { addEventListener(x, function () { corsaMenu++; D.documentElement.removeAttribute('data-viaggio'); }, { passive: true }); });   // chi scorre mentre il menu lo porta altrove riprende il comando
     D.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.sezioni a,.marchio'); if (!a) return; e.preventDefault(); var n = -1; menu.forEach(function (m) { if (m.indexOf(a) >= 0) n = m.indexOf(a); }); vai(n < 0 ? 'inizio' : nomi[n]); });
     addEventListener('scroll', sveglia, { passive: true }); addEventListener('resize', misura); D.addEventListener('visibilitychange', sveglia); addEventListener('load', misura); addEventListener('wheel', function () { if (calma) { clearTimeout(calma); calma = setTimeout(avanti, 700); } }, { passive: true }); quiete(); if (D.fonts) D.fonts.ready.then(misura); misura();
     // si arriva da lavori.html con index.html#servizi e simili
