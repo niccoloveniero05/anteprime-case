@@ -189,7 +189,11 @@ a{color:inherit;text-decoration:none}
 [data-vetrina] .lavoro a{pointer-events:none}[data-vetrina] .striscia{right:auto}[data-vetrina] .striscia button{flex:0 0 var(--tw)}
 .piedi .tutti{margin-left:auto}.tutti:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 /* lavori.html: solo le schede, a griglia di tre; la pagina scorre in giù (L, 02/01) */
-html.pagina-lavori{overflow-y:scroll}[data-griglia] .frecce{display:none}[data-griglia] .copertina{pointer-events:none}[data-griglia] .coperta{pointer-events:auto}[data-griglia] .lavoro.mezza .cartello::before{opacity:.75}
+html.pagina-lavori{overflow-y:scroll;color-scheme:dark}
+/* la freccia per tornare al sito sta nel margine, così il titolo resta in riga con le schede */
+.indietro{position:absolute;z-index:12;left:0;top:13.2%;width:var(--lato);height:calc(var(--titolo)*1.08);display:grid;place-items:center;transition:opacity .3s}.indietro svg{width:min(28px,calc(var(--lato)*.62));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;transition:translate .3s cubic-bezier(.16,1,.3,1)}.indietro:hover svg{translate:-4px 0}.indietro:focus-visible{outline:2px solid currentColor;outline-offset:-4px}.aperto .indietro{opacity:0;visibility:hidden}[data-griglia] .frecce{display:none}[data-griglia] .copertina{pointer-events:none}[data-griglia] .coperta{pointer-events:auto}
+/* i lavori dentro al riquadro di un cliente: tinta unita, niente sfumatura (L, 02/01) */
+[data-griglia] .mezza:not(.pieno),[data-griglia] .mezza .cartello{height:var(--mh)}[data-griglia] .mezza :is(.tinta,.grana),[data-griglia] .lavoro.mezza .cartello::before{display:none}[data-griglia] .lavoro.mezza a{background:#2C2C2A;transition:background-color .25s}[data-griglia] .lavoro.mezza:not(.pieno) a:is(:hover,:focus-visible){background:#3A3A37}[data-griglia] .mezza .va{opacity:.55}
 .pagina-lavori{background:rgb(var(--notte))}.pagina-lavori .lavori{margin-top:0;height:100vh;height:100svh}
 /* salti tra le sezioni (salti.js): le sezioni stanno ferme una sull'altra e lo scorrimento muove il salto */
 .telo{position:absolute;inset:0;z-index:30;opacity:0;pointer-events:none}

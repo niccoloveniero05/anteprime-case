@@ -4,16 +4,17 @@
    Dentro la scheda l'immagine scorre più lenta della scheda (parallasse del reel). Clic: si allarga a tutto schermo e le altre scendono in miniatura in basso a destra. Si chiude con clic, Esc o rotella; frecce per cambiare lavoro.
    Tre versioni: 'a' = sfumature con la grana e il testo sopra, 'b' = dentro la scheda scorre il video, muto, 'c' = due righe di schede orizzontali, sopra i partner (data-p), che stanno fermi, e sotto i progetti, che scorrono; una scheda per cliente, con solo il logo (data-logo; chi non ce l'ha usa il nome). Chi ha più lavori: passandoci sopra si aprono accanto le schede piccole, circa la metà, una per lavoro, a due a due in colonna.
    VETRINA (L, 29/12): con data-vetrina sul palco (home) non ci sono schede: un lavoro è sempre aperto, la rotella non lo chiude e scende alla sezione dopo. Tutte le schede stanno in lavori.html.
-   GRIGLIA (L, 02/01): con data-griglia sul palco (lavori.html) le schede stanno a tre per riga e la pagina scorre in giù come una pagina normale, niente fila di lato. Chi ha più lavori resta nel suo riquadro: passandoci sopra il logo si ritira in alto e sotto compaiono i lavori, uno accanto all'altro.
+   GRIGLIA (L, 02/01): con data-griglia sul palco (lavori.html) le schede stanno a tre per riga e la pagina scorre in giù come una pagina normale, niente fila di lato. Chi ha più lavori resta nel suo riquadro: passandoci sopra il logo si ritira e compaiono i lavori, massimo quattro per cliente (dal quinto in poi non si mettono): con due il logo sta nella metà alta, con tre in un quarto, con quattro si chiude del tutto.
    Uso: Lavori('a', 'media/') -> {versione(nome), vai(), chiudi(), dentro(), cima(), palco}. File: media/lavoro-<nome>.mp4|jpg, media/tinta-<nome>.jpg (a), media/fondo-<nome>.jpg (b, solo reel), media/logo-<logo>.png e tinta-<logo>-logo.jpg (c). data-tipo="sito" = scorrimento di un sito, 16:10; li fanno gli script in strumenti/. */
 (function () {
   'use strict';
   window.Lavori = function (versione, media) {
-    var D = document, sezione = D.querySelector('.lavori'), palco = sezione.querySelector('.palco'), vetrina = palco.hasAttribute('data-vetrina'), griglia = palco.hasAttribute('data-griglia'), colonne = 3, giu = 0, testata = [palco.querySelector('.testa'), palco.querySelector('.titolo')], quieto = true, sosta = 0, pronta = false, fila = palco.querySelector('.fila'), racconto = palco.querySelector('.racconto'), cifre = palco.querySelector('.cifre'), frecce = [].slice.call(palco.querySelectorAll('.frecce button')),
+    var D = document, sezione = D.querySelector('.lavori'), palco = sezione.querySelector('.palco'), vetrina = palco.hasAttribute('data-vetrina'), griglia = palco.hasAttribute('data-griglia'), colonne = 3, giu = 0, fessura = 0, testata = palco.querySelector('.testa'), scorrono = [].slice.call(palco.querySelectorAll('.titolo,.indietro')), quieto = true, sosta = 0, pronta = false, fila = palco.querySelector('.fila'), racconto = palco.querySelector('.racconto'), cifre = palco.querySelector('.cifre'), frecce = [].slice.call(palco.querySelectorAll('.frecce button')),
       mezza = 1, corse = [0, 0], capi = [].slice.call(palco.querySelectorAll('.capo')), sopra = 0, velato = 0, fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, W, H, cw, ch, iw, ih, vuoto, lato, alto, tw, th, tv, X = 0, meta = 0, su = 0, aperto = -1, sotto = -1, chiude = false, giro = 0, ultimo = 0, blocco = 0, quando = 0, home = null,
       mouse = null, mosso = false, mira = -1, scelto = -1, dal = 0, vicina = null, vicinaDal = 0, vX = 0, calma = false, fuoco = -1, presa = null, trascinato = false, DURA = 950, RITARDO = 30, LARGO = 1.32, SPUNTA = 26, CALMA = 4.2, FRENA = 5;   // CALMA: quanto in fretta si aprono e si chiudono i mazzetti (4,2 = quasi tutto in 0,9 s; più basso, più lento)
         // FRENA: quanto in fretta la fila si ferma, misurato sul reel (5 = si dimezza ogni 0,14 s)
     function crea(tag, classe, dove) { var e = D.createElement(tag); e.className = classe; if (dove) dove.appendChild(e); return e; }
+    if (griglia) { var contati = {}; [].slice.call(fila.children).forEach(function (li) { var g = li.dataset.g; if (g && (contati[g] = (contati[g] || 0) + 1) > 4) fila.removeChild(li); }); }
     var gruppi = [], carte = [].slice.call(fila.children).map(function (li, i) {
       var a = li.querySelector('a'), n = li.dataset.n, h = a.querySelector('h3'), c = { li: li, a: a, i: i, n: n, nome: h.innerHTML, tipo: a.querySelector('.tipo').textContent, dice: a.querySelector('.dice').textContent, link: a.href, p: { v: 0 }, e: { v: 0 }, f: { v: 0 }, r: { v: 1 } };
       var g = gruppi[gruppi.length - 1]; if (!g || !li.dataset.g || g.nome !== li.dataset.g) { g = { nome: li.dataset.g || n, carte: [], v: 0, a: 0, r: li.dataset.p ? 0 : 1 }; gruppi.push(g); } c.g = g; c.k = g.carte.length; g.carte.push(c);
@@ -65,7 +66,7 @@
      
       if (griglia) {   // le misure della griglia: tre colonne (due o una se la finestra è stretta), le piccole si dividono la larghezza
         colonne = W < 640 ? 1 : W < 1000 ? 2 : 3; vuoto = Math.round(limite(W * .0125, 14, 34)); cw = Math.floor((W - lato * 2 - vuoto * (colonne - 1)) / colonne); ch = Math.round(cw / 1.6); sopra = Math.round(limite(H * .05, 36, 60)); alto = Math.round(H * .31);
-        var piu = Math.max.apply(null, gruppi.map(function (g) { return g.carte.length; })); mezza = piu > 1 ? (cw - vuoto * .6 * (piu - 1)) / piu / cw : 1;
+fessura = Math.round(vuoto * .6); mezza = (cw - fessura) / 2 / cw; palco.style.setProperty('--mh', ((ch - fessura) / 2 / mezza).toFixed(2) + 'px');
       }
       tw = Math.round(limite(Math.min(W * .029, W * .32 / N / 1.16), 30, 70)); th = tw * ch / cw; tv = Math.round(tw * .16); var col = Math.round(H * 9 / 16) + lato * 2; if (lungo) { tv = 6; tw = (W - lato - col - (N - 1) * tv) / N; if (vetrina) tw = Math.min(tw, W * .0605); th = tw / 1.6; } sezione.style.height = Math.round(H * (D.querySelector('.come') ? 2 : 1)) + 'px'; if (griglia) { giu = 0; sezione.style.height = Math.max(H, quadri() + lato * 1.5) + 'px'; }   // l'ultima schermata serve alla sezione dopo, che ci sale sopra
       tuttoCol = col; var m = { tw: tw.toFixed(2) + 'px', col: col + 'px', cols: Math.round(Math.min(H * .7, W * .55 / 1.6) * 1.6) + lato * 3 + 'px', tv: tv + 'px', th: th.toFixed(1) + 'px', mz: mezza.toFixed(4), cw: cw + 'px', ch: ch + 'px', sc: (lungo ? ch / 430 : cw / 389).toFixed(4), fw: Math.round(H * 9 / 16) + 'px', W: W + 'px', H: H + 'px', iw: iw + 'px', ih: ih + 'px', sp: SPUNTA + 'px', fs: Math.round(Math.min(H * .7, W * .57 / 1.6) * 1.6) + lato + 'px' }; for (var k in m) palco.style.setProperty('--' + k, m[k]);
@@ -80,7 +81,7 @@
       gruppi.forEach(function (g) {
         if (g.r !== riga) { if (riga >= 0) { y += ch + sopra * 1.5; col = 0; } riga = g.r; if (capi[riga]) capi[riga].y = y - giu; } else if (col === colonne) { y += ch + vuoto; col = 0; }
         g.x = g.X = lato + col * (cw + vuoto); g.l = g.L = cw; g.y = y - giu; col++; var n = g.carte.length;
-        g.carte.forEach(function (o) { o.q = n > 1 ? mezza : 1; o.x = g.x + (n > 1 ? o.k * (cw * mezza + vuoto * .6) : 0); o.y = g.y + (n > 1 ? ch * (1 - mezza) : 0); });
+        g.carte.forEach(function (o) { var posto = n > 1 ? o.k + 4 - n : 0; o.q = n > 1 ? mezza : 1; o.h = n > 1 ? (ch - fessura) / 2 / mezza : ch; o.x = g.x + posto % 2 * (cw + fessura) / 2; o.y = g.y + (posto > 1 ? (ch + fessura) / 2 : 0); });   // quattro posti: si riempiono dall'ultimo, i primi restano al logo
       }); return y + ch;
     }
     function disponi(fine) {
@@ -124,10 +125,10 @@
     function slot(i) { return vetrina ? { x: tuttoCol + i * (tw + tv), y: H - limite(H * .038, 20, 44) - th } : { x: W - lato - (N - i) * tw - (N - 1 - i) * tv, y: H - limite(H * .038, 20, 44) - th }; }
     function slotVecchio(i) { return { x: W - lato - (N - i) * tw - (N - 1 - i) * tv, y: H - lato * .92 - th }; }
     function disegna() {
-      if (griglia) { var chiuso = 1; carte.forEach(function (c) { chiuso = Math.min(chiuso, 1 - c.e.v); }); testata[0].style.transform = 'translateY(' + (-giu * chiuso).toFixed(1) + 'px)'; testata[1].style.transform = 'translateY(' + -giu + 'px)'; }
+      if (griglia) { var chiuso = 1; carte.forEach(function (c) { chiuso = Math.min(chiuso, 1 - c.e.v); }); testata.style.transform = 'translateY(' + (-giu * chiuso).toFixed(1) + 'px)'; scorrono.forEach(function (e) { e.style.transform = 'translateY(' + -giu + 'px)'; }); }
       var a = versione !== 'b', entra = fermo ? 0 : Math.pow(1 - su, 1.5) * W * .3; disponi(false);
       carte.forEach(function (c) {
-        var p = c.p.v, e = c.e.v, s = versione === 'c' ? slot(c.i) : slotVecchio(c.i), chiara = versione === 'c' ? limite((.96 - p) * 3, 0, 1) : 1, x = tra(c.x - lata(c.g) + entra, s.x, p), y = tra(c.y, s.y, p) + (1 - c.r.v) * (th + lato), k = tra(c.q, tw / cw, p), w = cw * k, h = ch * k, si = x < W + 4 && x + w > -4 && y < H + 4;
+        var p = c.p.v, e = c.e.v, s = versione === 'c' ? slot(c.i) : slotVecchio(c.i), chiara = versione === 'c' ? limite((.96 - p) * 3, 0, 1) : 1, x = tra(c.x - lata(c.g) + entra, s.x, p), y = tra(c.y, s.y, p) + (1 - c.r.v) * (th + lato), k = tra(c.q, tw / cw, p), w = cw * k, h = (griglia ? c.h : ch) * k, si = x < W + 4 && x + w > -4 && y < H + 4;
         c.li.style.zIndex = c.i === aperto ? 3 : c.i === sotto ? 2 : 10 - c.k; c.li.style.visibility = si && chiara > 0 || e > 0 ? '' : 'hidden'; c.li.style.opacity = e > 0 ? '' : chiara < 1 ? chiara.toFixed(3) : ''; c.vista = si && (!c.k || c.g.v > (c.vista ? .25 : .985) || p > .5); c.nota.style.opacity = (limite(1 - p * 5 - e * 8, 0, 1) * (c.k ? c.g.v : 1)).toFixed(3);
         c.falda.style.opacity = c.k < c.g.carte.length - 1 ? ((1 - c.g.v) * limite(1 - p * 3 - e * 8, 0, 1)).toFixed(3) : 0;
         var pieno = e > 0; if (pieno !== c.pieno) { c.pieno = pieno; c.li.classList.toggle('pieno', pieno); if (!pieno) c.a.style.clipPath = ''; }
@@ -157,7 +158,11 @@
         if (!g.li) return; var x = g.x - lata(g) + entra, m = 0, si = x < W + 4 && x + cw > -4; g.carte.forEach(function (c) { m = Math.max(m, c.p.v, c.e.v); }); m = limite(1 - m * 4, 0, 1);
         g.li.style.visibility = si && m > 0 ? '' : 'hidden'; g.li.style.opacity = m.toFixed(3); g.li.style.zIndex = 11; g.li.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + g.y.toFixed(2) + 'px,0)';
         var spinta = -limite((x + cw / 2 - W / 2) / ((W + cw) / 2), -1, 1) * (iw * sc - cw) / 2; g.tinta.style.transform = 'translate3d(' + (cw / 2 + spinta - iw * sc / 2).toFixed(2) + 'px,' + (ch / 2 - ih * sc / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')';
-        if (griglia) { var via = ch * mezza + vuoto * .6, ins = g.li.querySelector('.insegna'); g.li.firstChild.style.clipPath = g.v > 0 ? 'inset(0 0 ' + (via * g.v).toFixed(2) + 'px 0)' : ''; ins.style.transform = g.v > 0 ? 'translateY(' + (-via / 2 * g.v).toFixed(2) + 'px) scale(' + (1 - .22 * g.v).toFixed(4) + ')' : ''; }
+        if (griglia) {   // il logo si ritira: metà alta, un quarto o niente
+          var n = g.carte.length, v = g.v, viaY = n > 3 ? ch : (ch + fessura) / 2, viaX = n === 3 ? (cw + fessura) / 2 : 0, ins = g.li.querySelector('.insegna');
+          g.li.firstChild.style.clipPath = v > 0 ? 'inset(0 ' + (viaX * v).toFixed(2) + 'px ' + (n > 3 ? Math.min(ch, viaY * v * 1.03) : viaY * v).toFixed(2) + 'px 0)' : '';
+          ins.style.transform = v > 0 ? 'translate(' + (-viaX / 2 * v).toFixed(2) + 'px,' + (-viaY / 2 * v).toFixed(2) + 'px) scale(' + (1 - (n === 3 ? .42 : .22) * v).toFixed(4) + ')' : ''; ins.style.opacity = n > 3 && v > 0 ? limite(1 - v * 1.6, 0, 1).toFixed(3) : '';
+        }
         g.carte.forEach(function (c) { if (g.v < .004 && c.p.v < .01 && c.e.v <= 0) { if (griglia) c.li.style.opacity = '0'; else c.li.style.visibility = 'hidden'; } });
       });
     }
