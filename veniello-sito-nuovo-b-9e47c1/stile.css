@@ -206,6 +206,7 @@ html.pagina-lavori{overflow-y:scroll;color-scheme:dark}
 .telo{position:absolute;inset:0;z-index:30;opacity:0;pointer-events:none}
 [data-tra],[data-tra] .apertura{background:#100F09}[data-tra] :is(.palco,.tavola){position:fixed;left:0;right:0;top:0;bottom:auto;transform:none;transform-origin:50% 50%}[data-tra] .chiusura{height:200vh;height:200svh}[data-tra] .fondo-pagina{z-index:3}
 .fermata{position:absolute;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden}body{position:relative}
+.solo-tel{display:none}
 /* TELEFONO, le sezioni (L, 02/01). Ogni sezione è alta quanto lo schermo senza la barra del browser (lvh); --barra tiene i testi sopra alla barra quando c'è */
 @media (max-width:900px){
 html[data-tra]:not([data-viaggio]){scroll-snap-type:y mandatory}.fermata{scroll-snap-align:start;scroll-snap-stop:always}
@@ -220,12 +221,16 @@ html[data-tra]:not([data-viaggio]){scroll-snap-type:y mandatory}.fermata{scroll-
 .racconto h3{font-size:min(10.4vw,76px)}.racconto .corpo{margin-top:12px;font-size:16px;line-height:1.5}.corpo .dice{letter-spacing:0;max-width:24em;opacity:.86}.corpo a{margin-top:12px}
 .palco[data-lavori=c] .striscia{left:0;right:0;bottom:var(--sotto);padding:0 var(--lato);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.striscia::-webkit-scrollbar{display:none}.palco[data-lavori=c] .striscia button{flex:0 0 var(--tw)}.striscia img{aspect-ratio:1}.striscia button::after{bottom:0}
 .palco[data-lavori=c].aperto .piedi{left:var(--lato);right:var(--lato);bottom:calc(var(--sotto) + var(--th) + 16px);gap:10px;white-space:nowrap}.palco[data-lavori=c] .meta{display:none}.piedi :is(.tutti,.chiudi){margin-left:auto}.piedi .chiudi{padding:10px 0 10px 24px;margin-block:-10px}
-/* come lavoriamo: la scheda al centro, sotto i quattro passi come le barrette delle storie */
-.banco{container-type:size;left:50%;right:auto;top:calc(var(--alto) + var(--titolo)*1.02 + 22px);bottom:calc(var(--sotto) + 146px);height:auto;margin:0;transform:translateX(-50%)}
-.copione{font-size:clamp(13px,7.3cqw,24px)}.targa{font-size:13px}.copione small,.banco figcaption{font-size:clamp(12px,5.4cqw,15px)}
-.passi{left:var(--lato);right:var(--lato);width:auto;bottom:var(--sotto);height:128px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.passi li,.passi li:hover{border:0;padding:0;height:34px;opacity:1;cursor:pointer;-webkit-tap-highlight-color:transparent}.passi li::before{content:"";display:block;height:3px;background:rgba(31,31,31,.18);transition:background-color .3s}.passi li.ora::before{background:rgb(var(--notte))}
-.passi :is(h3,p){position:absolute;left:0;right:0;opacity:0;pointer-events:none;transition:opacity .35s}.passi h3{top:18px;font-size:22px}.passi p,.passi li.ora p{top:50px;height:auto;padding:0;font-size:16px;line-height:1.5;transition:opacity .35s}.passi li.ora :is(h3,p){opacity:1}
+/* come lavoriamo (L, 02/01): il nostro spot a tutto schermo e scurito, sopra l'elenco grande; si apre una fase alla volta, da sola o col tocco */
+.come .tavola{background:#0B0A08;color:var(--avorio)}.come .titolo{z-index:2}
+.banco{inset:0;width:auto;height:auto;aspect-ratio:auto;margin:0;transform:none;z-index:0;background:none;pointer-events:none}.banco canvas{opacity:.78;transition:opacity 1s}.banco.prima canvas{opacity:.36}
+.banco::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,10,8,.62),rgba(11,10,8,.16) 34%,rgba(11,10,8,.5) 56%,rgba(11,10,8,.84))}.banco :is(.copione,.targa,figcaption){display:none}
+.passi{left:var(--lato);right:var(--lato);width:auto;bottom:var(--sotto);z-index:2}
+.passi li,.passi li:hover{position:relative;border-top:1px solid rgba(245,244,239,.3);padding:1.5svh 0;opacity:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.passi li::after{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--avorio);transform:scaleX(var(--pieno,1));transform-origin:0 50%;opacity:0;transition:opacity .4s}.passi li.ora::after{opacity:1}
+.passi h3{font-size:min(8.8vw,64px);line-height:1.15;letter-spacing:-.035em;color:rgba(245,244,239,.76);transition:color .4s}.passi li.ora h3{color:var(--avorio)}
+.passi p{max-width:30em;font-size:16px;line-height:1.5;letter-spacing:0;color:var(--avorio)}.passi li.ora p{height:calc(4.5em + 8px);padding-top:8px}
+.solo-tel{display:inline;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}.passi li:not(.ora) a{visibility:hidden}
 /* servizi, chi siamo e contatti: una colonna sola, le immagini prendono il posto che resta */
 .pannello,.chi-siamo,.fondo-pagina{display:flex;flex-direction:column;padding:var(--alto) var(--lato) var(--sotto)}:is(.pannello,.chi-siamo,.fondo-pagina)>.titolo{position:relative;top:auto;left:auto;right:auto}
 .spiega{position:static;width:auto;margin-top:16px}.spiega .chi,.racconta{font-size:17px;line-height:1.5}.spiega ul{margin-top:1.8svh;font-size:16px}.spiega li{padding:.95svh 0}.spiega .riga-link{margin-top:1svh;font-size:16px}

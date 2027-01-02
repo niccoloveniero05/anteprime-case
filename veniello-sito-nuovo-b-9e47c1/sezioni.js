@@ -7,7 +7,7 @@
   window.Sezioni = function (lavori) {
     var D = document, fermo = matchMedia('(prefers-reduced-motion:reduce)').matches, foglio = D.querySelector('.foglio'), tavole = [].slice.call(D.querySelectorAll('.tavola')), sali = tavole.filter(function (t) { return !t.classList.contains('fondo-pagina'); }),
       come = D.querySelector('.come'), banco = D.querySelector('.banco'), tela = banco.querySelector('canvas'), pennello = tela.getContext('2d'), passi = [].slice.call(D.querySelectorAll('.passi li')), chi = D.querySelector('.chi-siamo'), fondo = D.querySelector('.fondo-pagina'),
-      nomi = ['lavori', 'come-lavoriamo', 'servizi', 'chi-siamo', 'contatti'], H = D.querySelector('.scena').offsetHeight, giro = 0, ultimo = 0, corre = .08, passo = -1, orologio = 0, sopra = -1, fisso = -1, METE = [.08, .4, .585, .95], GIRO = [3.2, 3, 3.8, 4.4],   // METE: dove si ferma il banco a ogni passo; GIRO: secondi per passo
+      nomi = ['lavori', 'come-lavoriamo', 'servizi', 'chi-siamo', 'contatti'], H = D.querySelector('.scena').offsetHeight, giro = 0, ultimo = 0, corre = .08, passo = -1, orologio = 0, sopra = -1, fisso = -1, METE = [.08, .4, .585, .95], GIRO = [3.2, 3, 3.8, 4.4], tel = matchMedia('(max-width:900px)'), METE_TEL = [.32, .4, .72, .74], GIRO_TEL = [5, 5, 6, 5],   // METE: dove si ferma il banco a ogni passo; GIRO: secondi per passo
       attiva = -1, polvere = null, provata = false, film = D.createElement('video');
     // nei servizi c'è l'immagine fissa; il video nasce dentro solo quando la pagina è ferma (tanti <video> che compaiono insieme fanno scattare lo scorrimento)
     [].forEach.call(D.querySelectorAll('.servizi video'), function (v) { var q = D.createElement('span'); q.className = 'quadro'; q.style.backgroundImage = 'url("' + v.getAttribute('poster') + '")'; v.parentNode.replaceChild(q, v); v.removeAttribute('poster'); q.film = v; });
@@ -26,19 +26,24 @@
     function dipingi(k) {
       var w = tela.width, h = tela.height, su = dolce(.20, .30, k), via = dolce(.47, .70, k), f = film.readyState > 1 ? film : fermoImmagine.complete && fermoImmagine.naturalWidth ? fermoImmagine : null; pennello.clearRect(0, 0, w, h);
       if (f && su > 0) {
-        var y = (1 - su) * h, x = via * w; pennello.drawImage(f, 0, 0, 720, 1280, 0, y, w, h);
-        if (via > 0) { pennello.save(); pennello.beginPath(); pennello.rect(0, 0, x, h); pennello.clip(); pennello.drawImage(f, 720, 0, 720, 1280, 0, y, w, h); pennello.restore(); if (via < 1) { pennello.fillStyle = '#F5F4EF'; pennello.fillRect(x - 1.5, 0, 3, h); } }
+        var y = (1 - su) * h, x = via * w, sx = 0, sy = 0, sw = 720, sh = 1280;
+        // telefono: il video riempie lo schermo, si taglia quello che avanza senza schiacciarlo
+        if (tel.matches) { if (w / h < .5625) { sw = 1280 * w / h; sx = (720 - sw) * .5; } else { sh = 720 * h / w; sy = (1280 - sh) * .5; } }
+        pennello.drawImage(f, sx, sy, sw, sh, 0, y, w, h);
+        if (via > 0) { pennello.save(); pennello.beginPath(); pennello.rect(0, 0, x, h); pennello.clip(); pennello.drawImage(f, 720 + sx, sy, sw, sh, 0, y, w, h); pennello.restore(); if (via < 1) { pennello.fillStyle = '#F5F4EF'; pennello.fillRect(x - 1.5, 0, 3, h); } }
       }
       banco.style.setProperty('--testo', (1 - su).toFixed(3)); banco.style.setProperty('--girato', (su * limite((1 - via) * 5 - .6, 0, 1)).toFixed(3)); banco.style.setProperty('--finito', limite(via * 5 - 1.2, 0, 1).toFixed(3)); banco.style.setProperty('--uscito', dolce(.76, .84, k).toFixed(3));
     }
-    function accendiPasso(n) { if (n === passo) return; passo = n; passi.forEach(function (li, i) { li.classList.toggle('ora', i === n); if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); banco.classList.toggle('uscito', n === 3); }
+    function accendiPasso(n) { if (n === passo) return; passo = n; passi.forEach(function (li, i) { li.classList.toggle('ora', i === n); if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); banco.classList.toggle('uscito', n === 3); banco.classList.toggle('prima', n === 0); }
     // quale passo tocca: quello sotto al mouse, quello cliccato, o il giro da solo
     function tocca(dt, inVista) {
+      var METE_ORA = tel.matches ? METE_TEL : METE, GIRO_ORA = tel.matches ? GIRO_TEL : GIRO;
       if (!inVista) { fisso = -1; if (!sali[0].vede) orologio = 0; } var n = sopra >= 0 ? sopra : fisso;
-      if (n >= 0) { orologio = 0; for (var j = 0; j < n; j++) orologio += GIRO[j]; } else if (fermo) n = 2; else { if (inVista) orologio += dt; var o = orologio % GIRO.reduce(function (a, b) { return a + b; }), n = 0; while (o >= GIRO[n]) o -= GIRO[n++]; }
-      accendiPasso(n); var d = METE[n] - corre, v = d < 0 ? 1.5 : sopra >= 0 || fisso >= 0 ? .7 : .36; corre = fermo ? METE[n] : corre + limite(d, -v * dt, v * dt);
+      if (n >= 0) { orologio = 0; for (var j = 0; j < n; j++) orologio += GIRO_ORA[j]; } else if (fermo) n = 2; else { if (inVista) orologio += dt; var o = orologio % GIRO_ORA.reduce(function (a, b) { return a + b; }), n = 0; while (o >= GIRO_ORA[n]) o -= GIRO_ORA[n++]; if (tel.matches) passi[n].style.setProperty('--pieno', (o / GIRO_ORA[n]).toFixed(3)); }
+      accendiPasso(n); var d = METE_ORA[n] - corre, v = d < 0 ? 1.5 : sopra >= 0 || fisso >= 0 ? .7 : tel.matches ? .2 : .36; corre = fermo ? METE_ORA[n] : corre + limite(d, -v * dt, v * dt);
     }
-    passi.forEach(function (li, i) { li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { sopra = i; sveglia(); } }); li.addEventListener('pointerleave', function () { if (sopra === i) sopra = -1; sveglia(); }); li.addEventListener('click', function () { fisso = i; sveglia(); }); });
+    passi.forEach(function (li, i) { li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { sopra = i; sveglia(); } }); li.addEventListener('pointerleave', function () { if (sopra === i) sopra = -1; sveglia(); }); // telefono: il tocco apre la fase e il giro riparte da lì; col mouse resta ferma su quella scelta
+      li.addEventListener('click', function (e) { if (e.target.closest('a')) return; if (tel.matches && !fermo) { fisso = -1; orologio = 0; for (var j = 0; j < i; j++) orologio += GIRO_TEL[j]; } else fisso = i; sveglia(); }); });
     // dove ogni foglio è al suo posto: si conta sulla pagina, così vale anche quando i fogli stanno fermi (salti.js)
     var chiusura = D.querySelector('.chiusura'), pannelli = [].slice.call(D.querySelectorAll('.pannello'));
     function posto(e) { var n = pannelli.indexOf(e); return n >= 0 ? pannelli[0].parentNode.offsetTop + n * H : e === chi ? chiusura.offsetTop : come.offsetTop; }
