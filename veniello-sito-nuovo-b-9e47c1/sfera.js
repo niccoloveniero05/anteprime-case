@@ -41,27 +41,28 @@
     }
     // scala, da, strada: servono all'apertura, dove la palla esce dal pallino del logo ([x, y] da 0 a 1) e va al suo posto (strada da 0 a 1)
     var scala = 1, cx = 0, cy = 0;
+    function raggioTel(s) { return Math.min(.41, (op.telR || .40) * s); }   // sul telefono: telR = raggio in larghezze dello schermo, telY = quanto sta sopra (+) o sotto (-) al centro
     function disegna(ms, misura, quanto, da, strada) {
       scala = quanto === undefined ? 1 : quanto;
       var c = misura || tela, d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (!w) return;
       if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; } g.viewport(0, 0, w, h);
-      var n = op.arancio ? AR : NE, tel = innerWidth <= 900, s = w / h; cx = tel ? 0 : (CENTRO - .5) * s; cy = 0; if (da && strada < 1) { cx = (da[0] - .5) * s * (1 - strada) + cx * strada; cy = (da[1] - .485) * (1 - strada) - .15 * Math.sin(Math.PI * Math.min(1, strada * 1.15)); } g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
-      g.uniform2f(u.m, w, h); muovi(ms); g.uniform3fv(u.fasi, fasi); g.uniform3fv(u.forze, forze); g.uniform3fv(u.giri, giri); g.uniform1f(u.r, scala * (tel ? Math.min(.41, .40 * s) : GRANDE / 2)); g.uniform2f(u.c, cx, cy); g.uniform3fv(u.ink, n); g.uniform1f(u.morb, op.morbida || 0); g.uniform1f(u.solo, op.arancio || op.colori ? 0 : 1); g.uniform1f(u.sfuma, op.colori ? 1 : 0); g.uniform1f(u.dietro, op.dietro || .26); if (op.colori) g.uniform3fv(u.pal, [].concat.apply([], op.colori).map(function (x) { return x / 255; })); g.uniform1f(u.grossa, op.grossa || 1);
+      var n = op.arancio ? AR : NE, tel = innerWidth <= 900, s = w / h; cx = tel ? 0 : (CENTRO - .5) * s; cy = tel ? op.telY || 0 : 0; if (da && strada < 1) { cx = (da[0] - .5) * s * (1 - strada) + cx * strada; cy = (da[1] - .485) * (1 - strada) - .15 * Math.sin(Math.PI * Math.min(1, strada * 1.15)); } g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+      g.uniform2f(u.m, w, h); muovi(ms); g.uniform3fv(u.fasi, fasi); g.uniform3fv(u.forze, forze); g.uniform3fv(u.giri, giri); g.uniform1f(u.r, scala * (tel ? raggioTel(s) : GRANDE / 2)); g.uniform2f(u.c, cx, cy); g.uniform3fv(u.ink, n); g.uniform1f(u.morb, op.morbida || 0); g.uniform1f(u.solo, op.arancio || op.colori ? 0 : 1); g.uniform1f(u.sfuma, op.colori ? 1 : 0); g.uniform1f(u.dietro, op.dietro || .26); if (op.colori) g.uniform3fv(u.pal, [].concat.apply([], op.colori).map(function (x) { return x / 255; })); g.uniform1f(u.grossa, op.grossa || 1);
       if (scala <= .01) g.uniform2f(u.c, 9, 0);   // ancora invisibile: si disegna lo stesso, fuori dallo schermo, così non scatta quando compare
       for (var k = 0; k < 2; k++) { g.uniform1f(u.davanti, k); g.drawArrays(g.POINTS, 0, dati.length / 3); }
     }
     // dove stanno adesso le palline sullo schermo (x da sinistra, y dal basso, da 0 a 1): stesso calcolo della parte grafica, una fila sì e una no. Serve alla sfumatura che segue la palla
     var posti = new Float32Array(COLONNE * Math.ceil(FILE / 2) * 2);
     function punti() {
-      var w = tela.width, h = tela.height, tel = innerWidth <= 900, s = w / h, raggio = tel ? Math.min(.41, .40 * s) : GRANDE / 2, cx = tel ? 0 : (CENTRO - .5) * s, k = .60 + giri[0], ck = Math.cos(k), sk = Math.sin(k), cd = Math.cos(giri[2]), sd = Math.sin(giri[2]), n = 0;
+      var w = tela.width, h = tela.height, tel = innerWidth <= 900, s = w / h, raggio = tel ? raggioTel(s) : GRANDE / 2, cx = tel ? 0 : (CENTRO - .5) * s, k = .60 + giri[0], ck = Math.cos(k), sk = Math.sin(k), cd = Math.cos(giri[2]), sd = Math.sin(giri[2]), n = 0;
       for (var i = 0; i < COLONNE; i++) for (var j = 0; j < FILE; j += 2) {
         var ax = i / COLONNE * Math.PI * 2, v = j / (FILE - 1) * 2 - 1, l = ax + giri[1], la = .42 * v + forze[0] * Math.sin(3 * ax + fasi[0] + 1.7 * v) + forze[1] * Math.sin(2 * ax + fasi[1] + 1.2 * v) + forze[2] * Math.sin(5 * ax + fasi[2] - 1.4 * v),
             x = Math.cos(la) * Math.sin(l), y = Math.sin(la), z = Math.cos(la) * Math.cos(l), y1 = ck * y + sk * z, z1 = ck * z - sk * y, q = raggio / (1 - .10 * z1);
-        posti[n++] = .5 + (cx + (cd * x + sd * y1) * q) / s; posti[n++] = .485 + (cd * y1 - sd * x) * q;
+        posti[n++] = .5 + (cx + (cd * x + sd * y1) * q) / s; posti[n++] = .485 + cy + (cd * y1 - sd * x) * q;
       }
       return posti;
     }
-    function estremi() { var s = tela.width / tela.height, tel = innerWidth <= 900, r = 1.035 * scala * (tel ? Math.min(.41, .40 * s) : GRANDE / 2); return [.5 + (cx - r) / s, .5 + (cx + r) / s]; }   // dove comincia e dove finisce la palla, da 0 a 1
+    function estremi() { var s = tela.width / tela.height, tel = innerWidth <= 900, r = 1.035 * scala * (tel ? raggioTel(s) : GRANDE / 2); return [.5 + (cx - r) / s, .5 + (cx + r) / s]; }   // dove comincia e dove finisce la palla, da 0 a 1
     function passo(ms) { r = 0; if (!acceso || !(visto || mai)) return; disegna(ms); mai = false; if (!fermo) avvia(); }   // la prima volta disegna anche da nascosta
     function avvia() { if (!r) r = requestAnimationFrame(passo); }
     if (tela.parentNode) { new IntersectionObserver(function (e) { visto = e[e.length - 1].isIntersecting; if (visto) avvia(); }).observe(tela.parentNode); addEventListener('resize', function () { mai = true; avvia(); }); avvia(); }
